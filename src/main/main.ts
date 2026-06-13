@@ -1,0 +1,355 @@
+import { app, BrowserWindow, screen, ipcMain, dialog, protocol, net } from 'electron';
+import path from 'path';
+import fs from 'fs';
+
+// ── Window references ──────────────────────────────────────────────
+let controlWindow: BrowserWindow | null = null;
+let presentationWindow: BrowserWindow | null = null;
+let previewWindow: BrowserWindow | null = null;
+let selectedPresentationDisplay: number | 'auto' = 'auto';
+
+const isDev = !app.isPackaged;
+
+// Register custom protocol scheme as privileged (must be before app.whenReady)
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'hymnal-audio',
+    privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, bypassCSP: true },
+  },
+  {
+    scheme: 'hymnal-letra',
+    privileges: { standard: true, secure: true, supportFetchAPI: true, bypassCSP: true },
+  },
+]);
+
+// ── Helpers ────────────────────────────────────────────────────────
+function getRendererURL(route: string): string {
+  if (isDev) {
+    return `http://localhost:5173/#${route}`;
+  }
+  return `file://${path.join(__dirname, '..', 'renderer', 'index.html')}#${route}`;
+}
+
+// ── Control Panel Window (Primary Display) ─────────────────────────
+function createControlWindow(): void {
+  const primaryDisplay = screen.getPrimaryDisplay();
+  const { x, y, width, height } = primaryDisplay.workArea;
+
+  controlWindow = new BrowserWindow({
+    x,
+    y,
+    width: Math.min(width, 1440),
+    height: Math.min(height, 900),
+    title: 'Vea — Control Panel',
+    backgroundColor: '#0f0f14',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+
+  controlWindow.loadURL(getRendererURL('/'));
+
+  if (isDev) {
+    controlWindow.webContents.openDevTools({ mode: 'detach' });
+  }
+
+  controlWindow.on('closed', () => {
+    controlWindow = null;
+    // Close presentation + preview windows when control window is closed
+    if (presentationWindow && !presentationWindow.isDestroyed()) {
+      presentationWindow.close();
+    }
+    if (previewWindow && !previewWindow.isDestroyed()) {
+      previewWindow.close();
+    }
+  });
+}
+
+// ── Presentation Output Window (External Display) ──────────────────
+function createPresentationWindow(): void {
+  const displays = screen.getAllDisplays();
+  const primaryDisplay = screen.getPrimaryDisplay();
+
+  const configured = selectedPresentationDisplay === 'auto'
+    ? null
+    : displays.find((d) => d.id === selectedPresentationDisplay) || null;
+
+  // Pick selected display, else first non-primary, else floating on primary
+  const externalDisplay = configured || displays.find((d) => d.id !== primaryDisplay.id);
+
+  let bounds: { x: number; y: number; width: number; height: number };
+
+  if (externalDisplay) {
+    bounds = externalDisplay.bounds;
+  } else {
+    // No external display — open a 16:9 floating window at ~60% of screen width
+    const { width, height } = primaryDisplay.workArea;
+    const floatW = Math.round(Math.min(width * 0.6, height * 0.8 * (16 / 9)));
+    const floatH = Math.round(floatW * 9 / 16);
+    bounds = {
+      x: Math.round((width - floatW) / 2),
+      y: Math.round((height - floatH) / 2),
+      width: floatW,
+      height: floatH,
+    };
+  }
+
+  presentationWindow = new BrowserWindow({
+    x: bounds.x,
+    y: bounds.y,
+    width: bounds.width,
+    height: bounds.height,
+    frame: false,            // borderless
+    fullscreen: !!externalDisplay,  // fullscreen only on real external display
+    alwaysOnTop: !!externalDisplay,
+    skipTaskbar: true,
+    backgroundColor: '#000000',
+    title: 'Vea — Presentation',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+
+  presentationWindow.loadURL(getRendererURL('/presentation'));
+
+  presentationWindow.on('closed', () => {
+    presentationWindow = null;
+  });
+}
+
+// ── Offscreen Preview Window (for pixel-perfect preview capture) ───
+function ensurePreviewWindow(): Promise<void> {
+  if (previewWindow && !previewWindow.isDestroyed()) return Promise.resolve();
+
+  previewWindow = new BrowserWindow({
+    width: 1280,
+    height: 720,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      offscreen: true,
+    },
+  });
+
+  previewWindow.loadURL(getRendererURL('/presentation'));
+
+  previewWindow.on('closed', () => {
+    previewWindow = null;
+  });
+
+  return new Promise<void>((resolve) => {
+    previewWindow!.webContents.once('did-finish-load', () => {
+      // Give React a moment to mount
+      setTimeout(resolve, 300);
+    });
+  });
+}
+
+// ── IPC Handlers ───────────────────────────────────────────────────
+
+// Forward presentation state from control → presentation window
+ipcMain.on('presentation:update', (_event, payload: unknown) => {
+  if (presentationWindow && !presentationWindow.isDestroyed()) {
+    presentationWindow.webContents.send('presentation:update', payload);
+  }
+});
+
+// Render a preview payload in the offscreen window and capture it as an image
+ipcMain.handle('preview:capture', async (_event, payload: unknown) => {
+  await ensurePreviewWindow();
+
+  // Send the payload to the offscreen preview window via the same IPC channel
+  previewWindow!.webContents.send('presentation:update', payload);
+
+  // Wait for the presentation to render
+  await new Promise((resolve) => setTimeout(resolve, 150));
+
+  // Capture the rendered page
+  const image = await previewWindow!.webContents.capturePage();
+  return image.toDataURL();
+});
+
+// Report connected displays back to the renderer
+ipcMain.handle('displays:list', () => {
+  return screen.getAllDisplays().map((d) => ({
+    id: d.id,
+    label: d.label,
+    width: d.size.width,
+    height: d.size.height,
+    isPrimary: d.id === screen.getPrimaryDisplay().id,
+  }));
+});
+
+ipcMain.handle('presentation:setDisplay', (_event, displayId: number | 'auto') => {
+  selectedPresentationDisplay = displayId;
+  if (!presentationWindow || presentationWindow.isDestroyed()) return true;
+
+  const displays = screen.getAllDisplays();
+  const primaryDisplay = screen.getPrimaryDisplay();
+  const configured = selectedPresentationDisplay === 'auto'
+    ? null
+    : displays.find((d) => d.id === selectedPresentationDisplay) || null;
+  const externalDisplay = configured || displays.find((d) => d.id !== primaryDisplay.id) || null;
+
+  if (externalDisplay) {
+    presentationWindow.setBounds(externalDisplay.bounds);
+    presentationWindow.setAlwaysOnTop(true);
+    presentationWindow.setFullScreen(true);
+  } else {
+    const { width, height } = primaryDisplay.workArea;
+    const floatW = Math.round(Math.min(width * 0.6, height * 0.8 * (16 / 9)));
+    const floatH = Math.round(floatW * 9 / 16);
+    presentationWindow.setFullScreen(false);
+    presentationWindow.setAlwaysOnTop(false);
+    presentationWindow.setBounds({
+      x: Math.round((width - floatW) / 2),
+      y: Math.round((height - floatH) / 2),
+      width: floatW,
+      height: floatH,
+    });
+  }
+  return true;
+});
+
+// Open file dialog for importing backgrounds/media
+ipcMain.handle('dialog:openFile', async (_event, options: { type: 'image' | 'video-loop' | 'media' }) => {
+  const filters =
+    options.type === 'image'
+      ? [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg'] }]
+      : options.type === 'video-loop'
+        ? [{ name: 'Videos', extensions: ['mp4', 'webm', 'mov', 'avi', 'mkv'] }]
+        : [{ name: 'Media', extensions: ['mp4', 'webm', 'mov', 'avi', 'mkv', 'mp3', 'wav', 'ogg', 'flac', 'jpg', 'jpeg', 'png', 'webp', 'gif', 'pptx', 'pdf'] }];
+
+  const result = await dialog.showOpenDialog({
+    title: `Import ${options.type === 'image' ? 'Image' : options.type === 'video-loop' ? 'Video' : 'Media'} File`,
+    properties: ['openFile', 'multiSelections'],
+    filters,
+  });
+
+  if (result.canceled || result.filePaths.length === 0) return null;
+
+  return result.filePaths.map((fp) => ({
+    name: path.basename(fp, path.extname(fp)),
+    src: fp,
+    ext: path.extname(fp),
+  }));
+});
+
+// ── Persistent JSON data store ───────────────────────────────────
+const dataDir = path.join(app.getPath('userData'), 'vea-data');
+
+function ensureDataDir() {
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
+  }
+}
+
+ipcMain.handle('db:load', async (_event, key: string) => {
+  ensureDataDir();
+  const filePath = path.join(dataDir, `${key}.json`);
+  try {
+    if (fs.existsSync(filePath)) {
+      const raw = fs.readFileSync(filePath, 'utf-8');
+      return JSON.parse(raw);
+    }
+  } catch (err) {
+    console.error(`Failed to load ${key}:`, err);
+  }
+  return null;
+});
+
+ipcMain.handle('db:save', async (_event, key: string, data: unknown) => {
+  ensureDataDir();
+  const filePath = path.join(dataDir, `${key}.json`);
+  try {
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
+    return true;
+  } catch (err) {
+    console.error(`Failed to save ${key}:`, err);
+    return false;
+  }
+});
+
+// ── Hymnal audio file path resolver ──────────────────────────────
+ipcMain.handle('hymnal:audioPath', (_event, hymnNumber: number, mode: 'cantado' | 'instrumental') => {
+  const padded = String(hymnNumber).padStart(3, '0');
+  const audioDir = isDev
+    ? path.join(__dirname, '..', '..', 'assets', 'hymnal-audio', mode)
+    : path.join(process.resourcesPath, 'hymnal-audio', mode);
+  const filePath = path.join(audioDir, `${padded}.mp3`);
+  if (fs.existsSync(filePath)) {
+    return filePath;
+  }
+  return null;
+});
+
+// ── Display change watching ────────────────────────────────────────
+function notifyDisplayChange() {
+  const displays = screen.getAllDisplays().map((d) => ({
+    id: d.id,
+    label: d.label,
+    width: d.size.width,
+    height: d.size.height,
+    isPrimary: d.id === screen.getPrimaryDisplay().id,
+  }));
+  if (controlWindow && !controlWindow.isDestroyed()) {
+    controlWindow.webContents.send('displays:changed', displays);
+  }
+}
+
+// ── App Lifecycle ──────────────────────────────────────────────────
+app.whenReady().then(() => {
+  // Register custom protocol to serve hymnal audio files
+  protocol.handle('hymnal-audio', (request) => {
+    // URL format: hymnal-audio://cantado/001.mp3 or hymnal-audio://instrumental/001.mp3
+    const url = new URL(request.url);
+    const segments = url.pathname.replace(/^\/+/, '').split('/');
+    const mode = url.hostname; // 'cantado' or 'instrumental'
+    const file = segments[segments.length - 1] || segments[0] || '';
+    const audioDir = isDev
+      ? path.join(__dirname, '..', '..', 'assets', 'hymnal-audio', mode)
+      : path.join(process.resourcesPath, 'hymnal-audio', mode);
+    const filePath = path.join(audioDir, file);
+    return net.fetch(`file://${filePath}`);
+  });
+
+  // Register custom protocol to serve hymnal slide images from Letra/ folder
+  protocol.handle('hymnal-letra', (request) => {
+    // URL format: hymnal-letra://001/02.jpg (hymn folder / slide image)
+    const url = new URL(request.url);
+    const hymnFolder = url.hostname; // e.g. '001'
+    const file = url.pathname.replace(/^\/+/, ''); // e.g. '02.jpg'
+    const letraDir = isDev
+      ? path.join(__dirname, '..', '..', 'Letra', hymnFolder)
+      : path.join(process.resourcesPath, 'Letra', hymnFolder);
+    const filePath = path.join(letraDir, file);
+    return net.fetch(`file://${filePath}`);
+  });
+
+  createControlWindow();
+  createPresentationWindow();
+
+  // Watch for display changes
+  screen.on('display-added', () => notifyDisplayChange());
+  screen.on('display-removed', () => notifyDisplayChange());
+  screen.on('display-metrics-changed', () => notifyDisplayChange());
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      createControlWindow();
+      createPresentationWindow();
+    }
+  });
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
+});

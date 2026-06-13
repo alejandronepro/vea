@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+assets/hymnal-audio/
+Letra/
+tsconfig.main.tsbuildinfo
+/90
