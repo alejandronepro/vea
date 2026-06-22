@@ -27,6 +27,7 @@ import {
   FaEllipsisVertical,
   FaChevronLeft,
   FaChevronRight,
+  FaChevronDown,
   FaPlay,
   FaPause,
   FaStop,
@@ -79,6 +80,7 @@ export default function SchedulePanel() {
   const [renameText, setRenameText] = useState('');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [showServiceMenu, setShowServiceMenu] = useState(false); // service-selector dropdown
 
   // Item list state
   const [showImport, setShowImport] = useState(false);
@@ -125,6 +127,14 @@ export default function SchedulePanel() {
     return () => document.removeEventListener('click', h);
   }, [openMenuId]);
 
+  // Close the service-selector dropdown on outside click
+  useEffect(() => {
+    if (!showServiceMenu) return;
+    const h = () => { setShowServiceMenu(false); setOpenMenuId(null); };
+    document.addEventListener('click', h);
+    return () => document.removeEventListener('click', h);
+  }, [showServiceMenu]);
+
   // Track on-demand presentations (from panels, outside of a service)
   useEffect(() => {
     return onPresentationEvent((event) => {
@@ -168,6 +178,7 @@ export default function SchedulePanel() {
     createView(name);
     setNewViewName('');
     setShowNewView(false);
+    setShowServiceMenu(false);
   };
 
   const commitRename = (id: string) => {
@@ -234,41 +245,76 @@ export default function SchedulePanel() {
     section === 'archived' ? archivedViews : deletedViews;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col border-t border-vea-border">
-      {/* Two-column content row */}
-      <div className="flex min-h-0 flex-1">
+    <div className="relative flex min-h-0 flex-1 flex-col border-t border-vea-border">
+      {/* ── Service selector header ── */}
+      <div className="flex items-center gap-2 border-b border-vea-border px-3 py-2">
+        <button
+          onClick={(e) => { e.stopPropagation(); setShowServiceMenu((s) => !s); }}
+          className="flex min-w-0 max-w-[55%] items-center gap-2 rounded-lg border border-vea-border bg-vea-bg px-3 py-1.5 text-sm hover:border-vea-accent/40"
+        >
+          <FaLayerGroup className="flex-shrink-0 text-vea-accent" size={12} />
+          <span className="truncate font-medium text-vea-text">{view ? view.name : 'Sin servicio'}</span>
+          <FaChevronDown size={9} className={`flex-shrink-0 text-vea-muted/60 transition-transform ${showServiceMenu ? 'rotate-180' : ''}`} />
+        </button>
+        {view && (
+          isLive
+            ? <span className="flex items-center gap-1 text-[10px] font-bold text-red-400"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-400" /> EN VIVO</span>
+            : <span className="text-[11px] text-vea-muted/50">{visibleItems.length} {visibleItems.length === 1 ? 'item' : 'items'}</span>
+        )}
+        <div className="flex-1" />
+        <button
+          onClick={(e) => { e.stopPropagation(); setSection('active'); setShowServiceMenu(true); setShowNewView(true); }}
+          title="Nuevo servicio"
+          className="flex h-8 w-8 items-center justify-center rounded-lg border border-vea-border text-vea-muted hover:border-vea-accent/40 hover:text-vea-accent"
+        >
+          <FaPlus size={11} />
+        </button>
 
-      {/* ── LEFT: Service list ── */}
-      <div className="flex w-[200px] flex-shrink-0 flex-col border-r border-vea-border">
+        {/* Service overlay — bounded by the panel, scrolls internally (no clipping) */}
+        {showServiceMenu && (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="absolute inset-0 z-40 flex flex-col overflow-hidden bg-vea-surface"
+          >
 
-        {/* Section tabs */}
-        <div className="flex items-center border-b border-vea-border">
-          {([
-            { id: 'active' as ServiceSection, label: 'Services' },
-            { id: 'archived' as ServiceSection, label: 'Archive' },
-            { id: 'trash' as ServiceSection, label: 'Trash' },
-          ]).map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setSection(tab.id)}
-              className={`flex-1 py-2 text-xs font-semibold tracking-wide transition-colors ${
-                section === tab.id
-                  ? 'border-b-2 border-vea-accent text-vea-accent'
-                  : 'text-vea-muted/50 hover:text-vea-muted'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        {/* Overlay header */}
+        <div className="flex items-center gap-2 border-b border-vea-border px-3 py-2">
+          <span className="text-sm font-semibold text-vea-text">Servicios</span>
+          <div className="flex-1" />
           {section === 'active' && (
             <button
               onClick={() => setShowNewView((s) => !s)}
-              title="New service"
-              className="flex h-8 w-8 items-center justify-center rounded text-vea-muted/40 hover:bg-vea-border/30 hover:text-vea-accent"
+              title="Nuevo servicio"
+              className="flex h-7 items-center gap-1.5 rounded-lg bg-vea-accent px-2.5 text-xs font-semibold text-white hover:bg-vea-accent-hover"
             >
-              <FaPlus size={9} />
+              <FaPlus size={9} /> Nuevo
             </button>
           )}
+          <button onClick={() => setShowServiceMenu(false)} title="Cerrar" className="rounded-lg p-1.5 text-vea-muted hover:bg-vea-border/30 hover:text-vea-text">
+            <FaXmark size={13} />
+          </button>
+        </div>
+
+        {/* Section tabs (icons) */}
+        <div className="flex items-center gap-1 border-b border-vea-border px-2 py-1.5">
+          {([
+            { id: 'active' as ServiceSection, label: 'Servicios', Icon: FaLayerGroup },
+            { id: 'archived' as ServiceSection, label: 'Archivo', Icon: FaBoxArchive },
+            { id: 'trash' as ServiceSection, label: 'Papelera', Icon: FaTrash },
+          ]).map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              onClick={() => setSection(id)}
+              title={label}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-colors ${
+                section === id
+                  ? 'bg-vea-accent/15 text-vea-accent'
+                  : 'text-vea-muted/60 hover:bg-vea-border/30 hover:text-vea-muted'
+              }`}
+            >
+              <Icon size={11} /> {label}
+            </button>
+          ))}
         </div>
 
         {/* Inline new-service form */}
@@ -345,7 +391,7 @@ export default function SchedulePanel() {
                   }}
                   onDragEnd={() => { serviceDragIdRef.current = null; setServiceDragInsertId(null); }}
                   className={`flex cursor-pointer items-start gap-1.5 px-3 py-3 pl-4 text-vea-text`}
-                  onClick={() => openView(v.id)}
+                  onClick={() => { openView(v.id); setShowServiceMenu(false); }}
                   onDoubleClick={() => {
                     if (!isRenaming && section === 'active') {
                       setRenamingId(v.id);
@@ -469,10 +515,12 @@ export default function SchedulePanel() {
             );
           })}
         </div>
-      </div>
+          </div>
+        )}
+      </div>{/* /service selector header */}
 
-      {/* ── RIGHT: Item list + live controls ── */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* ── Items (full width) ── */}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
 
         {/* Drop zone overlay */}
         <div
@@ -493,7 +541,7 @@ export default function SchedulePanel() {
               <FaLayerGroup className="text-3xl text-vea-muted/20" />
               <div>
                 <p className="mb-1 text-sm font-medium text-vea-text">No service selected</p>
-                <p className="text-xs text-vea-muted/60">Pick or create a service on the left.</p>
+                <p className="text-xs text-vea-muted/60">Pick or create one from the menu above.</p>
               </div>
             </div>
           )}
@@ -601,8 +649,7 @@ export default function SchedulePanel() {
           )}
         </div>
 
-      </div>{/* closes RIGHT column */}
-      </div>{/* closes two-column row */}
+      </div>{/* /items (full width) */}
 
       {/* ── Full-width control bar — spans service list + items ── */}
       <div className="border-t border-vea-border px-3 py-2.5">
