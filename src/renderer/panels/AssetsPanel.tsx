@@ -43,6 +43,31 @@ export default function AssetsPanel() {
     setEditingId(null);
   };
 
+  // Import files dragged from the OS file system (Electron exposes the absolute path on File).
+  const [fileDragOver, setFileDragOver] = useState(false);
+  const VIDEO_EXTS = ['mp4', 'webm', 'mov', 'avi', 'mkv'];
+  const IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg'];
+  const handleFileDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setFileDragOver(false);
+    const files = Array.from(e.dataTransfer.files);
+    for (const file of files) {
+      const p = (file as unknown as { path?: string }).path;
+      if (!p) continue;
+      const ext = p.split('.').pop()?.toLowerCase() ?? '';
+      const type: 'image' | 'video-loop' | null = VIDEO_EXTS.includes(ext) ? 'video-loop' : IMAGE_EXTS.includes(ext) ? 'image' : null;
+      if (!type) continue;
+      const name = file.name.replace(/\.[^.]+$/, '');
+      addBackground({ name, type, src: p });
+      logAction('asset:import', `Imported ${type} "${name}" (drag-drop)`);
+    }
+  };
+  const handleFileDragOver = (e: React.DragEvent) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    setFileDragOver(true);
+  };
+
   const handleImportBg = async (type: 'image' | 'video-loop') => {
     try {
       const files = await window.veaAPI?.openFileDialog(type);
@@ -143,7 +168,19 @@ export default function AssetsPanel() {
   );
 
   return (
-    <div className="mx-auto max-w-3xl animate-fade-in">
+    <div
+      className="relative mx-auto max-w-3xl animate-fade-in"
+      onDragOver={handleFileDragOver}
+      onDrop={handleFileDrop}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setFileDragOver(false); }}
+    >
+      {fileDragOver && (
+        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center rounded-xl border-2 border-dashed border-vea-accent/60 bg-vea-bg/80">
+          <p className="flex items-center gap-2 text-sm font-semibold text-vea-accent">
+            <FaUpload size={14} /> {lang === 'es' ? 'Suelta imágenes o videos para importar' : 'Drop images or videos to import'}
+          </p>
+        </div>
+      )}
       <div className="mb-4 flex items-center gap-3">
         <FaPalette className="text-xl text-vea-accent" />
         <h2 className="text-2xl font-semibold">{tr('assets.backgrounds', lang)}</h2>
