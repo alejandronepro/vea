@@ -306,7 +306,7 @@ function notifyDisplayChange() {
 // ── App Lifecycle ──────────────────────────────────────────────────
 app.whenReady().then(() => {
   // Register custom protocol to serve hymnal audio files
-  protocol.handle('hymnal-audio', (request) => {
+  protocol.handle('hymnal-audio', async (request) => {
     // URL format: hymnal-audio://cantado/001.mp3 or hymnal-audio://instrumental/001.mp3
     const url = new URL(request.url);
     const segments = url.pathname.replace(/^\/+/, '').split('/');
@@ -316,7 +316,38 @@ app.whenReady().then(() => {
       ? path.join(__dirname, '..', '..', 'assets', 'hymnal-audio', mode)
       : path.join(process.resourcesPath, 'hymnal-audio', mode);
     const filePath = path.join(audioDir, file);
-    return net.fetch(`file://${filePath}`);
+
+    // Serve the mp3 with explicit Content-Length and HTTP Range support. The <audio> element
+    // makes range requests while streaming longer files; without proper range/length handling
+    // (as with a bare net.fetch(file://)) playback of long hymns could re-request mid-song and
+    // RESTART. Returning 206 partial responses keeps long-hymn playback (and seeking) correct.
+    let buf: Buffer;
+    try {
+      buf = await fs.promises.readFile(filePath);
+    } catch {
+      return new Response('Not found', { status: 404 });
+    }
+    const total = buf.length;
+    const baseHeaders: Record<string, string> = {
+      'Content-Type': 'audio/mpeg',
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'no-cache',
+    };
+    const rangeHeader = request.headers.get('range');
+    if (rangeHeader) {
+      const m = /bytes=(\d*)-(\d*)/.exec(rangeHeader);
+      let start = m && m[1] ? parseInt(m[1], 10) : 0;
+      let end = m && m[2] ? parseInt(m[2], 10) : total - 1;
+      if (!Number.isFinite(start) || start < 0) start = 0;
+      if (!Number.isFinite(end) || end >= total) end = total - 1;
+      if (start > end) start = 0;
+      const chunk = buf.subarray(start, end + 1);
+      return new Response(chunk, {
+        status: 206,
+        headers: { ...baseHeaders, 'Content-Range': `bytes ${start}-${end}/${total}`, 'Content-Length': String(chunk.length) },
+      });
+    }
+    return new Response(buf, { status: 200, headers: { ...baseHeaders, 'Content-Length': String(total) } });
   });
 
   // Register custom protocol to serve hymnal slide images from Letra/ folder

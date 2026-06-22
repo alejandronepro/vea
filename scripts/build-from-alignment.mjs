@@ -150,9 +150,13 @@ function buildHymn(hymn, align, targetLeadMs, overlapMs, maxLines, maxHoldMs) {
   // SHORT-LINE GUARD: cutting the fixed overlapMs into a SHORT prev line (e.g. a 2.6s punchy
   // "¡Trabajad! ¡Trabajad!") removes too much, so the slide switches "before time". Cap the cut
   // so a short line is shown for ~min(dur, SHORT_LINE_MS); long lines keep the full overlap.
-  // A guaranteed minLead (= overlapMs) is preserved so a short CONTINUOUS line still reads ahead.
+  // A guaranteed minLeadMs floor is preserved so a short CONTINUOUS line still reads ahead.
+  // overlapMs (the read-ahead "cut" allowance into a long prev line) is DECOUPLED from minLeadMs:
+  // raising overlapMs gives more read-ahead on continuous transitions with a long prev line
+  // (e.g. #162's sustained lines) without forcing that cut onto SHORT lines (guarded below) or
+  // raising the floor for short continuous lines.
   const SHORT_LINE_MS = 3000;
-  const minLeadMs = overlapMs;
+  const minLeadMs = 1500;
   const timing = new Array(slideBlocks.length).fill(null);
   if (slideStart[0] != null) timing[0] = Math.max(0, slideStart[0] - targetLeadMs);
   for (let i = 1; i < timing.length; i++) {

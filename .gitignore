@@ -16,4 +16,5 @@ scripts/alignment-audit.json
 scripts/alignment-orig/
 scripts/repair-report.json
 scripts/backup/
+scripts/alignment-prerepair-merge/
 .claude/
