@@ -157,6 +157,15 @@ function buildHymn(hymn, align, targetLeadMs, overlapMs, maxLines, maxHoldMs) {
   // raising the floor for short continuous lines.
   const SHORT_LINE_MS = 3000;
   const minLeadMs = 1500;
+  // LONG-INTERLUDE / dead-silence cap: on a real instrumental break, the next slide otherwise
+  // appears only targetLeadMs before its line, so the previous slide LINGERS in silence ("long
+  // delay", e.g. #40's final shalom after a ~9s break). Bound that lingering to MAX_DEAD_MS after
+  // the line ends (0 = bring the next slide up the moment the previous line finishes), but never
+  // appear more than MAX_LEAD_MS before its own line (so a very long break still keeps the prev
+  // slide up rather than flashing the next absurdly early). This never appears BEFORE the prev line
+  // ends (>= prevEnd), so it can't cut into singing — it only fills instrumental dead time.
+  const MAX_DEAD_MS = 0;
+  const MAX_LEAD_MS = 9000;
   const timing = new Array(slideBlocks.length).fill(null);
   if (slideStart[0] != null) timing[0] = Math.max(0, slideStart[0] - targetLeadMs);
   for (let i = 1; i < timing.length; i++) {
@@ -171,6 +180,8 @@ function buildHymn(hymn, align, targetLeadMs, overlapMs, maxLines, maxHoldMs) {
       const effOverlap = Math.min(overlapMs, Math.max(0, prevLineDur - SHORT_LINE_MS));
       show = Math.max(show, prevEnd - effOverlap);
       show = Math.min(show, start - minLeadMs); // always keep at least minLead read-ahead
+      // Don't let the prev slide linger > MAX_DEAD_MS in silence after its line ends.
+      if (show - prevEnd > MAX_DEAD_MS) show = Math.max(prevEnd + MAX_DEAD_MS, start - MAX_LEAD_MS);
     }
     show = Math.min(show, start); // lead >= 0 (never appear after the line is already being sung)
     timing[i] = Math.max(0, show);
