@@ -300,11 +300,11 @@ export default function DownloaderPanel() {
   const recentDownloads = activeDownloads.slice(0, 5);
   const deletedDownloads = downloads.filter((d) => d.deleted);
 
-  const tabs: { id: DlTab; label: string }[] = [
-    { id: 'download', label: tr('download.download', lang) },
-    { id: 'recent', label: `${tr('download.recent', lang)} (${recentDownloads.length})` },
-    { id: 'all', label: `${tr('download.all', lang)} (${activeDownloads.length})` },
-    { id: 'deleted', label: `${tr('download.deleted', lang)} (${deletedDownloads.length})` },
+  const tabs: { id: DlTab; label: string; Icon: typeof FaDownload }[] = [
+    { id: 'download', label: tr('download.download', lang), Icon: FaDownload },
+    { id: 'recent', label: `${tr('download.recent', lang)} (${recentDownloads.length})`, Icon: FaRotateLeft },
+    { id: 'all', label: `${tr('download.all', lang)} (${activeDownloads.length})`, Icon: FaVideo },
+    { id: 'deleted', label: `${tr('download.deleted', lang)} (${deletedDownloads.length})`, Icon: FaTrash },
   ];
 
   const commitRename = (id: string) => {
@@ -381,7 +381,7 @@ export default function DownloaderPanel() {
   );
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl animate-fade-in">
       <div className="mb-4 flex items-center gap-3">
         <FaDownload className="text-xl text-vea-accent" />
         <h2 className="text-2xl font-semibold">{tr('download.title', lang)}</h2>
@@ -402,15 +402,15 @@ export default function DownloaderPanel() {
 
       {/* Tabs */}
       <div className="mb-4 flex gap-1 rounded-lg border border-vea-border bg-vea-surface p-1">
-        {tabs.map((t) => (
+        {tabs.map(({ id, label, Icon }) => (
           <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-              tab === t.id ? 'bg-vea-accent/20 text-vea-accent' : 'text-vea-muted hover:text-vea-text'
+            key={id}
+            onClick={() => setTab(id)}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+              tab === id ? 'bg-vea-accent/20 text-vea-accent' : 'text-vea-muted hover:text-vea-text'
             }`}
           >
-            {t.label}
+            <Icon size={11} /> {label}
           </button>
         ))}
       </div>

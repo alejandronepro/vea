@@ -60,10 +60,10 @@ export default function AssetsPanel() {
     }
   };
 
-  const tabs: { id: AssetTab; label: string }[] = [
-    { id: 'static', label: `${tr('assets.static', lang)} (${staticBgs.length})` },
-    { id: 'video-loops', label: `${tr('assets.videoLoops', lang)} (${videoBgs.length})` },
-    { id: 'deleted', label: `${tr('assets.deleted', lang)} (${deletedBgs.length})` },
+  const tabs: { id: AssetTab; label: string; Icon: typeof FaImage }[] = [
+    { id: 'static', label: `${tr('assets.static', lang)} (${staticBgs.length})`, Icon: FaImage },
+    { id: 'video-loops', label: `${tr('assets.videoLoops', lang)} (${videoBgs.length})`, Icon: FaFilm },
+    { id: 'deleted', label: `${tr('assets.deleted', lang)} (${deletedBgs.length})`, Icon: FaTrash },
   ];
 
   const BgGrid = ({ items }: { items: typeof activeBgs }) => (
@@ -143,7 +143,7 @@ export default function AssetsPanel() {
   );
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl animate-fade-in">
       <div className="mb-4 flex items-center gap-3">
         <FaPalette className="text-xl text-vea-accent" />
         <h2 className="text-2xl font-semibold">{tr('assets.backgrounds', lang)}</h2>
@@ -151,15 +151,15 @@ export default function AssetsPanel() {
 
       {/* Tabs */}
       <div className="mb-4 flex gap-1 rounded-lg border border-vea-border bg-vea-surface p-1">
-        {tabs.map((t) => (
+        {tabs.map(({ id, label, Icon }) => (
           <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={`flex-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
-              tab === t.id ? 'bg-vea-accent/20 text-vea-accent' : 'text-vea-muted hover:text-vea-text'
+            key={id}
+            onClick={() => setTab(id)}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
+              tab === id ? 'bg-vea-accent/20 text-vea-accent' : 'text-vea-muted hover:text-vea-text'
             }`}
           >
-            {t.label}
+            <Icon size={11} /> {label}
           </button>
         ))}
       </div>

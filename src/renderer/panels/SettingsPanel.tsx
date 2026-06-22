@@ -59,7 +59,7 @@ export default function SettingsPanel() {
   const activeBgs = backgrounds.filter((b) => !b.deleted);
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-3xl animate-fade-in">
       <div className="mb-6 flex items-center gap-3">
         <FaGear className="text-xl text-vea-accent" />
         <h2 className="text-2xl font-semibold">{tr('settings.title', lang)}</h2>

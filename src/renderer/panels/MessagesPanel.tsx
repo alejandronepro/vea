@@ -78,7 +78,7 @@ export default function MessagesPanel() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl animate-fade-in">
       <div className="mb-4 flex items-center gap-3">
         <FaBullhorn className="text-xl text-vea-accent" />
         <h2 className="text-2xl font-semibold">{tr('messages.title', lang)}</h2>

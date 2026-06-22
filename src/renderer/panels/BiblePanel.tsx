@@ -1026,7 +1026,7 @@ export default function BiblePanel() {
   }, [showVersionPicker]);
 
   return (
-    <div className="mx-auto max-w-4xl animate-fade-in">
+    <div className="mx-auto max-w-3xl animate-fade-in">
       {/* Header */}
       <div className="mb-3 flex items-center gap-3">
         <FaBookBible className="text-xl text-vea-accent" />

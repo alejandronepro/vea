@@ -1,4 +1,8 @@
+import type { CSSProperties } from 'react';
 import type { LibraryTab } from '../App';
+
+const DRAG = { WebkitAppRegion: 'drag' } as CSSProperties;
+const NO_DRAG = { WebkitAppRegion: 'no-drag' } as CSSProperties;
 import {
   FaMusic,
   FaBookBible,
@@ -50,7 +54,8 @@ function Tab({
     <button
       onClick={() => onSelect(item.id)}
       title={label}
-      className={`group relative flex w-14 flex-col items-center gap-1 rounded-xl px-1.5 py-2.5 text-[10px] font-medium transition-all ${
+      style={NO_DRAG}
+      className={`group relative flex w-16 flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-[9.5px] font-medium leading-[1.1] transition-all ${
         active
           ? 'bg-vea-accent/15 text-vea-accent'
           : 'text-vea-muted hover:bg-vea-border/30 hover:text-vea-text'
@@ -60,7 +65,7 @@ function Tab({
         <span className="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-vea-accent" />
       )}
       <Icon size={18} />
-      <span className="w-full truncate text-center leading-tight">{label}</span>
+      <span className="w-full text-center leading-[1.1]">{label}</span>
     </button>
   );
 }
@@ -70,7 +75,7 @@ export default function LibraryTabs({ activeTab, onSelect }: Props) {
   const lang = settings.appLanguage;
 
   return (
-    <aside className="flex w-[72px] flex-shrink-0 flex-col items-center border-r border-vea-border bg-vea-surface py-3">
+    <aside style={DRAG} className="flex w-[76px] flex-shrink-0 flex-col items-center border-r border-vea-border bg-vea-surface pb-3 pt-9">
       {/* Logo */}
       <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-xl bg-vea-accent shadow-lg shadow-vea-accent/20">
         <span className="text-xs font-extrabold tracking-wider text-white">V</span>

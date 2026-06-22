@@ -216,7 +216,7 @@ export default function SchedulePanel() {
 
   // ── External drag (from library) ─────────────────────────────────────────
   const handleExternalDragOver = (e: React.DragEvent) => {
-    if (!e.dataTransfer.types.includes('application/vea-item') || !activeViewId) return;
+    if (!e.dataTransfer.types.includes('application/vea-item')) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
     setExternalDragOver(true);
@@ -224,10 +224,11 @@ export default function SchedulePanel() {
   const handleExternalDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setExternalDragOver(false);
-    if (!activeViewId) return;
     try {
       const item = JSON.parse(e.dataTransfer.getData('application/vea-item')) as Omit<ViewItem, 'id'>;
-      addItem(activeViewId, item);
+      // If no service is selected, start one automatically so ad-hoc drops always work.
+      const viewId = activeViewId ?? createView(`Servicio ${new Date().toLocaleDateString()}`);
+      addItem(viewId, item);
     } catch { /* ignore */ }
   };
 
@@ -524,14 +525,14 @@ export default function SchedulePanel() {
 
         {/* Drop zone overlay */}
         <div
-          className={`relative flex min-h-0 flex-1 flex-col transition-colors ${externalDragOver && activeViewId ? 'bg-vea-accent/5' : ''}`}
+          className={`relative flex min-h-0 flex-1 flex-col transition-colors ${externalDragOver ? 'bg-vea-accent/5' : ''}`}
           onDragOver={handleExternalDragOver}
           onDrop={handleExternalDrop}
           onDragLeave={() => setExternalDragOver(false)}
         >
-          {externalDragOver && activeViewId && (
+          {externalDragOver && (
             <div className="pointer-events-none absolute inset-0 z-10 m-2 flex items-center justify-center rounded-xl border-2 border-dashed border-vea-accent/50">
-              <p className="text-xs font-semibold text-vea-accent">Drop to add</p>
+              <p className="text-xs font-semibold text-vea-accent">{activeViewId ? 'Soltar para agregar' : 'Soltar para crear un servicio'}</p>
             </div>
           )}
 
@@ -541,7 +542,7 @@ export default function SchedulePanel() {
               <FaLayerGroup className="text-3xl text-vea-muted/20" />
               <div>
                 <p className="mb-1 text-sm font-medium text-vea-text">No service selected</p>
-                <p className="text-xs text-vea-muted/60">Pick or create one from the menu above.</p>
+                <p className="text-xs text-vea-muted/60">Pick or create one above — or drag content here to start one.</p>
               </div>
             </div>
           )}
