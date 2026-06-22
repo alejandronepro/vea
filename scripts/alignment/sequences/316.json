@@ -1,0 +1,150 @@
+{
+  "number": 316,
+  "title": "Hay un mundo feliz más allá",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Hay un mundo feliz más allá,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "donde ángeles cantan en luz"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "tributando eterno loor"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "al invicto, glorioso Jesús."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "En el mundo feliz"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "reinaremos con nuestro Señor"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "en el mundo feliz"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "reinaremos con nuestro Señor."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Cantaremos con gozo a Jesús,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "al Cordero que nos rescató,"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "que con sangre vertida en la cruz"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "los pecados del mundo quitó."
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "En el mundo feliz"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "reinaremos con nuestro Señor"
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "en el mundo feliz"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "reinaremos con nuestro Señor."
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Para siempre en el mundo feliz"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "con los santos daremos honor"
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "al invicto, glorioso Jesús,"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "a Jesús, nuestro Rey y Señor."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "En el mundo feliz"
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "reinaremos con nuestro Señor"
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "en el mundo feliz"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "reinaremos con nuestro Señor."
+    }
+  ]
+}

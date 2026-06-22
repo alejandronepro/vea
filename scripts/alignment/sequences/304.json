@@ -1,0 +1,246 @@
+{
+  "number": 304,
+  "title": "Mi Redentor, el Rey de gloria",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Mi Redentor, el Rey de gloria,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "que vive yo seguro estoy;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y da coronas de victoria;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "a recibir la mía voy."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Que permanezca, no pidáis,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "entre el bullicio y el vaivén;"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "el mundo hoy dejar quisiera,"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "aun cuando fuese cual Edén."
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "El día, nada más, aguardo en"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "que el Rey me diga: \"Hijo, ven\"."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "En mi Señor Jesús confío,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "su sangre clama a mi favor;"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "es dueño él de mi albedrío,"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "estar con él es lo mejor."
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Que permanezca, no pidáis,"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "entre el bullicio y el vaivén;"
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "el mundo hoy dejar quisiera,"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "aun cuando fuese cual Edén."
+    },
+    {
+      "idx": 18,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "El día, nada más, aguardo en"
+    },
+    {
+      "idx": 19,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "que el Rey me diga: \"Hijo, ven\"."
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "De tanto amor me maravillo,"
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y no me canso de cantar;"
+    },
+    {
+      "idx": 22,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "me libertó de mi peligro,"
+    },
+    {
+      "idx": 23,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "sufriendo todo en mi lugar."
+    },
+    {
+      "idx": 24,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Que permanezca, no pidáis,"
+    },
+    {
+      "idx": 25,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "entre el bullicio y el vaivén;"
+    },
+    {
+      "idx": 26,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "el mundo hoy dejar quisiera,"
+    },
+    {
+      "idx": 27,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "aun cuando fuese cual Edén."
+    },
+    {
+      "idx": 28,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "El día, nada más, aguardo en"
+    },
+    {
+      "idx": 29,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "que el Rey me diga: \"Hijo, ven\"."
+    },
+    {
+      "idx": 30,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Consuélome en su larga ausencia"
+    },
+    {
+      "idx": 31,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "pensando: Pronto volverá;"
+    },
+    {
+      "idx": 32,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "entonces su gloriosa herencia"
+    },
+    {
+      "idx": 33,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "a cada fiel Jesús dará."
+    },
+    {
+      "idx": 34,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Que permanezca, no pidáis,"
+    },
+    {
+      "idx": 35,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "entre el bullicio y el vaivén;"
+    },
+    {
+      "idx": 36,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "el mundo hoy dejar quisiera,"
+    },
+    {
+      "idx": 37,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "aun cuando fuese cual Edén."
+    },
+    {
+      "idx": 38,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "El día, nada más, aguardo en"
+    },
+    {
+      "idx": 39,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "que el Rey me diga: \"Hijo, ven\"."
+    }
+  ]
+}

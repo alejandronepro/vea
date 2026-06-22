@@ -1,0 +1,81 @@
+{
+  "number": 68,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Todo lo que ha creado Dios", "indented": false },
+        { "text": "alce su voz para cantar:", "indented": false },
+        { "text": "Aleluya, aleluya.", "indented": false },
+        { "text": "Dorado y brillante sol,", "indented": false },
+        { "text": "y luna de plateada luz.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Alabadle, alabadle;", "indented": false },
+        { "text": "aleluya, aleluya, aleluya.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Ligera brisa o vendaval,", "indented": false },
+        { "text": "nube que cruza el cielo azul:", "indented": false },
+        { "text": "Alabadle, aleluya.", "indented": false },
+        { "text": "Rosado y bello amanecer,", "indented": false },
+        { "text": "tranquilo y calmo anochecer.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Alabadle, alabadle;", "indented": false },
+        { "text": "aleluya, aleluya, aleluya.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Rugiente y tempestuoso mar,", "indented": false },
+        { "text": "arroyo alegre al correr:", "indented": false },
+        { "text": "Alabadle, aleluya.", "indented": false },
+        { "text": "Oh, fuego ardiente, abrazador,", "indented": false },
+        { "text": "que da calor a nuestro hogar.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Alabadle, alabadle;", "indented": false },
+        { "text": "aleluya, aleluya, aleluya.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Todas las cosas, adorad", "indented": false },
+        { "text": "con humildad al Creador,", "indented": false },
+        { "text": "alabadle, aleluya.", "indented": false },
+        { "text": "Todo lo que ha creado Dios", "indented": false },
+        { "text": "alabe al soberano Rey.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Alabadle, alabadle;", "indented": false },
+        { "text": "aleluya, aleluya, aleluya.", "indented": false }
+      ]
+    }
+  ]
+}

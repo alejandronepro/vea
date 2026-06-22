@@ -1,0 +1,54 @@
+{
+  "number": 429,
+  "title": "Él puede",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Él puede, él puede, yo sé que él puede;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "yo sé que Cristo puede salvarme del mal."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Él puede, él puede, yo sé que él puede;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "yo sé que Cristo puede salvarme del mal."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Sanó al quebrantado, al muerto levantó;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "él hizo al cojo caminar, y al ciego vista dio."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Él puede, él puede, yo sé que él puede;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "yo sé que Cristo puede salvarme del mal."
+    }
+  ]
+}

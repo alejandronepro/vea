@@ -1,0 +1,24 @@
+{
+  "number": 369,
+  "title": "Gratitud y alabanza",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Gracias por tus bendiciones, Señor;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "te alabamos por todo buen don;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "gozo llena nuestra alma hoy."
+    }
+  ]
+}

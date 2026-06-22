@@ -1,0 +1,30 @@
+{
+  "number": 148,
+  "title": "Solo Cristo",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Solo Cristo, solo él"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "me redime, me da paz."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "El anhelo de mi ser"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "tan solo Cristo suplirá."
+    }
+  ]
+}

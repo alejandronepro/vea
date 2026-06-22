@@ -1,0 +1,45 @@
+{
+  "number": 12,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Todos juntos reunidos", "indented": false },
+        { "text": "te alabamos, oh Señor;", "indented": false },
+        { "text": "a tus hijos muy queridos", "indented": false },
+        { "text": "les concedes este honor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Adorarte y alabarte", "indented": false },
+        { "text": "sea nuestra ocupación;", "indented": false },
+        { "text": "que podamos proclamarte", "indented": false },
+        { "text": "Dios de nuestra salvación.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Siempre seas alabado", "indented": false },
+        { "text": "por tu inmensa caridad,", "indented": false },
+        { "text": "oh gran Dios, y celebrado", "indented": false },
+        { "text": "seas en la eternidad.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Eres el Señor benigno", "indented": false },
+        { "text": "que perdona con amor;", "indented": false },
+        { "text": "de tus hijos eres digno", "indented": false },
+        { "text": "que te ofrezcan el loor.", "indented": false }
+      ]
+    }
+  ]
+}

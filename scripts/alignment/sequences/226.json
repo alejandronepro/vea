@@ -1,0 +1,78 @@
+{
+  "number": 226,
+  "title": "Buscad primero",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Buscad primero el reino de Dios"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y su perfecta justicia;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y lo demás añadido será."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Alelu, aleluya."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "No solo de pan el hombre vivirá,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "sino de toda palabra"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "que sale de la boca de Dios."
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Alelu, aleluya."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Pedid, pedid, y se os dará;"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "buscad, buscad, y hallaréis;"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "llamad, llamad, y se os abrirá."
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Alelu, aleluya."
+    }
+  ]
+}

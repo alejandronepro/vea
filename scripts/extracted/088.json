@@ -1,0 +1,65 @@
+{
+  "number": 88,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Oh, aldehuela de Belén,", "indented": false },
+        { "text": "afortunada tú,", "indented": true },
+        { "text": "pues en tus campos brilla hoy", "indented": false },
+        { "text": "la sempiterna luz.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "El Hijo tan deseado con santa", "indented": false },
+        { "text": "expectación,", "indented": true },
+        { "text": "el anunciado Salvador, en ti,", "indented": false },
+        { "text": "Belén, nació.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Calladamente Dios nos da su", "indented": false },
+        { "text": "incomparable don;", "indented": true },
+        { "text": "así también impartirá sus", "indented": false },
+        { "text": "bendiciones hoy.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Ningún oído, acaso, perciba", "indented": false },
+        { "text": "su venir;", "indented": true },
+        { "text": "mas el de humilde corazón lo", "indented": false },
+        { "text": "habrá de recibir.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Oh, santo Niño de Belén,", "indented": false },
+        { "text": "desciende con tu paz;", "indented": true },
+        { "text": "en nuestras almas nace hoy,", "indented": false },
+        { "text": "limpiando todo mal.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Los ángeles del cielo te", "indented": false },
+        { "text": "anuncian al nacer:", "indented": true },
+        { "text": "¡Ven con nosotros a morar,", "indented": false },
+        { "text": "oh Cristo, Emanuel*!*", "indented": true }
+      ]
+    }
+  ]
+}

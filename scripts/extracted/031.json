@@ -1,0 +1,25 @@
+{
+  "number": 31,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¡Oh, Señor*!* al orar,", "indented": false },
+        { "text": "mis problemas quiero entregar,", "indented": false },
+        { "text": "a tu Trono de gracia llegar", "indented": false },
+        { "text": "y tu bendición alcanzar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Hoy mi vida transforma, Señor;", "indented": false },
+        { "text": "que mi mente entienda tu amor,", "indented": false },
+        { "text": "y al postrarme humilde ante ti,", "indented": false },
+        { "text": "¡oh, Señor, escucha mi oración*!*", "indented": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "number": 6,
+  "title": "¡Hosanna!",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Hosanna! ¡Hosanna! ¡Hosanna!"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "En cielo y tierra, es del Señor"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "la gloria y potestad,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y nos circunda con su amor"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "por la eternidad."
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Alzad, pues, himnos de loor,"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "que es grato a nuestro Dios;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "a él rindamos todo honor"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "ahora y siempre, amén."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡A Dios rindamos todo honor,"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "todo honor, todo honor!"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡A Dios rindamos todo honor,"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "ahora y siempre! Amén."
+    }
+  ]
+}

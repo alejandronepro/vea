@@ -1,0 +1,48 @@
+{
+  "number": 533,
+  "title": "Cuán bueno y agradable",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Cuán bueno y agradable,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "ver a hermanos juntos!"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Cuán bueno y agradable,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "ver a hermanos juntos!"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Siempre unidos,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "todos en armonía,"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "los hermanos en fraternal unión."
+    }
+  ]
+}

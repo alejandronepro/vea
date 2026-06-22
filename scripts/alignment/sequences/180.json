@@ -1,0 +1,78 @@
+{
+  "number": 180,
+  "title": "Sí, lo veremos",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Sí, lo veremos cuando venga en gloria."
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Sí, lo veremos al Rey y Señor."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Ángeles y hombres le darán la gloria;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "alzando voces, hosannas cantarán."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Sí, lo veremos la mañana hermosa."
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Sí, lo veremos en todo esplendor."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Huestes triunfantes de los redimidos"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "entonaremos hosannas a Jesús."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Sí, lo veremos en aquel gran día."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Sí, lo veremos en su majestad. Todos unidos le"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "tributaremos nuestra alabanza:"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡Hosanna al Señor! ¡Hosanna al Señor!"
+    }
+  ]
+}

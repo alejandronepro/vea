@@ -1,0 +1,150 @@
+{
+  "number": 271,
+  "title": "Hoy me llama el mundo en vano",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Hoy me llama el mundo en vano,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "quiero ser cual Cristo;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "ya no sirvo a lo mundano,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "quiero ser cual Cristo."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Ser como él de corazón!,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "es mi sola aspiración;"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "en cualquiera condición"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "quiero ser cual Cristo."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Mis cadenas Cristo ha roto,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "quiero ser cual Cristo;"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "su servicio haré devoto,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "quiero ser cual Cristo."
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Ser como él de corazón!,"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "es mi sola aspiración;"
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "en cualquiera condición"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "quiero ser cual Cristo."
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Él al cielo va a llevarme,"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "quiero ser cual Cristo;"
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y corona quiere darme,"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "quiero ser cual Cristo."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Ser como él de corazón!,"
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "es mi sola aspiración;"
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "en cualquiera condición"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "quiero ser cual Cristo."
+    }
+  ]
+}

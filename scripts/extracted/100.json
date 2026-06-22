@@ -1,0 +1,51 @@
+{
+  "number": 100,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¡Dulces momentos", "indented": false },
+        { "text": "consoladores", "indented": true },
+        { "text": "los que me paso junto a la cruz*!*", "indented": false },
+        { "text": "Allí sufriendo crueles dolores", "indented": false },
+        { "text": "veo al Cordero, Cristo Jesús.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "De sus heridas, la viva fuente", "indented": false },
+        { "text": "de pura sangre veo manar,", "indented": false },
+        { "text": "que, salpicando mi impura", "indented": false },
+        { "text": "frente,", "indented": true },
+        { "text": "la infame culpa logra borrar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Veo su angustia ya terminada,", "indented": false },
+        { "text": "hecha la ofrenda de la", "indented": false },
+        { "text": "expiación;", "indented": true },
+        { "text": "su noble frente, mustia,", "indented": false },
+        { "text": "inclinada,", "indented": true },
+        { "text": "y consumada mi redención.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "¡Dulces momentos, ricos en", "indented": false },
+        { "text": "dones,", "indented": true },
+        { "text": "de paz y gracia, de vida y luz*!*", "indented": false },
+        { "text": "Solo hay consuelo y", "indented": false },
+        { "text": "bendiciones,", "indented": true },
+        { "text": "cerca de Cristo, junto a la cruz.", "indented": false }
+      ]
+    }
+  ]
+}

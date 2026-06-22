@@ -1,0 +1,25 @@
+{
+  "number": 43,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Agua de vida aquí encontré,", "indented": false },
+        { "text": "fuente de eterna salvación;", "indented": false },
+        { "text": "agua que siempre me saciará,", "indented": false },
+        { "text": "pues Jesús me renovará.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Luego de tributar con fe", "indented": false },
+        { "text": "culto de gloria al Creador,", "indented": false },
+        { "text": "reconsagramos el corazón", "indented": false },
+        { "text": "al Señor que nos redimió. Amén.", "indented": false }
+      ]
+    }
+  ]
+}

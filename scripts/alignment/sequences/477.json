@@ -1,0 +1,186 @@
+{
+  "number": 477,
+  "title": "Los que aman al Señor",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Los que aman al Señor"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "eleven su canción,"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "que en dulces notas de loor,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "que en dulces notas de loor,"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "ascienda a su mansión,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "ascienda a su mansión."
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "A Sion caminamos,"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "nuestra ciudad tan gloriosa;"
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "marchando todos cantamos"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de Dios y la bella mansión."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Unida está, oh Dios,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "tu fiel y amada grey;"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y cantan todos a una voz,"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y cantan todos a una voz,"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "los hijos del gran Rey,"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "los hijos del gran Rey."
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "A Sion caminamos,"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "nuestra ciudad tan gloriosa;"
+    },
+    {
+      "idx": 18,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "marchando todos cantamos"
+    },
+    {
+      "idx": 19,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de Dios y la bella mansión."
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Cantemos con fervor,"
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "dejemos el pesar,"
+    },
+    {
+      "idx": 22,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "marchemos libres de temor,"
+    },
+    {
+      "idx": 23,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "marchemos libres de temor,"
+    },
+    {
+      "idx": 24,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "al más feliz hogar,"
+    },
+    {
+      "idx": 25,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "al más feliz hogar."
+    },
+    {
+      "idx": 26,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "A Sion caminamos,"
+    },
+    {
+      "idx": 27,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "nuestra ciudad tan gloriosa;"
+    },
+    {
+      "idx": 28,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "marchando todos cantamos"
+    },
+    {
+      "idx": 29,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de Dios y la bella mansión."
+    }
+  ]
+}

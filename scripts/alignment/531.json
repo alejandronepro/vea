@@ -1,0 +1,55 @@
+{
+  "number": 531,
+  "audioDuration": 85.87,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Qué feliz! ¡Qué feliz! La familia de Dios.",
+      "start": 10.86,
+      "end": 19.9
+    },
+    {
+      "idx": 1,
+      "text": "Todos somos hermanos en el Señor.",
+      "start": 20.54,
+      "end": 29.3
+    },
+    {
+      "idx": 2,
+      "text": "Grandes y chicos, no importa el color,",
+      "start": 30.06,
+      "end": 37.44
+    },
+    {
+      "idx": 3,
+      "text": "somos una familia, familia de Dios.",
+      "start": 37.52,
+      "end": 47.6
+    },
+    {
+      "idx": 4,
+      "text": "¡Soy feliz porque estoy en la iglesia de Dios!",
+      "start": 47.6,
+      "end": 57.14
+    },
+    {
+      "idx": 5,
+      "text": "Me limpió con su sangre mi Salvador.",
+      "start": 57.68,
+      "end": 66.52
+    },
+    {
+      "idx": 6,
+      "text": "Cristo nos guía al hogar celestial;",
+      "start": 68.28,
+      "end": 74.96
+    },
+    {
+      "idx": 7,
+      "text": "somos una familia, familia de Dios.",
+      "start": 74.96,
+      "end": 85.87
+    }
+  ]
+}

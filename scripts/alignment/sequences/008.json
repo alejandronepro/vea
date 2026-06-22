@@ -1,0 +1,198 @@
+{
+  "number": 8,
+  "title": "¡Suenen dulces himnos!",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Suenen dulces himnos gratos al Señor"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y óiganse en concierto universal!"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Desde el alto cielo baja el Salvador"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "para beneficio del mortal."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Gloria!, ¡gloria sea a nuestro Dios!"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Gloria!, sí, cantemos a una voz."
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Y el cantar de gloria que se oyó en Belén,"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "sea nuestro cántico también."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Montes y collados fluyan leche y miel,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y abundancia esparzan y solaz."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Gócense los pueblos, gócese Israel,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "que a la tierra viene ya la paz."
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Gloria!, ¡gloria sea a nuestro Dios!"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Gloria!, sí, cantemos a una voz."
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Y el cantar de gloria que se oyó en Belén,"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "sea nuestro cántico también."
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Salte, de alegría lleno el corazón,"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "la abatida y pobre humanidad;"
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Dios se compadece viendo su aflicción"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y le muestra buena voluntad."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Gloria!, ¡gloria sea a nuestro Dios!"
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Gloria!, sí, cantemos a una voz."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Y el cantar de gloria que se oyó en Belén,"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "sea nuestro cántico también."
+    },
+    {
+      "idx": 24,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Vibre en nuestros pechos noble gratitud"
+    },
+    {
+      "idx": 25,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "hacia quien nos brinda redención;"
+    },
+    {
+      "idx": 26,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "y a Jesús el Cristo, que nos da salud,"
+    },
+    {
+      "idx": 27,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "tributemos nuestra adoración."
+    },
+    {
+      "idx": 28,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Gloria!, ¡gloria sea a nuestro Dios!"
+    },
+    {
+      "idx": 29,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Gloria!, sí, cantemos a una voz."
+    },
+    {
+      "idx": 30,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Y el cantar de gloria que se oyó en Belén,"
+    },
+    {
+      "idx": 31,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "sea nuestro cántico también."
+    }
+  ]
+}

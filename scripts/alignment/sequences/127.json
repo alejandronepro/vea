@@ -1,0 +1,78 @@
+{
+  "number": 127,
+  "title": "Cristo, nombre dulce",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Cristo, nombre dulce para mí;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Cristo, escuchas siempre mi oración."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Oh, Cristo, tú me levantas si caí;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "es muy dulce tu nombre, mi Jesús."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Cristo, alabarte es mi placer,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Cristo, primero y último eres tú."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "oh, Cristo, por mí moriste en la cruz;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "es muy dulce tu nombre, mi Jesús."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Cristo, eres Rey que volverá;"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Cristo, necesitamos tu amor."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Oh, Cristo, a ti cantamos con fervor;"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "es muy dulce tu nombre, mi Jesús."
+    }
+  ]
+}

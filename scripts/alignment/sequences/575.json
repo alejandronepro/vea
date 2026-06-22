@@ -1,0 +1,174 @@
+{
+  "number": 575,
+  "title": "Tocad trompeta ya",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Tocad trompeta ya,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "alegres en Sion;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "al mundo proclamad"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "la eterna redención."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Este es el año de bondad,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "volved a vuestra libertad,"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "volved a vuestra libertad."
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "A Cristo predicad;"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "decid que ya murió"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y con su potestad"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "la muerte destruyó."
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Este es el año de bondad,"
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "volved a vuestra libertad,"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "volved a vuestra libertad."
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Vosotros que el favor"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "del Cielo despreciáis,"
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "su gracia gozaréis"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "si a Cristo pronto vais."
+    },
+    {
+      "idx": 18,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Este es el año de bondad,"
+    },
+    {
+      "idx": 19,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "volved a vuestra libertad,"
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "volved a vuestra libertad."
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Llamadles con amor;"
+    },
+    {
+      "idx": 22,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "id, ofrecedles paz."
+    },
+    {
+      "idx": 23,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Es tarde, apresurad;"
+    },
+    {
+      "idx": 24,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "que vuelvan a su faz."
+    },
+    {
+      "idx": 25,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Este es el año de bondad,"
+    },
+    {
+      "idx": 26,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "volved a vuestra libertad,"
+    },
+    {
+      "idx": 27,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "volved a vuestra libertad."
+    }
+  ]
+}

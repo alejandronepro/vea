@@ -1,0 +1,23 @@
+{
+  "number": 33,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Tu presencia, Padre amante,", "indented": false },
+        { "text": "invocamos reverentes.", "indented": false },
+        { "text": "Nuestro ser y amor", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "ofrendamos, Señor,", "indented": false },
+        { "text": "y la gloria de tu verdad", "indented": false },
+        { "text": "hoy descienda a este lugar.", "indented": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "number": 351,
+  "title": "Yo tengo gozo",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Yo tengo gozo, gozo, en mi corazón;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "en mi corazón, en mi corazón;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "yo tenso gozo, gozo en mi corazón."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Gloria sea a nuestro Dios!"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Yo tengo gozo, paz y alegría en mi corazón;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "en mi corazón, en mi corazón;"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "yo tenso gozo, paz y alegría en mi corazón."
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¡Gloria sea a nuestro Dios!"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Yo tengo a Cristo, a Cristo en mi corazón;"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "en mi corazón; en mi corazón;"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "yo tengo a Cristo, a Cristo en mi corazón."
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡Gloria sea a nuestro Dios!"
+    }
+  ]
+}

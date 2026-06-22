@@ -1,0 +1,115 @@
+{
+  "number": 78,
+  "audioDuration": 96.13,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Al mundo paz, nació Jesús,",
+      "start": 12.1,
+      "end": 17.42
+    },
+    {
+      "idx": 1,
+      "text": "nació ya nuestro Rey!",
+      "start": 17.56,
+      "end": 22.66
+    },
+    {
+      "idx": 2,
+      "text": "El corazón ya tiene luz,",
+      "start": 22.74,
+      "end": 28.2
+    },
+    {
+      "idx": 3,
+      "text": "y paz su santa grey,",
+      "start": 28.42,
+      "end": 30.8
+    },
+    {
+      "idx": 4,
+      "text": "y paz su santa grey,",
+      "start": 31.24,
+      "end": 33.44
+    },
+    {
+      "idx": 5,
+      "text": "y paz, y paz, su santa grey.",
+      "start": 34.04,
+      "end": 40.5
+    },
+    {
+      "idx": 6,
+      "text": "¡Al mundo paz; el Salvador,",
+      "start": 40.74,
+      "end": 44.49
+    },
+    {
+      "idx": 7,
+      "text": "supremo reinará!",
+      "start": 48.82,
+      "end": 50.46
+    },
+    {
+      "idx": 8,
+      "text": "Ya es feliz el pecador:",
+      "start": 51.18,
+      "end": 56.42
+    },
+    {
+      "idx": 9,
+      "text": "Jesús perdón le da,",
+      "start": 56.66,
+      "end": 58.82
+    },
+    {
+      "idx": 10,
+      "text": "Jesús perdón le da,",
+      "start": 59.48,
+      "end": 61.6
+    },
+    {
+      "idx": 11,
+      "text": "Jesús, Jesús perdón le da.",
+      "start": 61.72,
+      "end": 67.6
+    },
+    {
+      "idx": 12,
+      "text": "Al mundo él gobernará",
+      "start": 68.98,
+      "end": 73.18
+    },
+    {
+      "idx": 13,
+      "text": "con gracia y con poder;",
+      "start": 73.18,
+      "end": 78.7
+    },
+    {
+      "idx": 14,
+      "text": "y a toda nación demostrará",
+      "start": 78.7,
+      "end": 84.16
+    },
+    {
+      "idx": 15,
+      "text": "su amor y su poder,",
+      "start": 84.16,
+      "end": 86.78
+    },
+    {
+      "idx": 16,
+      "text": "su amor y su poder,",
+      "start": 87.86,
+      "end": 89.58
+    },
+    {
+      "idx": 17,
+      "text": "su amor, su amor y su poder.",
+      "start": 89.58,
+      "end": 96.13
+    }
+  ]
+}

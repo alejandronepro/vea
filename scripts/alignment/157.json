@@ -1,0 +1,55 @@
+{
+  "number": 157,
+  "audioDuration": 89.56,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Majestad! ¡Gloria a su Majestad!",
+      "start": 12.46,
+      "end": 18.31
+    },
+    {
+      "idx": 1,
+      "text": "Dad a Cristo gloria regia, honra y honor.",
+      "start": 19.36,
+      "end": 30.94
+    },
+    {
+      "idx": 2,
+      "text": "Majestad y autoridad real",
+      "start": 30.94,
+      "end": 38.04
+    },
+    {
+      "idx": 3,
+      "text": "son del Señor, nuestro gran Rey, Cristo Jesús.",
+      "start": 38.04,
+      "end": 48.68
+    },
+    {
+      "idx": 4,
+      "text": "Exaltad, magnificad su santo nombre;",
+      "start": 49.5,
+      "end": 58.44
+    },
+    {
+      "idx": 5,
+      "text": "alabad, glorificad a Cristo el Rey.",
+      "start": 58.94,
+      "end": 70.82
+    },
+    {
+      "idx": 6,
+      "text": "¡Majestad! ¡Gloria a su Majestad!",
+      "start": 70.82,
+      "end": 78.49
+    },
+    {
+      "idx": 7,
+      "text": "Pues él murió, resucitó y es el Rey.",
+      "start": 78.49,
+      "end": 89.56
+    }
+  ]
+}

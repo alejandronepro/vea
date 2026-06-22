@@ -1,0 +1,132 @@
+{
+  "number": 330,
+  "title": "Hay un feliz Edén",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Hay un feliz Edén"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "lejos de aquí,"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y gozará del bien"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "el justo allí."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Cantemos con fervor:"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "\"Digno eres, oh Señor,"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "de gloria y de honor; ¡loor a ti!\""
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Marchad a aquel lugar,"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "partid de aquí;"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "un bello y dulce hogar tendréis allí."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¡Oh, cuán feliz seré"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "cuando a tu lado esté!"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Bendito viviré morando en ti."
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Eterno resplandor"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "fulgura allí."
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Eterno es el amor"
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "de Dios por mí."
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Corramos, pues, allá:"
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "bello aquel hogar será,"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "por siempre habitará"
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "el santo allí."
+    }
+  ]
+}

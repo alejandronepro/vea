@@ -1,0 +1,150 @@
+{
+  "number": 336,
+  "title": "Del bello país he leído",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Del bello país he leído, y su hermosa ciudad capital,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "cuyas calles gloriosas son de oro, y de jaspe es su muro eternal;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "por el río las aguas de vida fluyen con perennal claridad;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "mas en cuanto a toda su gloria no se ha dicho aún la mitad."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No se ha dicho aún la mitad;"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "no se ha dicho aún la mitad;"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de la Santa Ciudad tan gloriosa,"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "no se ha dicho aún la mitad."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Leí de aquellas mansiones que el Maestro fue a preparar,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "do los santos que aquí fueron fieles van por siempre jamás a gozar;"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "no habrá muerte, dolor, ni pecado, sino reina la inmortalidad;"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "mas en cuanto a su excelsa grandeza no se ha dicho aún la mitad."
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No se ha dicho aún la mitad;"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "no se ha dicho aún la mitad;"
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de la Santa Ciudad tan gloriosa,"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "no se ha dicho aún la mitad."
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Leí de Jesús el benigno, que al más vil pecador limpiará;"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "cómo paz y perdón le confiere al que humilde buscándolos va."
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "He leído que él nos protege, que se apiada de nuestra orfandad;"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "mas de tanta bondad pregonada no se ha dicho aún la mitad."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No se ha dicho aún la mitad;"
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "no se ha dicho aún la mitad;"
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de la Santa Ciudad tan gloriosa,"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "no se ha dicho aún la mitad."
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "number": 141,
+  "title": "¡Alabadle!",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Alabadle, fiel salvador compasivo!"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Canta, oh tierra, canta su magno amor!"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Saludadle, ángeles santos en gloria,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "tributad al nombre de Cristo honor!"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "En sus brazos él llevará a sus hijos;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "guardarálos siempre cual fiel pastor."
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Entonad canción a su excelsa grandeza;"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "ensalzadle en himnos de santo amor!"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¡Alabadle, fiel Salvador compasivo!,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "quien por nuestras faltas su vida dio."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¡Roca eterna, nuestra inmortal Esperanza,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Rey del cielo que en la cruz murió!"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¡Dadle gloria; nuestros pesares lleva!"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¡Alabad tan ancho y profundo amor!"
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Entonad canción a su excelsa grandeza;"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "ensalzadle en himnos de santo amor!"
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡Alabadle, fiel Salvador compasivo,"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "querubines que obedecéis su Ley!"
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Cristo en gloria reina por siglos de siglos;"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "nuestro Abogado, Profeta y Rey."
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Cristo viene, grande en poder y gloria."
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡Viene, sí, del mundo ya vencedor!"
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Entonad canción a su excelsa grandeza;"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "ensalzadle en himnos de santo amor!"
+    }
+  ]
+}

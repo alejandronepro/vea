@@ -1,0 +1,126 @@
+{
+  "number": 578,
+  "title": "El pueblo que conoce a su Dios",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Atardece en el mundo:"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "hay violencia y maldad."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Desafiantes las tinieblas"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "hoy ocultan la verdad."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "\"Mas el pueblo que a su Dios conoce,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "se esforzará y hará\"."
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡De pie, de pie, oh pueblo!"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Conoces a tu Dios!"
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Levántate y concluye"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "la obra que él te dio!"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Atardece en el cielo:"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "ya la gracia cesará."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Lanza Dios el desafío:"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¿Quién mi obra acabará?"
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "\"Mas el pueblo que a su Dios conoce,"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "se esforzará y hará\"."
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡De pie, de pie, oh pueblo!"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Conoces a tu Dios!"
+    },
+    {
+      "idx": 18,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Levántate y concluye"
+    },
+    {
+      "idx": 19,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "la obra que él te dio!"
+    }
+  ]
+}

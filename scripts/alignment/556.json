@@ -1,0 +1,49 @@
+{
+  "number": 556,
+  "audioDuration": 32.44,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Yo quiero siempre brillar,",
+      "start": 10.98,
+      "end": 13.68
+    },
+    {
+      "idx": 1,
+      "text": "siempre por Cristo brillar;",
+      "start": 13.94,
+      "end": 16.44
+    },
+    {
+      "idx": 2,
+      "text": "en un mundo sin luz,",
+      "start": 16.44,
+      "end": 19.02
+    },
+    {
+      "idx": 3,
+      "text": "quiero ser de Jesús.",
+      "start": 19.1,
+      "end": 21.46
+    },
+    {
+      "idx": 4,
+      "text": "Yo quiero siempre brillar,",
+      "start": 21.76,
+      "end": 24.22
+    },
+    {
+      "idx": 5,
+      "text": "siempre por Cristo brillar;",
+      "start": 24.36,
+      "end": 27.58
+    },
+    {
+      "idx": 6,
+      "text": "hasta su venida en luz.",
+      "start": 27.58,
+      "end": 32.44
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "number": 497,
+  "title": "Manos",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Estas manos Dios me dio"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "para que puedan servir"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "al que a mi lado está"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y no puede sonreír."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Con mis manos quiero dar"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "paz, amor, felicidad;"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "imitando a Jesús."
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Manos ocupadas en la causa del amor."
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Manos consagradas al servicio del Señor."
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Manos preocupadas por asirse de Jesús."
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Manos que no temen el encuentro con la luz."
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Estas manos se unirán"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "a las de mi Salvador,"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "demostrando así el poder"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "que mi vida transformó."
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Tú también puedes andar"
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "de la mano de aquel"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "que por ti su vida dio."
+    },
+    {
+      "idx": 18,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Manos ocupadas en la causa del amor."
+    },
+    {
+      "idx": 19,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Manos consagradas al servicio del Señor."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Manos preocupadas por asirse de Jesús."
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Manos que no temen el encuentro con la luz."
+    }
+  ]
+}

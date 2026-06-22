@@ -1,0 +1,198 @@
+{
+  "number": 373,
+  "title": "Mi Redentor es Cristo",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Mi Redentor es Cristo,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "mi gozo y mi canción;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "me salva, y me consuela"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "en horas de aflicción."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Oh, Salvador bendito,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mi canto elevo a ti;"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "cual tú no tengo amigo"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "que me ame tanto aquí!"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "En todos mis afanes"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "alivio y luz me das;"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "aunque ande en negras sombras"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "no dudaré jamás."
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Oh, Salvador bendito,"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mi canto elevo a ti;"
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "cual tú no tengo amigo"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "que me ame tanto aquí!"
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Jesús, en ti confío,"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "amigo y guía fiel;"
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "te quiero más que al mundo"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y cuanto se halla en él."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Oh, Salvador bendito,"
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mi canto elevo a ti;"
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "cual tú no tengo amigo"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "que me ame tanto aquí!"
+    },
+    {
+      "idx": 24,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Serás de mi alma el gozo"
+    },
+    {
+      "idx": 25,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "aquí donde hay maldad;"
+    },
+    {
+      "idx": 26,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "también serás mi dicha"
+    },
+    {
+      "idx": 27,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "allá en la eternidad."
+    },
+    {
+      "idx": 28,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Oh, Salvador bendito,"
+    },
+    {
+      "idx": 29,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mi canto elevo a ti;"
+    },
+    {
+      "idx": 30,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "cual tú no tengo amigo"
+    },
+    {
+      "idx": 31,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "que me ame tanto aquí!"
+    }
+  ]
+}

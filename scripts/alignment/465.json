@@ -1,0 +1,80 @@
+{
+  "number": 465,
+  "audioDuration": 165.98,
+  "model": "medium",
+  "repaired": true,
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Oh, Jesús, ven muy junto a mí.",
+      "start": 30,
+      "end": 35.7
+    },
+    {
+      "idx": 1,
+      "text": "Oh, Jesús, ven muy junto a mí.",
+      "start": 41.48,
+      "end": 47.7
+    },
+    {
+      "idx": 2,
+      "text": "Mientras ando por el mundo,",
+      "start": 48,
+      "end": 57.64
+    },
+    {
+      "idx": 3,
+      "text": "oh, Jesús, ven muy junto a mí.",
+      "start": 57.64,
+      "end": 70.7
+    },
+    {
+      "idx": 4,
+      "text": "En mis pruebas ven junto a mí.",
+      "start": 72.12,
+      "end": 83.42
+    },
+    {
+      "idx": 5,
+      "text": "En mis pruebas ven junto a mí.",
+      "start": 83.42,
+      "end": 91.66
+    },
+    {
+      "idx": 6,
+      "text": "Si las sombras me rodean,",
+      "start": 95.54,
+      "end": 106.88
+    },
+    {
+      "idx": 7,
+      "text": "oh, Jesús, ven muy junto a mí.",
+      "start": 106.88,
+      "end": 118.66
+    },
+    {
+      "idx": 8,
+      "text": "En mis penas ven junto a mí.",
+      "start": 120.06,
+      "end": 130.88
+    },
+    {
+      "idx": 9,
+      "text": "En mis penas ven junto a mí.",
+      "start": 130.88,
+      "end": 142.98
+    },
+    {
+      "idx": 10,
+      "text": "Si en mi alma hay tristeza,",
+      "start": 143.46,
+      "end": 153.88
+    },
+    {
+      "idx": 11,
+      "text": "oh, Jesús, ven muy junto a mí.",
+      "start": 153.88,
+      "end": 165.98
+    }
+  ]
+}

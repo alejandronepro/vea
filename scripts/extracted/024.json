@@ -1,0 +1,35 @@
+{
+  "number": 24,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Imploramos tu presencia,", "indented": false },
+        { "text": "Santo Espíritu de Dios;", "indented": false },
+        { "text": "nos avive tu influencia,", "indented": false },
+        { "text": "fe y amor auméntanos.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Da a las mentes luz divina", "indented": false },
+        { "text": "y tu gracia al corazón.", "indented": false },
+        { "text": "Nuestro pecho a Dios inclina", "indented": false },
+        { "text": "en sincera devoción.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Que del Dios bendito tenga", "indented": false },
+        { "text": "nuestro culto aceptación,", "indented": false },
+        { "text": "y que sobre todos venga", "indented": false },
+        { "text": "en raudales bendición.", "indented": false }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import CountdownPanel from './panels/CountdownPanel';
 import SettingsPanel from './panels/SettingsPanel';
 import { useSettings } from './context/SettingsContext';
 import { setLanguage } from './utils/i18n';
-import { setClockSettingsGetter } from './utils/presentationBus';
+import { setClockSettingsGetter, setHymnFontSizeGetter } from './utils/presentationBus';
 import { PANEL_RESET_EVENT } from '../shared/constants';
 
 export type LibraryTab =
@@ -41,6 +41,7 @@ export default function App() {
       show: settings.showClockWhenLive,
       position: settings.clockPosition,
     }));
+    setHymnFontSizeGetter(() => settings.hymnFontSize);
     window.veaAPI?.sendToPresentation({
       type: 'settings',
       data: {
@@ -48,9 +49,10 @@ export default function App() {
           show: settings.showClockWhenLive,
           position: settings.clockPosition,
         },
+        _hymnFontSize: settings.hymnFontSize,
       },
     });
-  }, [settings.showClockWhenLive, settings.clockPosition]);
+  }, [settings.showClockWhenLive, settings.clockPosition, settings.hymnFontSize]);
 
   useEffect(() => {
     window.veaAPI?.setPresentationDisplay?.(settings.presentationDisplay);

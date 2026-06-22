@@ -1,0 +1,246 @@
+{
+  "number": 110,
+  "title": "Cristo es el mejor amigo",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Cristo es el mejor amigo"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "cuando triste o tentado estés;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "colmará de bendición"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "tu afligido corazón."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo es el mejor amigo."
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo es el mejor amigo,"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo es el mejor amigo."
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Él tus súplicas oirá"
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y tu carga llevará."
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Oh, es Cristo el mejor amigo!"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "En Jesús fiel amigo encuentro;"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "paz perfecta y plena a mi alma da."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Apoyado en él estoy,"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "mi confianza a él le doy."
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo es el mejor amigo."
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo es el mejor amigo,"
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo es el mejor amigo."
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Él tus súplicas oirá"
+    },
+    {
+      "idx": 18,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y tu carga llevará."
+    },
+    {
+      "idx": 19,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Oh, es Cristo el mejor amigo!"
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Aunque ande en algún peligro,"
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "o en el valle de la muerte esté,"
+    },
+    {
+      "idx": 22,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "ningún mal me alcanzará,"
+    },
+    {
+      "idx": 23,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "pues Jesús me amparará."
+    },
+    {
+      "idx": 24,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo es el mejor amigo."
+    },
+    {
+      "idx": 25,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo es el mejor amigo,"
+    },
+    {
+      "idx": 26,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo es el mejor amigo."
+    },
+    {
+      "idx": 27,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Él tus súplicas oirá"
+    },
+    {
+      "idx": 28,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y tu carga llevará."
+    },
+    {
+      "idx": 29,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Oh, es Cristo el mejor amigo!"
+    },
+    {
+      "idx": 30,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Cuando estemos al fin reunidos"
+    },
+    {
+      "idx": 31,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "con los redimidos más allá,"
+    },
+    {
+      "idx": 32,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "cantaremos con fervor"
+    },
+    {
+      "idx": 33,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "en presencia del Señor."
+    },
+    {
+      "idx": 34,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo es el mejor amigo."
+    },
+    {
+      "idx": 35,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo es el mejor amigo,"
+    },
+    {
+      "idx": 36,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo es el mejor amigo."
+    },
+    {
+      "idx": 37,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Él tus súplicas oirá"
+    },
+    {
+      "idx": 38,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y tu carga llevará."
+    },
+    {
+      "idx": 39,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Oh, es Cristo el mejor amigo!"
+    }
+  ]
+}

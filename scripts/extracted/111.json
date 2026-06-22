@@ -1,0 +1,66 @@
+{
+  "number": 111,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Como Jesús no hay otro amigo,", "indented": false },
+        { "text": "ni uno hay, ni uno hay;", "indented": false },
+        { "text": "que lleve nuestro dolor consigo,", "indented": false },
+        { "text": "ni uno hay, ni uno hay.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Nuestras luchas conoce todas;", "indented": false },
+        { "text": "nos guiará hasta el mismo fin.", "indented": false },
+        { "text": "Como Jesús no hay otro amigo;", "indented": false },
+        { "text": "ni uno hay, ni uno hay.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "No hay amigo tan noble y digno,", "indented": false },
+        { "text": "ni uno hay, ni uno hay;", "indented": false },
+        { "text": "que es a la vez justo y benigno,", "indented": false },
+        { "text": "ni uno hay, ni uno hay.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Nuestras luchas conoce todas;", "indented": false },
+        { "text": "nos guiará hasta el mismo fin.", "indented": false },
+        { "text": "Como Jesús no hay otro amigo;", "indented": false },
+        { "text": "ni uno hay, ni uno hay.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "¿Hay santo que haya", "indented": false },
+        { "text": "desamparado?", "indented": true },
+        { "text": "Ni uno hay, ni uno hay.", "indented": false },
+        { "text": "¿O pecador que haya rechazado?", "indented": false },
+        { "text": "Ni uno hay, ni uno hay.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Nuestras luchas conoce todas;", "indented": false },
+        { "text": "nos guiará hasta el mismo fin.", "indented": false },
+        { "text": "Como Jesús no hay otro amigo;", "indented": false },
+        { "text": "ni uno hay, ni uno hay.", "indented": false }
+      ]
+    }
+  ]
+}

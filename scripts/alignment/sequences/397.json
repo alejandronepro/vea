@@ -1,0 +1,102 @@
+{
+  "number": 397,
+  "title": "Oh buen Señor, velada está",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Oh buen Señor, velada está"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "tu santa forma aquí,"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "pues el pecado, oh Jehová,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "te esconde hoy de mí."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Aunque no te distingo hoy,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "sé que conmigo estás;"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y si en afán o lucha estoy,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "tu auxilio me darás."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Como un sueño nocturnal,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "dorada ensoñación,"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "es tu presencia sin igual"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "la más feliz visión."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Tu forma puedo percibir"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "en alas de la fe;"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "con tu influencia en mi vivir,"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "confiado andaré."
+    }
+  ]
+}

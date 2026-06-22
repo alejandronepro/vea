@@ -1,0 +1,79 @@
+{
+  "number": 1,
+  "audioDuration": 140.66,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Cantad alegres al Señor,",
+      "start": 27.4,
+      "end": 35.7
+    },
+    {
+      "idx": 1,
+      "text": "mortales todos por doquier;",
+      "start": 35.7,
+      "end": 43.98
+    },
+    {
+      "idx": 2,
+      "text": "servidle siempre con fervor,",
+      "start": 43.98,
+      "end": 54.46
+    },
+    {
+      "idx": 3,
+      "text": "obedecedle con placer.",
+      "start": 55.5,
+      "end": 66.2
+    },
+    {
+      "idx": 4,
+      "text": "Con gratitud canción alzad",
+      "start": 66.2,
+      "end": 72.48
+    },
+    {
+      "idx": 5,
+      "text": "al Hacedor que el ser os dio;",
+      "start": 72.48,
+      "end": 81.42
+    },
+    {
+      "idx": 6,
+      "text": "al Dios excelso venerad,",
+      "start": 81.42,
+      "end": 90.32
+    },
+    {
+      "idx": 7,
+      "text": "que como Padre nos amó.",
+      "start": 90.32,
+      "end": 102.76
+    },
+    {
+      "idx": 8,
+      "text": "Su pueblo somos: salvará",
+      "start": 102.76,
+      "end": 110.68
+    },
+    {
+      "idx": 9,
+      "text": "a los que busquen al Señor;",
+      "start": 110.68,
+      "end": 120.68
+    },
+    {
+      "idx": 10,
+      "text": "ninguno de ellos dejará;",
+      "start": 120.68,
+      "end": 132.52
+    },
+    {
+      "idx": 11,
+      "text": "él los ampara con su amor.",
+      "start": 132.52,
+      "end": 140.66
+    }
+  ]
+}

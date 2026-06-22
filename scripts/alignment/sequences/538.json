@@ -1,0 +1,78 @@
+{
+  "number": 538,
+  "title": "Hoy es día de reposo",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Hoy es día de reposo, día santo de solaz;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "es el día venturoso que nos trae dulce paz."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Es el día señalado con el sello del amor;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "nuestro Dios lo ha designado: es el día del Señor."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Hoy cantamos de alegría al Autor del santo don,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "que nos da el festivo día y se goza en el perdón."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Aceptemos, pues, con gusto el descanso semanal,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "esperando el día augusto del reposo celestial."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Los que a ti nos acercamos por Jesús, Dios de verdad,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "hoy alegres proclamamos tu justicia y tu bondad."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "En los fastos de la historia siempre se celebrará"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "este día, y su memoria por los siglos durará."
+    }
+  ]
+}

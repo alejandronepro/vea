@@ -1,0 +1,41 @@
+{
+  "number": 38,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Que Dios te guarde dondequiera", "indented": false },
+        { "text": "estés,", "indented": true },
+        { "text": "que te proteja con su tierno amor;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "guíe tus pasos por doquiera vas;", "indented": false },
+        { "text": "que Dios te guarde al separarnos,", "indented": false },
+        { "text": "que Dios te guarde.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Que Dios te guarde, vele sobre ti,", "indented": false },
+        { "text": "que te acompañe, cuide tu andar.", "indented": false },
+        { "text": "Que cada día puedas ver su faz;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "que Dios te guarde hasta", "indented": false },
+        { "text": "encontrarnos,", "indented": true },
+        { "text": "que Dios te guarde.", "indented": false }
+      ]
+    }
+  ]
+}

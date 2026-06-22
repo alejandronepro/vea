@@ -1,0 +1,222 @@
+{
+  "number": 261,
+  "title": "Salvador, a ti me rindo",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Salvador, a ti me rindo,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "obedezco sólo a ti."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Mi Guiador, mi Fortaleza,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "todo encuentro, oh Cristo, en ti."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Yo me rindo a ti,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "yo me rindo a ti;"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mis flaquezas,"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mis pecados,"
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "todo rindo a ti."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Te confiesa su delito"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "mi contrito corazón."
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Oye, Cristo, mi plegaria;"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "quiero en ti tener perdón."
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Yo me rindo a ti,"
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "yo me rindo a ti;"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mis flaquezas,"
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mis pecados,"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "todo rindo a ti."
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "A tus pies, Señor, entrego"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "bienes, goces y placer."
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Que tu Espíritu me llene,"
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y de ti sienta poder."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Yo me rindo a ti,"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "yo me rindo a ti;"
+    },
+    {
+      "idx": 24,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mis flaquezas,"
+    },
+    {
+      "idx": 25,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mis pecados,"
+    },
+    {
+      "idx": 26,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "todo rindo a ti."
+    },
+    {
+      "idx": 27,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "¡Oh, qué gozo encuentro en Cristo!"
+    },
+    {
+      "idx": 28,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "¡Cuánta paz a mi alma da!"
+    },
+    {
+      "idx": 29,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "A su causa me consagro,"
+    },
+    {
+      "idx": 30,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "y su amor mi amor será."
+    },
+    {
+      "idx": 31,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Yo me rindo a ti,"
+    },
+    {
+      "idx": 32,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "yo me rindo a ti;"
+    },
+    {
+      "idx": 33,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mis flaquezas,"
+    },
+    {
+      "idx": 34,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mis pecados,"
+    },
+    {
+      "idx": 35,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "todo rindo a ti."
+    }
+  ]
+}

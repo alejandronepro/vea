@@ -1,0 +1,198 @@
+{
+  "number": 150,
+  "title": "A Cristo doy mi canto",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "A Cristo doy mi canto:"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "él salva el alma mía,"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "me libra del quebranto"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y con amor me guía."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Ensalce pues mi canto"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "su sacrosanta historia."
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Es hoy mi anhelo santo"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mirar Jesús, tu gloria."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Jamás dolor ni agravios"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "enlutarán mi mente;"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "refréscanse mis labios"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "con aguas de su fuente."
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Ensalce pues mi canto"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "su sacrosanta historia."
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Es hoy mi anhelo santo"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mirar Jesús, tu gloria."
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Su amor me ha bendecido"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y alegra el alma mía;"
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "su nombre es en mi oído"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "dulcísima armonía."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Ensalce pues mi canto"
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "su sacrosanta historia."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Es hoy mi anhelo santo"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mirar Jesús, tu gloria."
+    },
+    {
+      "idx": 24,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Me gozo en alabarle;"
+    },
+    {
+      "idx": 25,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "y cuando deje el suelo,"
+    },
+    {
+      "idx": 26,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "por siempre he de exaltarle"
+    },
+    {
+      "idx": 27,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "con ángeles del cielo."
+    },
+    {
+      "idx": 28,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Ensalce pues mi canto"
+    },
+    {
+      "idx": 29,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "su sacrosanta historia."
+    },
+    {
+      "idx": 30,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Es hoy mi anhelo santo"
+    },
+    {
+      "idx": 31,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mirar Jesús, tu gloria."
+    }
+  ]
+}

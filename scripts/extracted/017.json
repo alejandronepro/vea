@@ -1,0 +1,62 @@
+{
+  "number": 17,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Oh Padre, eterno Dios,", "indented": false },
+        { "text": "alzamos nuestra voz", "indented": false },
+        { "text": "en gratitud", "indented": false },
+        { "text": "por lo que tú nos das", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "con sin igual amor,", "indented": false },
+        { "text": "y hallamos dulce paz", "indented": false },
+        { "text": "en ti, Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Bendito Salvador,", "indented": false },
+        { "text": "te damos con amor", "indented": false },
+        { "text": "el corazón;", "indented": false },
+        { "text": "acepta, oh Señor,", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "lo que en tu altar", "indented": false },
+        { "text": "venimos a ofrendar", "indented": false },
+        { "text": "cual vivo don.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Espíritu de Dios,", "indented": false },
+        { "text": "escucha nuestra voz,", "indented": false },
+        { "text": "y en tu bondad", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "derrama en nuestro ser", "indented": false },
+        { "text": "divina claridad,", "indented": false },
+        { "text": "copiosa bendición", "indented": false },
+        { "text": "y santidad.", "indented": false }
+      ]
+    }
+  ]
+}

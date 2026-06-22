@@ -1,0 +1,102 @@
+{
+  "number": 19,
+  "title": "Padre nuestro",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Padre nuestro, Padre nuestro,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "te alabamos porque eres"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "nuestro Padre."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Elevamos nuestras mentes"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "como signo de amor."
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Padre nuestro, Padre nuestro."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Jesucristo, Jesucristo,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "gracias por tu muerte"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "cruenta en el Calvario."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Elevamos nuestras voces"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "como signo de amor. Jesucristo, Jesucristo."
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Santo Espíritu, Santo Espíritu;"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "llena nuestros corazones plenamente."
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Consagramos nuestras vidas"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "como signo de amor."
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Santo Espíritu, Santo Espíritu."
+    }
+  ]
+}

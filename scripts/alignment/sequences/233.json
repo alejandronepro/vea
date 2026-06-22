@@ -1,0 +1,198 @@
+{
+  "number": 233,
+  "title": "Ven a la Fuente de vida",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Ven a la Fuente de vida,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "ven al amante Jesús;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "paz y perdón te ofrece."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Ven, pues, al pie de la cruz."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Ven a Jesús, ven a Jesús,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "ven a los pies de la cruz sin tardar;"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "paz y perdón te ofrece."
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Ven, no le dejes pasar."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Ven al Señor, ven ahora:"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "consuelo y paz hallarás;"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "vida de gozo y de calma"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "en tu Maestro tendrás."
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Ven a Jesús, ven a Jesús,"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "ven a los pies de la cruz sin tardar;"
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "paz y perdón te ofrece."
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Ven, no le dejes pasar."
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Tal como estás, ven ahora,"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "tráele tu carga a él;"
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "oye su voz que te implora;"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Cristo Jesús siempre es fiel."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Ven a Jesús, ven a Jesús,"
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "ven a los pies de la cruz sin tardar;"
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "paz y perdón te ofrece."
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Ven, no le dejes pasar."
+    },
+    {
+      "idx": 24,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "¡Oh, cuán preciosa promesa"
+    },
+    {
+      "idx": 25,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "te hace tu buen Salvador!"
+    },
+    {
+      "idx": 26,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Vida tendrás para siempre"
+    },
+    {
+      "idx": 27,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "junto a tu Dios y Señor."
+    },
+    {
+      "idx": 28,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Ven a Jesús, ven a Jesús,"
+    },
+    {
+      "idx": 29,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "ven a los pies de la cruz sin tardar;"
+    },
+    {
+      "idx": 30,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "paz y perdón te ofrece."
+    },
+    {
+      "idx": 31,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Ven, no le dejes pasar."
+    }
+  ]
+}

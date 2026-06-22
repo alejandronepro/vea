@@ -1,0 +1,132 @@
+{
+  "number": 310,
+  "title": "Cristo, centro de mi vida",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Cristo, centro de mi vida,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Salvador en aflicción;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "nadie viene a ti en vano,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "tu paciencia es sin fin."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Del abismo líbrame,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "a tu lado quiero estar"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y por la eternidad alabarte sin cesar."
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Cristo, Redentor eterno,"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "limpia nuestro corazón;"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "que podamos perdonarnos,"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "las ofensas olvidar."
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Del abismo líbrame,"
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "a tu lado quiero estar"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y por la eternidad alabarte sin cesar."
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Cristo, sobre todo reinas,"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "eternal es tu poder."
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Infinita es tu gracia"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "para todo pecador."
+    },
+    {
+      "idx": 18,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Del abismo líbrame,"
+    },
+    {
+      "idx": 19,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "a tu lado quiero estar"
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y por la eternidad alabarte sin cesar."
+    }
+  ]
+}

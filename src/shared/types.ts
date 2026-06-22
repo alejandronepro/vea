@@ -27,6 +27,7 @@ export interface HymnPayloadData {
   slideIndex?: number;
   mode: 'lyrics' | string;
   _clockSettings?: ClockSettings;
+  _hymnFontSize?: number; // lyric font size in rem (from settings)
 }
 
 export interface BiblePayloadData {
@@ -77,6 +78,7 @@ export interface MediaPayloadData {
 
 export interface SettingsPayloadData {
   _clockSettings: ClockSettings;
+  _hymnFontSize?: number;
 }
 
 export interface ImportedFile {

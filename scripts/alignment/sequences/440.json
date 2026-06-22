@@ -1,0 +1,102 @@
+{
+  "number": 440,
+  "title": "Quiero, Jesús, contigo andar",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Quiero, Jesús, contigo andar,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y en tu servicio trabajar;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "dime el secreto de saber"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "llevar mis cargas con placer."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Haz que mi lengua sepa hablar"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "solo el lenguaje del amor,"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y al extraviado pueda guiar"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "hasta el redil de mi Pastor."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Tenme a tu lado, enséñame"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "a ser paciente, noble y fiel;"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "que en tus pisadas pueda andar,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y al abatido consolar."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Dame del cielo aquella fe"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "que en la tormenta ve la luz."
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Colme mi alma tu bondad,"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "y viva siempre con tu paz."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "number": 102,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Hijo de Dios, eterno Rey;", "indented": false },
+        { "text": "desde su trono descendió", "indented": false },
+        { "text": "para pisar un suelo vil", "indented": false },
+        { "text": "y cual Cordero perecer.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh, Salvador*!* ¡Mi Salvador*!*", "indented": false },
+        { "text": "Cordero santo de mi Dios.", "indented": false },
+        { "text": "Quien me lavó de mi maldad", "indented": false },
+        { "text": "es el Cordero, mi Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "En una cruz, clavado fue", "indented": false },
+        { "text": "por una turba infame y cruel.", "indented": false },
+        { "text": "Sacrificaron sin piedad", "indented": false },
+        { "text": "a mi Jesús, Cordero fiel.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh, Salvador*!* ¡Mi Salvador*!*", "indented": false },
+        { "text": "Cordero santo de mi Dios.", "indented": false },
+        { "text": "Quien me lavó de mi maldad", "indented": false },
+        { "text": "es el Cordero, mi Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Yo, mi Jesús, soy pecador;", "indented": false },
+        { "text": "pero tu gracia me salvó.", "indented": false },
+        { "text": "De hoy en más te seguiré;", "indented": false },
+        { "text": "soy tu cordero, mi Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh, Salvador*!* ¡Mi Salvador*!*", "indented": false },
+        { "text": "Cordero santo de mi Dios.", "indented": false },
+        { "text": "Quien me lavó de mi maldad", "indented": false },
+        { "text": "es el Cordero, mi Señor.", "indented": false }
+      ]
+    }
+  ]
+}

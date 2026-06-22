@@ -1,0 +1,74 @@
+{
+  "number": 14,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Engrandecido sea Dios", "indented": false },
+        { "text": "en esta ocasión.", "indented": false },
+        { "text": "Alegres, juntos a una voz", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "dad gloria, gloria, gloria", "indented": false },
+        { "text": "al Dios eternal.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Durante el día que pasó,", "indented": false },
+        { "text": "la mano del Señor", "indented": false },
+        { "text": "de muchos males nos salvó:", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "dad gloria, gloria, gloria", "indented": false },
+        { "text": "al Dios eternal.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Él hasta aquí nos ayudó,", "indented": false },
+        { "text": "y siempre proveerá.", "indented": false },
+        { "text": "Con gratitud, placer y amor", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "dad gloria, gloria, gloria", "indented": false },
+        { "text": "al Dios eternal.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "A otras almas salva,", "indented": false },
+        { "text": "¡oh Dios*!*", "indented": true },
+        { "text": "Despiértalas, Señor;", "indented": false },
+        { "text": "escucha nuestra petición,", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "y salva, salva, salva,", "indented": false },
+        { "text": "salva al pecador.", "indented": false }
+      ]
+    }
+  ]
+}

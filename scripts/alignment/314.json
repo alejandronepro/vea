@@ -1,0 +1,133 @@
+{
+  "number": 314,
+  "audioDuration": 120.17,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Cristo, Rey omnipotente,",
+      "start": 11.28,
+      "end": 15.54
+    },
+    {
+      "idx": 1,
+      "text": "victorioso ascendió;",
+      "start": 15.54,
+      "end": 20.5
+    },
+    {
+      "idx": 2,
+      "text": "con sus manos extendidas",
+      "start": 20.5,
+      "end": 25.34
+    },
+    {
+      "idx": 3,
+      "text": "impartiendo bendición.",
+      "start": 25.34,
+      "end": 29.98
+    },
+    {
+      "idx": 4,
+      "text": "Fue de ángeles su hueste",
+      "start": 31.12,
+      "end": 35.36
+    },
+    {
+      "idx": 5,
+      "text": "cuando al cielo ascendió;",
+      "start": 35.36,
+      "end": 40.5
+    },
+    {
+      "idx": 6,
+      "text": "cuando al cielo ascendió.",
+      "start": 40.5,
+      "end": 45.91
+    },
+    {
+      "idx": 7,
+      "text": "Vio Daniel la hora del Juicio",
+      "start": 46.45,
+      "end": 50.89
+    },
+    {
+      "idx": 8,
+      "text": "y los libros del Señor.",
+      "start": 50.89,
+      "end": 56.13
+    },
+    {
+      "idx": 9,
+      "text": "En su trono Dios espera",
+      "start": 56.61,
+      "end": 60.73
+    },
+    {
+      "idx": 10,
+      "text": "que descienda el Redentor.",
+      "start": 60.73,
+      "end": 66.13
+    },
+    {
+      "idx": 11,
+      "text": "Ya se acerca, ya se acerca,",
+      "start": 66.35,
+      "end": 70.74
+    },
+    {
+      "idx": 12,
+      "text": "en las nubes viene ya;",
+      "start": 71.65,
+      "end": 76.75
+    },
+    {
+      "idx": 13,
+      "text": "en las nubes viene ya.",
+      "start": 76.75,
+      "end": 81.95
+    },
+    {
+      "idx": 14,
+      "text": "Cúmplese lo revelado,",
+      "start": 82.91,
+      "end": 87.39
+    },
+    {
+      "idx": 15,
+      "text": "la trompeta suena ya.",
+      "start": 87.77,
+      "end": 92.13
+    },
+    {
+      "idx": 16,
+      "text": "Buenos, malos, se deslumbran",
+      "start": 93.31,
+      "end": 97.21
+    },
+    {
+      "idx": 17,
+      "text": "al mirar su majestad.",
+      "start": 97.21,
+      "end": 101.87
+    },
+    {
+      "idx": 18,
+      "text": "Ya regresa, ya regresa,",
+      "start": 102.17,
+      "end": 107.29
+    },
+    {
+      "idx": 19,
+      "text": "en las nubes viene ya;",
+      "start": 107.29,
+      "end": 112.17
+    },
+    {
+      "idx": 20,
+      "text": "en las nubes viene ya.",
+      "start": 112.17,
+      "end": 120.17
+    }
+  ]
+}

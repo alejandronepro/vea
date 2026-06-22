@@ -1,0 +1,55 @@
+{
+  "number": 385,
+  "audioDuration": 32.8,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Hablando con Jesús,",
+      "start": 10.82,
+      "end": 12.78
+    },
+    {
+      "idx": 1,
+      "text": "todo está muy bien;",
+      "start": 12.78,
+      "end": 16.52
+    },
+    {
+      "idx": 2,
+      "text": "hablando con Jesús,",
+      "start": 16.52,
+      "end": 18.16
+    },
+    {
+      "idx": 3,
+      "text": "todo está muy bien.",
+      "start": 18.48,
+      "end": 21.5
+    },
+    {
+      "idx": 4,
+      "text": "Si es mucho mi penar,",
+      "start": 21.6,
+      "end": 24.05
+    },
+    {
+      "idx": 5,
+      "text": "lo alabo sin cesar,",
+      "start": 24.5,
+      "end": 26.81
+    },
+    {
+      "idx": 6,
+      "text": "hablando con Jesús,",
+      "start": 27.22,
+      "end": 28.8
+    },
+    {
+      "idx": 7,
+      "text": "todo está muy bien.",
+      "start": 29.18,
+      "end": 32.8
+    }
+  ]
+}

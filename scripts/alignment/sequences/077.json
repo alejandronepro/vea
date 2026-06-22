@@ -1,0 +1,66 @@
+{
+  "number": 77,
+  "title": "Sea exaltado",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Sea exaltado el Señor, exaltado"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "en cielo y tierra."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Sea exaltado, por siempre exaltado;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "su nombre alabaré."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Dios sin igual,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "para siempre él reinará."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Su creación"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "se alegra en adorarlo."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Sea exaltado el Señor"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "con mi vida también."
+    }
+  ]
+}

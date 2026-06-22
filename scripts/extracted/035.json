@@ -1,0 +1,14 @@
+{
+  "number": 35,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Oye, oh Señor, nuestra oración;", "indented": false },
+        { "text": "tu faz inclina hoy, y danos tu paz.", "indented": false },
+        { "text": "Amén.", "indented": false }
+      ]
+    }
+  ]
+}

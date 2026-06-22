@@ -1,0 +1,55 @@
+{
+  "number": 22,
+  "audioDuration": 80.98,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Jehová está en su santo templo,",
+      "start": 21.74,
+      "end": 27.8
+    },
+    {
+      "idx": 1,
+      "text": "Jehová está en su santo templo;",
+      "start": 29.85,
+      "end": 36.2
+    },
+    {
+      "idx": 2,
+      "text": "seamos reverentes,",
+      "start": 36.2,
+      "end": 42.92
+    },
+    {
+      "idx": 3,
+      "text": "seamos reverentes",
+      "start": 46.54,
+      "end": 50.38
+    },
+    {
+      "idx": 4,
+      "text": "ante el Señor.",
+      "start": 50.38,
+      "end": 58.94
+    },
+    {
+      "idx": 5,
+      "text": "¡Silencio!, ¡silencio!,",
+      "start": 62.72,
+      "end": 67.98
+    },
+    {
+      "idx": 6,
+      "text": "ante el Señor.",
+      "start": 67.98,
+      "end": 78.68
+    },
+    {
+      "idx": 7,
+      "text": "Amén.",
+      "start": 78.68,
+      "end": 80.98
+    }
+  ]
+}

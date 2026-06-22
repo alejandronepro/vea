@@ -1,0 +1,150 @@
+{
+  "number": 68,
+  "title": "Todo lo que ha creado Dios",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Todo lo que ha creado Dios"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "alce su voz para cantar: Aleluya, aleluya."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Dorado y brillante sol,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y luna de plateada luz."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Alabadle, alabadle;"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "aleluya, aleluya, aleluya."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Ligera brisa o vendaval,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "nube que cruza el cielo azul: Alabadle, aleluya."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Rosado y bello amanecer,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "tranquilo y calmo anochecer."
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Alabadle, alabadle;"
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "aleluya, aleluya, aleluya."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Rugiente y tempestuoso mar,"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "arroyo alegre al correr: Alabadle, aleluya."
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Oh, fuego ardiente, abrazador,"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "que da calor a nuestro hogar."
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Alabadle, alabadle;"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "aleluya, aleluya, aleluya."
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Todas las cosas, adorad"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "con humildad al Creador, alabadle, aleluya."
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Todo lo que ha creado Dios"
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "alabe al soberano Rey."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Alabadle, alabadle;"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "aleluya, aleluya, aleluya."
+    }
+  ]
+}

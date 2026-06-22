@@ -1,0 +1,25 @@
+{
+  "number": 39,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Despide hoy tu grey", "indented": false },
+        { "text": "en paz y bendición,", "indented": false },
+        { "text": "y las palabras de tu Ley", "indented": false },
+        { "text": "conserve el corazón.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Enséñanos, Señor,", "indented": false },
+        { "text": "tu Ley a meditar,", "indented": false },
+        { "text": "vivir unidos en amor,", "indented": false },
+        { "text": "y en él por siempre andar.", "indented": false }
+      ]
+    }
+  ]
+}

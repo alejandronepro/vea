@@ -1,0 +1,85 @@
+{
+  "number": 67,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¡Señor, yo te conozco*!*", "indented": false },
+        { "text": "La noche azul, serena,", "indented": false },
+        { "text": "me dice desde lejos:", "indented": false },
+        { "text": "“Tu Dios se esconde allí”.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Pero la noche oscura,", "indented": false },
+        { "text": "la de nublados llena,", "indented": false },
+        { "text": "me dice más pujante:", "indented": false },
+        { "text": "“Tu Dios se acerca a ti”.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Te acercas, sí; conozco", "indented": false },
+        { "text": "las orlas de tu manto", "indented": false },
+        { "text": "en esa ardiente nube", "indented": false },
+        { "text": "con que ceñido estás;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "el resplandor conozco", "indented": false },
+        { "text": "de tu semblante santo", "indented": false },
+        { "text": "cuando al cruzar el éter,", "indented": false },
+        { "text": "relampagueando vas.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Conozco de tus pasos", "indented": false },
+        { "text": "las invisibles huellas", "indented": false },
+        { "text": "del repentino trueno", "indented": false },
+        { "text": "en el crujiente son;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "las chispas de tu carro", "indented": false },
+        { "text": "conozco en las centellas,", "indented": false },
+        { "text": "tu aliento en el rugido", "indented": false },
+        { "text": "del rápido aquilón.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "¡Señor*!*, yo te conozco;", "indented": false },
+        { "text": "mi corazón te adora;", "indented": false },
+        { "text": "mi espíritu de hinojos", "indented": false },
+        { "text": "ante tus pies está;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "pero mi lengua calla,", "indented": false },
+        { "text": "porque mi mente ignora", "indented": false },
+        { "text": "los cánticos que llegan", "indented": false },
+        { "text": "al grande Jehová.", "indented": false }
+      ]
+    }
+  ]
+}

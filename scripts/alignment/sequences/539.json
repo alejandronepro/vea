@@ -1,0 +1,78 @@
+{
+  "number": 539,
+  "title": "¡Oh, día delicioso!",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Oh, día delicioso de gozo, amor y paz;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "de llantos y pesares el bálsamo eficaz!"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "En ti, postrados ante el trono celestial, cantamos:"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "\"¡Santo, Santo!\", loando al Eternal."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Seguro puerto eres en toda tempestad,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "jardín do corren ríos de luz y santidad."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Divina fuente eres en yermo terrenal."
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "la cumbre de donde vemos la patria celestial."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Tus horas son sagradas, de santa reflexión,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "en que del mundo al cielo se eleva la atención;"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "sacando gracias nuevas de ti al reposar,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "tu plenitud buscamos en nuestro eterno hogar."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "number": 62,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Santo, santo, santo,", "indented": false },
+        { "text": "santo es el Señor.", "indented": false },
+        { "text": "Santo, santo, santo,", "indented": false },
+        { "text": "santo es nuestro Dios.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Todopoderoso", "indented": false },
+        { "text": "siempre reinará.", "indented": false },
+        { "text": "Su dominio eterno", "indented": false },
+        { "text": "nunca pasará.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Santo, santo, santo,", "indented": false },
+        { "text": "santo es el Señor.", "indented": false },
+        { "text": "Santo, santo, santo,", "indented": false },
+        { "text": "santo es nuestro Dios.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Digno es de gloria,", "indented": false },
+        { "text": "honra y poder.", "indented": false },
+        { "text": "Su grandiosa obra", "indented": false },
+        { "text": "brilla por doquier.", "indented": false }
+      ]
+    }
+  ]
+}

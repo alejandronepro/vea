@@ -1,0 +1,31 @@
+{
+  "number": 457,
+  "audioDuration": 43.14,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "More en mí la belleza del Salvador;",
+      "start": 10.44,
+      "end": 18.1
+    },
+    {
+      "idx": 1,
+      "text": "su pureza tener pueda y fervor.",
+      "start": 18.1,
+      "end": 27.14
+    },
+    {
+      "idx": 2,
+      "text": "¡Oh, divino Jesús! toma todo mi ser,",
+      "start": 27.38,
+      "end": 35.48
+    },
+    {
+      "idx": 3,
+      "text": "y que puedan en mí tu belleza ver.",
+      "start": 35.66,
+      "end": 43.14
+    }
+  ]
+}

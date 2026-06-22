@@ -1,0 +1,54 @@
+{
+  "number": 501,
+  "title": "Mi vida al servicio de Dios",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Mi vida al servicio de Dios"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "es el lema que vibra en mi ser."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Al lado de Cristo persisto en vivir,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y así muy feliz siempre estoy."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Andando, sonriendo, sirviendo,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "cantando al cielo yo voy;"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "pues quiero sentir"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "el placer de vivir por Jesús."
+    }
+  ]
+}

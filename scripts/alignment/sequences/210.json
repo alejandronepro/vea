@@ -1,0 +1,114 @@
+{
+  "number": 210,
+  "title": "Huye cual ave",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Huye cual ave a tu monte,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "alma abrumada del mal;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "allí en Jesús, clara fuente,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "lava tu lepra mortal."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Huye del mal vergonzoso,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "clame tu ser, temeroso;"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Cristo te ofrece reposo,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡oh! alma abrumada del mal;"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡oh! alma abrumada del mal."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Quiere el Maestro salvarte,"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "tu llanto enjugará;"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "promete nunca dejarte,"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "defensa fiel te será."
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Ven, pues, va el día volando;"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "no andes más suspirando"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "ni te detengas llorando:"
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "tus males Jesús quitará;"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "tus males Jesús quitará."
+    }
+  ]
+}

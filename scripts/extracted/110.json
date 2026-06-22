@@ -1,0 +1,97 @@
+{
+  "number": 110,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Cristo es el mejor amigo", "indented": false },
+        { "text": "cuando triste o tentado estés;", "indented": false },
+        { "text": "colmará de bendición", "indented": false },
+        { "text": "tu afligido corazón.", "indented": false },
+        { "text": "Cristo es el mejor amigo.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Cristo es el mejor amigo,", "indented": false },
+        { "text": "Cristo es el mejor amigo.", "indented": false },
+        { "text": "Él tus súplicas oirá", "indented": false },
+        { "text": "y tu carga llevará.", "indented": false },
+        { "text": "¡Oh, es Cristo el", "indented": false },
+        { "text": "mejor amigo*!*", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "En Jesús fiel amigo encuentro;", "indented": false },
+        { "text": "paz perfecta y plena a mi alma da.", "indented": false },
+        { "text": "Apoyado en él estoy,", "indented": false },
+        { "text": "mi confianza a él le doy.", "indented": false },
+        { "text": "Cristo es el mejor amigo.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Cristo es el mejor amigo,", "indented": false },
+        { "text": "Cristo es el mejor amigo.", "indented": false },
+        { "text": "Él tus súplicas oirá", "indented": false },
+        { "text": "y tu carga llevará.", "indented": false },
+        { "text": "¡Oh, es Cristo el", "indented": false },
+        { "text": "mejor amigo*!*", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Aunque ande en algún peligro,", "indented": false },
+        { "text": "o en el valle de la muerte esté,", "indented": false },
+        { "text": "ningún mal me alcanzará,", "indented": false },
+        { "text": "pues Jesús me amparará.", "indented": false },
+        { "text": "Cristo es el mejor amigo.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Cristo es el mejor amigo,", "indented": false },
+        { "text": "Cristo es el mejor amigo.", "indented": false },
+        { "text": "Él tus súplicas oirá", "indented": false },
+        { "text": "y tu carga llevará.", "indented": false },
+        { "text": "¡Oh, es Cristo el", "indented": false },
+        { "text": "mejor amigo*!*", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Cuando estemos al fin reunidos", "indented": false },
+        { "text": "con los redimidos más allá,", "indented": false },
+        { "text": "cantaremos con fervor", "indented": false },
+        { "text": "en presencia del Señor:", "indented": false },
+        { "text": "Cristo es el mejor amigo.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Cristo es el mejor amigo,", "indented": false },
+        { "text": "Cristo es el mejor amigo.", "indented": false },
+        { "text": "Él tus súplicas oirá", "indented": false },
+        { "text": "y tu carga llevará.", "indented": false },
+        { "text": "¡Oh, es Cristo el", "indented": false },
+        { "text": "mejor amigo*!*", "indented": true }
+      ]
+    }
+  ]
+}

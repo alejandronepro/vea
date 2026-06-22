@@ -1,0 +1,65 @@
+{
+  "number": 89,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Cristianos, alegraos hoy", "indented": false },
+        { "text": "con alma, corazón y voz.", "indented": false },
+        { "text": "Ha nacido hoy Jesús,", "indented": false },
+        { "text": "presten todos atención.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Buey y asno acompañan", "indented": false },
+        { "text": "al bebé en el mesón.", "indented": false },
+        { "text": "Cristo ya nació,", "indented": false },
+        { "text": "Cristo ya nació.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Cristianos, alegraos hoy", "indented": false },
+        { "text": "con alma, corazón y voz.", "indented": false },
+        { "text": "Escuchad la bendición,", "indented": false },
+        { "text": "fue por esto que él nació.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Las ventanas de los cielos", "indented": false },
+        { "text": "al nacer él las abrió.", "indented": false },
+        { "text": "Cristo ya nació,", "indented": false },
+        { "text": "Cristo ya nació.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Cristianos, alegraos hoy", "indented": false },
+        { "text": "con alma, corazón y voz.", "indented": false },
+        { "text": "No más miedo a morir:", "indented": false },
+        { "text": "él nos vino a salvar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Él nos llama a todos hoy,", "indented": false },
+        { "text": "la vida eterna quiere dar.", "indented": false },
+        { "text": "Cristo ya nació,", "indented": false },
+        { "text": "Cristo ya nació.", "indented": false }
+      ]
+    }
+  ]
+}

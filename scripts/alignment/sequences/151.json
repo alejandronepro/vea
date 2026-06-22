@@ -1,0 +1,78 @@
+{
+  "number": 151,
+  "title": "Por eso lo amo",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "El que me amó vino una vez"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "a nuestro mundo a padecer;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "sobre la cruz me rescató"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y su amistad me demostró."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Por eso lo amo, por eso lo espero,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "por eso me entrego a mi Señor."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "El que me amó vendrá otra vez;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "todos los ojos lo han de ver,"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "todas las voces se alzarán"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y a Jesús aclamarán."
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Por eso lo amo, por eso lo espero,"
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "por eso me entrego a mi Señor."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "number": 47,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Por la mañana, ¡oh Señor*!*,", "indented": false },
+        { "text": "elevo a ti mi voz;", "indented": false },
+        { "text": "a tu buen nombre doy loor", "indented": false },
+        { "text": "con gratitud, mi Dios.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "El sol brillante ya salió,", "indented": false },
+        { "text": "camino en su luz;", "indented": false },
+        { "text": "del Salvador es símbolo,", "indented": false },
+        { "text": "del magno Rey, Jesús.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Los cielos cuentan al que cree", "indented": false },
+        { "text": "la gloria del Señor;", "indented": false },
+        { "text": "la llama avivan de la fe", "indented": false },
+        { "text": "y alientan el amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "En la mañana eterna, pues,", "indented": false },
+        { "text": "contigo cuando esté,", "indented": false },
+        { "text": "yo del Cordero y de Moisés", "indented": false },
+        { "text": "el himno entonaré.", "indented": false }
+      ]
+    }
+  ]
+}

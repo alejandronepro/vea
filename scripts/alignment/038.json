@@ -1,0 +1,67 @@
+{
+  "number": 38,
+  "audioDuration": 113.18,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Que Dios te guarde dondequiera estés,",
+      "start": 19.68,
+      "end": 27.86
+    },
+    {
+      "idx": 1,
+      "text": "que te proteja con su tierno amor;",
+      "start": 28.72,
+      "end": 36.68
+    },
+    {
+      "idx": 2,
+      "text": "guíe tus pasos por doquiera vas;",
+      "start": 36.8,
+      "end": 45.54
+    },
+    {
+      "idx": 3,
+      "text": "que Dios te guarde al separarnos,",
+      "start": 46.5,
+      "end": 54.25
+    },
+    {
+      "idx": 4,
+      "text": "que Dios te guarde.",
+      "start": 56.22,
+      "end": 65.42
+    },
+    {
+      "idx": 5,
+      "text": "Que Dios te guarde, vele sobre ti,",
+      "start": 65.42,
+      "end": 72.9
+    },
+    {
+      "idx": 6,
+      "text": "que te acompañe, cuide tu andar.",
+      "start": 73.6,
+      "end": 82.4
+    },
+    {
+      "idx": 7,
+      "text": "Que cada día puedas ver su faz;",
+      "start": 83.38,
+      "end": 91.9
+    },
+    {
+      "idx": 8,
+      "text": "que Dios te guarde hasta encontrarnos,",
+      "start": 91.9,
+      "end": 101.44
+    },
+    {
+      "idx": 9,
+      "text": "que Dios te guarde.",
+      "start": 101.44,
+      "end": 113.18
+    }
+  ]
+}

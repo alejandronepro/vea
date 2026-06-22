@@ -1,0 +1,198 @@
+{
+  "number": 242,
+  "title": "Una es, Señor, mi petición",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Una es, Señor, mi petición,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "pues en mi senda infiel erré:"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "sea por agua o en crisol,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡oh, límpiame!, ¡oh, límpiame!"
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Oh, límpiame de mi maldad"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "en tu crisol, si he menester!"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No importa el medio, oh Señor,"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡oh, límpiame!, ¡oh, límpiame!"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Si al alma das más luz, Señor,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "agradecido cantaré;"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "pero de un puro corazón"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "más gozaré, más gozaré."
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Oh, límpiame de mi maldad"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "en tu crisol, si he menester!"
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No importa el medio, oh Señor,"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡oh, límpiame!, ¡oh, límpiame!"
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Solo en el limpio corazón"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "podrá tu faz resplandecer"
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y ser completa la visión"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "de tu poder, de tu poder."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Oh, límpiame de mi maldad"
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "en tu crisol, si he menester!"
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No importa el medio, oh Señor,"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡oh, límpiame!, ¡oh, límpiame!"
+    },
+    {
+      "idx": 24,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Quiero mi senda enderezar,"
+    },
+    {
+      "idx": 25,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "libre del mal ser quiero hoy;"
+    },
+    {
+      "idx": 26,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "pero sin ti vano es luchar,"
+    },
+    {
+      "idx": 27,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "indigno soy, indigno soy."
+    },
+    {
+      "idx": 28,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Oh, límpiame de mi maldad"
+    },
+    {
+      "idx": 29,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "en tu crisol, si he menester!"
+    },
+    {
+      "idx": 30,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No importa el medio, oh Señor,"
+    },
+    {
+      "idx": 31,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡oh, límpiame!, ¡oh, límpiame!"
+    }
+  ]
+}

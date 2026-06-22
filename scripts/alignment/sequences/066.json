@@ -1,0 +1,78 @@
+{
+  "number": 66,
+  "title": "¿Sabes cuántos?",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¿Sabes cuántos claros astros dan al cielo su fulgor?"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¿Sabes cuántas nubes bellas van del mundo alrededor?"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Solo Dios los ha contado y ninguno le ha faltado."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Entre todos ¿cuántos son? Entre todos ¿cuántos son?"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¿Sabes cuántas mariposas jugueteando al sol están?"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¿Sabes cuántos pececitos en el agua saltos dan?"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Dios a todos ha creado, de la vida el gozo ha dado,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "para disfrutar su don, para disfrutar su don."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¿Sabes cuántos tiernos niños con el sol despertarán?"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¿Sabes cuántas son las madres que su sueño velarán?"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Dios, que a todos ha otorgado su placer y buen agrado,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "te conoce y te ama a ti, te conoce y te ama a ti."
+    }
+  ]
+}

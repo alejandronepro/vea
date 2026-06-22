@@ -1,0 +1,93 @@
+{
+  "number": 97,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "En el monte Calvario estaba una", "indented": false },
+        { "text": "cruz,", "indented": true },
+        { "text": "emblema de afrenta y dolor,", "indented": false },
+        { "text": "y yo amo esa cruz do murió mi", "indented": false },
+        { "text": "Jesús", "indented": true },
+        { "text": "por salvar al más vil pecador.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh*!* yo siempre amaré esa cruz,", "indented": false },
+        { "text": "en sus triunfos mi gloria será;", "indented": false },
+        { "text": "y algún día en vez de una cruz,", "indented": false },
+        { "text": "mi corona Jesús me dará.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Y aunque el mundo desprecie", "indented": false },
+        { "text": "la cruz de Jesús,", "indented": true },
+        { "text": "para mí tiene suma atracción,", "indented": false },
+        { "text": "pues en ella llevó el Cordero", "indented": false },
+        { "text": "de Dios", "indented": true },
+        { "text": "de mi alma la condenación.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh*!* yo siempre amaré esa cruz,", "indented": false },
+        { "text": "en sus triunfos mi gloria será;", "indented": false },
+        { "text": "y algún día en vez de una cruz,", "indented": false },
+        { "text": "mi corona Jesús me dará.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "En la cruz de Jesús do su sangre", "indented": false },
+        { "text": "vertió,", "indented": true },
+        { "text": "hermosura contemplo sin par;", "indented": false },
+        { "text": "pues en ella triunfante a la", "indented": false },
+        { "text": "muerte venció,", "indented": true },
+        { "text": "y mi ser puede santificar.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh*!* yo siempre amaré esa cruz,", "indented": false },
+        { "text": "en sus triunfos mi gloria será;", "indented": false },
+        { "text": "y algún día en vez de una cruz,", "indented": false },
+        { "text": "mi corona Jesús me dará.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Yo seré siempre fiel a la cruz", "indented": false },
+        { "text": "de Jesús,", "indented": true },
+        { "text": "su oprobio con él llevaré,", "indented": false },
+        { "text": "y algún día feliz con los santos", "indented": false },
+        { "text": "en luz", "indented": true },
+        { "text": "para siempre su gloria veré.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh*!* yo siempre amaré esa cruz,", "indented": false },
+        { "text": "en sus triunfos mi gloria será;", "indented": false },
+        { "text": "y algún día en vez de una cruz,", "indented": false },
+        { "text": "mi corona Jesús me dará.", "indented": false }
+      ]
+    }
+  ]
+}

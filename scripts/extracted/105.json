@@ -1,0 +1,54 @@
+{
+  "number": 105,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Cristo ha resucitado, ¡aleluya*!*,", "indented": false },
+        { "text": "ya la muerte ha vencido,", "indented": false },
+        { "text": "¡aleluya*!*", "indented": true },
+        { "text": "Con poder y con virtud,", "indented": false },
+        { "text": "¡aleluya*!*,", "indented": true },
+        { "text": "cautivó la esclavitud.", "indented": false },
+        { "text": "¡Aleluya*!*", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Hasta el polvo se humilló,", "indented": false },
+        { "text": "¡aleluya*!*,", "indented": true },
+        { "text": "vencedor se levantó, ¡aleluya*!*", "indented": false },
+        { "text": "Hoy cantamos en verdad,", "indented": false },
+        { "text": "¡aleluya*!*,", "indented": true },
+        { "text": "su gloriosa majestad.", "indented": false },
+        { "text": "¡Aleluya*!*", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "A la muerte se entregó, ¡aleluya*!*,", "indented": false },
+        { "text": "el que así nos redimió, ¡aleluya*!*", "indented": false },
+        { "text": "Hoy en gloria celestial,", "indented": false },
+        { "text": "¡aleluya*!*,", "indented": true },
+        { "text": "reina en vida triunfal.", "indented": false },
+        { "text": "¡Aleluya*!*", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Cristo, nuestro Salvador, ¡aleluya*!*,", "indented": false },
+        { "text": "de la muerte vencedor, ¡aleluya*!*,", "indented": false },
+        { "text": "todos te hemos de cantar,", "indented": false },
+        { "text": "¡aleluya*!*,", "indented": true },
+        { "text": "alabanzas sin cesar. ¡Aleluya*!*", "indented": false }
+      ]
+    }
+  ]
+}

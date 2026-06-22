@@ -1,0 +1,102 @@
+{
+  "number": 98,
+  "title": "Rostro divino",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Rostro divino, ensangrentado;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "cuerpo llagado por nuestro bien,"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "calma, benigno, justos enojos,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "lloren los ojos que así te ven."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Manos preciosas, tan laceradas,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "por mí clavadas en una cruz."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "En este valle sean mi guía,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "mi alegría, fiel norte y luz."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Tus pies heridos, Cristo paciente,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "yo indiferente los taladré."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Mas penitente, hoy que te adoro,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "tu gracia imploro: Señor, pequé."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Crucificado en un madero,"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "manso Cordero, mueres por mí."
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Por eso el alma triste y llorosa"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "suspira ansiosa, Señor, por ti."
+    }
+  ]
+}

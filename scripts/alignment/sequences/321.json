@@ -1,0 +1,186 @@
+{
+  "number": 321,
+  "title": "Allá sobre montes",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Allá sobre montes, en feliz país,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "la ciudad divina reposando está,"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Nuestros pies, aquí cansados, subirán:"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "la mansión eterna divisamos ya."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Vamos al hogar! ¡Vamos al hogar!"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Ved, sus torres brillan con gran esplendor!"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Ved la gloria cómo emana del Señor!"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Estaremos juntos por la eternidad"
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "con los ángeles, cantando en la Ciudad."
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Vamos al hogar!"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Los antiguos profetas nos hablaron ya"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "de las calles de oro de esa gran ciudad."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Por la fe hoy la podemos contemplar,"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "con sus muros de oro y jaspe, sin igual."
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Vamos al hogar! ¡Vamos al hogar!"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Ved, sus torres brillan con gran esplendor!"
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Ved la gloria cómo emana del Señor!"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Estaremos juntos por la eternidad"
+    },
+    {
+      "idx": 18,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "con los ángeles, cantando en la Ciudad."
+    },
+    {
+      "idx": 19,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Vamos al hogar!"
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Hermano, hermana, ¿estarás allá,"
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "en aquella tierra do pesar no habrá?"
+    },
+    {
+      "idx": 22,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "El mensaje santo hoy acepta fiel,"
+    },
+    {
+      "idx": 23,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y al venir el Salvador te llamará."
+    },
+    {
+      "idx": 24,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Vamos al hogar! ¡Vamos al hogar!"
+    },
+    {
+      "idx": 25,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Ved, sus torres brillan con gran esplendor!"
+    },
+    {
+      "idx": 26,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Ved la gloria cómo emana del Señor!"
+    },
+    {
+      "idx": 27,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Estaremos juntos por la eternidad"
+    },
+    {
+      "idx": 28,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "con los ángeles, cantando en la Ciudad."
+    },
+    {
+      "idx": 29,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Vamos al hogar!"
+    }
+  ]
+}

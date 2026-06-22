@@ -1,0 +1,204 @@
+{
+  "number": 414,
+  "title": "¡Oh, buen Maestro, despierta!",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Oh, buen Maestro, despierta! ¡Ve, ruge la tempestad!"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡La gran extensión de los cielos se llena de oscuridad!"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¿No ves que aquí perecemos? ¿Puedes dormir así"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "cuando el mar agitado nos abre profundo sepulcro aquí?"
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Los vientos, las ondas oirán tu voz: \"Haya paz\"."
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Calmas la iras del negro mar;"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "las luchas del alma las haces cesar,"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y así la barquilla do va el Señor"
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "hundirse no puede en el mar traidor,"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Doquier se cumpla tu voluntad: \"Haya paz, haya paz\"."
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Tu voz resuena en la inmensidad: \"Paz, haya paz\"."
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Despavorido, oh Maestro, te busco con ansiedad."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Mi alma angustiada se abate; arrecia la tempestad."
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Pasa el pecado a torrentes sobre mi frágil ser,"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y perezco, perezco, Maestro, ¡oh, quiéreme socorrer!"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Los vientos, las ondas oirán tu voz: \"Haya paz\"."
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Calmas la iras del negro mar;"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "las luchas del alma las haces cesar,"
+    },
+    {
+      "idx": 18,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y así la barquilla do va el Señor"
+    },
+    {
+      "idx": 19,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "hundirse no puede en el mar traidor,"
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Doquier se cumpla tu voluntad: \"Haya paz, haya paz\"."
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Tu voz resuena en la inmensidad: \"Paz, haya paz\"."
+    },
+    {
+      "idx": 22,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Vino la calma, Maestro. Los vientos no rugen ya."
+    },
+    {
+      "idx": 23,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Y sobre el cristal de las aguas el sol resplandecerá."
+    },
+    {
+      "idx": 24,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Cristo, prolonga esta calma; no me abandones más;"
+    },
+    {
+      "idx": 25,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "cruzaré los abismos contigo al puerto de eterna paz."
+    },
+    {
+      "idx": 26,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Los vientos, las ondas oirán tu voz: \"Haya paz\"."
+    },
+    {
+      "idx": 27,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Calmas la iras del negro mar;"
+    },
+    {
+      "idx": 28,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "las luchas del alma las haces cesar,"
+    },
+    {
+      "idx": 29,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y así la barquilla do va el Señor"
+    },
+    {
+      "idx": 30,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "hundirse no puede en el mar traidor,"
+    },
+    {
+      "idx": 31,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Doquier se cumpla tu voluntad: \"Haya paz, haya paz\"."
+    },
+    {
+      "idx": 32,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Tu voz resuena en la inmensidad: \"Paz, haya paz\"."
+    }
+  ]
+}

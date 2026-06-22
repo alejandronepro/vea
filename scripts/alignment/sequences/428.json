@@ -1,0 +1,66 @@
+{
+  "number": 428,
+  "title": "Su oveja soy",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Junto a aguas tranquilas"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "me apacienta Jesús;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "juntos andamos al atardecer."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Todos somos ovejas"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "de su tierno redil;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "su oveja soy."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Aguas hay, protección,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "cuando estoy con el Señor Jesús."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Soledad, aflicción,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "ya no temo con Jesús."
+    }
+  ]
+}

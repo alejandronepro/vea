@@ -1,0 +1,114 @@
+{
+  "number": 543,
+  "title": "No te olvides nunca del día del Señor",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "No te olvides nunca del día del Señor,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "de toda la semana, sin duda, es el mejor."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Nos da reposo santo, nos colma de solaz,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "alumbra nuestra vida llenándola de paz."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Santo sábado de paz, oh, bienvenido seas."
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Tú eres sello de amor, de Dios gran bendición."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Guarda el día santo, adora al Señor"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "que dice a sus hijos: \"La senda al cielo soy\"."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Si humildes hoy seguimos a nuestro Salvador,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "la fuente de agua eterna daranos con amor."
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Santo sábado de paz, oh, bienvenido seas."
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Tú eres sello de amor, de Dios gran bendición."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Santas son tus horas y llenas de solaz;"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "en ellas alabamos con gozo a Jesús."
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡Oh Salvador amante, cuán bueno eres tú!"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Con tu presencia llenas mi vida de tu luz."
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Santo sábado de paz, oh, bienvenido seas."
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Tú eres sello de amor, de Dios gran bendición."
+    }
+  ]
+}

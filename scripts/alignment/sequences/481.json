@@ -1,0 +1,102 @@
+{
+  "number": 481,
+  "title": "Voy al cielo",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Voy al cielo, soy peregrino,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "a vivir eternamente con Jesús;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "pues él abrió ya amplio camino,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "al expirar sobre amarga cruz."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Duelo, muerte, amarga pena,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "nunca, nunca más se encontrarán allá;"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "preciosa vida, de gozo llena,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "el alma mía disfrutará."
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Voy al cielo, soy peregrino,"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "a vivir eternamente con Jesús."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡Tierra santa, hermosa y pura!"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "entraré en ti, salvado por Jesús;"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y gozaré siempre la ventura,"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "iluminado con santa luz."
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Voy al cielo, soy peregrino,"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "a vivir eternamente con Jesús."
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "number": 431,
+  "audioDuration": 101.31,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "A él mis problemas le doy;",
+      "start": 23.82,
+      "end": 32.22
+    },
+    {
+      "idx": 1,
+      "text": "le traigo mis tristezas,",
+      "start": 32.22,
+      "end": 38.0
+    },
+    {
+      "idx": 2,
+      "text": "las pongo a sus pies;",
+      "start": 38.2,
+      "end": 43.04
+    },
+    {
+      "idx": 3,
+      "text": "y cada vez que yo no sé qué debo hacer,",
+      "start": 43.04,
+      "end": 52.22
+    },
+    {
+      "idx": 4,
+      "text": "yo le doy mis problemas a él.",
+      "start": 52.32,
+      "end": 64.96
+    },
+    {
+      "idx": 5,
+      "text": "A él mis problemas le doy;",
+      "start": 64.96,
+      "end": 74.01
+    },
+    {
+      "idx": 6,
+      "text": "le traigo mis tristezas,",
+      "start": 74.01,
+      "end": 77.45
+    },
+    {
+      "idx": 7,
+      "text": "las pongo a sus pies;",
+      "start": 77.71,
+      "end": 82.53
+    },
+    {
+      "idx": 8,
+      "text": "y cada vez que yo no sé qué debo hacer,",
+      "start": 82.53,
+      "end": 91.73
+    },
+    {
+      "idx": 9,
+      "text": "yo le doy mis tristezas al Señor,",
+      "start": 91.73,
+      "end": 99.06
+    },
+    {
+      "idx": 10,
+      "text": "yo le doy mis problemas a él.",
+      "start": 99.23,
+      "end": 101.31
+    }
+  ]
+}

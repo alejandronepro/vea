@@ -1,0 +1,103 @@
+{
+  "number": 505,
+  "audioDuration": 111.46,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Hijo del reino, ¿por qué estás durmiendo,",
+      "start": 15.44,
+      "end": 20.0
+    },
+    {
+      "idx": 1,
+      "text": "cuando a la vista se halla tu hogar?",
+      "start": 20.3,
+      "end": 26.06
+    },
+    {
+      "idx": 2,
+      "text": "Presto levántate, ciñe tus armas;",
+      "start": 26.6,
+      "end": 31.84
+    },
+    {
+      "idx": 3,
+      "text": "en el conflicto tendrás que luchar.",
+      "start": 31.84,
+      "end": 38.14
+    },
+    {
+      "idx": 4,
+      "text": "Hijo del reino, ¿por qué tardas tanto,",
+      "start": 39.8,
+      "end": 44.6
+    },
+    {
+      "idx": 5,
+      "text": "cuando delante el premio se ve?",
+      "start": 44.7,
+      "end": 50.54
+    },
+    {
+      "idx": 6,
+      "text": "Álzate, vístete, Cristo se acerca;",
+      "start": 50.9,
+      "end": 56.36
+    },
+    {
+      "idx": 7,
+      "text": "sal a su encuentro, recibe a tu Rey.",
+      "start": 56.36,
+      "end": 62.5
+    },
+    {
+      "idx": 8,
+      "text": "No sigas más tras placeres mundanos:",
+      "start": 63.64,
+      "end": 69.08
+    },
+    {
+      "idx": 9,
+      "text": "ves que su encanto pasando se va;",
+      "start": 69.96,
+      "end": 75.32
+    },
+    {
+      "idx": 10,
+      "text": "rompe los lazos con que estás atado;",
+      "start": 75.32,
+      "end": 80.76
+    },
+    {
+      "idx": 11,
+      "text": "a Cristo acude, que te amparará.",
+      "start": 80.76,
+      "end": 86.86
+    },
+    {
+      "idx": 12,
+      "text": "Fija tu vista constante en el Cielo;",
+      "start": 87.94,
+      "end": 94.44
+    },
+    {
+      "idx": 13,
+      "text": "pasa la noche de tribulación;",
+      "start": 94.44,
+      "end": 99.72
+    },
+    {
+      "idx": 14,
+      "text": "sobre las cúspides ya rompe el alba;",
+      "start": 99.72,
+      "end": 105.36
+    },
+    {
+      "idx": 15,
+      "text": "¡hijo del reino, prorrumpe en canción!",
+      "start": 105.36,
+      "end": 111.46
+    }
+  ]
+}

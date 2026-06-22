@@ -1,0 +1,66 @@
+{
+  "number": 34,
+  "title": "En momentos así",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "En momentos así"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "yo canto canción,"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "canción de amor a mi Cristo."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "En momentos así"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "yo busco al Señor,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "elevo mi alma a Dios."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Hoy te adoro, Señor,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y te alabo, mi Dios;"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "te amo, mi Jesús,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "te amo, mi Señor."
+    }
+  ]
+}

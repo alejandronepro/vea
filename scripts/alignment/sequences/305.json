@@ -1,0 +1,114 @@
+{
+  "number": 305,
+  "title": "Maravillosa su gracia es",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Maravillosa su gracia es,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "gracia que excede nuestro pecar."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "En el Calvario se derramó:"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "allí su sangre Jesús vertió."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Gracia, gracia, gracia que limpia y da perdón."
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Gracia, gracia, gracia más grande que mi pecar."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Grande es mi culpa, es como el mar"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "que me amenaza con perdición."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Pero mayor gracia Cristo da,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "arrepentido voy a la cruz."
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Gracia, gracia, gracia que limpia y da perdón."
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Gracia, gracia, gracia más grande que mi pecar."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Gracia infinita y eternal,"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "siempre gratuita para el que cree."
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Tú, que anhelas ver a tu Dios,"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "su gracia ahora ¿recibirás?"
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Gracia, gracia, gracia que limpia y da perdón."
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Gracia, gracia, gracia más grande que mi pecar."
+    }
+  ]
+}

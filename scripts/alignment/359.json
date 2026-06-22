@@ -1,0 +1,55 @@
+{
+  "number": 359,
+  "audioDuration": 33.13,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Regocijaos siempre",
+      "start": 11.39,
+      "end": 13.76
+    },
+    {
+      "idx": 1,
+      "text": "en Jesús, nuestro Señor.",
+      "start": 13.76,
+      "end": 16.58
+    },
+    {
+      "idx": 2,
+      "text": "Regocijaos siempre",
+      "start": 17.36,
+      "end": 19.14
+    },
+    {
+      "idx": 3,
+      "text": "en Jesús, nuestro Señor.",
+      "start": 19.14,
+      "end": 21.92
+    },
+    {
+      "idx": 4,
+      "text": "Gozaos, gozaos,",
+      "start": 22.3,
+      "end": 24.98
+    },
+    {
+      "idx": 5,
+      "text": "lo vuelvo a repetir.",
+      "start": 24.98,
+      "end": 27.54
+    },
+    {
+      "idx": 6,
+      "text": "Gozaos, gozaos,",
+      "start": 27.72,
+      "end": 30.28
+    },
+    {
+      "idx": 7,
+      "text": "en Jesús, nuestro Señor.",
+      "start": 30.28,
+      "end": 33.13
+    }
+  ]
+}

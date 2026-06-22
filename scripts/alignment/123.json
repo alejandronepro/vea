@@ -1,0 +1,67 @@
+{
+  "number": 123,
+  "audioDuration": 99.63,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Cuánto Jesús te ama a ti!",
+      "start": 17.76,
+      "end": 25.08
+    },
+    {
+      "idx": 1,
+      "text": "¡Cuánto me ama él a mí!",
+      "start": 25.08,
+      "end": 33.38
+    },
+    {
+      "idx": 2,
+      "text": "Su vida dio, no podía dar más.",
+      "start": 34.4,
+      "end": 42.02
+    },
+    {
+      "idx": 3,
+      "text": "¡Oh, cuánto te ama! ¡Oh, cuánto me ama!",
+      "start": 42.6,
+      "end": 50.42
+    },
+    {
+      "idx": 4,
+      "text": "¡Cuánto nos ama Jesús!",
+      "start": 50.66,
+      "end": 58.24
+    },
+    {
+      "idx": 5,
+      "text": "En el Calvario murió,",
+      "start": 59.64,
+      "end": 66.92
+    },
+    {
+      "idx": 6,
+      "text": "su sangre allí derramó,",
+      "start": 67.82,
+      "end": 75.42
+    },
+    {
+      "idx": 7,
+      "text": "el buen Jesús, nos compró en la cruz.",
+      "start": 75.42,
+      "end": 84.12
+    },
+    {
+      "idx": 8,
+      "text": "¡Oh, cuánto te ama! ¡Oh, cuánto me ama!",
+      "start": 84.38,
+      "end": 92.24
+    },
+    {
+      "idx": 9,
+      "text": "¡Cuánto nos ama Jesús!",
+      "start": 92.24,
+      "end": 99.63
+    }
+  ]
+}

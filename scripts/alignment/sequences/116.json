@@ -1,0 +1,150 @@
+{
+  "number": 116,
+  "title": "Cristo está a mi lado",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Muchas veces me pregunto:"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¿Por qué él me ama a mí?"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Tantas veces yo fallé,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "sin embargo me ama."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Cuando estoy desanimado"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y cuando todo va mal,"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Cristo viene a mi lado"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y me da su paz."
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo está a mi lado;"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "nunca me dejará."
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Nadie puede amarme"
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "como mi Jesús."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Cada día miro alrededor"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y puedo contemplar"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "pruebas de un amor sin par"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "que nunca fallará."
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Su palabra me revela"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "milagros de gran poder;"
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y de todos el más grande"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "es su amor por mí."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo está a mi lado;"
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "nunca me dejará."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Nadie puede amarme"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "como mi Jesús."
+    }
+  ]
+}

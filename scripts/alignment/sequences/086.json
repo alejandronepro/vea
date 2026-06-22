@@ -1,0 +1,78 @@
+{
+  "number": 86,
+  "title": "A medianoche en Belén",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "A medianoche en Belén un canto sin igual"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "de dulces notas se oyó sublime y celestial:"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "\"En las alturas gloria a Dios y al mundo salvación;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "al hombre buena voluntad y paz al corazón\"."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "El canto de los ángeles aún se oye sonar;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "su eco dulce, arrobador, alivia mi pesar."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Por sobre el mundo de maldad y el ruido terrenal,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "se escucha hoy la tierna voz del canto angelical."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Viajero que por la vida vas cansado y con temor,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "que asciendes con dificultad la senda del dolor;"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "detente y contempla ya la angélica visión;"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "si prestas atención, oirás la celestial canción."
+    }
+  ]
+}

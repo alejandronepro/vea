@@ -1,0 +1,78 @@
+{
+  "number": 405,
+  "title": "Sé quién es Jesús",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "No tengo duda, sé quién es Jesús;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "ya no me engañará el tentador."
+    },
+    {
+      "idx": 2,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Él es mi Salvador, mi Amigo fiel;"
+    },
+    {
+      "idx": 3,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "me guía siempre con su amor."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Él es mi Salvador, mi Amigo fiel,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "me guía siempre con su amor."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Estoy contento, pues conmigo está"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "a toda hora y en cualquier lugar."
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Él es mi Salvador, mi Amigo fiel;"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "me guía siempre con su amor."
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Él es mi Salvador, mi Amigo fiel,"
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "me guía siempre con su amor."
+    }
+  ]
+}

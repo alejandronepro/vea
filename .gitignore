@@ -6,3 +6,14 @@ assets/hymnal-audio/
 Letra/
 tsconfig.main.tsbuildinfo
 /90
+scripts/extract-report.json
+scripts/regenerate-report.json
+scripts/build-from-alignment-report.json
+scripts/text-gap-report.json
+scripts/asr/
+.venv-align/
+scripts/alignment-audit.json
+scripts/alignment-orig/
+scripts/repair-report.json
+scripts/backup/
+.claude/

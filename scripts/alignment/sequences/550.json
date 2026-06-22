@@ -1,0 +1,78 @@
+{
+  "number": 550,
+  "title": "Día santo del Señor",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Día santo del Señor, ¡oh, cuán pronto en pasar!"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Solo vino poco ha; ya lo vemos terminar."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Y volando al cielo va, fiel testigo allí será;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y volando al cielo va, fiel testigo allí será."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¿Qué informe llevará al celeste tribunal?"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¿De maldades hablará? ¿de cuidado mundanal?"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¿O de santa adoración, con Jesús en comunión?"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¿O de santa adoración, con Jesús en comunión?"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡Oh, perdónanos, Señor, el mal uso de tu don!"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Los preceptos de tu Ley graba en nuestro corazón."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Es tu sábado, Señor, sello santo de tu amor;"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "es tu sábado, Señor, sello santo de tu amor."
+    }
+  ]
+}

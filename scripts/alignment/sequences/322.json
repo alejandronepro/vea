@@ -1,0 +1,102 @@
+{
+  "number": 322,
+  "title": "Busquemos la patria",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Busquemos la patria de justos y santos,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "do mora la dicha, do reina el amor."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Dejemos ahora fugaces encantos"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "que ciegan y llevan a eterno dolor."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Hermanos viajeros, felices marchemos,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "delicias eternas allí Dios dará;"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "pues sobre collados de gloria andaremos,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y herencia esa tierra de todos será."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Deseamos, hermano, en camino llevarte."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Por ti detenidos estamos; ¡oh ven!"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "En Cristo confía, que anhela salvarte"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y hacerte morar en su célico Edén."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Tal vez desconfiado, te estás preguntando:"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "\"¿Quién puede mi negra conciencia limpiar?\""
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Jesús es el único; ven, pues, orando:"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "\"Señor, haz que pueda a tu reino llegar\"."
+    }
+  ]
+}

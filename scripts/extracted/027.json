@@ -1,0 +1,77 @@
+{
+  "number": 27,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¡Oh Pastor divino*!*, escucha", "indented": false },
+        { "text": "a los que en este buen lugar,", "indented": false },
+        { "text": "como ovejas, congregados", "indented": false },
+        { "text": "te venimos a buscar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Ven, oh Cristo; ven, oh Cristo,", "indented": false },
+        { "text": "tu rebaño a apacentar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Al perdido en el pecado,", "indented": false },
+        { "text": "su peligro harás sentir;", "indented": false },
+        { "text": "llama al pobre seducido,", "indented": false },
+        { "text": "déjale tu voz oír.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Al enfermo, al enfermo,", "indented": false },
+        { "text": "pronto dígnate acudir.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Guía al triste y fatigado", "indented": false },
+        { "text": "al aprisco del Señor;", "indented": false },
+        { "text": "cría al tierno corderito", "indented": false },
+        { "text": "a tu lado, buen Pastor,", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "con los pastos, con los pastos", "indented": false },
+        { "text": "de celeste y dulce amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "¡Oh Jesús*!*, escucha el ruego", "indented": false },
+        { "text": "y esta humilde petición.", "indented": false },
+        { "text": "Ven a henchir a tu rebaño", "indented": false },
+        { "text": "de sincera devoción.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Cantaremos, cantaremos", "indented": false },
+        { "text": "tu benigna protección.", "indented": false }
+      ]
+    }
+  ]
+}

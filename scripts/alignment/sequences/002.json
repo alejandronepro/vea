@@ -1,0 +1,108 @@
+{
+  "number": 2,
+  "title": "Da gloria al Señor",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Da gloria al Señor, de rodillas adórale"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "en la hermosura de su santidad,"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "tu plena obediencia cual oro ofreciéndole"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "con el incienso de grata humildad."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "La carga del mal deposita hoy a sus pies,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "la llevará sobre su corazón;"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "tus penas te quitará,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "limpiando tus lágrimas,"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "guiando tus pies a mayor bendición."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "En sus santos atrios adonde convídate,"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "aunque eres pobre no temas entrar;"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "la firme, constante fe y el puro, sencillo amor:"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "tales ofrendas pon sobre el altar"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Y cuando tus dones le entregues a tu Señor,"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "por su Hijo amado los aceptará;"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "y tras noche lúgubre habrá aurora espléndida:"
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "gozo, alegría y paz te dará."
+    }
+  ]
+}

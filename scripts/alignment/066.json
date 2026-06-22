@@ -1,0 +1,79 @@
+{
+  "number": 66,
+  "audioDuration": 126.1,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¿Sabes cuántos claros astros dan al cielo su fulgor?",
+      "start": 9.66,
+      "end": 19.0
+    },
+    {
+      "idx": 1,
+      "text": "¿Sabes cuántas nubes bellas van del mundo alrededor?",
+      "start": 19.0,
+      "end": 28.04
+    },
+    {
+      "idx": 2,
+      "text": "Solo Dios los ha contado y ninguno le ha faltado.",
+      "start": 28.44,
+      "end": 37.86
+    },
+    {
+      "idx": 3,
+      "text": "Entre todos ¿cuántos son? Entre todos ¿cuántos son?",
+      "start": 38.34,
+      "end": 48.02
+    },
+    {
+      "idx": 4,
+      "text": "¿Sabes cuántas mariposas jugueteando al sol están?",
+      "start": 48.32,
+      "end": 57.62
+    },
+    {
+      "idx": 5,
+      "text": "¿Sabes cuántos pececitos en el agua saltos dan?",
+      "start": 57.72,
+      "end": 66.82
+    },
+    {
+      "idx": 6,
+      "text": "Dios a todos ha creado, de la vida el gozo ha dado,",
+      "start": 67.3,
+      "end": 76.63
+    },
+    {
+      "idx": 7,
+      "text": "para disfrutar su don, para disfrutar su don.",
+      "start": 77.52,
+      "end": 87.12
+    },
+    {
+      "idx": 8,
+      "text": "¿Sabes cuántos tiernos niños con el sol despertarán?",
+      "start": 87.64,
+      "end": 95.66
+    },
+    {
+      "idx": 9,
+      "text": "¿Sabes cuántas son las madres que su sueño velarán?",
+      "start": 96.42,
+      "end": 105.28
+    },
+    {
+      "idx": 10,
+      "text": "Dios, que a todos ha otorgado su placer y buen agrado,",
+      "start": 105.98,
+      "end": 115.64
+    },
+    {
+      "idx": 11,
+      "text": "te conoce y te ama a ti, te conoce y te ama a ti.",
+      "start": 115.64,
+      "end": 126.1
+    }
+  ]
+}

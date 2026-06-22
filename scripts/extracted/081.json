@@ -1,0 +1,61 @@
+{
+  "number": 81,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Noche de paz, noche de amor.", "indented": false },
+        { "text": "Todo duerme en derredor.", "indented": false },
+        { "text": "Entre los astros que esparcen", "indented": false },
+        { "text": "su luz,", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "bella anunciando al niñito Jesús,", "indented": false },
+        { "text": "brilla la estrella de paz,", "indented": false },
+        { "text": "brilla la estrella de paz.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Noche de paz, noche de amor.", "indented": false },
+        { "text": "Oye humilde, fiel pastor:", "indented": false },
+        { "text": "coros celestes proclaman salud,", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "gracias y glorias en gran", "indented": false },
+        { "text": "plenitud,", "indented": true },
+        { "text": "por nuestro buen Redentor,", "indented": false },
+        { "text": "por nuestro buen Redentor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Noche de paz, noche de amor.", "indented": false },
+        { "text": "Ved qué bello resplandor", "indented": false },
+        { "text": "luce en el rostro del niño Jesús,", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "en el pesebre, del mundo la Luz;", "indented": false },
+        { "text": "astro de eterno fulgor,", "indented": false },
+        { "text": "astro de eterno fulgor.", "indented": false }
+      ]
+    }
+  ]
+}

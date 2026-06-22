@@ -1,0 +1,77 @@
+{
+  "number": 58,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Grande es el amor divino,", "indented": false },
+        { "text": "es más amplio que el mar.", "indented": false },
+        { "text": "¡Qué bondad en su justicia*!*", "indented": false },
+        { "text": "Vino el mundo a libertar.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Él nos llama con amor;", "indented": false },
+        { "text": "¡oh, sigamos al Señor*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "En la sangre del Maestro", "indented": false },
+        { "text": "hay poder de salvación,", "indented": false },
+        { "text": "sanidad hay para el alma,", "indented": false },
+        { "text": "y del mal hay protección.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Él nos llama con amor;", "indented": false },
+        { "text": "¡oh, sigamos al Señor*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Mas, oh cuánto limitamos", "indented": false },
+        { "text": "por la débil comprensión", "indented": false },
+        { "text": "su poder, su magna gracia,", "indented": false },
+        { "text": "despreciando su gran don.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Él nos llama con amor;", "indented": false },
+        { "text": "¡oh, sigamos al Señor*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Respondamos prestamente", "indented": false },
+        { "text": "al llamado de Jesús;", "indented": false },
+        { "text": "redimionos ampliamente", "indented": false },
+        { "text": "por su muerte en la cruz.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Él nos llama con amor;", "indented": false },
+        { "text": "¡oh, sigamos al Señor*!*", "indented": false }
+      ]
+    }
+  ]
+}

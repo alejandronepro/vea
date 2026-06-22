@@ -1,0 +1,78 @@
+{
+  "number": 101,
+  "title": "Cabeza sacrosanta",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Cabeza sacrosanta, herida en mi favor;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "espinas la rodean que aumentan su dolor."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Glorioso amor refleja y dulce salvación,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "aun cuando la desprecien, le doy mi devoción."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Tu grande sufrimiento da vida al transgresor."
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Mi culpa fue terrible, mas te agobió a ti."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Ante tus pies me rindo, amado Salvador."
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Pidiendo, arrepentido, me des tu gracia hoy."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡Oh!, ¿cómo agradecerte, querido y buen Jesús,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "por toda tu angustia, por tu dolor sin fin?"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Hazme un fiel hijo tuyo, sostenme, mi Señor."
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Que nunca te abandone, precioso Redentor."
+    }
+  ]
+}

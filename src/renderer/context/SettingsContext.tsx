@@ -28,6 +28,7 @@ export interface AppSettings {
   importDirectory: string;
     hymnalAudioMode: 'instrumental' | 'sung';
   presentationDisplay: number | 'auto'; // display id or 'auto' for first external
+  hymnFontSize: number; // hymn lyric font size in rem
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -41,6 +42,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   importDirectory: '~/Downloads',
   presentationDisplay: 'auto',
   hymnalAudioMode: 'instrumental',
+  hymnFontSize: 2.75,
 };
 
 // ── Downloaded file model ─────────────────────────────

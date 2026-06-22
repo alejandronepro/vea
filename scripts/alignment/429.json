@@ -1,0 +1,55 @@
+{
+  "number": 429,
+  "audioDuration": 52.52,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Él puede, él puede, yo sé que él puede;",
+      "start": 12.46,
+      "end": 17.22
+    },
+    {
+      "idx": 1,
+      "text": "yo sé que Cristo puede salvarme del mal.",
+      "start": 17.22,
+      "end": 21.32
+    },
+    {
+      "idx": 2,
+      "text": "Él puede, él puede, yo sé que él puede;",
+      "start": 22.38,
+      "end": 27.52
+    },
+    {
+      "idx": 3,
+      "text": "yo sé que Cristo puede salvarme del mal.",
+      "start": 27.52,
+      "end": 31.56
+    },
+    {
+      "idx": 4,
+      "text": "Sanó al quebrantado, al muerto levantó;",
+      "start": 33.18,
+      "end": 38.02
+    },
+    {
+      "idx": 5,
+      "text": "él hizo al cojo caminar, y al ciego vista dio.",
+      "start": 38.02,
+      "end": 43.26
+    },
+    {
+      "idx": 6,
+      "text": "Él puede, él puede, yo sé que él puede;",
+      "start": 43.48,
+      "end": 48.38
+    },
+    {
+      "idx": 7,
+      "text": "yo sé que Cristo puede salvarme del mal.",
+      "start": 48.38,
+      "end": 52.52
+    }
+  ]
+}

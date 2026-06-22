@@ -1,0 +1,65 @@
+{
+  "number": 23,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¡Silencio*!* ¡Silencio*!*", "indented": false },
+        { "text": "en este lugar;", "indented": false },
+        { "text": "¡silencio*!* silencio", "indented": false },
+        { "text": "habéis de guardar.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Quedad en silencio", "indented": false },
+        { "text": "en este lugar;", "indented": false },
+        { "text": "silencio, silencio", "indented": false },
+        { "text": "guardad al orar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "¡Silencio*!* ¡Silencio*!*", "indented": false },
+        { "text": "Es tiempo de orar,", "indented": false },
+        { "text": "la gracia divina", "indented": false },
+        { "text": "podréis disfrutar.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Quedad en silencio", "indented": false },
+        { "text": "en este lugar;", "indented": false },
+        { "text": "silencio, silencio", "indented": false },
+        { "text": "guardad al orar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "¡Silencio*!* ¡Silencio*!*", "indented": false },
+        { "text": "su amor recordad.", "indented": false },
+        { "text": "A Dios, pues, postrados,", "indented": false },
+        { "text": "honor tributad.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Quedad en silencio", "indented": false },
+        { "text": "en este lugar;", "indented": false },
+        { "text": "silencio, silencio", "indented": false },
+        { "text": "guardad al orar.", "indented": false }
+      ]
+    }
+  ]
+}

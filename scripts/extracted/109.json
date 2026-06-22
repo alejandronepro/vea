@@ -1,0 +1,85 @@
+{
+  "number": 109,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Un buen amigo tengo yo,", "indented": false },
+        { "text": "su amor salvó mi vida;", "indented": false },
+        { "text": "y por su muerte gozo hoy", "indented": false },
+        { "text": "tal gracia inmerecida.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Y con el lazo de este amor,", "indented": false },
+        { "text": "que nunca se ha cortado,", "indented": false },
+        { "text": "seguro puedo siempre andar,", "indented": false },
+        { "text": "a él estoy ligado.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Un buen amigo tengo yo,", "indented": false },
+        { "text": "el ser me dio al crearme,", "indented": false },
+        { "text": "y a sí mismo se entregó", "indented": false },
+        { "text": "a fin de rescatarme.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Pues, cuanto tengo es todo de él,", "indented": false },
+        { "text": "él mismo me lo ha dado;", "indented": false },
+        { "text": "mi vida, fuerza y corazón,", "indented": false },
+        { "text": "a él le he entregado.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Un buen amigo tengo yo,", "indented": false },
+        { "text": "el Todopoderoso,", "indented": false },
+        { "text": "que quiere al fin llevarme a mí", "indented": false },
+        { "text": "a su hogar glorioso.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Para animar mi vida aquí,", "indented": false },
+        { "text": "me deja ver su gloria,", "indented": false },
+        { "text": "y con la ayuda que me da", "indented": false },
+        { "text": "yo gano la victoria.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Un buen amigo tengo yo,", "indented": false },
+        { "text": "tan fiel y tan amante;", "indented": false },
+        { "text": "mi sabio consejero es,", "indented": false },
+        { "text": "mi protector constante.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "De quien al mundo tanto amó,", "indented": false },
+        { "text": "jamás podrá apartarme", "indented": false },
+        { "text": "ni el mundo, ni la muerte,", "indented": false },
+        { "text": "pues soy suyo para siempre.", "indented": false }
+      ]
+    }
+  ]
+}

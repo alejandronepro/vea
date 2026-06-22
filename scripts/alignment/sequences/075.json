@@ -1,0 +1,108 @@
+{
+  "number": 75,
+  "title": "Grande es Jehová",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Grande es Jehová, poderoso Señor;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "a su nombre rendimos honor."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Grande es Jehová, el supremo Hacedor;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "bondadoso nos da su amor."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Grande es Jehová, y digno de gloria;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Dios sin igual, bendito Señor."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Grande es Jehová, alcemos la voz"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "con santa unción;"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "grande es Jehová, grande es Jehová."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Grande es Jehová, poderoso Señor;"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "a su nombre rendimos honor."
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Grande es Jehová, el supremo Hacedor;"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "bondadoso nos da su amor."
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Grande eres tú, y digno de gloria;"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "te exaltaré, mi Dios y mi Rey."
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Grande eres tú, te alabaré con todo mi ser;"
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "grande eres tú, grande eres tú."
+    }
+  ]
+}

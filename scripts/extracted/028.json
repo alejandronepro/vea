@@ -1,0 +1,65 @@
+{
+  "number": 28,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Tu pueblo jubiloso", "indented": false },
+        { "text": "se acerca a ti, Señor,", "indented": false },
+        { "text": "y con triunfantes voces", "indented": false },
+        { "text": "hoy canta tu loor;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "por todas tus bondades", "indented": false },
+        { "text": "que das en plenitud,", "indented": false },
+        { "text": "tu pueblo humildemente", "indented": false },
+        { "text": "te expresa gratitud.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Aunque el humano nunca", "indented": false },
+        { "text": "te pueda aquí palpar,", "indented": false },
+        { "text": "tú siempre con los tuyos", "indented": false },
+        { "text": "has prometido estar;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "los cielos te revelan,", "indented": false },
+        { "text": "Rey nuestro y Creador,", "indented": false },
+        { "text": "sentimos tu presencia", "indented": false },
+        { "text": "en nuestro ser, Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "¡Oh, Cristo*!*, te adoramos,", "indented": false },
+        { "text": "te damos nuestro amor;", "indented": false },
+        { "text": "¡oh*!*, llena nuestras vidas", "indented": false },
+        { "text": "de fuerza, fe y valor;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "impártanos tu gracia", "indented": false },
+        { "text": "la vida celestial;", "indented": false },
+        { "text": "que siempre te rindamos", "indented": false },
+        { "text": "adoración leal.", "indented": false }
+      ]
+    }
+  ]
+}

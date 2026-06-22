@@ -1,0 +1,103 @@
+{
+  "number": 224,
+  "audioDuration": 218.96,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Oí la voz del buen Jesús: \"Sígueme, sígueme, sígueme.",
+      "start": 13.78,
+      "end": 25.22
+    },
+    {
+      "idx": 1,
+      "text": "Te guiaré a eterna luz. Sígueme, sígueme, sígueme.",
+      "start": 25.36,
+      "end": 37.86
+    },
+    {
+      "idx": 2,
+      "text": "Por ti la Ley toda cumplí, por ti la amarga hiel bebí,",
+      "start": 38.52,
+      "end": 50.14
+    },
+    {
+      "idx": 3,
+      "text": "por ti la muerte cruel sufrí. Sígueme, sígueme, sígueme\".",
+      "start": 51.42,
+      "end": 63.46
+    },
+    {
+      "idx": 4,
+      "text": "\"Oh, deja atrás el vil pecado. Sígueme, sígueme, sígueme.",
+      "start": 64.24,
+      "end": 76.0
+    },
+    {
+      "idx": 5,
+      "text": "Hogar celeste he preparado. Sígueme, sígueme, sígueme.",
+      "start": 76.16,
+      "end": 88.78
+    },
+    {
+      "idx": 6,
+      "text": "Oh, cuántas veces te llamé, y quebraste tú mi santa Ley,",
+      "start": 89.54,
+      "end": 101.35
+    },
+    {
+      "idx": 7,
+      "text": "mas fiador por ti quedé. Sígueme, sígueme, sígueme\".",
+      "start": 102.18,
+      "end": 113.74
+    },
+    {
+      "idx": 8,
+      "text": "\"En mí tú puedes descansar. Sígueme, sígueme, sígueme.",
+      "start": 114.88,
+      "end": 126.8
+    },
+    {
+      "idx": 9,
+      "text": "Tus penas ven a entregar. Sígueme, sígueme, sígueme.",
+      "start": 127.34,
+      "end": 139.38
+    },
+    {
+      "idx": 10,
+      "text": "Yo soy tu Dios, tu Salvador; y te amo mucho, pecador.",
+      "start": 139.44,
+      "end": 152.12
+    },
+    {
+      "idx": 11,
+      "text": "Ya deja todo tu temor. Sígueme, sígueme, sígueme\".",
+      "start": 153.14,
+      "end": 164.88
+    },
+    {
+      "idx": 12,
+      "text": "Sí, mi Jesús, te seguiré. Seguiré, seguiré, seguiré.",
+      "start": 165.56,
+      "end": 177.42
+    },
+    {
+      "idx": 13,
+      "text": "Por ti yo todo dejaré. Dejaré, dejaré, dejaré.",
+      "start": 178.1,
+      "end": 190.22
+    },
+    {
+      "idx": 14,
+      "text": "Muy débil soy y sin valor; sin ti no puedo andar, Señor.",
+      "start": 190.98,
+      "end": 203.1
+    },
+    {
+      "idx": 15,
+      "text": "Mas lléname de tu vigor. Seguiré, seguiré, seguiré.",
+      "start": 203.46,
+      "end": 218.96
+    }
+  ]
+}

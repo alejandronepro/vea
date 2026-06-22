@@ -1,0 +1,98 @@
+{
+  "number": 585,
+  "audioDuration": 180.4,
+  "model": "medium",
+  "repaired": true,
+  "lines": [
+    {
+      "idx": 0,
+      "text": "De rodillas partimos hoy el pan;",
+      "start": 30,
+      "end": 41.58
+    },
+    {
+      "idx": 1,
+      "text": "de rodillas partimos hoy el pan.",
+      "start": 42.4,
+      "end": 54.58
+    },
+    {
+      "idx": 2,
+      "text": "Y contritos aquí,",
+      "start": 54.58,
+      "end": 61.44
+    },
+    {
+      "idx": 3,
+      "text": "nos postramos ante ti;",
+      "start": 61.44,
+      "end": 68.18
+    },
+    {
+      "idx": 4,
+      "text": "Señor, escucha nuestra voz.",
+      "start": 68.24,
+      "end": 79.98
+    },
+    {
+      "idx": 5,
+      "text": "De la copa bebemos hoy, Señor;",
+      "start": 79.98,
+      "end": 92.02
+    },
+    {
+      "idx": 6,
+      "text": "de la copa bebemos hoy, Señor.",
+      "start": 93.32,
+      "end": 105.42
+    },
+    {
+      "idx": 7,
+      "text": "Y contritos aquí,",
+      "start": 105.42,
+      "end": 111.78
+    },
+    {
+      "idx": 8,
+      "text": "nos postramos ante ti;",
+      "start": 111.78,
+      "end": 118.86
+    },
+    {
+      "idx": 9,
+      "text": "Señor, escucha nuestra voz.",
+      "start": 118.88,
+      "end": 130.36
+    },
+    {
+      "idx": 10,
+      "text": "Te alabamos con gozo, oh Señor;",
+      "start": 130.36,
+      "end": 142.66
+    },
+    {
+      "idx": 11,
+      "text": "te alabamos con gozo, oh Señor.",
+      "start": 143.28,
+      "end": 154.94
+    },
+    {
+      "idx": 12,
+      "text": "Y contritos aquí,",
+      "start": 154.94,
+      "end": 162.58
+    },
+    {
+      "idx": 13,
+      "text": "nos postramos ante ti;",
+      "start": 162.58,
+      "end": 169.12
+    },
+    {
+      "idx": 14,
+      "text": "Señor, escucha nuestra voz.",
+      "start": 169.98,
+      "end": 180.4
+    }
+  ]
+}

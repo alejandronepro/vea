@@ -1,0 +1,65 @@
+{
+  "number": 61,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Santo, Santo, Santo;", "indented": false },
+        { "text": "Dios Omnipotente;", "indented": false },
+        { "text": "canto de mañana", "indented": false },
+        { "text": "tu excelsa majestad;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Santo, Santo, Santo,", "indented": false },
+        { "text": "fuerte y clemente,", "indented": false },
+        { "text": "Dios sobre todo,", "indented": false },
+        { "text": "Rey de eternidad.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Santo, Santo, Santo;", "indented": false },
+        { "text": "ángeles te adoran;", "indented": false },
+        { "text": "echan sus coronas", "indented": false },
+        { "text": "del trono en derredor;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "miles y millones", "indented": false },
+        { "text": "ante ti se postran;", "indented": false },
+        { "text": "tú que eras, y eres,", "indented": false },
+        { "text": "y has de ser, Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Santo, Santo, Santo;", "indented": false },
+        { "text": "aunque estés velado,", "indented": false },
+        { "text": "aunque el ojo humano", "indented": false },
+        { "text": "tu faz no pueda ver;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "solo tú eres santo,", "indented": false },
+        { "text": "como tú no hay otro;", "indented": false },
+        { "text": "puro es tu amor,", "indented": false },
+        { "text": "perfecto es tu poder.", "indented": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "number": 381,
+  "audioDuration": 40.42,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "De mañana, veo su faz;",
+      "start": 14.8,
+      "end": 21.12
+    },
+    {
+      "idx": 1,
+      "text": "en la tarde, me da solaz",
+      "start": 21.12,
+      "end": 28.14
+    },
+    {
+      "idx": 2,
+      "text": "siendo oscuro, su voz da luz;",
+      "start": 28.14,
+      "end": 35.42
+    },
+    {
+      "idx": 3,
+      "text": "por doquiera yo voy con Jesús.",
+      "start": 35.42,
+      "end": 40.42
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "number": 36,
+  "audioDuration": 71.86,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Oh, Dios, que oyes cada oración,",
+      "start": 17.66,
+      "end": 28.9
+    },
+    {
+      "idx": 1,
+      "text": "escucha nuestra humilde petición!",
+      "start": 28.9,
+      "end": 39.94
+    },
+    {
+      "idx": 2,
+      "text": "Tú, que eres vida, gozo y solaz;",
+      "start": 41.4,
+      "end": 50.8
+    },
+    {
+      "idx": 3,
+      "text": "danos tu gracia y tu dulce paz.",
+      "start": 50.8,
+      "end": 71.6
+    },
+    {
+      "idx": 4,
+      "text": "Amén.",
+      "start": 71.6,
+      "end": 71.86
+    }
+  ]
+}

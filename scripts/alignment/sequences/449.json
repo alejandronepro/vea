@@ -1,0 +1,78 @@
+{
+  "number": 449,
+  "title": "Cristo, mi piloto sé",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Cristo, mi piloto sé en el tempestuoso mar."
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Fieras ondas mi bajel van a hacerlo zozobrar."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Mas si tú conmigo vas, pronto al puerto llegaré."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Carta y brújula hallo en ti. ¡Cristo, mi piloto sé!"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Todo agita el huracán con indómito furor;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "mas los vientos cesarán al mandato de tu voz."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Y al decir que haya paz, cederá sumiso el mar."
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "De las aguas, tú el Señor, eres mi piloto fiel."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Cuando al fin cercano esté de la playa celestial,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "si el abismo ruge aún entre el puerto y mi bajel,"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "en tu pecho al descansar quiero oír tu voz decir:"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "\"Nada temas ya del mar, tu piloto siempre soy\"."
+    }
+  ]
+}

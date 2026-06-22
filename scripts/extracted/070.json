@@ -1,0 +1,25 @@
+{
+  "number": 70,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Cuán bellos son los pies del que", "indented": false },
+        { "text": "anuncia", "indented": true },
+        { "text": "las nuevas de salvación;", "indented": false },
+        { "text": "que trae paz y un mensaje", "indented": false },
+        { "text": "animador:", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¡Nuestro Dios reina hoy*!*", "indented": false },
+        { "text": "¡Nuestro Dios reina hoy*!*", "indented": false },
+        { "text": "¡Nuestro Dios reina hoy*!*", "indented": false }
+      ]
+    }
+  ]
+}

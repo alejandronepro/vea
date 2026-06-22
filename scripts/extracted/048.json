@@ -1,0 +1,78 @@
+{
+  "number": 48,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Oh Dios, si he ofendido un", "indented": false },
+        { "text": "corazón,", "indented": true },
+        { "text": "si he sido causa de su perdición,", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "si he andado hoy sin", "indented": false },
+        { "text": "discreción", "indented": true },
+        { "text": "te imploro perdón.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Si he proferido voces de", "indented": false },
+        { "text": "maldad,", "indented": true },
+        { "text": "faltando en demostrar la", "indented": false },
+        { "text": "caridad,", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "oh santo Dios, buscándote en", "indented": false },
+        { "text": "verdad", "indented": true },
+        { "text": "te imploro perdón.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Si he sido perezoso en", "indented": false },
+        { "text": "trabajar,", "indented": true },
+        { "text": "dejando mi deber sin realizar", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "en vez de hacer tu celestial", "indented": false },
+        { "text": "mandar,", "indented": true },
+        { "text": "te imploro perdón.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Tú, del contrito, fiel perdonador,", "indented": false },
+        { "text": "que atiendes al clamor del", "indented": false },
+        { "text": "pecador,", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "perdóname y guárdame en tu", "indented": false },
+        { "text": "amor,", "indented": true },
+        { "text": "por Cristo. Amén.", "indented": false }
+      ]
+    }
+  ]
+}

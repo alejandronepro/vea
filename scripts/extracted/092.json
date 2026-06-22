@@ -1,0 +1,41 @@
+{
+  "number": 92,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Ángeles cantando están", "indented": false },
+        { "text": "bella y celestial canción.", "indented": false },
+        { "text": "Sus palabras gozo dan", "indented": false },
+        { "text": "a la entera creación.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Gloria, in excelsis Deo,", "indented": false },
+        { "text": "Gloria, in excelsis Deo.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Hoy anuncian con fervor", "indented": false },
+        { "text": "paz y buena voluntad;", "indented": false },
+        { "text": "pues nació el Salvador", "indented": false },
+        { "text": "de la pobre humanidad.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Gloria, in excelsis Deo,", "indented": false },
+        { "text": "Gloria, in excelsis Deo.", "indented": false }
+      ]
+    }
+  ]
+}

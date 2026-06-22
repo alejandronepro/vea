@@ -1,0 +1,93 @@
+{
+  "number": 104,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "La tumba le encerró.", "indented": false },
+        { "text": "¡Cristo bendito*!*", "indented": true },
+        { "text": "El alba allí esperó", "indented": false },
+        { "text": "Cristo el Señor.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Cristo la tumba venció;", "indented": false },
+        { "text": "y con gran poder resucitó;", "indented": false },
+        { "text": "ha vencido a la muerte y", "indented": false },
+        { "text": "el dolor;", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "vive para siempre nuestro", "indented": false },
+        { "text": "Salvador.", "indented": true },
+        { "text": "¡Gloria a Dios*!* ¡Gloria a Dios*!*", "indented": false },
+        { "text": "El Señor resucitó.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "De guardas escapó. ¡Cristo", "indented": false },
+        { "text": "bendito*!*", "indented": true },
+        { "text": "El sello destruyó Cristo el Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Cristo la tumba venció;", "indented": false },
+        { "text": "y con gran poder resucitó;", "indented": false },
+        { "text": "ha vencido a la muerte y", "indented": false },
+        { "text": "el dolor;", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "vive para siempre nuestro", "indented": false },
+        { "text": "Salvador.", "indented": true },
+        { "text": "¡Gloria a Dios*!* ¡Gloria a Dios*!*", "indented": false },
+        { "text": "El Señor resucitó.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "La muerte dominó. ¡Cristo", "indented": false },
+        { "text": "bendito*!*", "indented": true },
+        { "text": "Y su poder venció Cristo el Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Cristo la tumba venció;", "indented": false },
+        { "text": "y con gran poder resucitó;", "indented": false },
+        { "text": "ha vencido a la muerte y", "indented": false },
+        { "text": "el dolor;", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "vive para siempre nuestro", "indented": false },
+        { "text": "Salvador.", "indented": true },
+        { "text": "¡Gloria a Dios*!* ¡Gloria a Dios*!*", "indented": false },
+        { "text": "El Señor resucitó.", "indented": false }
+      ]
+    }
+  ]
+}

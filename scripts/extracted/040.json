@@ -1,0 +1,35 @@
+{
+  "number": 40,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Que Dios te dé su bendición,", "indented": false },
+        { "text": "shalom, shalom.", "indented": true },
+        { "text": "Te guarde Dios de todo mal,", "indented": false },
+        { "text": "shalom, shalom.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Misericordia tenga de ti,", "indented": false },
+        { "text": "shalom, shalom.", "indented": true },
+        { "text": "Y resplandezca su bondad,", "indented": false },
+        { "text": "shalom, shalom.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Él alce su rostro sobre ti,", "indented": false },
+        { "text": "shalom, shalom.", "indented": true },
+        { "text": "Que ponga en ti su paz y amor,", "indented": false },
+        { "text": "shalom, shalom.", "indented": true }
+      ]
+    }
+  ]
+}

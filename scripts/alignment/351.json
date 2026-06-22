@@ -1,0 +1,79 @@
+{
+  "number": 351,
+  "audioDuration": 62.65,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Yo tengo gozo, gozo, en mi corazón;",
+      "start": 9.32,
+      "end": 14.48
+    },
+    {
+      "idx": 1,
+      "text": "en mi corazón, en mi corazón;",
+      "start": 14.48,
+      "end": 18.1
+    },
+    {
+      "idx": 2,
+      "text": "yo tenso gozo, gozo en mi corazón.",
+      "start": 18.1,
+      "end": 23.56
+    },
+    {
+      "idx": 3,
+      "text": "¡Gloria sea a nuestro Dios!",
+      "start": 23.66,
+      "end": 26.9
+    },
+    {
+      "idx": 4,
+      "text": "Yo tengo gozo, paz y alegría en mi corazón;",
+      "start": 27.02,
+      "end": 32.3
+    },
+    {
+      "idx": 5,
+      "text": "en mi corazón, en mi corazón;",
+      "start": 32.3,
+      "end": 35.98
+    },
+    {
+      "idx": 6,
+      "text": "yo tenso gozo, paz y alegría en mi corazón.",
+      "start": 35.98,
+      "end": 40.75
+    },
+    {
+      "idx": 7,
+      "text": "¡Gloria sea a nuestro Dios!",
+      "start": 41.3,
+      "end": 44.9
+    },
+    {
+      "idx": 8,
+      "text": "Yo tengo a Cristo, a Cristo en mi corazón;",
+      "start": 45.22,
+      "end": 50.46
+    },
+    {
+      "idx": 9,
+      "text": "en mi corazón; en mi corazón;",
+      "start": 50.46,
+      "end": 53.98
+    },
+    {
+      "idx": 10,
+      "text": "yo tengo a Cristo, a Cristo en mi corazón.",
+      "start": 53.98,
+      "end": 58.95
+    },
+    {
+      "idx": 11,
+      "text": "¡Gloria sea a nuestro Dios!",
+      "start": 59.52,
+      "end": 62.65
+    }
+  ]
+}

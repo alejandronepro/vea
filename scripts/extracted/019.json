@@ -1,0 +1,59 @@
+{
+  "number": 19,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Padre nuestro, Padre nuestro,", "indented": false },
+        { "text": "te alabamos porque eres", "indented": false },
+        { "text": "nuestro Padre.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Elevamos nuestras mentes", "indented": false },
+        { "text": "como signo de amor.", "indented": false },
+        { "text": "Padre nuestro, Padre nuestro.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Jesucristo, Jesucristo,", "indented": false },
+        { "text": "gracias por tu muerte", "indented": false },
+        { "text": "cruenta en el Calvario.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Elevamos nuestras voces", "indented": false },
+        { "text": "como signo de amor.", "indented": false },
+        { "text": "Jesucristo, Jesucristo.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Santo Espíritu, Santo Espíritu;", "indented": false },
+        { "text": "llena nuestros corazones", "indented": false },
+        { "text": "plenamente.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Consagramos nuestras vidas", "indented": false },
+        { "text": "como signo de amor.", "indented": false },
+        { "text": "Santo Espíritu, Santo Espíritu.", "indented": false }
+      ]
+    }
+  ]
+}

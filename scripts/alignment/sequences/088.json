@@ -1,0 +1,78 @@
+{
+  "number": 88,
+  "title": "Oh, aldehuela de Belén",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Oh, aldehuela de Belén, afortunada tú,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "pues en tus campos brilla hoy la sempiterna luz."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "El Hijo tan deseado con santa expectación,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "el anunciado Salvador, en ti, Belén, nació."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Calladamente Dios nos da su incomparable don;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "así también impartirá sus bendiciones hoy."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Ningún oído, acaso, perciba su venir;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "mas el de humilde corazón lo habrá de recibir."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Oh, santo Niño de Belén, desciende con tu paz;"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "en nuestras almas nace hoy, limpiando todo mal."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Los ángeles del cielo te anuncian al nacer:"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡Ven con nosotros a morar, oh Cristo, Emanuel!"
+    }
+  ]
+}

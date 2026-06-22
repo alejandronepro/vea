@@ -1,0 +1,78 @@
+{
+  "number": 5,
+  "title": "A ti, glorioso Dios",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "A ti, glorioso Dios, cantamos alabanzas;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "rendímoste honor por todas tus grandezas."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Nos das tu bendición en nuestra senda aquí;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "nos guiarás, Señor, a tu mansión allí."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Ven siempre, oh gran Dios, muy cerca de nosotros;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "con celo y con fervor queremos ir a otros."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Tu brazo protector del mal nos guardará;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "en lucha y aflicción consuelo nos será."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Oh Padre, eterno Dios, cantámoste loores,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y al Hijo Redentor, Señor de los señores,"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y al Santo Espíritu, el gran Consolador:"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "al grande, trino Dios cantamos con fervor."
+    }
+  ]
+}

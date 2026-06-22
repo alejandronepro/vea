@@ -1,0 +1,102 @@
+{
+  "number": 433,
+  "title": "Conmigo marcha un ángel",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "La ruta es larga y cruenta, es difícil ver el fin;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "pero mi alma entona un canto pues conmigo un ángel va."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "La noche es negra y turbia, no la alumbra débil luz;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "pero mi alma entona un canto pues conmigo un ángel va."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Me cuida de la tentación, me cuida por su amor."
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Si oro, también ora él; va siempre junto a mí."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Me olvidan mis amigos y muy solo puedo estar;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "pero mi alma entona un canto pues conmigo un ángel va."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Si nubes me rodean y una carga he de llevar,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "con valor y fe prosigo pues conmigo un ángel va."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Un día la tristeza puede mi alma inundar,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "pero seguiré confiando que a mi lado el ángel va."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Conmigo a la montaña va, conmigo sobre el mar."
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "No hay miedo ni ningún temor; va el ángel junto a mí."
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "El fin ha de llegar y mi Salvador vendrá; y mis ojos han de abrirse,"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y a mi ángel yo veré que hoy junto a mí está."
+    }
+  ]
+}

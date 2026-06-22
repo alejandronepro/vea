@@ -1,0 +1,27 @@
+{
+  "number": 115,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¡Oh, cuán grande amor*!*", "indented": false },
+        { "text": "¡Oh, cuán grande amor*!*", "indented": false },
+        { "text": "¡Oh, qué maravilla*!*", "indented": false },
+        { "text": "Es mío, Señor,", "indented": false },
+        { "text": "¡qué maravilla de amor*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "¡Oh, cuán grande amor*!*", "indented": false },
+        { "text": "¡Tan grande es, Señor,", "indented": false },
+        { "text": "que a mi alma cautiva", "indented": false },
+        { "text": "para el Salvador*!*", "indented": false },
+        { "text": "¡Qué maravilla de amor*!*", "indented": false }
+      ]
+    }
+  ]
+}

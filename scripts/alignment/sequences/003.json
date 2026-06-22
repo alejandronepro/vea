@@ -1,0 +1,78 @@
+{
+  "number": 3,
+  "title": "Unidos en espíritu",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Unidos en espíritu al coro celestial,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "cantemos con los ángeles un cántico triunfal."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Y si vertimos lágrimas al frente de la cruz,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "rebose hoy el júbilo, pues vive el buen Jesús."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Lo que en el triste Gólgota derrota pareció,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "desde el sellado túmulo en triunfo se cambió."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Vencido el enemigo está, menguado su poder;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y el mortal su súbdito ya no habrá de ser."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Jesús, de gloria Príncipe, autor de nuestra paz,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "ven, muéstranos benévolo tu esplendorosa faz."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Y acepta el dulce cántico de nuestra gratitud,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "por tu valiosa dádiva de la eternal salud."
+    }
+  ]
+}

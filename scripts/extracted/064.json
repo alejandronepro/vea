@@ -1,0 +1,67 @@
+{
+  "number": 64,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Yo canto el poder de Dios,", "indented": false },
+        { "text": "del Creador, Jesús;", "indented": false },
+        { "text": "habló con su potente voz", "indented": false },
+        { "text": "y apareció la luz.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Yo canto el poder de Aquel", "indented": false },
+        { "text": "que en alto puso el sol,", "indented": false },
+        { "text": "en la pradera el clavel,", "indented": false },
+        { "text": "en playa el caracol.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Yo canto la bondad", "indented": false },
+        { "text": "de quien los árboles plantó,", "indented": false },
+        { "text": "el mar mantiene en su nivel,", "indented": false },
+        { "text": "los pájaros creó.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "La maravilla de su amor", "indented": false },
+        { "text": "la observo por doquier,", "indented": false },
+        { "text": "ya mire al cielo en su", "indented": false },
+        { "text": "esplendor", "indented": true },
+        { "text": "o al oscurecer.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Tus glorias proclamadas son", "indented": false },
+        { "text": "por cuanto aquí se ve:", "indented": false },
+        { "text": "la flor, el viento y el gorrión,", "indented": false },
+        { "text": "la risa del bebé.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Bien sé que en tu presencia", "indented": false },
+        { "text": "estoy,", "indented": true },
+        { "text": "que tú conmigo vas,", "indented": false },
+        { "text": "y si al confín del mundo voy,", "indented": false },
+        { "text": "tú, Dios, allí estás.", "indented": false }
+      ]
+    }
+  ]
+}

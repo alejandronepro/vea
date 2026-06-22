@@ -1,0 +1,95 @@
+{
+  "number": 114,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Dime la antigua historia", "indented": false },
+        { "text": "del celestial favor;", "indented": false },
+        { "text": "de Cristo y de su gloria,", "indented": false },
+        { "text": "de Cristo y de su amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Dímela con llaneza,", "indented": false },
+        { "text": "con toda candidez,", "indented": false },
+        { "text": "porque es mi mente flaca", "indented": false },
+        { "text": "y anhela sencillez.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Dime la antigua historia,", "indented": false },
+        { "text": "cántame la victoria,", "indented": false },
+        { "text": "háblame de la gloria", "indented": false },
+        { "text": "de Cristo y de su amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Dime tan dulce historia", "indented": false },
+        { "text": "con tono claro y fiel:", "indented": false },
+        { "text": "“Murió Jesús, y salvo", "indented": false },
+        { "text": "tú puedes ser por él”.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Dime la historia cuando", "indented": false },
+        { "text": "me oprima la aflicción", "indented": false },
+        { "text": "y quieras tú a mi alma", "indented": false },
+        { "text": "brindar consolación.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Dime la antigua historia,", "indented": false },
+        { "text": "cántame la victoria,", "indented": false },
+        { "text": "háblame de la gloria", "indented": false },
+        { "text": "de Cristo y de su amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Dime la misma historia", "indented": false },
+        { "text": "cuando a tu parecer", "indented": false },
+        { "text": "me cieguen de este mundo", "indented": false },
+        { "text": "el brillo y el placer.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Y cuando ya vislumbre", "indented": false },
+        { "text": "del día final la luz", "indented": false },
+        { "text": "repíteme la historia:", "indented": false },
+        { "text": "“Tu Salvador es Jesús”.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Dime la antigua historia,", "indented": false },
+        { "text": "cántame la victoria,", "indented": false },
+        { "text": "háblame de la gloria", "indented": false },
+        { "text": "de Cristo y de su amor.", "indented": false }
+      ]
+    }
+  ]
+}

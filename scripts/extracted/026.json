@@ -1,0 +1,64 @@
+{
+  "number": 26,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Aquí reunidos en tu santo", "indented": false },
+        { "text": "nombre", "indented": true },
+        { "text": "rogamos nos des tu divino", "indented": false },
+        { "text": "perdón.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Perdido, afligido se siente el", "indented": false },
+        { "text": "hombre,", "indented": true },
+        { "text": "mas gracias, oh Jesús, por la", "indented": false },
+        { "text": "salvación.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Es Cristo Jesús nuestro eterno", "indented": false },
+        { "text": "amparo.", "indented": true },
+        { "text": "Ordena y mantiene su reino", "indented": false },
+        { "text": "de amor.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Nos muestra el camino con", "indented": false },
+        { "text": "célico faro,", "indented": true },
+        { "text": "nos guarda y nos protege.", "indented": false },
+        { "text": "¡Gloria al Señor*!*", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Con voces alegres te glorificamos.", "indented": false },
+        { "text": "¡Oh, Cristo, sé tú nuestro gran", "indented": false },
+        { "text": "Protector*!*", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Contigo en las luchas victorias", "indented": false },
+        { "text": "ganamos.", "indented": true },
+        { "text": "¡Tu nombre sea honrado, oh", "indented": false },
+        { "text": "Salvador*!*", "indented": true }
+      ]
+    }
+  ]
+}

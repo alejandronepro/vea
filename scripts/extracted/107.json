@@ -1,0 +1,85 @@
+{
+  "number": 107,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Canto el gran amor de Aquel", "indented": false },
+        { "text": "que primero a mí me amó,", "indented": false },
+        { "text": "pues dejó la gloria allá", "indented": false },
+        { "text": "y en el Gólgota murió.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Tal amor ensalzaré,", "indented": false },
+        { "text": "alabando al que murió", "indented": false },
+        { "text": "inmolado para que", "indented": false },
+        { "text": "vida eterna tenga yo.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Antes que llorara yo,", "indented": false },
+        { "text": "ya por mí lloraba él;", "indented": false },
+        { "text": "y antes que supiera orar,", "indented": false },
+        { "text": "él por mí gustó la hiel.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Tal amor ensalzaré,", "indented": false },
+        { "text": "alabando al que murió", "indented": false },
+        { "text": "inmolado para que", "indented": false },
+        { "text": "vida eterna tenga yo.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Este mundo nunca vio", "indented": false },
+        { "text": "tan profundo y santo amor,", "indented": false },
+        { "text": "que del mal me rescató", "indented": false },
+        { "text": "aliviando mi dolor.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Tal amor ensalzaré,", "indented": false },
+        { "text": "alabando al que murió", "indented": false },
+        { "text": "inmolado para que", "indented": false },
+        { "text": "vida eterna tenga yo.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Nada bueno se halla en mí.", "indented": false },
+        { "text": "¿Cómo puedes tanto amar?", "indented": false },
+        { "text": "Yo, Señor, me rindo a ti;", "indented": false },
+        { "text": "hazme, pues, mi amor mostrar.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Tal amor ensalzaré,", "indented": false },
+        { "text": "alabando al que murió", "indented": false },
+        { "text": "inmolado para que", "indented": false },
+        { "text": "vida eterna tenga yo.", "indented": false }
+      ]
+    }
+  ]
+}

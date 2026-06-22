@@ -1,0 +1,78 @@
+{
+  "number": 208,
+  "title": "¡Santa Biblia!",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Santa Biblia!, para mí eres un tesoro aquí."
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Tú contienes con verdad la divina voluntad;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "tú me dices lo que soy, de quién vine y a quién voy."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Tú reprendes mi dudar; tú me exhortas sin cesar."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Eres faro que a mi pie va guiando, por la fe,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "a las fuentes del amor del benigno Salvador."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Eres la infalible voz del Espíritu de Dios,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "que vigor al alma da cuando en aflicción está."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Tú me enseñas a triunfar de la muerte y el pecar."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Por tu santa letra sé que con Cristo reinaré."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Yo, que tan indigno soy, por tu luz al cielo voy."
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "¡Santa Biblia!, para mí eres un tesoro aquí."
+    }
+  ]
+}

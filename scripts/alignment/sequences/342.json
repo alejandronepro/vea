@@ -1,0 +1,150 @@
+{
+  "number": 342,
+  "title": "Después del río",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "He oído de una tierra hermosa y soñada,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "un lugar en donde la alegría es total;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "con mis ojos la diviso no muy distante,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "mis oídos ya escuchando música están."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Cansadora es la vida aquí de este lado,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y mis brazos casi ya no pueden remar;"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "agotados y heridos por tantos días;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "necesito encontrar el Puerto de amor."
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Después del río existe un lugar para mí,"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "después del río existe paz."
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Después del río habrá felicidad sin fin,"
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "con mi Jesús voy a morar."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "He soñado con aquellas bellas moradas,"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "que ninguno ha visto en este mundo jamás;"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "de belleza que no puede ser comparada,"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "pues la gloria del Señor se encuentra allí."
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Mucho más hermoso que el sol al ponerse,"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "o el reflejo del rocío en una flor,"
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "es aquel encuentro para los redimidos;"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "pues valió la pena aquí luchar y vencer."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Después del río existe un lugar para mí,"
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "después del río existe paz."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Después del río habrá felicidad sin fin,"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "con mi Jesús voy a morar."
+    }
+  ]
+}

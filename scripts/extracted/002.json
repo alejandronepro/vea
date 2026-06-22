@@ -1,0 +1,80 @@
+{
+  "number": 2,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Da gloria al Señor, de rodillas", "indented": false },
+        { "text": "adórale", "indented": true },
+        { "text": "en la hermosura de su santidad,", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "tu plena obediencia cual oro", "indented": false },
+        { "text": "ofreciéndole", "indented": true },
+        { "text": "con el incienso de grata", "indented": false },
+        { "text": "humildad.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "La carga del mal deposita hoy a", "indented": false },
+        { "text": "sus pies,", "indented": true },
+        { "text": "la llevará sobre su corazón;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "tus penas te quitará, limpiando", "indented": false },
+        { "text": "tus lágrimas,", "indented": true },
+        { "text": "guiando tus pies a mayor", "indented": false },
+        { "text": "bendición.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "En sus santos atrios adonde", "indented": false },
+        { "text": "convídate,", "indented": true },
+        { "text": "aunque eres pobre no temas", "indented": false },
+        { "text": "entrar;", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "la firme, constante fe y el puro,", "indented": false },
+        { "text": "sencillo amor:", "indented": true },
+        { "text": "tales ofrendas pon sobre el altar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Y cuando tus dones le entregues", "indented": false },
+        { "text": "a tu Señor,", "indented": true },
+        { "text": "por su Hijo amado los aceptará;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "y tras noche lúgubre habrá aurora", "indented": false },
+        { "text": "espléndida:", "indented": true },
+        { "text": "gozo, alegría y paz te dará.", "indented": false }
+      ]
+    }
+  ]
+}

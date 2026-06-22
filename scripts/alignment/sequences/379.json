@@ -1,0 +1,150 @@
+{
+  "number": 379,
+  "title": "Habla, Señor, a mi alma",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Habla, Señor, a mi alma; hable tu dulce voz;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "susurre en tierna notas: \"Tú no estás solo, no\"."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Mi corazón prepara, presto a escuchar tu Ley;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "canciones mi alma llenen de gratitud y fe."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Háblame en dulces notas, háblame con amor:"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "\"Ya la victoria es tuya, no tengas más temor\"."
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Háblame cada día, hable tu tierna voz;"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "susurre en mis oídos: \"Tú no estás solo, no\"."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Habla a tus hijos siempre, dales tu santidad;"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "llénalos de tu gozo; enséñales a orar."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "A ti consagren todo, vivan tan solo en ti,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "traigan tu reino pronto, vean tu rostro aquí."
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Háblame en dulces notas, háblame con amor:"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "\"Ya la victoria es tuya, no tengas más temor\"."
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Háblame cada día, hable tu tierna voz;"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "susurre en mis oídos: \"Tú no estás solo, no\"."
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Habla cual en lo antiguo diste tu santa Ley."
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Tus testimonios siempre quiero guardar por fe."
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Quiero magnificarte, quiero a tu gloria dar"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "el grato testimonio de obedecer y amar."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Háblame en dulces notas, háblame con amor:"
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "\"Ya la victoria es tuya, no tengas más temor\"."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Háblame cada día, hable tu tierna voz;"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "susurre en mis oídos: \"Tú no estás solo, no\"."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "number": 42,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Queda, Señor, en este corazón;", "indented": false },
+        { "text": "dame tu paz y lléname de amor;", "indented": false },
+        { "text": "que tu influencia permanezca", "indented": false },
+        { "text": "en mí;", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "viva por siempre con tu", "indented": false },
+        { "text": "bendición. Amén.", "indented": true }
+      ]
+    }
+  ]
+}

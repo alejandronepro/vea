@@ -1,0 +1,150 @@
+{
+  "number": 444,
+  "title": "No me pases",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "No me pases, no me olvides,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "tierno Salvador;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "muchos gozan tus mercedes,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "oye mi clamor."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo, Cristo, oye tú mi voz;"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Salvador, tu gracia dame, oye mi clamor."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Ante el trono de tu gracia"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "hallo dulce paz;"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "nada aquí mi alma sacia,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "tú eres mi solaz."
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo, Cristo, oye tú mi voz;"
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Salvador, tu gracia dame, oye mi clamor."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Solo fío en tus bondades,"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "guíame en tu luz,"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y mi alma no deseches,"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "sálvame, Jesús."
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo, Cristo, oye tú mi voz;"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Salvador, tu gracia dame, oye mi clamor."
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Fuente viva de consuelo"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "eres para mí;"
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "mi alma pone en ti su anhelo,"
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "solamente en ti."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Cristo, Cristo, oye tú mi voz;"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Salvador, tu gracia dame, oye mi clamor."
+    }
+  ]
+}

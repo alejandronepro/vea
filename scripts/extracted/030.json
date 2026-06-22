@@ -1,0 +1,25 @@
+{
+  "number": 30,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Abre mis ojos,", "indented": false },
+        { "text": "Jesús, quiero verte,", "indented": false },
+        { "text": "conmigo tenerte,", "indented": false },
+        { "text": "decir que te amo.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Abre mi oído,", "indented": false },
+        { "text": "hoy quiero escucharte.", "indented": false },
+        { "text": "¡Abre mis ojos", "indented": false },
+        { "text": "para contemplarte*!*", "indented": false }
+      ]
+    }
+  ]
+}

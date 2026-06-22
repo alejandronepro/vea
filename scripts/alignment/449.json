@@ -1,0 +1,79 @@
+{
+  "number": 449,
+  "audioDuration": 141.92,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Cristo, mi piloto sé en el tempestuoso mar.",
+      "start": 12.78,
+      "end": 22.26
+    },
+    {
+      "idx": 1,
+      "text": "Fieras ondas mi bajel van a hacerlo zozobrar.",
+      "start": 22.86,
+      "end": 32.46
+    },
+    {
+      "idx": 2,
+      "text": "Mas si tú conmigo vas, pronto al puerto llegaré.",
+      "start": 32.94,
+      "end": 43.38
+    },
+    {
+      "idx": 3,
+      "text": "Carta y brújula hallo en ti. ¡Cristo, mi piloto sé!",
+      "start": 43.4,
+      "end": 54.4
+    },
+    {
+      "idx": 4,
+      "text": "Todo agita el huracán con indómito furor;",
+      "start": 56.18,
+      "end": 66.5
+    },
+    {
+      "idx": 5,
+      "text": "mas los vientos cesarán al mandato de tu voz.",
+      "start": 66.5,
+      "end": 76.06
+    },
+    {
+      "idx": 6,
+      "text": "Y al decir que haya paz, cederá sumiso el mar.",
+      "start": 76.06,
+      "end": 86.78
+    },
+    {
+      "idx": 7,
+      "text": "De las aguas, tú el Señor, eres mi piloto fiel.",
+      "start": 87.46,
+      "end": 98.56
+    },
+    {
+      "idx": 8,
+      "text": "Cuando al fin cercano esté de la playa celestial,",
+      "start": 99.6,
+      "end": 108.96
+    },
+    {
+      "idx": 9,
+      "text": "si el abismo ruge aún entre el puerto y mi bajel,",
+      "start": 108.96,
+      "end": 119.7
+    },
+    {
+      "idx": 10,
+      "text": "en tu pecho al descansar quiero oír tu voz decir:",
+      "start": 119.72,
+      "end": 130.1
+    },
+    {
+      "idx": 11,
+      "text": "\"Nada temas ya del mar, tu piloto siempre soy\".",
+      "start": 130.1,
+      "end": 141.92
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "number": 228,
+  "audioDuration": 67.28,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Me buscaréis y me hallaréis,",
+      "start": 30.76,
+      "end": 35.99
+    },
+    {
+      "idx": 1,
+      "text": "porque me buscaréis",
+      "start": 37.01,
+      "end": 39.71
+    },
+    {
+      "idx": 2,
+      "text": "de todo vuestro corazón.",
+      "start": 39.71,
+      "end": 45.33
+    },
+    {
+      "idx": 3,
+      "text": "Me buscaréis y me hallaréis,",
+      "start": 46.53,
+      "end": 54.57
+    },
+    {
+      "idx": 4,
+      "text": "porque me buscaréis",
+      "start": 54.57,
+      "end": 58.35
+    },
+    {
+      "idx": 5,
+      "text": "de todo corazón.",
+      "start": 58.35,
+      "end": 67.28
+    }
+  ]
+}

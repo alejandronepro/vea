@@ -1,0 +1,78 @@
+{
+  "number": 4,
+  "title": "Alabanzas sin cesar",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Alabanzas sin cesar entonemos al Señor;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "himnos mil a su bondad entonemos con amor."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Él nos da la plenitud de su gracia celestial;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "es la fuente de salud para el infeliz mortal."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Del pecado abrumador él nos vino a libertar;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "nos ofrece salvación, y nos llama sin cesar."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Ya podemos recorrer el camino terrenal"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "sin temor hasta obtener nuestra herencia celestial."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Y entretanto que el Señor nos reciba donde está,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "entonemos el loor que bondadoso aceptará."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Mientras huelle nuestro pie este mundo pecador,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "ofrezcámosle con fe nuestro canto, nuestro amor."
+    }
+  ]
+}

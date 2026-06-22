@@ -1,0 +1,104 @@
+{
+  "number": 131,
+  "audioDuration": 158.5,
+  "model": "medium",
+  "repaired": true,
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Bendito es el nombre de Jesús,",
+      "start": 11.36,
+      "end": 18.4
+    },
+    {
+      "idx": 1,
+      "text": "a cuantos le confiesan con amor.",
+      "start": 18.4,
+      "end": 27.48
+    },
+    {
+      "idx": 2,
+      "text": "Jesús es Rey por la eternidad,",
+      "start": 27.48,
+      "end": 36.68
+    },
+    {
+      "idx": 3,
+      "text": "¡Aleluya! ¡Aleluya!",
+      "start": 37.62,
+      "end": 46.88
+    },
+    {
+      "idx": 4,
+      "text": "Tú eres Señor, Castillo y Roca fiel;",
+      "start": 46.88,
+      "end": 55.9
+    },
+    {
+      "idx": 5,
+      "text": "el Capitán que lucha contra el mal;",
+      "start": 56.66,
+      "end": 65.04
+    },
+    {
+      "idx": 6,
+      "text": "bendita Luz en la oscuridad,",
+      "start": 67.22,
+      "end": 74.02
+    },
+    {
+      "idx": 7,
+      "text": "¡Aleluya! ¡Aleluya!",
+      "start": 75.18,
+      "end": 84.28
+    },
+    {
+      "idx": 8,
+      "text": "Que con valor peleen por Jesús",
+      "start": 89.06,
+      "end": 93.3
+    },
+    {
+      "idx": 9,
+      "text": "los santos que aman a su Salvador.",
+      "start": 93.3,
+      "end": 102.64
+    },
+    {
+      "idx": 10,
+      "text": "Dios les dará, por gracia, galardón,",
+      "start": 102.64,
+      "end": 109.38
+    },
+    {
+      "idx": 11,
+      "text": "¡Aleluya! ¡Aleluya!",
+      "start": 118.98,
+      "end": 121.78
+    },
+    {
+      "idx": 12,
+      "text": "De mar a mar y en la Santa Ciudad,",
+      "start": 121.78,
+      "end": 130.96
+    },
+    {
+      "idx": 13,
+      "text": "el canto pronto habrá de resonar",
+      "start": 131.64,
+      "end": 139.78
+    },
+    {
+      "idx": 14,
+      "text": "al Creador, bendito Redentor:",
+      "start": 139.78,
+      "end": 149.18
+    },
+    {
+      "idx": 15,
+      "text": "¡Aleluya! ¡Aleluya!",
+      "start": 155.7,
+      "end": 158.5
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "number": 60,
+  "title": "¡Santo! ¡Santo! ¡Santo! Tu gloria llena",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Santo! ¡Santo! ¡Santo!"
+    },
+    {
+      "idx": 1,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Tu gloria llena cielo y tierra."
+    },
+    {
+      "idx": 2,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Hosanna, hosanna, gloria a Dios!"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Te bendecimos, te adoramos,"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "glorificamos tu nombre, oh Dios."
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Oh, Rey del cielo, oye clemente"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "nuestra ferviente y humilde voz!"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Santo! ¡Santo! ¡Santo!"
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Tu gloria llena cielo y tierra."
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Hosanna, hosanna, gloria a Dios!"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Perdona al hombre la falta impía;"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "mira a tu Hijo, mi Redentor."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Ferviente entonces el alma mía"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "pueda alabarte con todo amor."
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Santo! ¡Santo! ¡Santo!"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Tu gloria llena cielo y tierra."
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Hosanna, hosanna, gloria a Dios!"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Dignos seamos de bendecirte,"
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "limpias las almas de todo mal."
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Cielos y tierra cantan tu nombre,"
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡oh Dios, oh Padre, Rey celestial!"
+    }
+  ]
+}

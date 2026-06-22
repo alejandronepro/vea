@@ -1,0 +1,103 @@
+{
+  "number": 105,
+  "audioDuration": 161.8,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Cristo ha resucitado, ¡aleluya!,",
+      "start": 8.82,
+      "end": 16.68
+    },
+    {
+      "idx": 1,
+      "text": "ya la muerte ha vencido, ¡aleluya!",
+      "start": 17.36,
+      "end": 25.4
+    },
+    {
+      "idx": 2,
+      "text": "Con poder y con virtud, ¡aleluya!,",
+      "start": 26.1,
+      "end": 34.84
+    },
+    {
+      "idx": 3,
+      "text": "cautivó la esclavitud. ¡Aleluya!",
+      "start": 35.8,
+      "end": 44.82
+    },
+    {
+      "idx": 4,
+      "text": "Hasta el polvo se humilló, ¡aleluya!,",
+      "start": 46.32,
+      "end": 52.16
+    },
+    {
+      "idx": 5,
+      "text": "vencedor se levantó, ¡aleluya!",
+      "start": 55.42,
+      "end": 63.88
+    },
+    {
+      "idx": 6,
+      "text": "Hoy cantamos en verdad, ¡aleluya!,",
+      "start": 64.48,
+      "end": 73.04
+    },
+    {
+      "idx": 7,
+      "text": "su gloriosa majestad. ¡Aleluya!",
+      "start": 73.78,
+      "end": 83.4
+    },
+    {
+      "idx": 8,
+      "text": "A la muerte se entregó, ¡aleluya!,",
+      "start": 83.76,
+      "end": 90.66
+    },
+    {
+      "idx": 9,
+      "text": "el que así nos redimió, ¡aleluya!",
+      "start": 93.64,
+      "end": 102.04
+    },
+    {
+      "idx": 10,
+      "text": "Hoy en gloria celestial, ¡aleluya!,",
+      "start": 103.12,
+      "end": 111.46
+    },
+    {
+      "idx": 11,
+      "text": "reina en vida triunfal. ¡Aleluya!",
+      "start": 111.64,
+      "end": 121.8
+    },
+    {
+      "idx": 12,
+      "text": "Cristo, nuestro Salvador, ¡aleluya!,",
+      "start": 121.8,
+      "end": 131.08
+    },
+    {
+      "idx": 13,
+      "text": "de la muerte vencedor, ¡aleluya!,",
+      "start": 131.9,
+      "end": 140.32
+    },
+    {
+      "idx": 14,
+      "text": "todos te hemos de cantar, ¡aleluya!,",
+      "start": 140.32,
+      "end": 148.17
+    },
+    {
+      "idx": 15,
+      "text": "alabanzas sin cesar. ¡Aleluya!",
+      "start": 150.5,
+      "end": 161.8
+    }
+  ]
+}

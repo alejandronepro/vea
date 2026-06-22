@@ -1,0 +1,222 @@
+{
+  "number": 274,
+  "title": "¿Qué te daré, Maestro?",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¿Qué te daré, Maestro?"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Moriste tú por mí."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¿Menos daré de lo que me das"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "o todo te entregaré?"
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Mi Salvador Jesús,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "te diste tú por mí."
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Tu hogar dejaste allá"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "para morir aquí."
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¿Qué te daré, Maestro?"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "te diste tú por mí."
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No la mitad, mas todo mi ser,"
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "entregaré a ti."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¿Qué te daré, Maestro?"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Me redimiste tú."
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Poco es mi don, mas lo entregaré,"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Señor, bajo tu control."
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Mi Salvador Jesús,"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "te diste tú por mí."
+    },
+    {
+      "idx": 18,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Tu hogar dejaste allá"
+    },
+    {
+      "idx": 19,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "para morir aquí."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¿Qué te daré, Maestro?"
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "te diste tú por mí."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No la mitad, mas todo mi ser,"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "entregaré a ti."
+    },
+    {
+      "idx": 24,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¿Qué te daré, Maestro?"
+    },
+    {
+      "idx": 25,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Mi gran benefactor."
+    },
+    {
+      "idx": 26,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Todo mi tiempo y bienes daré,"
+    },
+    {
+      "idx": 27,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "a ti pertenecerán."
+    },
+    {
+      "idx": 28,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Mi Salvador Jesús,"
+    },
+    {
+      "idx": 29,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "te diste tú por mí."
+    },
+    {
+      "idx": 30,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Tu hogar dejaste allá"
+    },
+    {
+      "idx": 31,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "para morir aquí."
+    },
+    {
+      "idx": 32,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¿Qué te daré, Maestro?"
+    },
+    {
+      "idx": 33,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "te diste tú por mí."
+    },
+    {
+      "idx": 34,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No la mitad, mas todo mi ser,"
+    },
+    {
+      "idx": 35,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "entregaré a ti."
+    }
+  ]
+}

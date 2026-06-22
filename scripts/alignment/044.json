@@ -1,0 +1,37 @@
+{
+  "number": 44,
+  "audioDuration": 39.2,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Despídenos con tu bendición",
+      "start": 9.12,
+      "end": 14.78
+    },
+    {
+      "idx": 1,
+      "text": "al retirarnos de este lugar;",
+      "start": 15.18,
+      "end": 22.06
+    },
+    {
+      "idx": 2,
+      "text": "que la merced de esta reunión",
+      "start": 22.06,
+      "end": 28.08
+    },
+    {
+      "idx": 3,
+      "text": "en nuestras almas pueda quedar.",
+      "start": 28.46,
+      "end": 35.0
+    },
+    {
+      "idx": 4,
+      "text": "Amén.",
+      "start": 38.0,
+      "end": 39.2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "number": 56,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "De tal manera amó al mundo", "indented": false },
+        { "text": "nuestro Dios", "indented": true },
+        { "text": "que ha dado a su Hijo, Cristo el Señor;", "indented": false },
+        { "text": "que todos los que en él confían en", "indented": false },
+        { "text": "verdad,", "indented": true },
+        { "text": "tienen vida eternal.", "indented": false }
+      ]
+    }
+  ]
+}

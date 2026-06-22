@@ -1,0 +1,126 @@
+{
+  "number": 590,
+  "title": "Guía a ti, Señor",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Guía a ti, Señor, guía a ti"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "los hijos tiernos que me has dado a mí."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Oh, por tu grande amor, guíalos, Dios, a ti!"
+    },
+    {
+      "idx": 3,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Guíalos, Dios, a ti,"
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "guíalos, sí."
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Cuando del mundo vean el esplendor,"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "entonces guárdalos del tentador."
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "De sus engaños ¡oh, guíalos, Dios, a ti!"
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Guíalos, Dios, a ti,"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "guíalos, sí."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Los niños a salvar vino Jesús,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y anduvo sin pecar hasta la cruz."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Suplico por tu amor: ¡guíalos, Dios, a ti!"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Guíalos, Dios, a ti,"
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "guíalos, sí."
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Aunque me falte fe quiero creer"
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "que este precioso don quieres tener:"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "tiernos de corazón, hoy los devuelvo a ti."
+    },
+    {
+      "idx": 18,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Guíalos, Dios, a ti,"
+    },
+    {
+      "idx": 19,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "guíalos, sí."
+    }
+  ]
+}

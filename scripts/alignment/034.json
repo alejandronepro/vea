@@ -1,0 +1,67 @@
+{
+  "number": 34,
+  "audioDuration": 75.02,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "En momentos así",
+      "start": 13.56,
+      "end": 18.88
+    },
+    {
+      "idx": 1,
+      "text": "yo canto canción,",
+      "start": 18.96,
+      "end": 23.04
+    },
+    {
+      "idx": 2,
+      "text": "canción de amor a mi Cristo.",
+      "start": 23.12,
+      "end": 30.38
+    },
+    {
+      "idx": 3,
+      "text": "En momentos así",
+      "start": 30.58,
+      "end": 33.88
+    },
+    {
+      "idx": 4,
+      "text": "yo busco al Señor,",
+      "start": 33.94,
+      "end": 38.88
+    },
+    {
+      "idx": 5,
+      "text": "elevo mi alma a Dios.",
+      "start": 38.96,
+      "end": 44.49
+    },
+    {
+      "idx": 6,
+      "text": "Hoy te adoro, Señor,",
+      "start": 44.96,
+      "end": 52.0
+    },
+    {
+      "idx": 7,
+      "text": "y te alabo, mi Dios;",
+      "start": 52.52,
+      "end": 59.92
+    },
+    {
+      "idx": 8,
+      "text": "te amo, mi Jesús,",
+      "start": 59.92,
+      "end": 66.3
+    },
+    {
+      "idx": 9,
+      "text": "te amo, mi Señor.",
+      "start": 66.3,
+      "end": 75.02
+    }
+  ]
+}

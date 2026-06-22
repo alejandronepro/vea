@@ -1,0 +1,79 @@
+{
+  "number": 529,
+  "audioDuration": 111.2,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Iglesia de Cristo, reanima tu amor",
+      "start": 16.72,
+      "end": 23.12
+    },
+    {
+      "idx": 1,
+      "text": "y espera, velando, a tu augusto Señor.",
+      "start": 23.12,
+      "end": 31.26
+    },
+    {
+      "idx": 2,
+      "text": "Jesús, el Esposo, vestido de honor,",
+      "start": 32.3,
+      "end": 38.84
+    },
+    {
+      "idx": 3,
+      "text": "viniendo se anuncia con fuerte clamor.",
+      "start": 39.52,
+      "end": 46.94
+    },
+    {
+      "idx": 4,
+      "text": "Si falta en algunos el santo fervor,",
+      "start": 47.82,
+      "end": 54.72
+    },
+    {
+      "idx": 5,
+      "text": "la fe sea en todos el despertador.",
+      "start": 54.72,
+      "end": 63.2
+    },
+    {
+      "idx": 6,
+      "text": "Velad, compañeros, velad sin temor,",
+      "start": 63.58,
+      "end": 70.24
+    },
+    {
+      "idx": 7,
+      "text": "que está con nosotros el Consolador.",
+      "start": 70.78,
+      "end": 78.16
+    },
+    {
+      "idx": 8,
+      "text": "Quien sigue la senda del vil pecador,",
+      "start": 78.98,
+      "end": 85.99
+    },
+    {
+      "idx": 9,
+      "text": "se entrega en los brazos de un sueño traidor.",
+      "start": 86.08,
+      "end": 94.08
+    },
+    {
+      "idx": 10,
+      "text": "Mas para los siervos del buen Salvador,",
+      "start": 94.1,
+      "end": 100.84
+    },
+    {
+      "idx": 11,
+      "text": "velar esperando es su anhelo mejor.",
+      "start": 102.18,
+      "end": 111.2
+    }
+  ]
+}

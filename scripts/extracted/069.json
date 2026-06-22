@@ -1,0 +1,140 @@
+{
+  "number": 69,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Señor, mi Dios, al contemplar los", "indented": false },
+        { "text": "cielos", "indented": true },
+        { "text": "y astros mil girando en derredor,", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "y al oírte en retumbantes truenos,", "indented": false },
+        { "text": "y al contemplar el sol en su", "indented": false },
+        { "text": "esplendor,", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Te amo y proclamo por tu gran", "indented": false },
+        { "text": "poder:", "indented": true },
+        { "text": "cuán grande eres, ¡oh Jehová*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Te exalto a ti con toda mi alma", "indented": false },
+        { "text": "y ser:", "indented": true },
+        { "text": "¡Grande eres tú*!*", "indented": false },
+        { "text": "¡Grande eres tú*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Al contemplar arroyos y florestas,", "indented": false },
+        { "text": "los pajarillos oigo en su cantar,", "indented": false },
+        { "text": "y alrededor percibo mil bellezas,", "indented": false },
+        { "text": "y brisa suave viene a refrescar.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Te amo y proclamo por tu gran", "indented": false },
+        { "text": "poder:", "indented": true },
+        { "text": "cuán grande eres, ¡oh Jehová*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Te exalto a ti con toda mi alma", "indented": false },
+        { "text": "y ser:", "indented": true },
+        { "text": "¡Grande eres tú*!*", "indented": false },
+        { "text": "¡Grande eres tú*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Y cuando pienso en ti, Señor", "indented": false },
+        { "text": "querido,", "indented": true },
+        { "text": "quien por mis culpas en penosa", "indented": false },
+        { "text": "cruz", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "dolor sufriste que hombre no ha", "indented": false },
+        { "text": "sufrido,", "indented": true },
+        { "text": "¡cuánto te quiero, amado y buen", "indented": false },
+        { "text": "Jesús*!*", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Te amo y proclamo por tu gran", "indented": false },
+        { "text": "poder:", "indented": true },
+        { "text": "cuán grande eres, ¡oh Jehová*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Te exalto a ti con toda mi alma", "indented": false },
+        { "text": "y ser:", "indented": true },
+        { "text": "¡Grande eres tú*!*", "indented": false },
+        { "text": "¡Grande eres tú*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Y cuando vengas en brillante", "indented": false },
+        { "text": "gloria", "indented": true },
+        { "text": "me llevarás con gozo a mi hogar.", "indented": false },
+        { "text": "Te alabaré por darme la victoria;", "indented": false },
+        { "text": "tu gran poder y gloria he de cantar.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Te amo y proclamo por tu gran", "indented": false },
+        { "text": "poder:", "indented": true },
+        { "text": "cuán grande eres, ¡oh Jehová*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Te exalto a ti con toda mi alma", "indented": false },
+        { "text": "y ser:", "indented": true },
+        { "text": "¡Grande eres tú*!*", "indented": false },
+        { "text": "¡Grande eres tú*!*", "indented": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "number": 51,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Nuestro sol se pone ya,", "indented": false },
+        { "text": "todo en calma quedará;", "indented": false },
+        { "text": "la plegaria levantad", "indented": false },
+        { "text": "que bendiga la bondad", "indented": false },
+        { "text": "de nuestro Dios.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Santo, santo, santo,", "indented": false },
+        { "text": "Señor Jehová*!*", "indented": true },
+        { "text": "Cielo y tierra de tu amor", "indented": false },
+        { "text": "llenos hoy están, Señor,", "indented": false },
+        { "text": "¡loor a ti*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "¡Oh Señor*!*, tu protección", "indented": false },
+        { "text": "dale ahora al corazón;", "indented": false },
+        { "text": "dale aquella dulce paz", "indented": false },
+        { "text": "que a los tuyos siempre das", "indented": false },
+        { "text": "con plenitud.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Santo, santo, santo,", "indented": false },
+        { "text": "Señor Jehová*!*", "indented": true },
+        { "text": "Cielo y tierra de tu amor", "indented": false },
+        { "text": "llenos hoy están, Señor,", "indented": false },
+        { "text": "¡loor a ti*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "¡Oh Señor*!*, que al descansar", "indented": false },
+        { "text": "pueda en ti seguro estar,", "indented": false },
+        { "text": "y mañana, mi deber", "indented": false },
+        { "text": "pueda alegre y fiel hacer", "indented": false },
+        { "text": "en tu loor.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Santo, santo, santo,", "indented": false },
+        { "text": "Señor Jehová*!*", "indented": true },
+        { "text": "Cielo y tierra de tu amor", "indented": false },
+        { "text": "llenos hoy están, Señor,", "indented": false },
+        { "text": "¡loor a ti*!*", "indented": false }
+      ]
+    }
+  ]
+}

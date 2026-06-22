@@ -1,0 +1,45 @@
+{
+  "number": 76,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Eterno Dios, mi Creador,", "indented": false },
+        { "text": "mi amparo en aflicción,", "indented": false },
+        { "text": "tú has sido mi Consolador", "indented": false },
+        { "text": "en toda ocasión.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Mil años a tu vista son", "indented": false },
+        { "text": "cual brisas del ayer;", "indented": false },
+        { "text": "cual hierba es mi condición,", "indented": false },
+        { "text": "perece al tardecer.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Mi vida bajo tu ala está,", "indented": false },
+        { "text": "seguro habitaré;", "indented": false },
+        { "text": "tu Espíritu me ayudará", "indented": false },
+        { "text": "y en calma andaré.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Eterno Dios, mi Redentor,", "indented": false },
+        { "text": "confío solo en ti;", "indented": false },
+        { "text": "sé tú mi Guía, oh Señor,", "indented": false },
+        { "text": "en mi camino aquí.", "indented": false }
+      ]
+    }
+  ]
+}

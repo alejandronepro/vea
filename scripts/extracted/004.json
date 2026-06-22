@@ -1,0 +1,65 @@
+{
+  "number": 4,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Alabanzas sin cesar", "indented": false },
+        { "text": "entonemos al Señor;", "indented": false },
+        { "text": "himnos mil a su bondad", "indented": false },
+        { "text": "entonemos con amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Él nos da la plenitud", "indented": false },
+        { "text": "de su gracia celestial;", "indented": false },
+        { "text": "es la fuente de salud", "indented": false },
+        { "text": "para el infeliz mortal.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Del pecado abrumador", "indented": false },
+        { "text": "él nos vino a libertar;", "indented": false },
+        { "text": "nos ofrece salvación,", "indented": false },
+        { "text": "y nos llama sin cesar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Ya podemos recorrer", "indented": false },
+        { "text": "el camino terrenal", "indented": false },
+        { "text": "sin temor hasta obtener", "indented": false },
+        { "text": "nuestra herencia celestial.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Y entretanto que el Señor", "indented": false },
+        { "text": "nos reciba donde está,", "indented": false },
+        { "text": "entonemos el loor", "indented": false },
+        { "text": "que bondadoso aceptará.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Mientras huelle nuestro pie", "indented": false },
+        { "text": "este mundo pecador,", "indented": false },
+        { "text": "ofrezcámosle con fe", "indented": false },
+        { "text": "nuestro canto, nuestro amor.", "indented": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "number": 447,
+  "audioDuration": 116.6,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Más santidad dame, más odio al mal,",
+      "start": 9.98,
+      "end": 18.82
+    },
+    {
+      "idx": 1,
+      "text": "más calma en las penas, más alto ideal;",
+      "start": 19.6,
+      "end": 27.16
+    },
+    {
+      "idx": 2,
+      "text": "más fe en el Maestro, más consagración,",
+      "start": 27.16,
+      "end": 35.5
+    },
+    {
+      "idx": 3,
+      "text": "más celo en servirle, más fe en la oración.",
+      "start": 35.5,
+      "end": 45.96
+    },
+    {
+      "idx": 4,
+      "text": "Más prudente hazme, más sabio en él,",
+      "start": 45.96,
+      "end": 53.9
+    },
+    {
+      "idx": 5,
+      "text": "más firme en su causa, más fuerte y más fiel;",
+      "start": 54.78,
+      "end": 62.42
+    },
+    {
+      "idx": 6,
+      "text": "más recto en la vida, más triste al pecar,",
+      "start": 62.42,
+      "end": 69.59
+    },
+    {
+      "idx": 7,
+      "text": "más humilde hijo, más pronto en amar.",
+      "start": 71.74,
+      "end": 79.96
+    },
+    {
+      "idx": 8,
+      "text": "Más pureza dame, más fuerza en Jesús;",
+      "start": 80.78,
+      "end": 89.1
+    },
+    {
+      "idx": 9,
+      "text": "más de su dominio, más paz en la cruz;",
+      "start": 89.1,
+      "end": 97.54
+    },
+    {
+      "idx": 10,
+      "text": "más rica esperanza, más obras aquí,",
+      "start": 97.54,
+      "end": 105.17
+    },
+    {
+      "idx": 11,
+      "text": "más ansia del cielo, más gozo allí.",
+      "start": 106.68,
+      "end": 116.6
+    }
+  ]
+}

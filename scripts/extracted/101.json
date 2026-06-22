@@ -1,0 +1,65 @@
+{
+  "number": 101,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Cabeza sacrosanta, herida", "indented": false },
+        { "text": "en mi favor;", "indented": true },
+        { "text": "espinas la rodean que", "indented": false },
+        { "text": "aumentan su dolor.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Glorioso amor refleja y", "indented": false },
+        { "text": "dulce salvación,", "indented": true },
+        { "text": "aun cuando la desprecien,", "indented": false },
+        { "text": "le doy mi devoción.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Tu grande sufrimiento da", "indented": false },
+        { "text": "vida al transgresor.", "indented": true },
+        { "text": "Mi culpa fue terrible,", "indented": false },
+        { "text": "mas te agobió a ti.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Ante tus pies me rindo,", "indented": false },
+        { "text": "amado Salvador.", "indented": true },
+        { "text": "pidiendo, arrepentido,", "indented": false },
+        { "text": "me des tu gracia hoy.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "¡Oh*!*, ¿cómo agradecerte,", "indented": false },
+        { "text": "querido y buen Jesús,", "indented": true },
+        { "text": "por toda tu angustia,", "indented": false },
+        { "text": "por tu dolor sin fin?", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Hazme un fiel hijo tuyo,", "indented": false },
+        { "text": "sostenme, mi Señor.", "indented": true },
+        { "text": "Que nunca te abandone,", "indented": false },
+        { "text": "precioso Redentor.", "indented": true }
+      ]
+    }
+  ]
+}

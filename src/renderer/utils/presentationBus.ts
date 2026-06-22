@@ -33,6 +33,13 @@ export function setClockSettingsGetter(fn: () => ClockSettings) {
   clockSettingsGetter = fn;
 }
 
+/** Hymn lyric font size (rem) getter — set by the App component on settings change */
+let hymnFontSizeGetter: (() => number) | null = null;
+
+export function setHymnFontSizeGetter(fn: () => number) {
+  hymnFontSizeGetter = fn;
+}
+
 export function notifyPresentation(payload: BusEvent) {
   listeners.forEach((fn) => fn(payload));
 }
@@ -54,6 +61,12 @@ export function sendToScreen(payload: PresentationPayload) {
     payload.type === 'clear' || payload.type === 'settings'
       ? payload
       : ({ ...payload, data: { ...payload.data, _clockSettings: clockSettings } } as PresentationPayload);
+
+  // Inject the hymn lyric font size onto hymn payloads (so the presentation window,
+  // which doesn't share React context, renders at the configured size).
+  if (withClock.type === 'hymn' && hymnFontSizeGetter) {
+    withClock.data._hymnFontSize = hymnFontSizeGetter();
+  }
 
   window.veaAPI?.sendToPresentation(withClock);
   notifyPresentation(payload);

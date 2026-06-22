@@ -1,0 +1,24 @@
+{
+  "number": 25,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Siento la presencia del Señor que", "indented": false },
+        { "text": "está aquí,", "indented": true },
+        { "text": "su poder y su gracia, su amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Puedo ver en cada rostro su", "indented": false },
+        { "text": "belleza irradiar.", "indented": true },
+        { "text": "Siento la presencia del Señor que", "indented": false },
+        { "text": "está aquí.", "indented": true }
+      ]
+    }
+  ]
+}

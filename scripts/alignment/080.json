@@ -1,0 +1,79 @@
+{
+  "number": 80,
+  "audioDuration": 96.61,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Venid, pastorcillos, venid a adorar",
+      "start": 8.08,
+      "end": 15.14
+    },
+    {
+      "idx": 1,
+      "text": "al Rey de los cielos nacido en Judá;",
+      "start": 15.14,
+      "end": 22.5
+    },
+    {
+      "idx": 2,
+      "text": "sin ricas ofrendas podemos llegar,",
+      "start": 22.5,
+      "end": 29.22
+    },
+    {
+      "idx": 3,
+      "text": "que el Niño prefiere la fe y la bondad.",
+      "start": 29.22,
+      "end": 35.97
+    },
+    {
+      "idx": 4,
+      "text": "Un rústico techo abrigo le da,",
+      "start": 37.78,
+      "end": 45.02
+    },
+    {
+      "idx": 5,
+      "text": "por cuna un pesebre, por templo un portal;",
+      "start": 45.02,
+      "end": 51.84
+    },
+    {
+      "idx": 6,
+      "text": "en lecho de pajas incógnito está",
+      "start": 51.84,
+      "end": 57.82
+    },
+    {
+      "idx": 7,
+      "text": "quien quiso a los astros su gloria prestar.",
+      "start": 57.82,
+      "end": 66.09
+    },
+    {
+      "idx": 8,
+      "text": "Hermoso lucero le vino a anunciar,",
+      "start": 68.12,
+      "end": 74.2
+    },
+    {
+      "idx": 9,
+      "text": "y magos de oriente buscándole van;",
+      "start": 74.2,
+      "end": 81.26
+    },
+    {
+      "idx": 10,
+      "text": "delante se postran del Rey de Judá;",
+      "start": 81.26,
+      "end": 87.96
+    },
+    {
+      "idx": 11,
+      "text": "de incienso, oro y mirra, tributo le dan.",
+      "start": 87.96,
+      "end": 96.61
+    }
+  ]
+}

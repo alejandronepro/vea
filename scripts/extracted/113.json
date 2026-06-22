@@ -1,0 +1,49 @@
+{
+  "number": 113,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Amor que no me dejarás,", "indented": false },
+        { "text": "descansa mi alma siempre en ti;", "indented": false },
+        { "text": "es tuya y tú la guardarás,", "indented": false },
+        { "text": "y en tu regazo acogedor", "indented": false },
+        { "text": "la paz encontrará.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "¡Oh Luz que en mi sendero vas*!*,", "indented": false },
+        { "text": "mi antorcha débil rindo a ti;", "indented": false },
+        { "text": "su luz apaga el corazón,", "indented": false },
+        { "text": "seguro de encontrar en ti", "indented": false },
+        { "text": "más bello resplandor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "¡Oh tú el Gozo*!*, que por mí", "indented": false },
+        { "text": "sufriste aquí mortal dolor;", "indented": false },
+        { "text": "tras la tormenta el arco vi,", "indented": false },
+        { "text": "y la mañana, yo lo sé,", "indented": false },
+        { "text": "sin lágrimas será.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "¡Oh Cruz que miro sin cesar*!*,", "indented": false },
+        { "text": "mi orgullo, gloria y vanidad,", "indented": false },
+        { "text": "al polvo dejo por hallar", "indented": false },
+        { "text": "la vida que en su sangre dio", "indented": false },
+        { "text": "Jesús, mi Salvador.", "indented": false }
+      ]
+    }
+  ]
+}

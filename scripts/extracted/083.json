@@ -1,0 +1,95 @@
+{
+  "number": 83,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "La primera Navidad en Belén", "indented": false },
+        { "text": "sucedió,", "indented": true },
+        { "text": "a pastores el ángel les anunció.", "indented": false },
+        { "text": "Velaban el rebaño con solicitud", "indented": false },
+        { "text": "en la noche de invierno de", "indented": false },
+        { "text": "dulce quietud.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Navidad, Navidad,", "indented": false },
+        { "text": "Jesús nació.", "indented": false },
+        { "text": "Es el Mesías, el Rey de Israel.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "La estrella contemplaron con", "indented": false },
+        { "text": "grande pavor,", "indented": true },
+        { "text": "en el este brillando con gran", "indented": false },
+        { "text": "resplandor.", "indented": true },
+        { "text": "Día y noche alumbró esa luz", "indented": false },
+        { "text": "celestial,", "indented": true },
+        { "text": "anunciando las nuevas", "indented": false },
+        { "text": "de gozo eternal.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Navidad, Navidad,", "indented": false },
+        { "text": "Jesús nació.", "indented": false },
+        { "text": "Es el Mesías, el Rey de Israel.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Del oriente es guiada por esa", "indented": false },
+        { "text": "gran luz,", "indented": true },
+        { "text": "una hueste de sabios buscando", "indented": false },
+        { "text": "a Jesús.", "indented": true },
+        { "text": "Deseaban contemplar y adorar al", "indented": false },
+        { "text": "Señor;", "indented": true },
+        { "text": "a la estrella siguieron", "indented": false },
+        { "text": "por su resplandor.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Navidad, Navidad,", "indented": false },
+        { "text": "Jesús nació.", "indented": false },
+        { "text": "Es el Mesías, el Rey de Israel.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Los sabios, al llegar al humilde", "indented": false },
+        { "text": "mesón,", "indented": true },
+        { "text": "reverentes se postran en", "indented": false },
+        { "text": "adoración.", "indented": true },
+        { "text": "Oro y mirra le ofrecen al niño", "indented": false },
+        { "text": "Jesús", "indented": true },
+        { "text": "y regresan gozosos", "indented": false },
+        { "text": "con la nueva luz.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Navidad, Navidad,", "indented": false },
+        { "text": "Jesús nació.", "indented": false },
+        { "text": "Es el Mesías, el Rey de Israel.", "indented": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "number": 87,
+  "title": "Venid, fieles todos",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Venid, fieles todos, a Belén marchemos,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "de gozo triunfantes, henchidos de amor,"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y al Rey de los cielos contemplar podremos."
+    },
+    {
+      "idx": 3,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Venid, adoremos; venid, adoremos;"
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "venid, adoremos a Cristo, el Señor."
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "En pobre pesebre yace reclinado,"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "al hombre ofreciendo eternal salvación,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "el santo Mesías, Verbo humanado."
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Venid, adoremos; venid, adoremos;"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "venid, adoremos a Cristo, el Señor."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Cantad jubilosas, célicas criaturas,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "resuenen los cielos con vuestra canción:"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡Al Dios bondadoso, gloria en las alturas!"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Venid, adoremos; venid, adoremos;"
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "venid, adoremos a Cristo, el Señor."
+    }
+  ]
+}

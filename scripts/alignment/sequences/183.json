@@ -1,0 +1,102 @@
+{
+  "number": 183,
+  "title": "No me olvidé de ti",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Si las pruebas de esta vida debilitan ya tu fe,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y en tu mente surgen dudas de que venga otra vez."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Mira hoy hacia el Calvario, a la cruz donde sufrí,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¿Qué más prueba quieres que esta: Te amé hasta morir?"
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Aunque pienses que demoro y sientas que me atraso,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "un día prometí volver y pronto lo cumpliré."
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Aunque pienses que demoro y sientas que me atraso,"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "yo no me olvidé de ti, vendré otra vez."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¿Te parece que podría olvidarme de cumplir,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "si en la historia de este mundo rojas huellas ya dejé?"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Si una madre se olvidara de su hijo alguna vez,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "aun así jamás pensaría olvidarme yo de ti."
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Aunque pienses que demoro y sientas que me atraso,"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "un día prometí volver y pronto lo cumpliré."
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Aunque pienses que demoro y sientas que me atraso,"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "yo no me olvidé de ti, vendré otra vez."
+    }
+  ]
+}

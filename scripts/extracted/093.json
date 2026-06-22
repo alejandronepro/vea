@@ -1,0 +1,76 @@
+{
+  "number": 93,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Hubo Uno que quiso por mí", "indented": false },
+        { "text": "padecer", "indented": true },
+        { "text": "y morir, por mi alma salvar;", "indented": false },
+        { "text": "el camino tan cruento a la cruz", "indented": false },
+        { "text": "recorrer,", "indented": true },
+        { "text": "para así mis pecados lavar.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡En la cruz, en la cruz", "indented": false },
+        { "text": "mis pecados clavó*!*", "indented": false },
+        { "text": "¡Cuánto quiso por mí padecer*!*", "indented": false },
+        { "text": "Con angustia a la cruz", "indented": false },
+        { "text": "fue el benigno Jesús,", "indented": false },
+        { "text": "y en su cuerpo mis culpas llevó.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Él es todo ternura y amor para mí,", "indented": false },
+        { "text": "mi alma impura su sangre lavó;", "indented": false },
+        { "text": "ya no hay condenación, libre", "indented": false },
+        { "text": "soy, yo lo sé;", "indented": true },
+        { "text": "mi pecado en la cruz él clavó.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡En la cruz, en la cruz", "indented": false },
+        { "text": "mis pecados clavó*!*", "indented": false },
+        { "text": "¡Cuánto quiso por mí padecer*!*", "indented": false },
+        { "text": "Con angustia a la cruz", "indented": false },
+        { "text": "fue el benigno Jesús,", "indented": false },
+        { "text": "y en su cuerpo mis culpas llevó.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Me atendré al Maestro, jamás", "indented": false },
+        { "text": "dejaré", "indented": true },
+        { "text": "el sendero que él mismo trazó,", "indented": false },
+        { "text": "y mis labios y mi alma alzarán", "indented": false },
+        { "text": "su canción,", "indented": true },
+        { "text": "pues él todas mis culpas quitó.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡En la cruz, en la cruz", "indented": false },
+        { "text": "mis pecados clavó*!*", "indented": false },
+        { "text": "¡Cuánto quiso por mí padecer*!*", "indented": false },
+        { "text": "Con angustia a la cruz", "indented": false },
+        { "text": "fue el benigno Jesús,", "indented": false },
+        { "text": "y en su cuerpo mis culpas llevó.", "indented": false }
+      ]
+    }
+  ]
+}

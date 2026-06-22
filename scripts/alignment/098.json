@@ -1,0 +1,103 @@
+{
+  "number": 98,
+  "audioDuration": 130.37,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Rostro divino, ensangrentado;",
+      "start": 7.12,
+      "end": 15.36
+    },
+    {
+      "idx": 1,
+      "text": "cuerpo llagado por nuestro bien,",
+      "start": 15.36,
+      "end": 23.2
+    },
+    {
+      "idx": 2,
+      "text": "calma, benigno, justos enojos,",
+      "start": 23.46,
+      "end": 30.2
+    },
+    {
+      "idx": 3,
+      "text": "lloren los ojos que así te ven.",
+      "start": 30.8,
+      "end": 37.56
+    },
+    {
+      "idx": 4,
+      "text": "Manos preciosas, tan laceradas,",
+      "start": 39.56,
+      "end": 46.16
+    },
+    {
+      "idx": 5,
+      "text": "por mí clavadas en una cruz.",
+      "start": 46.8,
+      "end": 53.42
+    },
+    {
+      "idx": 6,
+      "text": "En este valle sean mi guía,",
+      "start": 53.46,
+      "end": 60.84
+    },
+    {
+      "idx": 7,
+      "text": "mi alegría, fiel norte y luz.",
+      "start": 61.72,
+      "end": 68.4
+    },
+    {
+      "idx": 8,
+      "text": "Tus pies heridos, Cristo paciente,",
+      "start": 70.52,
+      "end": 77.06
+    },
+    {
+      "idx": 9,
+      "text": "yo indiferente los taladré.",
+      "start": 77.12,
+      "end": 84.28
+    },
+    {
+      "idx": 10,
+      "text": "Mas penitente, hoy que te adoro,",
+      "start": 84.64,
+      "end": 91.66
+    },
+    {
+      "idx": 11,
+      "text": "tu gracia imploro: Señor, pequé.",
+      "start": 92.32,
+      "end": 99.22
+    },
+    {
+      "idx": 12,
+      "text": "Crucificado en un madero,",
+      "start": 102.3,
+      "end": 107.52
+    },
+    {
+      "idx": 13,
+      "text": "manso Cordero, mueres por mí.",
+      "start": 107.52,
+      "end": 115.08
+    },
+    {
+      "idx": 14,
+      "text": "Por eso el alma triste y llorosa",
+      "start": 115.9,
+      "end": 122.18
+    },
+    {
+      "idx": 15,
+      "text": "suspira ansiosa, Señor, por ti.",
+      "start": 122.18,
+      "end": 130.37
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "number": 65,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "El mundo es de mi Dios;", "indented": false },
+        { "text": "su eterna posesión.", "indented": false },
+        { "text": "Eleva a Dios su dulce voz", "indented": false },
+        { "text": "la entera creación.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "El mundo es de mi Dios;", "indented": false },
+        { "text": "conforta así pensar.", "indented": false },
+        { "text": "Él hizo el sol y el arrebol,", "indented": false },
+        { "text": "la tierra, cielo y mar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "El mundo es de mi Dios;", "indented": false },
+        { "text": "escucho alegre son", "indented": false },
+        { "text": "del ruiseñor, que al Creador", "indented": false },
+        { "text": "eleva su canción.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "El mundo es de mi Dios;", "indented": false },
+        { "text": "y en todo mi redor", "indented": false },
+        { "text": "las flores mil con voz sutil", "indented": false },
+        { "text": "declaran fiel su amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "El mundo es de mi Dios;", "indented": false },
+        { "text": "jamás lo olvidaré.", "indented": false },
+        { "text": "Aunque infernal parezca el", "indented": false },
+        { "text": "mal,", "indented": true },
+        { "text": "mi Padre Dios es Rey.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "El mundo es de mi Dios;", "indented": false },
+        { "text": "y al Salvador Jesús", "indented": false },
+        { "text": "hará vencer, por su poder,", "indented": false },
+        { "text": "con la obra de la cruz.", "indented": false }
+      ]
+    }
+  ]
+}

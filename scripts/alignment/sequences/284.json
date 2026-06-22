@@ -1,0 +1,150 @@
+{
+  "number": 284,
+  "title": "Me dice el Salvador",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Me dice el Salvador:"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "\"Es poco tu poder;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "hijo débil, halla en mí"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "todo cuanto has menester\"."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Todo debo a él, pues ya lo pagó;"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de las manchas del pecar cual nieve me lavó."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "He hallado, mi Señor,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "que solo tu poder"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "a mi duro corazón"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "es capaz de enternecer."
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Todo debo a él, pues ya lo pagó;"
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de las manchas del pecar cual nieve me lavó."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Nada bueno hay en mí:"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "tu gracia buscaré,"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y en la sangre de Jesús"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "mis pecados lavaré."
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Todo debo a él, pues ya lo pagó;"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de las manchas del pecar cual nieve me lavó."
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Cuando ante el trono, allá,"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "completo en él esté,"
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "a los pies de mi Jesús"
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "mi tributo ofreceré."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Todo debo a él, pues ya lo pagó;"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de las manchas del pecar cual nieve me lavó."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "number": 66,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¿Sabes cuántos claros astros", "indented": false },
+        { "text": "dan al cielo su fulgor?", "indented": false },
+        { "text": "¿Sabes cuántas nubes bellas", "indented": false },
+        { "text": "van del mundo alrededor?", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Solo Dios los ha contado", "indented": false },
+        { "text": "y ninguno le ha faltado.", "indented": false },
+        { "text": "Entre todos ¿cuántos son?", "indented": false },
+        { "text": "Entre todos ¿cuántos son?", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "¿Sabes cuántas mariposas", "indented": false },
+        { "text": "jugueteando al sol están?", "indented": false },
+        { "text": "¿Sabes cuántos pececitos", "indented": false },
+        { "text": "en el agua saltos dan?", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Dios a todos ha creado,", "indented": false },
+        { "text": "de la vida el gozo ha dado,", "indented": false },
+        { "text": "para disfrutar su don,", "indented": false },
+        { "text": "para disfrutar su don.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "¿Sabes cuántos tiernos niños", "indented": false },
+        { "text": "con el sol despertarán?", "indented": false },
+        { "text": "¿Sabes cuántas son las madres", "indented": false },
+        { "text": "que su sueño velarán?", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Dios, que a todos ha otorgado", "indented": false },
+        { "text": "su placer y buen agrado,", "indented": false },
+        { "text": "te conoce y te ama a ti,", "indented": false },
+        { "text": "te conoce y te ama a ti.", "indented": false }
+      ]
+    }
+  ]
+}

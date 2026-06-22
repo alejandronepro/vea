@@ -1,0 +1,78 @@
+{
+  "number": 223,
+  "title": "Oí la voz del Salvador",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Oí la voz del Salvador decir con tierno amor:"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "\"¡Oh, ven a mí, descansarás, cargado pecador!\""
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Tal como estaba, a mi Jesús, cansado acudí,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y luego dulce alivio y paz por fe de él recibí."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Oí la voz del Salvador decir: \"Venid, bebed;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "yo soy la fuente de salud que apaga toda sed\"."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Con sed de Dios, del vivo Dios, busqué a Emanuel;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "lo hallé; mi sed él apagó, y ahora vivo en él."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Oí su dulce voz decir: \"Del mundo soy la luz;"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "miradme a mí y salvos sed; hay vida en mi cruz\"."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Mirando a Cristo, por la fe, mi norte y sol hallé;"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y en esa luz de vida, en él por siempre viviré."
+    }
+  ]
+}

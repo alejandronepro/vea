@@ -1,0 +1,102 @@
+{
+  "number": 224,
+  "title": "Oí la voz del buen Jesús",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Oí la voz del buen Jesús: \"Sígueme, sígueme, sígueme."
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Te guiaré a eterna luz. Sígueme, sígueme, sígueme."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Por ti la Ley toda cumplí, por ti la amarga hiel bebí,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "por ti la muerte cruel sufrí. Sígueme, sígueme, sígueme\"."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "\"Oh, deja atrás el vil pecado. Sígueme, sígueme, sígueme."
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Hogar celeste he preparado. Sígueme, sígueme, sígueme."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Oh, cuántas veces te llamé, y quebraste tú mi santa Ley,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "mas fiador por ti quedé. Sígueme, sígueme, sígueme\"."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "\"En mí tú puedes descansar. Sígueme, sígueme, sígueme."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Tus penas ven a entregar. Sígueme, sígueme, sígueme."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Yo soy tu Dios, tu Salvador; y te amo mucho, pecador."
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Ya deja todo tu temor. Sígueme, sígueme, sígueme\"."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Sí, mi Jesús, te seguiré. Seguiré, seguiré, seguiré."
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Por ti yo todo dejaré. Dejaré, dejaré, dejaré."
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Muy débil soy y sin valor; sin ti no puedo andar, Señor."
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Mas lléname de tu vigor. Seguiré, seguiré, seguiré."
+    }
+  ]
+}

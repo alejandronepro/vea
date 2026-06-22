@@ -1,0 +1,30 @@
+{
+  "number": 367,
+  "title": "Gracias, Dios",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Gracias, Dios, por la salvación;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "gracias, Dios, por tu gran perdón."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Gracias, Dios, por darme a mí"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "la vida eterna, oh ¡gloria a ti!"
+    }
+  ]
+}

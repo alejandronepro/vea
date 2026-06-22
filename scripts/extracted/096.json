@@ -1,0 +1,45 @@
+{
+  "number": 96,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Al contemplar la excelsa cruz", "indented": false },
+        { "text": "do el Rey de gloria sucumbió,", "indented": false },
+        { "text": "lo que antes parecía luz", "indented": false },
+        { "text": "sin vacilar hoy dejo yo.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "No me permitas, Dios, gloriar,", "indented": false },
+        { "text": "más que en la muerte del Señor;", "indented": false },
+        { "text": "lo que más pueda ambicionar", "indented": false },
+        { "text": "lo doy gozoso por su amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Si la riqueza terrenal", "indented": false },
+        { "text": "pudiera yo a mis plantas ver,", "indented": false },
+        { "text": "pequeña ofrenda mundanal", "indented": false },
+        { "text": "sería el írsela a ceder.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Aquel dolor tan grande y cruel", "indented": false },
+        { "text": "que así sufrió mi Salvador", "indented": false },
+        { "text": "demanda que consagre a él", "indented": false },
+        { "text": "mi ser, mi vida y mi amor.", "indented": false }
+      ]
+    }
+  ]
+}

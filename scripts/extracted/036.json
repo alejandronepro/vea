@@ -1,0 +1,22 @@
+{
+  "number": 36,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¡Oh, Dios, que oyes cada oración,", "indented": false },
+        { "text": "escucha nuestra humilde petición*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Tú, que eres vida, gozo y solaz;", "indented": false },
+        { "text": "danos tu gracia y tu dulce paz.", "indented": false },
+        { "text": "Amén.", "indented": true }
+      ]
+    }
+  ]
+}

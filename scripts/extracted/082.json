@@ -1,0 +1,65 @@
+{
+  "number": 82,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Ya repican las campanas", "indented": false },
+        { "text": "alabando al Señor.", "indented": false },
+        { "text": "Nuestros cantos elevemos", "indented": false },
+        { "text": "cual las aves al Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Es la estación festiva", "indented": false },
+        { "text": "de la reunión familiar.", "indented": false },
+        { "text": "Nuestras voces jubilosas", "indented": false },
+        { "text": "den la gloria al cantar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "No existe otro sitio", "indented": false },
+        { "text": "más querido que el hogar.", "indented": false },
+        { "text": "Nuestras preocupaciones", "indented": false },
+        { "text": "allí suelen disipar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Jesucristo, nuestro hermano,", "indented": false },
+        { "text": "nos reúne con amor.", "indented": false },
+        { "text": "Fue al hijo de María", "indented": false },
+        { "text": "que alabaron con fervor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Es la época dichosa", "indented": false },
+        { "text": "y de gran felicidad.", "indented": false },
+        { "text": "Haya paz entre los hombres", "indented": false },
+        { "text": "y la buena voluntad.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Compartamos bendiciones,", "indented": false },
+        { "text": "nuestro pan y nuestro amor.", "indented": false },
+        { "text": "Brille Cristo en nuestras vidas,", "indented": false },
+        { "text": "alabemos al Señor.", "indented": false }
+      ]
+    }
+  ]
+}

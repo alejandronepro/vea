@@ -1,0 +1,35 @@
+{
+  "number": 1,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Cantad alegres al Señor,", "indented": false },
+        { "text": "mortales todos por doquier;", "indented": false },
+        { "text": "servidle siempre con fervor,", "indented": false },
+        { "text": "obedecedle con placer.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Con gratitud canción alzad", "indented": false },
+        { "text": "al Hacedor que el ser os dio;", "indented": false },
+        { "text": "al Dios excelso venerad,", "indented": false },
+        { "text": "que como Padre nos amó.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Su pueblo somos: salvará", "indented": false },
+        { "text": "a los que busquen al Señor;", "indented": false },
+        { "text": "ninguno de ellos dejará;", "indented": false },
+        { "text": "él los ampara con su amor.", "indented": false }
+      ]
+    }
+  ]
+}

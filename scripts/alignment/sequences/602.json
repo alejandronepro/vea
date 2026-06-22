@@ -1,0 +1,222 @@
+{
+  "number": 602,
+  "title": "Es el amor divino",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Es el amor divino"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "mi gozo y mi placer,"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "allana mi camino"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y me hace obedecer."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Dios es amor,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "soy su pequeñuelo;"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "quiero ser santo"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "como es él."
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Es el amor divino"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mi gozo y mi placer,"
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "allana mi camino"
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y me hace obedecer."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Del triste mundo lleno"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "de muerte y dolor,"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "quisiera yo llevar a Dios"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "un pobre pecador."
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Dios es amor,"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "soy su pequeñuelo;"
+    },
+    {
+      "idx": 18,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "quiero ser santo"
+    },
+    {
+      "idx": 19,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "como es él."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Es el amor divino"
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mi gozo y mi placer,"
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "allana mi camino"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y me hace obedecer."
+    },
+    {
+      "idx": 24,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Y cuando vaya al cielo"
+    },
+    {
+      "idx": 25,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "con Cristo, mi Señor,"
+    },
+    {
+      "idx": 26,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "allí por siempre cantaré"
+    },
+    {
+      "idx": 27,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "de Dios y de su amor."
+    },
+    {
+      "idx": 28,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Dios es amor,"
+    },
+    {
+      "idx": 29,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "soy su pequeñuelo;"
+    },
+    {
+      "idx": 30,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "quiero ser santo"
+    },
+    {
+      "idx": 31,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "como es él."
+    },
+    {
+      "idx": 32,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Es el amor divino"
+    },
+    {
+      "idx": 33,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "mi gozo y mi placer,"
+    },
+    {
+      "idx": 34,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "allana mi camino"
+    },
+    {
+      "idx": 35,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y me hace obedecer."
+    }
+  ]
+}

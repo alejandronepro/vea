@@ -1,0 +1,95 @@
+{
+  "number": 71,
+  "slides": [
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Cada cosa hermosa aquí", "indented": false },
+        { "text": "y todo su esplendor,", "indented": false },
+        { "text": "es la obra sin igual", "indented": false },
+        { "text": "del grande Creador.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "A cada flor que se abre,", "indented": false },
+        { "text": "al ave musical,", "indented": false },
+        { "text": "vistió de tonos bellos,", "indented": false },
+        { "text": "el Padre celestial.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Cada cosa hermosa aquí", "indented": false },
+        { "text": "y todo su esplendor,", "indented": false },
+        { "text": "es la obra sin igual", "indented": false },
+        { "text": "del grande Creador.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Montañas majestuosas,", "indented": false },
+        { "text": "el río al correr,", "indented": false },
+        { "text": "la paz del sol poniente,", "indented": false },
+        { "text": "el bello amanecer.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Cada cosa hermosa aquí", "indented": false },
+        { "text": "y todo su esplendor,", "indented": false },
+        { "text": "es la obra sin igual", "indented": false },
+        { "text": "del grande Creador.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "El viento del invierno,", "indented": false },
+        { "text": "la brisa estival,", "indented": false },
+        { "text": "los frutos en el huerto,", "indented": false },
+        { "text": "el fresco manantial.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Cada cosa hermosa aquí", "indented": false },
+        { "text": "y todo su esplendor,", "indented": false },
+        { "text": "es la obra sin igual", "indented": false },
+        { "text": "del grande Creador.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Nos concedió la vista", "indented": false },
+        { "text": "y labios para hablar", "indented": false },
+        { "text": "del Creador eterno", "indented": false },
+        { "text": "que tanto pudo amar.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Cada cosa hermosa aquí", "indented": false },
+        { "text": "y todo su esplendor,", "indented": false },
+        { "text": "es la obra sin igual", "indented": false },
+        { "text": "del grande Creador.", "indented": false }
+      ]
+    }
+  ]
+}

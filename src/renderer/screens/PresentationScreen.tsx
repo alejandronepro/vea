@@ -8,6 +8,7 @@ const DEFAULT_CLOCK: ClockSettings = { show: false, position: 'bottom-left' };
 export default function PresentationScreen() {
   const [payload, setPayload] = useState<PresentationPayload | null>(null);
   const [clockSettings, setClockSettings] = useState<ClockSettings>(DEFAULT_CLOCK);
+  const [hymnFontSize, setHymnFontSize] = useState<number>(2.75);
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
 
@@ -30,7 +31,11 @@ export default function PresentationScreen() {
     const cleanup = window.veaAPI?.onPresentationUpdate((p) => {
       if (p.type === 'settings') {
         setClockSettings(p.data._clockSettings);
+        if (typeof p.data._hymnFontSize === 'number') setHymnFontSize(p.data._hymnFontSize);
         return;
+      }
+      if (p.type === 'hymn' && typeof p.data._hymnFontSize === 'number') {
+        setHymnFontSize(p.data._hymnFontSize);
       }
       if (p.type !== 'clear' && p.data._clockSettings) {
         setClockSettings(p.data._clockSettings);
@@ -65,6 +70,7 @@ export default function PresentationScreen() {
         <PresentationRenderer
           payload={payload}
           clockSettings={clockSettings}
+          hymnFontSize={hymnFontSize}
           className="h-full w-full p-12"
         />
       </div>

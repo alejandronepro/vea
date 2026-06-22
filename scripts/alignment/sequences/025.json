@@ -1,0 +1,30 @@
+{
+  "number": 25,
+  "title": "Siento la presencia del Señor",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Siento la presencia del Señor que está aquí,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "su poder y su gracia, su amor."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Puedo ver en cada rostro su belleza irradiar."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Siento la presencia del Señor que está aquí."
+    }
+  ]
+}

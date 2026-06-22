@@ -1,0 +1,222 @@
+{
+  "number": 138,
+  "title": "De mi amante Salvador",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "De mi amante Salvador cantaré el inmenso amor;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "gloriareme en el favor de Jesús."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "De tinieblas me llamó, de cadenas me libró,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "de la muerte me salvó, mi Jesús."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Mi Jesús! ¡Mi Jesús!"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Cuán precioso es el nombre de Jesús!"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Con su sangre me limpió,"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de su gozo me llenó,"
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de su vida me dotó, mi Jesús."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¡Oh, qué triste condición de mi impío corazón!"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Lo salvó de perdición mi Jesús."
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Mi pecado perdonó, de la ruina me salvó,"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "de la angustia me sacó mi Jesús."
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Mi Jesús! ¡Mi Jesús!"
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Cuán precioso es el nombre de Jesús!"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Con su sangre me limpió,"
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de su gozo me llenó,"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de su vida me dotó, mi Jesús."
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Por el mundo al vagar, solitario, sin hogar,"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "ignoraba el amor de Jesús."
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Mas las lágrimas de ayer han pasado, y hoy placer"
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "ya comienzo a tener en Jesús."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Mi Jesús! ¡Mi Jesús!"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Cuán precioso es el nombre de Jesús!"
+    },
+    {
+      "idx": 24,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Con su sangre me limpió,"
+    },
+    {
+      "idx": 25,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de su gozo me llenó,"
+    },
+    {
+      "idx": 26,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de su vida me dotó, mi Jesús."
+    },
+    {
+      "idx": 27,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "De lo falso a la verdad, de lo impuro a santidad,"
+    },
+    {
+      "idx": 28,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "ya me trajo la bondad de Jesús."
+    },
+    {
+      "idx": 29,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Y hecho fuerte en la virtud de su perennal salud,"
+    },
+    {
+      "idx": 30,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "himnos doy de gratitud a Jesús."
+    },
+    {
+      "idx": 31,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Mi Jesús! ¡Mi Jesús!"
+    },
+    {
+      "idx": 32,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Cuán precioso es el nombre de Jesús!"
+    },
+    {
+      "idx": 33,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Con su sangre me limpió,"
+    },
+    {
+      "idx": 34,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de su gozo me llenó,"
+    },
+    {
+      "idx": 35,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de su vida me dotó, mi Jesús."
+    }
+  ]
+}

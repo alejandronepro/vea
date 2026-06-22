@@ -1,0 +1,55 @@
+{
+  "number": 605,
+  "audioDuration": 59.81,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Mientras Jesús enseñaba a la gente,",
+      "start": 7.32,
+      "end": 13.44
+    },
+    {
+      "idx": 1,
+      "text": "madres traían sus niños a él.",
+      "start": 13.44,
+      "end": 20.04
+    },
+    {
+      "idx": 2,
+      "text": "\"Salgan, no estorben\", dijeron algunos;",
+      "start": 20.14,
+      "end": 26.36
+    },
+    {
+      "idx": 3,
+      "text": "\"no tiene tiempo, salid\".",
+      "start": 26.36,
+      "end": 32.24
+    },
+    {
+      "idx": 4,
+      "text": "\"Por favor, den lugar, que se acerquen a mí;",
+      "start": 32.34,
+      "end": 39.16
+    },
+    {
+      "idx": 5,
+      "text": "vengan ya, sin temor, pues los quiero recibir.",
+      "start": 39.16,
+      "end": 44.89
+    },
+    {
+      "idx": 6,
+      "text": "Para dar bendición tengo tiempo y amor;",
+      "start": 45.62,
+      "end": 52.14
+    },
+    {
+      "idx": 7,
+      "text": "de los niños mi reino será\".",
+      "start": 52.14,
+      "end": 59.81
+    }
+  ]
+}

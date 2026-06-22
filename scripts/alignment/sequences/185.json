@@ -1,0 +1,150 @@
+{
+  "number": 185,
+  "title": "Al cielo voy",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Al cielo voy, al cielo voy;"
+    },
+    {
+      "idx": 1,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "yo confío en Jesús;"
+    },
+    {
+      "idx": 2,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "él me salvó, él me salvó,"
+    },
+    {
+      "idx": 3,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "por mí ha muerto en la cruz."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Yo te veré a ti, Señor,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "yo te veré, mi Salvador;"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "en dulce luz y esplendor"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "yo te veré, mi Salvador."
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Al cielo voy, al cielo voy;"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "yo confío en Jesús;"
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "él me salvó, él me salvó,"
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "por mí ha muerto en la cruz."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Tu pura sangre carmesí"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "la mancha vil borró de mí;"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "ventura gozaré allí;"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "yo te veré, mi Salvador."
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Al cielo voy, al cielo voy;"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "yo confío en Jesús;"
+    },
+    {
+      "idx": 18,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "él me salvó, él me salvó,"
+    },
+    {
+      "idx": 19,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "por mí ha muerto en la cruz."
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Feliz aquel que en ti confió,"
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "por Salvador te aceptó;"
+    },
+    {
+      "idx": 22,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "en ti, también espero yo;"
+    },
+    {
+      "idx": 23,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "yo te veré, mi Salvador."
+    }
+  ]
+}

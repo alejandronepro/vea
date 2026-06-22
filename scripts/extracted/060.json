@@ -1,0 +1,62 @@
+{
+  "number": 60,
+  "slides": [
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Santo*!* ¡Santo*!* ¡Santo*!*", "indented": false },
+        { "text": "Tu gloria llena cielo y tierra.", "indented": false },
+        { "text": "¡Hosanna, hosanna, gloria a Dios*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Te bendecimos, te adoramos,", "indented": false },
+        { "text": "glorificamos tu nombre, oh Dios.", "indented": false },
+        { "text": "¡Oh, Rey del cielo, oye clemente", "indented": false },
+        { "text": "nuestra ferviente y humilde voz*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Santo*!* ¡Santo*!* ¡Santo*!*", "indented": false },
+        { "text": "Tu gloria llena cielo y tierra.", "indented": false },
+        { "text": "¡Hosanna, hosanna, gloria a Dios*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Perdona al hombre la falta impía;", "indented": false },
+        { "text": "mira a tu Hijo, mi Redentor.", "indented": false },
+        { "text": "Ferviente entonces el alma mía", "indented": false },
+        { "text": "pueda alabarte con todo amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Santo*!* ¡Santo*!* ¡Santo*!*", "indented": false },
+        { "text": "Tu gloria llena cielo y tierra.", "indented": false },
+        { "text": "¡Hosanna, hosanna, gloria a Dios*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Dignos seamos de bendecirte,", "indented": false },
+        { "text": "limpias las almas de todo mal.", "indented": false },
+        { "text": "Cielos y tierra cantan tu nombre,", "indented": false },
+        { "text": "¡oh Dios, oh Padre, Rey celestial*!*", "indented": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "number": 32,
+  "title": "Nos reunimos en tu santuario",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Nos reunimos en tu santuario,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "donde santos ángeles te rinden su loor."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Vamos a adorar tu gran nombre;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "en la santidad de tu presencia te alabo, Señor."
+    }
+  ]
+}

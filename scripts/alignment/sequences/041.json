@@ -1,0 +1,48 @@
+{
+  "number": 41,
+  "title": "Gracia, amor y comunión",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Que la gracia de Jesús,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "el amor de Dios el Padre"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y la comunión del Espíritu nos llenen hoy."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Que la gracia de Jesús,"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "el amor de Dios el Padre"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y la comunión del Espíritu eternal"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "perduren por siempre en nuestro corazón."
+    }
+  ]
+}

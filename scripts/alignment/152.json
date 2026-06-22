@@ -1,0 +1,37 @@
+{
+  "number": 152,
+  "audioDuration": 70.09,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "A ti, Jesús, alzaré mi voz,",
+      "start": 15.12,
+      "end": 27.88
+    },
+    {
+      "idx": 1,
+      "text": "para adorarte, mi Salvador.",
+      "start": 32.02,
+      "end": 41.2
+    },
+    {
+      "idx": 2,
+      "text": "Acepta hoy, mi Rey y Señor,",
+      "start": 41.2,
+      "end": 53.63
+    },
+    {
+      "idx": 3,
+      "text": "el humilde don de mi amor",
+      "start": 53.63,
+      "end": 60.21
+    },
+    {
+      "idx": 4,
+      "text": "en oración.",
+      "start": 65.99,
+      "end": 70.09
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "number": 70,
+  "title": "¡Nuestro Dios reina!",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Cuán bellos son los pies del que anuncia"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "las nuevas de salvación;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "que trae paz y un mensaje animador:"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Nuestro Dios reina hoy!"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Nuestro Dios reina hoy!"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Nuestro Dios reina hoy!"
+    }
+  ]
+}

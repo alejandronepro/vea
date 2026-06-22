@@ -1,0 +1,78 @@
+{
+  "number": 82,
+  "title": "Ya repican las campanas",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Ya repican las campanas alabando al Señor."
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Nuestros cantos elevemos cual las aves al Señor."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Es la estación festiva de la reunión familiar."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Nuestras voces jubilosas den la gloria al cantar."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "No existe otro sitio más querido que el hogar."
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Nuestras preocupaciones allí suelen disipar."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Jesucristo, nuestro hermano, nos reúne con amor."
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Fue al hijo de María que alabaron con fervor."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Es la época dichosa y de gran felicidad."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Haya paz entre los hombres y la buena voluntad."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Compartamos bendiciones, nuestro pan y nuestro amor."
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Brille Cristo en nuestras vidas, alabemos al Señor."
+    }
+  ]
+}

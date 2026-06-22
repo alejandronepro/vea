@@ -1,0 +1,66 @@
+{
+  "number": 99,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Jamás podrá alguien separarnos", "indented": false },
+        { "text": "de Cristo nuestro Redentor", "indented": false },
+        { "text": "ni cosa alguna arrebatarnos", "indented": false },
+        { "text": "el gozo de su tierno amor:", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "ni luchas, pruebas o dolores,", "indented": false },
+        { "text": "ni amenazas o aflicción;", "indented": false },
+        { "text": "ni aun este mundo y sus", "indented": false },
+        { "text": "honores,", "indented": true },
+        { "text": "su pompa, gloria y tentación.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Con furia loca lo azotaron,", "indented": false },
+        { "text": "y así humillaron al Señor,", "indented": false },
+        { "text": "y sin piedad atravesaron", "indented": false },
+        { "text": "las manos de mi Salvador.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "A esos pies que lo llevaron", "indented": false },
+        { "text": "a dar salud y a bendecir,", "indented": false },
+        { "text": "horribles clavos traspasaron,", "indented": false },
+        { "text": "la suerte humana al compartir.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Qué horror que por mi vil pecado", "indented": false },
+        { "text": "el Salvador así sufrió,", "indented": false },
+        { "text": "que por mis culpas fue azotado", "indented": false },
+        { "text": "y burlas crueles recibió.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "¿Ingratos hemos de alejarnos", "indented": false },
+        { "text": "de Aquel que tanto nos amó,", "indented": false },
+        { "text": "y con anhelo de salvarnos", "indented": false },
+        { "text": "su propia vida entregó?", "indented": false }
+      ]
+    }
+  ]
+}

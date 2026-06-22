@@ -1,0 +1,89 @@
+{
+  "number": 72,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Mi Padre omnipotente es;", "indented": false },
+        { "text": "negarlo no podré.", "indented": false },
+        { "text": "Dios de milagros y poder,", "indented": false },
+        { "text": "doquier lo puedo ver.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Fue un milagro que los astros", "indented": false },
+        { "text": "ordenó,", "indented": true },
+        { "text": "y este mundo en su sitio instaló.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Mas cuando me salvó y me", "indented": false },
+        { "text": "redimió", "indented": true },
+        { "text": "fue el mayor milagro de su amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Si bien su gloria aquí mostró,", "indented": false },
+        { "text": "me cuesta comprender", "indented": false },
+        { "text": "las maravillas de su amor,", "indented": false },
+        { "text": "su trono y su poder.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Fue un milagro que los astros", "indented": false },
+        { "text": "ordenó,", "indented": true },
+        { "text": "y este mundo en su sitio instaló.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Mas cuando me salvó y me", "indented": false },
+        { "text": "redimió", "indented": true },
+        { "text": "fue el mayor milagro de su amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "La Biblia me revela hoy", "indented": false },
+        { "text": "que todo lo creó;", "indented": false },
+        { "text": "las aves y la bella flor", "indented": false },
+        { "text": "proclaman su amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Fue un milagro que los astros", "indented": false },
+        { "text": "ordenó,", "indented": true },
+        { "text": "y este mundo en su sitio instaló.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Mas cuando me salvó y me", "indented": false },
+        { "text": "redimió", "indented": true },
+        { "text": "fue el mayor milagro de su amor.", "indented": false }
+      ]
+    }
+  ]
+}

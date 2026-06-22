@@ -1,0 +1,55 @@
+{
+  "number": 501,
+  "audioDuration": 47.89,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Mi vida al servicio de Dios",
+      "start": 16.26,
+      "end": 22.08
+    },
+    {
+      "idx": 1,
+      "text": "es el lema que vibra en mi ser.",
+      "start": 22.08,
+      "end": 26.32
+    },
+    {
+      "idx": 2,
+      "text": "Al lado de Cristo persisto en vivir,",
+      "start": 26.32,
+      "end": 30.16
+    },
+    {
+      "idx": 3,
+      "text": "y así muy feliz siempre estoy.",
+      "start": 30.16,
+      "end": 34.41
+    },
+    {
+      "idx": 4,
+      "text": "Andando, sonriendo, sirviendo,",
+      "start": 34.52,
+      "end": 38.56
+    },
+    {
+      "idx": 5,
+      "text": "cantando al cielo yo voy;",
+      "start": 38.56,
+      "end": 42.24
+    },
+    {
+      "idx": 6,
+      "text": "pues quiero sentir",
+      "start": 42.24,
+      "end": 44.16
+    },
+    {
+      "idx": 7,
+      "text": "el placer de vivir por Jesús.",
+      "start": 44.16,
+      "end": 47.89
+    }
+  ]
+}

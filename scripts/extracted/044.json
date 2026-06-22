@@ -1,0 +1,22 @@
+{
+  "number": 44,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Despídenos con tu bendición", "indented": false },
+        { "text": "al retirarnos de este lugar;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "que la merced de esta reunión", "indented": false },
+        { "text": "en nuestras almas pueda quedar.", "indented": false },
+        { "text": "Amén.", "indented": true }
+      ]
+    }
+  ]
+}

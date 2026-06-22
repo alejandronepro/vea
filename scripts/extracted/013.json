@@ -1,0 +1,78 @@
+{
+  "number": 13,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Al Dios invisible, al Rey inmortal,", "indented": false },
+        { "text": "que habita en la altura y en la", "indented": false },
+        { "text": "santidad;", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Anciano de días, Señor sin igual,", "indented": false },
+        { "text": "rendimos honores con sinceridad.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Sin prisa, ni pausa, constante", "indented": false },
+        { "text": "y leal,", "indented": true },
+        { "text": "gobiernas el mundo con", "indented": false },
+        { "text": "solicitud;", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "tú muestras a todos justicia", "indented": false },
+        { "text": "imparcial;", "indented": true },
+        { "text": "abundas en gracia, amor y virtud.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "De cada ser vivo tú eres autor;", "indented": false },
+        { "text": "sustentas la vida de todo mortal.", "indented": false },
+        { "text": "Nosotros morimos, cual flor", "indented": false },
+        { "text": "al calor;", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "mas tú permaneces por siempre", "indented": false },
+        { "text": "inmortal.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Señor, te rodea infinito fulgor;", "indented": false },
+        { "text": "los ángeles cubren su rostro", "indented": false },
+        { "text": "ante ti.", "indented": true },
+        { "text": "Nosotros con gran reverencia", "indented": false },
+        { "text": "y fervor,", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "te damos sincera alabanza", "indented": false },
+        { "text": "aquí.", "indented": true }
+      ]
+    }
+  ]
+}

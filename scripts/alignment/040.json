@@ -1,0 +1,79 @@
+{
+  "number": 40,
+  "audioDuration": 90.25,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Que Dios te dé su bendición,",
+      "start": 12.74,
+      "end": 17.82
+    },
+    {
+      "idx": 1,
+      "text": "shalom, shalom.",
+      "start": 17.82,
+      "end": 24.0
+    },
+    {
+      "idx": 2,
+      "text": "Te guarde Dios de todo mal,",
+      "start": 24.52,
+      "end": 29.6
+    },
+    {
+      "idx": 3,
+      "text": "shalom, shalom.",
+      "start": 33.62,
+      "end": 36.18
+    },
+    {
+      "idx": 4,
+      "text": "Misericordia tenga de ti,",
+      "start": 37.52,
+      "end": 42.16
+    },
+    {
+      "idx": 5,
+      "text": "shalom, shalom.",
+      "start": 42.28,
+      "end": 48.1
+    },
+    {
+      "idx": 6,
+      "text": "y resplandezca su bondad,",
+      "start": 48.84,
+      "end": 54.88
+    },
+    {
+      "idx": 7,
+      "text": "shalom, shalom.",
+      "start": 57.92,
+      "end": 60.94
+    },
+    {
+      "idx": 8,
+      "text": "Él alce su rostro sobre ti,",
+      "start": 61.52,
+      "end": 66.18
+    },
+    {
+      "idx": 9,
+      "text": "shalom, shalom.",
+      "start": 66.28,
+      "end": 72.08
+    },
+    {
+      "idx": 10,
+      "text": "Que ponga en ti su paz y amor,",
+      "start": 72.6,
+      "end": 78.0
+    },
+    {
+      "idx": 11,
+      "text": "shalom, shalom.",
+      "start": 87.12,
+      "end": 90.25
+    }
+  ]
+}

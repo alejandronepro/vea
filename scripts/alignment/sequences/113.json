@@ -1,0 +1,126 @@
+{
+  "number": 113,
+  "title": "Amor que no me dejarás",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Amor que no me dejarás,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "descansa mi alma siempre en ti;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "es tuya y tú la guardarás,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y en tu regazo acogedor"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "la paz encontrará."
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¡Oh Luz que en mi sendero vas!,"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "mi antorcha débil rindo a ti;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "su luz apaga el corazón,"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "seguro de encontrar en ti"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "más bello resplandor."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡Oh tú el Gozo!, que por mí"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "sufriste aquí mortal dolor;"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "tras la tormenta el arco vi,"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y la mañana, yo lo sé,"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "sin lágrimas será."
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "¡Oh Cruz que miro sin cesar!,"
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "mi orgullo, gloria y vanidad,"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "al polvo dejo por hallar"
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "la vida que en su sangre dio"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Jesús, mi Salvador."
+    }
+  ]
+}

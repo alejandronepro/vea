@@ -1,0 +1,95 @@
+{
+  "number": 73,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¡Cuán bella es, Señor, tu obra toda", "indented": false },
+        { "text": "y de cuánta majestad llenaste el", "indented": false },
+        { "text": "universo*!*", "indented": true },
+        { "text": "Estrellas mil, que el cielo azul", "indented": false },
+        { "text": "tachonan,", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "y el sol, al fulgurar, me cuentan tu", "indented": false },
+        { "text": "bondad.", "indented": true },
+        { "text": "El vasto mar en su esplendor", "indented": false },
+        { "text": "relata en cada ola tu grandeza sin", "indented": false },
+        { "text": "igual,", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "y el tibio arroyo al susurrar", "indented": false },
+        { "text": "en rápidas corrientes canta de", "indented": false },
+        { "text": "tu amor.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Potente veo el rayo refulgente", "indented": false },
+        { "text": "y la lluvia alrededor, que riega", "indented": false },
+        { "text": "mansamente.", "indented": true },
+        { "text": "La suave brisa que las ramas mece", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "y las aves al trinar regalan bello", "indented": false },
+        { "text": "son.", "indented": true },
+        { "text": "Y a tu imagen, Padre y Dios,", "indented": false },
+        { "text": "formaste tú mi cuerpo, y cada", "indented": false },
+        { "text": "parte de mi ser.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "¡Excelso don, tu hijo soy*!*", "indented": false },
+        { "text": "Permite que te adore hoy con", "indented": false },
+        { "text": "devoción.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Al contemplar, Señor, tus maravillas,", "indented": false },
+        { "text": "mi corazón te canta, lleno de alegría,", "indented": false },
+        { "text": "pues todo lo que veo testifica", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "de tu magno y gran poder, en muda", "indented": false },
+        { "text": "adoración.", "indented": true },
+        { "text": "Pues, ¿cómo yo podré callar?", "indented": false },
+        { "text": "Con cánticos te alabe, y para", "indented": false },
+        { "text": "siempre dé loor.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "El orbe entero entonará:", "indented": false },
+        { "text": "“¡Honor y gloria al Rey y eterno", "indented": false },
+        { "text": "Creador*!*”", "indented": true }
+      ]
+    }
+  ]
+}

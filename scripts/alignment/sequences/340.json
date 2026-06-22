@@ -1,0 +1,78 @@
+{
+  "number": 340,
+  "title": "¡Oh, qué música divina!",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Oh, qué música divina se oye desde el mar!"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Embelesa los sentidos esta dulce canción."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Son las voces celestiales, que me invitan a cantar,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y me dan la bienvenida a la celestial mansión."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "A orillas del Jordán estoy, meditando en Jesús;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y ansiosamente anhelo ya su mano estrechar."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Yo te ruego que envíes a tus ángeles de luz;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "haz que pueda yo unirme a ese canto sin par."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Aun con aguas muy profundas y un gran vendaval;"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "si Jesús me lo permite, los abismos cruzaré."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Pues su música divina es sublime, sin igual;"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "quiero unirme al gran coro y a Cristo cantaré."
+    }
+  ]
+}

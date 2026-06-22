@@ -1,0 +1,45 @@
+{
+  "number": 98,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Rostro divino, ensangrentado;", "indented": false },
+        { "text": "cuerpo llagado por nuestro bien,", "indented": false },
+        { "text": "calma, benigno, justos enojos,", "indented": false },
+        { "text": "lloren los ojos que así te ven.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Manos preciosas, tan laceradas,", "indented": false },
+        { "text": "por mí clavadas en una cruz.", "indented": false },
+        { "text": "En este valle sean mi guía,", "indented": false },
+        { "text": "mi alegría, fiel norte y luz.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Tus pies heridos, Cristo paciente,", "indented": false },
+        { "text": "yo indiferente los taladré.", "indented": false },
+        { "text": "Mas penitente, hoy que te adoro,", "indented": false },
+        { "text": "tu gracia imploro: Señor, pequé.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Crucificado en un madero,", "indented": false },
+        { "text": "manso Cordero, mueres por mí.", "indented": false },
+        { "text": "Por eso el alma triste y llorosa", "indented": false },
+        { "text": "suspira ansiosa, Señor, por ti.", "indented": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "number": 77,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Sea exaltado el Señor,", "indented": false },
+        { "text": "exaltado", "indented": true },
+        { "text": "en cielo y tierra.", "indented": false },
+        { "text": "Sea exaltado, por siempre", "indented": false },
+        { "text": "exaltado;", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "su nombre alabaré.", "indented": false },
+        { "text": "Dios sin igual,", "indented": false },
+        { "text": "para siempre él reinará.", "indented": false },
+        { "text": "Su creación", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "se alegra en adorarlo.", "indented": false },
+        { "text": "Sea exaltado el Señor", "indented": false },
+        { "text": "con mi vida también.", "indented": false }
+      ]
+    }
+  ]
+}

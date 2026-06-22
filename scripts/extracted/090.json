@@ -1,0 +1,105 @@
+{
+  "number": 90,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Somos del oriente los tres,", "indented": false },
+        { "text": "y venimos a adorar", "indented": false },
+        { "text": "al bebé recién nacido,", "indented": false },
+        { "text": "que es Rey divinal.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh*!*, bella estrella angelical,", "indented": false },
+        { "text": "tu fulgor nos guiará", "indented": false },
+        { "text": "al lugar donde hallaremos", "indented": false },
+        { "text": "al Enviado celestial.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Oro traigo para ofrendar", "indented": false },
+        { "text": "al nacido para reinar", "indented": false },
+        { "text": "y a sus plantas mi corona", "indented": false },
+        { "text": "quiero depositar.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh*!*, bella estrella angelical,", "indented": false },
+        { "text": "tu fulgor nos guiará", "indented": false },
+        { "text": "al lugar donde hallaremos", "indented": false },
+        { "text": "al Enviado celestial.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Llevo incienso para el Señor,", "indented": false },
+        { "text": "que también es el Mediador", "indented": false },
+        { "text": "entre el Padre y los mortales,", "indented": false },
+        { "text": "único intercesor.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh*!*, bella estrella angelical,", "indented": false },
+        { "text": "tu fulgor nos guiará", "indented": false },
+        { "text": "al lugar donde hallaremos", "indented": false },
+        { "text": "al Enviado celestial.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Mirra ofrezco para el dolor", "indented": false },
+        { "text": "del sufriente Salvador,", "indented": false },
+        { "text": "que en cruenta cruz su sangre", "indented": false },
+        { "text": "dio por el pecador.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh*!*, bella estrella angelical,", "indented": false },
+        { "text": "tu fulgor nos guiará", "indented": false },
+        { "text": "al lugar donde hallaremos", "indented": false },
+        { "text": "al Enviado celestial.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 4,
+      "lines": [
+        { "text": "Ved la gloria de Emanuel,", "indented": false },
+        { "text": "Sacerdote, Rey, Redentor.", "indented": false },
+        { "text": "Aleluya, tierra y cielo,", "indented": false },
+        { "text": "canten su gran amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh*!*, bella estrella angelical,", "indented": false },
+        { "text": "tu fulgor nos guiará", "indented": false },
+        { "text": "al lugar donde hallaremos", "indented": false },
+        { "text": "al Enviado celestial.", "indented": false }
+      ]
+    }
+  ]
+}

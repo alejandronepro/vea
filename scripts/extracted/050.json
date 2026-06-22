@@ -1,0 +1,119 @@
+{
+  "number": 50,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Baja el sol tras las montañas,", "indented": false },
+        { "text": "y la tarde ya llegó;", "indented": false },
+        { "text": "calma y quieta cae la noche;", "indented": false },
+        { "text": "otro día terminó;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "ya se fue con sus problemas,", "indented": false },
+        { "text": "viene otro anochecer;", "indented": false },
+        { "text": "más cercano está el día", "indented": false },
+        { "text": "cuando a Cristo he de ver.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Más cerca estoy,", "indented": false },
+        { "text": "más cerca estoy de mi hogar,", "indented": false },
+        { "text": "mi hogar celestial;", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "más cerca del Edén", "indented": false },
+        { "text": "adonde pronto iré,", "indented": false },
+        { "text": "donde el gozo es eternal.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Muy cansado el peregrino", "indented": false },
+        { "text": "ve el fin del día llegar,", "indented": false },
+        { "text": "porque del trabajo arduo", "indented": false },
+        { "text": "otra vez va a descansar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Tal la vida en este mundo,", "indented": false },
+        { "text": "que me toca afrontar,", "indented": false },
+        { "text": "y las sombras de la noche", "indented": false },
+        { "text": "sé que pronto he de probar.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Más cerca estoy,", "indented": false },
+        { "text": "más cerca estoy de mi hogar,", "indented": false },
+        { "text": "mi hogar celestial;", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "más cerca del Edén", "indented": false },
+        { "text": "adonde pronto iré,", "indented": false },
+        { "text": "donde el gozo es eternal.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Otro día en el viaje", "indented": false },
+        { "text": "a mi hogar, el celestial;", "indented": false },
+        { "text": "ya más cerca está el río", "indented": false },
+        { "text": "claro como el cristal;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "ya el cielo se aclara,", "indented": false },
+        { "text": "puedo ver su áurea luz;", "indented": false },
+        { "text": "cada día más me acerco", "indented": false },
+        { "text": "a la patria de Jesús.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Más cerca estoy,", "indented": false },
+        { "text": "más cerca estoy de mi hogar,", "indented": false },
+        { "text": "mi hogar celestial;", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "más cerca del Edén", "indented": false },
+        { "text": "adonde pronto iré,", "indented": false },
+        { "text": "donde el gozo es eternal.", "indented": false }
+      ]
+    }
+  ]
+}

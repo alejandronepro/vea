@@ -1,0 +1,222 @@
+{
+  "number": 171,
+  "title": "¿Has oído el mensaje?",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¿Has oído el mensaje del regreso del Señor?"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "La trompeta a medianoche sonará;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "a sus fieles todos llamará sin olvidarte a ti,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "si con Cristo te alistas a vivir."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Él viene, él viene, mirad; cercano, cercano él está."
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Las perlinas puertas ya ábrense de par en par"
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y los salvos entrarán en el Edén;"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y sus voces jubilosas con los ángeles se oirán,"
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "pues allí habitaremos con Jesús."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "A los cielos subiremos con los ángeles de luz;"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "los amados separados se unirán"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "con nosotros para siempre; nunca se apartarán,"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "pues allí habitaremos con Jesús."
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Él viene, él viene, mirad; cercano, cercano él está."
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Las perlinas puertas ya ábrense de par en par"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y los salvos entrarán en el Edén;"
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y sus voces jubilosas con los ángeles se oirán,"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "pues allí habitaremos con Jesús."
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Andaremos por los mundos do el pecado no entró;"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "del amor les hablaremos de Jesús,"
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "que a buscarnos vino para darnos vida eternal,"
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "pues allí habitaremos con Jesús."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Él viene, él viene, mirad; cercano, cercano él está."
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Las perlinas puertas ya ábrense de par en par"
+    },
+    {
+      "idx": 24,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y los salvos entrarán en el Edén;"
+    },
+    {
+      "idx": 25,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y sus voces jubilosas con los ángeles se oirán,"
+    },
+    {
+      "idx": 26,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "pues allí habitaremos con Jesús."
+    },
+    {
+      "idx": 27,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Pasarán los siglos uno tras el otro sin cesar,"
+    },
+    {
+      "idx": 28,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "y el vigor perenne no se perderá"
+    },
+    {
+      "idx": 29,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "de esa juventud eterna, primavera sin menguar,"
+    },
+    {
+      "idx": 30,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "pues allí habitaremos con Jesús."
+    },
+    {
+      "idx": 31,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Él viene, él viene, mirad; cercano, cercano él está."
+    },
+    {
+      "idx": 32,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Las perlinas puertas ya ábrense de par en par"
+    },
+    {
+      "idx": 33,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y los salvos entrarán en el Edén;"
+    },
+    {
+      "idx": 34,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y sus voces jubilosas con los ángeles se oirán,"
+    },
+    {
+      "idx": 35,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "pues allí habitaremos con Jesús."
+    }
+  ]
+}

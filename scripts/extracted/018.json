@@ -1,0 +1,58 @@
+{
+  "number": 18,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Load al Padre por su gracia", "indented": false },
+        { "text": "eterna;", "indented": true },
+        { "text": "quien tiernamente cuida de sus", "indented": false },
+        { "text": "hijos.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Ángeles, alabad. Alabadle, cielos.", "indented": false },
+        { "text": "Load a Jehová.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Load al Hijo, Salvador amante,", "indented": false },
+        { "text": "que compasivo vela por sus hijos.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Ancianos, jóvenes, padres, niños", "indented": false },
+        { "text": "alabad", "indented": true },
+        { "text": "a Cristo el Redentor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Load al Santo Espíritu divino,", "indented": false },
+        { "text": "que fue enviado para", "indented": false },
+        { "text": "bendecirnos.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Que tu presencia llene nuestras", "indented": false },
+        { "text": "vidas,", "indented": true },
+        { "text": "Santo Consolador.", "indented": false }
+      ]
+    }
+  ]
+}

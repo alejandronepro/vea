@@ -1,0 +1,33 @@
+{
+  "number": 34,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "En momentos así", "indented": false },
+        { "text": "yo canto canción,", "indented": false },
+        { "text": "canción de amor a mi Cristo.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "En momentos así", "indented": false },
+        { "text": "yo busco al Señor,", "indented": false },
+        { "text": "elevo mi alma a Dios.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Hoy te adoro, Señor,", "indented": false },
+        { "text": "y te alabo, mi Dios;", "indented": false },
+        { "text": "te amo, mi Jesús,", "indented": false },
+        { "text": "te amo, mi Señor.", "indented": false }
+      ]
+    }
+  ]
+}

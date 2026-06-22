@@ -1,0 +1,54 @@
+{
+  "number": 605,
+  "title": "Jesús tiene tiempo",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Mientras Jesús enseñaba a la gente,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "madres traían sus niños a él."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "\"Salgan, no estorben\", dijeron algunos;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "\"no tiene tiempo, salid\"."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "\"Por favor, den lugar, que se acerquen a mí;"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "vengan ya, sin temor, pues los quiero recibir."
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Para dar bendición tengo tiempo y amor;"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "de los niños mi reino será\"."
+    }
+  ]
+}

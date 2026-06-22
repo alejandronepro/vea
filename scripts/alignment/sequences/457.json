@@ -1,0 +1,30 @@
+{
+  "number": 457,
+  "title": "More en mí la belleza del Salvador",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "More en mí la belleza del Salvador;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "su pureza tener pueda y fervor."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Oh, divino Jesús! toma todo mi ser,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y que puedan en mí tu belleza ver."
+    }
+  ]
+}

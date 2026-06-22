@@ -1,0 +1,79 @@
+{
+  "number": 61,
+  "audioDuration": 141.33,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Santo, Santo, Santo; Dios Omnipotente;",
+      "start": 13.12,
+      "end": 23.26
+    },
+    {
+      "idx": 1,
+      "text": "canto de mañana tu excelsa majestad;",
+      "start": 24.04,
+      "end": 33.4
+    },
+    {
+      "idx": 2,
+      "text": "Santo, Santo, Santo, fuerte y clemente,",
+      "start": 33.4,
+      "end": 44.68
+    },
+    {
+      "idx": 3,
+      "text": "Dios sobre todo, Rey de eternidad.",
+      "start": 45.54,
+      "end": 54.66
+    },
+    {
+      "idx": 4,
+      "text": "Santo, Santo, Santo; ángeles te adoran;",
+      "start": 56.0,
+      "end": 66.6
+    },
+    {
+      "idx": 5,
+      "text": "echan sus coronas del trono en derredor;",
+      "start": 66.7,
+      "end": 76.34
+    },
+    {
+      "idx": 6,
+      "text": "miles y millones ante ti se postran;",
+      "start": 76.34,
+      "end": 87.62
+    },
+    {
+      "idx": 7,
+      "text": "tú que eras, y eres, y has de ser, Señor.",
+      "start": 87.62,
+      "end": 97.56
+    },
+    {
+      "idx": 8,
+      "text": "Santo, Santo, Santo; aunque estés velado,",
+      "start": 98.9,
+      "end": 108.5
+    },
+    {
+      "idx": 9,
+      "text": "aunque el ojo humano tu faz no pueda ver;",
+      "start": 108.5,
+      "end": 119.52
+    },
+    {
+      "idx": 10,
+      "text": "solo tú eres santo, como tú no hay otro;",
+      "start": 119.52,
+      "end": 130.86
+    },
+    {
+      "idx": 11,
+      "text": "puro es tu amor, perfecto es tu poder.",
+      "start": 130.86,
+      "end": 141.33
+    }
+  ]
+}

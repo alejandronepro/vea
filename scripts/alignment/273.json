@@ -1,0 +1,104 @@
+{
+  "number": 273,
+  "audioDuration": 203.36,
+  "model": "medium",
+  "repaired": true,
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Tu vida, oh Salvador, diste aquí por mí;",
+      "start": 16.72,
+      "end": 26.28
+    },
+    {
+      "idx": 1,
+      "text": "y nada quiero yo hoy negarte a ti.",
+      "start": 26.28,
+      "end": 37.72
+    },
+    {
+      "idx": 2,
+      "text": "Rendida mi alma está, servirte ansía ya;",
+      "start": 40.56,
+      "end": 48.82
+    },
+    {
+      "idx": 3,
+      "text": "quiero un tributo dar de amor a ti.",
+      "start": 48.82,
+      "end": 61.32
+    },
+    {
+      "idx": 4,
+      "text": "Al Padre sin cesar ruegas tú por mí;",
+      "start": 62.32,
+      "end": 72.74
+    },
+    {
+      "idx": 5,
+      "text": "en mi debilidad yo confío en ti.",
+      "start": 72.74,
+      "end": 84
+    },
+    {
+      "idx": 6,
+      "text": "Quiero mi cruz llevar, tu nombre declarar,",
+      "start": 85.2,
+      "end": 95.62
+    },
+    {
+      "idx": 7,
+      "text": "y un canto entonar de amor a ti.",
+      "start": 96.56,
+      "end": 107
+    },
+    {
+      "idx": 8,
+      "text": "Ven a mi corazón, vive tú en mí;",
+      "start": 110.04,
+      "end": 120.68
+    },
+    {
+      "idx": 9,
+      "text": "y cada día haré algo para ti.",
+      "start": 120.68,
+      "end": 131.7
+    },
+    {
+      "idx": 10,
+      "text": "Al pobre algún favor, curar algún dolor,",
+      "start": 133.3,
+      "end": 143.34
+    },
+    {
+      "idx": 11,
+      "text": "salvar a un pecador, por amor a ti.",
+      "start": 146.48,
+      "end": 155.06
+    },
+    {
+      "idx": 12,
+      "text": "Cuanto yo tengo y soy lo entrego a ti.",
+      "start": 159.6,
+      "end": 168.34
+    },
+    {
+      "idx": 13,
+      "text": "En gozo o aflicción quiero serte fiel.",
+      "start": 171.18,
+      "end": 179.34
+    },
+    {
+      "idx": 14,
+      "text": "Y cuando en Sion esté por siempre te daré",
+      "start": 179.98,
+      "end": 191.74
+    },
+    {
+      "idx": 15,
+      "text": "loor con gratitud por amor a ti.",
+      "start": 193.9,
+      "end": 203.36
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "number": 46,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Hoy amanece como al", "indented": false },
+        { "text": "principio", "indented": true },
+        { "text": "del primigenio, glorioso, Edén.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Aves canoras alzan sus trinos", "indented": false },
+        { "text": "al que es la Fuente de todo", "indented": false },
+        { "text": "bien.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Tiembla el rocío sobre la fronda,", "indented": false },
+        { "text": "como antaño en la creación.", "indented": false },
+        { "text": "Canto alabanzas al que otorga", "indented": false },
+        { "text": "con su Palabra la bendición.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Esta mañana es mi delicia,", "indented": false },
+        { "text": "es luz de gloria de mi Hacedor;", "indented": false },
+        { "text": "a quien alabo porque me brinda", "indented": false },
+        { "text": "un nuevo día y su tierno amor.", "indented": false }
+      ]
+    }
+  ]
+}

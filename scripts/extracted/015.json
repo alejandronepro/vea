@@ -1,0 +1,65 @@
+{
+  "number": 15,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Loámoste, ¡oh Dios*!*,", "indented": false },
+        { "text": "con alegre canción,", "indented": false },
+        { "text": "porque en Cristo tu Hijo", "indented": false },
+        { "text": "nos diste perdón.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Aleluya*!* Te alabamos.", "indented": false },
+        { "text": "¡Cuán grande es tu amor*!*", "indented": false },
+        { "text": "¡Aleluya*!* Te adoramos,", "indented": false },
+        { "text": "bendito Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "A ti, oh Señor,", "indented": false },
+        { "text": "que tu trono de luz", "indented": false },
+        { "text": "has dejado por darnos", "indented": false },
+        { "text": "perdón en la cruz,", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Aleluya*!* Te alabamos.", "indented": false },
+        { "text": "¡Cuán grande es tu amor*!*", "indented": false },
+        { "text": "¡Aleluya*!* Te adoramos,", "indented": false },
+        { "text": "bendito Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Te damos loor,", "indented": false },
+        { "text": "santo Consolador,", "indented": false },
+        { "text": "que nos llenas de gozo", "indented": false },
+        { "text": "y santo valor.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Aleluya*!* Te alabamos.", "indented": false },
+        { "text": "¡Cuán grande es tu amor*!*", "indented": false },
+        { "text": "¡Aleluya*!* Te adoramos,", "indented": false },
+        { "text": "bendito Señor.", "indented": false }
+      ]
+    }
+  ]
+}

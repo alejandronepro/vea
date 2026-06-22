@@ -1,0 +1,42 @@
+{
+  "number": 230,
+  "title": "Abre tu corazón",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Abre tu corazón, abre tu corazón."
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Jesús entrará, y él te salvará"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "si abres tu corazón."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Abro mi corazón, abro mi corazón."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Ven, entra, Jesús; dame gozo y luz,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "te abro mi corazón."
+    }
+  ]
+}

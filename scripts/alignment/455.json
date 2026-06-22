@@ -1,0 +1,79 @@
+{
+  "number": 455,
+  "audioDuration": 124.82,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Mi mano ten, Señor; me siento débil:",
+      "start": 20.58,
+      "end": 28.46
+    },
+    {
+      "idx": 1,
+      "text": "sin ti no puedo riesgos afrontar;",
+      "start": 28.46,
+      "end": 36.39
+    },
+    {
+      "idx": 2,
+      "text": "tenla Señor; mi vida el gozo llene",
+      "start": 38.42,
+      "end": 45.34
+    },
+    {
+      "idx": 3,
+      "text": "de verme libre así de todo azar.",
+      "start": 45.34,
+      "end": 54.63
+    },
+    {
+      "idx": 4,
+      "text": "Mi mano ten; permite que me animen",
+      "start": 56.16,
+      "end": 63.48
+    },
+    {
+      "idx": 5,
+      "text": "mi regocijo, mi esperanza en ti;",
+      "start": 63.48,
+      "end": 73.12
+    },
+    {
+      "idx": 6,
+      "text": "tenla Señor, y compasivo impide",
+      "start": 73.12,
+      "end": 80.72
+    },
+    {
+      "idx": 7,
+      "text": "que caiga en mal cual una vez caí.",
+      "start": 80.72,
+      "end": 89.98
+    },
+    {
+      "idx": 8,
+      "text": "Mi mano ten; mi senda es tenebrosa",
+      "start": 92.02,
+      "end": 99.5
+    },
+    {
+      "idx": 9,
+      "text": "si no la alumbra tu radiante faz;",
+      "start": 99.5,
+      "end": 108.78
+    },
+    {
+      "idx": 10,
+      "text": "por fe si alcanzo a percibir tu gloria,",
+      "start": 108.78,
+      "end": 117.06
+    },
+    {
+      "idx": 11,
+      "text": "¡cuán grande gozo!, ¡cuán profunda paz!",
+      "start": 117.06,
+      "end": 124.82
+    }
+  ]
+}

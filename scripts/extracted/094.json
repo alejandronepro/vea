@@ -1,0 +1,45 @@
+{
+  "number": 94,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Sangró mi soberano Dios,", "indented": false },
+        { "text": "murió mi Salvador.", "indented": false },
+        { "text": "Su vida quiso entregar", "indented": false },
+        { "text": "por mí, tan pecador.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Y yo, contrito, al ver su cruz,", "indented": false },
+        { "text": "el rostro encubriré;", "indented": false },
+        { "text": "con lágrimas de gratitud", "indented": false },
+        { "text": "mi alma inundaré.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Mas no con llanto pagaré", "indented": false },
+        { "text": "la deuda de su amor.", "indented": false },
+        { "text": "Mi ser entero yo te doy,", "indented": false },
+        { "text": "¡no puedo más, Señor*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "¡Oh, Salvador, ayúdame;", "indented": false },
+        { "text": "que sea fiel a ti;", "indented": false },
+        { "text": "y cuando en gloria reines tú,", "indented": false },
+        { "text": "acuérdate de mí*!*", "indented": false }
+      ]
+    }
+  ]
+}

@@ -128,6 +128,25 @@ export default function SettingsPanel() {
             </button>
           </div>
         </div>
+
+        <div className="mt-3 rounded-lg border border-vea-border bg-vea-bg px-4 py-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium">Tamaño de letra (himnos)</p>
+              <p className="text-xs text-vea-muted">Tamaño del texto en las diapositivas de himnos</p>
+            </div>
+            <span className="text-xs font-medium text-vea-accent">{settings.hymnFontSize.toFixed(2)} rem</span>
+          </div>
+          <input
+            type="range"
+            min={1.5}
+            max={4.5}
+            step={0.05}
+            value={settings.hymnFontSize}
+            onChange={(e) => updateSettings({ hymnFontSize: parseFloat(e.target.value) })}
+            className="mt-3 w-full accent-vea-accent"
+          />
+        </div>
       </section>
 
 

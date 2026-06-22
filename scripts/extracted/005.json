@@ -1,0 +1,65 @@
+{
+  "number": 5,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "A ti, glorioso Dios,", "indented": false },
+        { "text": "cantamos alabanzas;", "indented": false },
+        { "text": "rendímoste honor", "indented": false },
+        { "text": "por todas tus grandezas.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Nos das tu bendición", "indented": false },
+        { "text": "en nuestra senda aquí;", "indented": false },
+        { "text": "nos guiarás, Señor,", "indented": false },
+        { "text": "a tu mansión allí.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Ven siempre, oh gran Dios,", "indented": false },
+        { "text": "muy cerca de nosotros;", "indented": false },
+        { "text": "con celo y con fervor", "indented": false },
+        { "text": "queremos ir a otros.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Tu brazo protector", "indented": false },
+        { "text": "del mal nos guardará;", "indented": false },
+        { "text": "en lucha y aflicción", "indented": false },
+        { "text": "consuelo nos será.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Oh Padre, eterno Dios,", "indented": false },
+        { "text": "cantámoste loores,", "indented": false },
+        { "text": "y al Hijo Redentor,", "indented": false },
+        { "text": "Señor de los señores,", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "y al Santo Espíritu,", "indented": false },
+        { "text": "el gran Consolador:", "indented": false },
+        { "text": "al grande, trino Dios", "indented": false },
+        { "text": "cantamos con fervor.", "indented": false }
+      ]
+    }
+  ]
+}

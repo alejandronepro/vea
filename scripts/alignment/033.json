@@ -1,0 +1,43 @@
+{
+  "number": 33,
+  "audioDuration": 80.222,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Tu presencia, Padre amante,",
+      "start": 22.5,
+      "end": 37.51
+    },
+    {
+      "idx": 1,
+      "text": "invocamos reverentes.",
+      "start": 41.67,
+      "end": 41.67
+    },
+    {
+      "idx": 2,
+      "text": "Nuestro ser y amor",
+      "start": 41.67,
+      "end": 48.07
+    },
+    {
+      "idx": 3,
+      "text": "ofrendamos, Señor,",
+      "start": 49.37,
+      "end": 54.03
+    },
+    {
+      "idx": 4,
+      "text": "y la gloria de tu verdad",
+      "start": 54.03,
+      "end": 64.05
+    },
+    {
+      "idx": 5,
+      "text": "hoy descienda a este lugar.",
+      "start": 77.37,
+      "end": 80.222
+    }
+  ]
+}

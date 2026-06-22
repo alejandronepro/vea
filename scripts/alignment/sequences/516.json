@@ -1,0 +1,150 @@
+{
+  "number": 516,
+  "title": "¡Firmes y adelante!",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Firmes y adelante, huestes de la fe,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "sin temor alguno, que Jesús nos ve!"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Jefe soberano, Cristo al frente va"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y la regia enseña tremolando está."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Firmes y adelante, huestes de la fe,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "sin temor alguno, que Jesús nos ve!"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Al sagrado nombre de nuestro Adalid,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "tiembla el enemigo, y huye de la lid."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Nuestra es la victoria; dad a Dios loor,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y óigalo el maligno lleno de pavor."
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Firmes y adelante, huestes de la fe,"
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "sin temor alguno, que Jesús nos ve!"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Cual potente hueste va la grey de Dios,"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "pues de su gran Jefe marcha siempre en pos."
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Es un solo cuerpo y uno es el Señor,"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "una la esperanza y uno es el amor."
+    },
+    {
+      "idx": 16,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Firmes y adelante, huestes de la fe,"
+    },
+    {
+      "idx": 17,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "sin temor alguno, que Jesús nos ve!"
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Tronos y coronas pueden perecer;"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "de Jesús la iglesia firme ha de ser."
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Nada en contra de ella prevalecerá,"
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "porque la promesa nunca faltará."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Firmes y adelante, huestes de la fe,"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "sin temor alguno, que Jesús nos ve!"
+    }
+  ]
+}

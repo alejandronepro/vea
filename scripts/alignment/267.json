@@ -1,0 +1,104 @@
+{
+  "number": 267,
+  "audioDuration": 112.94,
+  "model": "medium",
+  "repaired": true,
+  "lines": [
+    {
+      "idx": 0,
+      "text": "A la cruz de Cristo voy.",
+      "start": 22.16,
+      "end": 28
+    },
+    {
+      "idx": 1,
+      "text": "Débil, pobre y ciego soy.",
+      "start": 28,
+      "end": 33.16
+    },
+    {
+      "idx": 2,
+      "text": "Mis riquezas nada son.",
+      "start": 33.66,
+      "end": 38.34
+    },
+    {
+      "idx": 3,
+      "text": "Necesito salvación.",
+      "start": 39.16,
+      "end": 44.04
+    },
+    {
+      "idx": 4,
+      "text": "Cristo, a ti mi todo doy.",
+      "start": 45.6,
+      "end": 51.52
+    },
+    {
+      "idx": 5,
+      "text": "Tiempo, amigos, cuanto soy,",
+      "start": 51.86,
+      "end": 56.38
+    },
+    {
+      "idx": 6,
+      "text": "cuerpo y mente, tuyos son,",
+      "start": 56.7,
+      "end": 61.42
+    },
+    {
+      "idx": 7,
+      "text": "en eterna posesión.",
+      "start": 62.08,
+      "end": 67.06
+    },
+    {
+      "idx": 8,
+      "text": "Tu promesa es mi salud.",
+      "start": 69.14,
+      "end": 74.36
+    },
+    {
+      "idx": 9,
+      "text": "En tu sangre hallé virtud.",
+      "start": 75.02,
+      "end": 79.7
+    },
+    {
+      "idx": 10,
+      "text": "Pecador me siento hoy,",
+      "start": 80.26,
+      "end": 84.6
+    },
+    {
+      "idx": 11,
+      "text": "pero en Cristo salvo soy.",
+      "start": 84.98,
+      "end": 90.34
+    },
+    {
+      "idx": 12,
+      "text": "Yo confío en ti, Señor,",
+      "start": 92.16,
+      "end": 97.44
+    },
+    {
+      "idx": 13,
+      "text": "mi bendito Salvador,",
+      "start": 98.08,
+      "end": 101.8
+    },
+    {
+      "idx": 14,
+      "text": "y me postro ante tu cruz.",
+      "start": 103.28,
+      "end": 107.98
+    },
+    {
+      "idx": 15,
+      "text": "¡Salva, oh sálvame, Jesús!",
+      "start": 108.56,
+      "end": 112.94
+    }
+  ]
+}

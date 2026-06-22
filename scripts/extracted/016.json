@@ -1,0 +1,62 @@
+{
+  "number": 16,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "A nuestro Padre Dios", "indented": false },
+        { "text": "alcemos nuestra voz.", "indented": false },
+        { "text": "¡Gloria a él*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Tal fue su amor que dio", "indented": false },
+        { "text": "al Hijo que murió,", "indented": false },
+        { "text": "en quien confío yo.", "indented": false },
+        { "text": "¡Gloria a él*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "A nuestro Salvador", "indented": false },
+        { "text": "demos con fe loor.", "indented": false },
+        { "text": "¡Gloria a él*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Su sangre derramó;", "indented": false },
+        { "text": "con ella me lavó;", "indented": false },
+        { "text": "y el cielo me abrió.", "indented": false },
+        { "text": "¡Gloria a él*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Espíritu de Dios,", "indented": false },
+        { "text": "elevo a ti mi voz.", "indented": false },
+        { "text": "¡Gloria a ti*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Con celestial fulgor", "indented": false },
+        { "text": "me muestras el amor", "indented": false },
+        { "text": "de Cristo, mi Señor.", "indented": false },
+        { "text": "¡Gloria a ti*!*", "indented": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "number": 28,
+  "title": "Tu pueblo jubiloso",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Tu pueblo jubiloso se acerca a ti, Señor,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y con triunfantes voces hoy canta tu loor;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "por todas tus bondades que das en plenitud,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "tu pueblo humildemente te expresa gratitud."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Aunque el humano nunca te pueda aquí palpar,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "tú siempre con los tuyos has prometido estar;"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "los cielos te revelan, Rey nuestro y Creador,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "sentimos tu presencia en nuestro ser, Señor."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡Oh, Cristo!, te adoramos, te damos nuestro amor;"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡oh!, llena nuestras vidas de fuerza, fe y valor;"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "impártanos tu gracia la vida celestial;"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "que siempre te rindamos adoración leal."
+    }
+  ]
+}

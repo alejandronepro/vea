@@ -1,0 +1,78 @@
+{
+  "number": 65,
+  "title": "El mundo es de mi Dios",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "El mundo es de mi Dios; su eterna posesión."
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Eleva a Dios su dulce voz la entera creación."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "El mundo es de mi Dios; conforta así pensar."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Él hizo el sol y el arrebol, la tierra, cielo y mar."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "El mundo es de mi Dios; escucho alegre son"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "del ruiseñor, que al Creador eleva su canción."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "El mundo es de mi Dios; y en todo mi redor"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "las flores mil con voz sutil declaran fiel su amor."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "El mundo es de mi Dios; jamás lo olvidaré."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Aunque infernal parezca el mal, mi Padre Dios es Rey."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "El mundo es de mi Dios; y al Salvador Jesús"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "hará vencer, por su poder, con la obra de la cruz."
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "number": 53,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¡Oh amor de Dios*!*, tu inmensidad,", "indented": false },
+        { "text": "el hombre no podrá contar,", "indented": false },
+        { "text": "ni comprender la gran verdad:", "indented": false },
+        { "text": "que Dios al hombre pudo amar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Cuando el pecar entró al hogar", "indented": false },
+        { "text": "de Adán y Eva en Edén,", "indented": false },
+        { "text": "Dios los sacó, mas prometió", "indented": false },
+        { "text": "un Salvador también.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh amor de Dios*!*, brotando", "indented": false },
+        { "text": "estás,", "indented": true },
+        { "text": "inmensurable, eternal,", "indented": false },
+        { "text": "por las edades durarás", "indented": false },
+        { "text": "inagotable raudal.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Si fuera tinta todo el mar,", "indented": false },
+        { "text": "y todo el cielo un gran papel,", "indented": false },
+        { "text": "y todo hombre un escritor,", "indented": false },
+        { "text": "y cada hoja un pincel,", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "para expresar su gran amor,", "indented": false },
+        { "text": "no bastarían jamás.", "indented": false },
+        { "text": "Él me salvó, y me lavó", "indented": false },
+        { "text": "y me da el cielo además.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh amor de Dios*!*, brotando", "indented": false },
+        { "text": "estás,", "indented": true },
+        { "text": "inmensurable, eternal,", "indented": false },
+        { "text": "por las edades durarás", "indented": false },
+        { "text": "inagotable raudal.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Yo sé que el mundo pasará,", "indented": false },
+        { "text": "con cada trama y plan carnal,", "indented": false },
+        { "text": "y todo reino caerá,", "indented": false },
+        { "text": "con cada trono mundanal.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Pero el amor del Redentor", "indented": false },
+        { "text": "por siempre durará;", "indented": false },
+        { "text": "la gran canción de salvación", "indented": false },
+        { "text": "su pueblo entonará.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Oh amor de Dios*!*, brotando", "indented": false },
+        { "text": "estás,", "indented": true },
+        { "text": "inmensurable, eternal,", "indented": false },
+        { "text": "por las edades durarás", "indented": false },
+        { "text": "inagotable raudal.", "indented": false }
+      ]
+    }
+  ]
+}

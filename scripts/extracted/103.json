@@ -1,0 +1,82 @@
+{
+  "number": 103,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Jesús resucitado está en el", "indented": false },
+        { "text": "mundo hoy.", "indented": true },
+        { "text": "Los hombres no lo creen, mas", "indented": false },
+        { "text": "yo seguro estoy.", "indented": true },
+        { "text": "Su tierna mano siento y puedo", "indented": false },
+        { "text": "oír su voz,", "indented": true },
+        { "text": "y encuentro dondequiera al", "indented": false },
+        { "text": "Salvador.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Jesús, Jesús, mi Cristo vive hoy.", "indented": false },
+        { "text": "Hablándome, mirándome,", "indented": false },
+        { "text": "conmigo va el Señor.", "indented": false },
+        { "text": "Jesús, Jesús, imparte salvación.", "indented": false },
+        { "text": "Contento voy, pues suyo soy:", "indented": false },
+        { "text": "ganó mi corazón.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Por dondequiera miro, lo", "indented": false },
+        { "text": "puedo contemplar.", "indented": true },
+        { "text": "Y si la angustia llena mi alma", "indented": false },
+        { "text": "de pesar,", "indented": true },
+        { "text": "yo sé que Cristo vive y al fin me", "indented": false },
+        { "text": "llevará", "indented": true },
+        { "text": "a la mansión del cielo,", "indented": false },
+        { "text": "donde él está.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Jesús, Jesús, mi Cristo vive hoy.", "indented": false },
+        { "text": "Hablándome, mirándome,", "indented": false },
+        { "text": "conmigo va el Señor.", "indented": false },
+        { "text": "Jesús, Jesús, imparte salvación.", "indented": false },
+        { "text": "Contento voy, pues suyo soy:", "indented": false },
+        { "text": "ganó mi corazón.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "¡Alégrate, cristiano*!* Tu voz", "indented": false },
+        { "text": "levanta ya", "indented": true },
+        { "text": "y canta aleluya al Padre celestial.", "indented": false },
+        { "text": "Nos trajo esperanza de eterna", "indented": false },
+        { "text": "salvación,", "indented": true },
+        { "text": "pues en su Hijo amado hay", "indented": false },
+        { "text": "redención.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Jesús, Jesús, mi Cristo vive hoy.", "indented": false },
+        { "text": "Hablándome, mirándome,", "indented": false },
+        { "text": "conmigo va el Señor.", "indented": false },
+        { "text": "Jesús, Jesús, imparte salvación.", "indented": false },
+        { "text": "Contento voy, pues suyo soy:", "indented": false },
+        { "text": "ganó mi corazón.", "indented": false }
+      ]
+    }
+  ]
+}

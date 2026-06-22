@@ -1,0 +1,45 @@
+{
+  "number": 7,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Oh Dios, mi soberano Rey;", "indented": false },
+        { "text": "a ti daré loor;", "indented": false },
+        { "text": "tu nombre yo exaltaré,", "indented": false },
+        { "text": "santísimo Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Tus obras evidencia son", "indented": false },
+        { "text": "de tu infinito amor,", "indented": false },
+        { "text": "y cantan con alegre voz", "indented": false },
+        { "text": "las glorias del Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Aquel que busca salvación,", "indented": false },
+        { "text": "en Cristo la hallará;", "indented": false },
+        { "text": "y su ferviente petición", "indented": false },
+        { "text": "él pronto atenderá.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Eternamente durará", "indented": false },
+        { "text": "el reino del Señor.", "indented": false },
+        { "text": "Allí sus siervos gozarán", "indented": false },
+        { "text": "la plenitud de amor.", "indented": false }
+      ]
+    }
+  ]
+}

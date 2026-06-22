@@ -1,0 +1,67 @@
+{
+  "number": 91,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¿Qué niño es este", "indented": false },
+        { "text": "que yace en el regazo de María?", "indented": false },
+        { "text": "¿A quién los ángeles cantan", "indented": false },
+        { "text": "mientras en vela están los", "indented": false },
+        { "text": "pastores?", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Él es Jesús, el Rey,", "indented": false },
+        { "text": "a quien cantaron los ángeles.", "indented": false },
+        { "text": "Dad, dad alabanza y honra", "indented": false },
+        { "text": "al niño de María.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "¿Por qué en pesebre humilde está", "indented": false },
+        { "text": "donde yacen bueyes y asnos?", "indented": false },
+        { "text": "Es por amor que el Verbo", "indented": false },
+        { "text": "se hizo hombre y vivió entre", "indented": false },
+        { "text": "nosotros.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Él es Jesús, el Rey,", "indented": false },
+        { "text": "a quien cantaron los ángeles.", "indented": false },
+        { "text": "Dad, dad alabanza y honra", "indented": false },
+        { "text": "al niño de María.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Traedle oro, incienso y mirra,", "indented": false },
+        { "text": "y dadle ricos presentes.", "indented": false },
+        { "text": "El Rey de reyes la vida da;", "indented": false },
+        { "text": "entronadle en los corazones.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Él es Jesús, el Rey,", "indented": false },
+        { "text": "a quien cantaron los ángeles.", "indented": false },
+        { "text": "Dad, dad alabanza y honra", "indented": false },
+        { "text": "al niño de María.", "indented": false }
+      ]
+    }
+  ]
+}

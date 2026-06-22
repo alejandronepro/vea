@@ -1,0 +1,79 @@
+{
+  "number": 493,
+  "audioDuration": 125.34,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Hoy quiero trabajar contigo, Dios,",
+      "start": 12.56,
+      "end": 20.76
+    },
+    {
+      "idx": 1,
+      "text": "aunque indigno soy, y pecador.",
+      "start": 20.76,
+      "end": 29.5
+    },
+    {
+      "idx": 2,
+      "text": "Me rindo entero a ti, te doy mi corazón,",
+      "start": 30.82,
+      "end": 38.9
+    },
+    {
+      "idx": 3,
+      "text": "para poder vivir contigo, Dios.",
+      "start": 39.7,
+      "end": 48.98
+    },
+    {
+      "idx": 4,
+      "text": "Al ir a trabajar contigo, Dios,",
+      "start": 49.96,
+      "end": 59.6
+    },
+    {
+      "idx": 5,
+      "text": "dame tu gracia hoy para amar;",
+      "start": 59.6,
+      "end": 67.64
+    },
+    {
+      "idx": 6,
+      "text": "al pobre, ayudar; a enfermos, consolar,",
+      "start": 68.14,
+      "end": 76.24
+    },
+    {
+      "idx": 7,
+      "text": "y almas alcanzar contigo, Dios.",
+      "start": 77.48,
+      "end": 86.42
+    },
+    {
+      "idx": 8,
+      "text": "Queremos trabajar contigo Dios,",
+      "start": 87.44,
+      "end": 96.78
+    },
+    {
+      "idx": 9,
+      "text": "hasta poder llegar a tu hogar,",
+      "start": 96.98,
+      "end": 104.9
+    },
+    {
+      "idx": 10,
+      "text": "donde la humanidad gozosa cantará",
+      "start": 105.14,
+      "end": 113.14
+    },
+    {
+      "idx": 11,
+      "text": "y siempre morará contigo, Dios.",
+      "start": 113.14,
+      "end": 125.34
+    }
+  ]
+}

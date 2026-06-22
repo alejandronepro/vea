@@ -1,0 +1,49 @@
+{
+  "number": 41,
+  "audioDuration": 82.259,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Que la gracia de Jesús,",
+      "start": 21.98,
+      "end": 26.47
+    },
+    {
+      "idx": 1,
+      "text": "el amor de Dios el Padre",
+      "start": 27.56,
+      "end": 31.84
+    },
+    {
+      "idx": 2,
+      "text": "y la comunión del Espíritu nos llenen hoy.",
+      "start": 31.84,
+      "end": 42.53
+    },
+    {
+      "idx": 3,
+      "text": "Que la gracia de Jesús,",
+      "start": 43.28,
+      "end": 47.36
+    },
+    {
+      "idx": 4,
+      "text": "el amor de Dios el Padre",
+      "start": 48.62,
+      "end": 53.08
+    },
+    {
+      "idx": 5,
+      "text": "y la comunión del Espíritu eternal",
+      "start": 53.08,
+      "end": 62.48
+    },
+    {
+      "idx": 6,
+      "text": "perduren por siempre en nuestro corazón.",
+      "start": 62.48,
+      "end": 82.259
+    }
+  ]
+}

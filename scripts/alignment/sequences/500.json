@@ -1,0 +1,36 @@
+{
+  "number": 500,
+  "title": "Hazme tu siervo",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Hazme tu siervo, humilde y fiel."
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "que ayude a todos con tu amor."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Sea el ruego de mi corazón:"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "hazme tu siervo, quiero escucharte"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y obedecerte, Señor."
+    }
+  ]
+}

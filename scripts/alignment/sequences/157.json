@@ -1,0 +1,54 @@
+{
+  "number": 157,
+  "title": "¡Majestad!",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Majestad! ¡Gloria a su Majestad!"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Dad a Cristo gloria regia, honra y honor."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Majestad y autoridad real"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "son del Señor, nuestro gran Rey, Cristo Jesús."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Exaltad, magnificad su santo nombre;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "alabad, glorificad a Cristo el Rey."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Majestad! ¡Gloria a su Majestad!"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Pues él murió, resucitó y es el Rey."
+    }
+  ]
+}

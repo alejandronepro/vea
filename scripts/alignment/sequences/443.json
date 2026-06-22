@@ -1,0 +1,78 @@
+{
+  "number": 443,
+  "title": "Hay un lugar do quiero estar, cerca de ti",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Hay un lugar do quiero estar, cerca de ti, Señor;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "allí podré yo descansar en tu divino amor."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Oh, ven, Jesús bendito, lléname de tu amor;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "mantenme siempre firme cerca de ti, Señor."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Hay un lugar de dulce paz, cerca de ti, Señor."
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Vivir yo quiero donde estás, querido Salvador."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Oh, ven, Jesús bendito, lléname de tu amor;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "mantenme siempre firme cerca de ti, Señor."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Solo hay segura salvación cerca de ti, Señor;"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "hay gozo y luz y bendición cerca de ti, Señor."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Oh, Salvador bendito, recibe a un pecador,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y tómame en tus brazos de paternal amor."
+    }
+  ]
+}

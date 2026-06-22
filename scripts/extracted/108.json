@@ -1,0 +1,85 @@
+{
+  "number": 108,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Amigo fiel es Cristo,", "indented": false },
+        { "text": "alivio él me da;", "indented": false },
+        { "text": "me ama con un tierno amor", "indented": false },
+        { "text": "que siempre durará.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Sin él vivir no puedo ya;", "indented": false },
+        { "text": "cercano siempre está.", "indented": false },
+        { "text": "Así moramos juntos", "indented": false },
+        { "text": "Jesús y yo.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Mis faltas no ignora.", "indented": false },
+        { "text": "Mis males puede ver.", "indented": false },
+        { "text": "Anhela que me apoye en él:", "indented": false },
+        { "text": "me puede sostener.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "El guía mi alma a la luz,", "indented": false },
+        { "text": "me indica mi deber.", "indented": false },
+        { "text": "Así andamos juntos", "indented": false },
+        { "text": "Jesús y yo.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Confíole mis penas,", "indented": false },
+        { "text": "le digo mi gozar.", "indented": false },
+        { "text": "Con él no siento ya temor,", "indented": false },
+        { "text": "y alegre puedo andar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Me dice lo que debo hacer,", "indented": false },
+        { "text": "me impulsa a progresar.", "indented": false },
+        { "text": "Así hablamos juntos", "indented": false },
+        { "text": "Jesús y yo.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Él sabe cuánto anhelo", "indented": false },
+        { "text": "salvar a un pecador;", "indented": false },
+        { "text": "me ruega ir a pregonar", "indented": false },
+        { "text": "cuán grande es su amor,", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "que anuncie eterna redención", "indented": false },
+        { "text": "con fe y con fervor.", "indented": false },
+        { "text": "Así obramos juntos", "indented": false },
+        { "text": "Jesús y yo.", "indented": false }
+      ]
+    }
+  ]
+}

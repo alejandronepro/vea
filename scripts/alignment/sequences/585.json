@@ -1,0 +1,96 @@
+{
+  "number": 585,
+  "title": "De rodillas partimos hoy el pan",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "De rodillas partimos hoy el pan;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "de rodillas partimos hoy el pan."
+    },
+    {
+      "idx": 2,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Y contritos aquí,"
+    },
+    {
+      "idx": 3,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "nos postramos ante ti;"
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Señor, escucha nuestra voz."
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "De la copa bebemos hoy, Señor;"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "de la copa bebemos hoy, Señor."
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Y contritos aquí,"
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "nos postramos ante ti;"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Señor, escucha nuestra voz."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Te alabamos con gozo, oh Señor;"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "te alabamos con gozo, oh Señor."
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Y contritos aquí,"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "nos postramos ante ti;"
+    },
+    {
+      "idx": 14,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Señor, escucha nuestra voz."
+    }
+  ]
+}

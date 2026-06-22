@@ -1,0 +1,25 @@
+{
+  "number": 9,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Alabemos al Señor;", "indented": false },
+        { "text": "demos gloria al Señor.", "indented": false },
+        { "text": "Aleluya, amén,", "indented": false },
+        { "text": "aleluya, amén.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Prediquemos de su amor;", "indented": false },
+        { "text": "anunciemos su perdón.", "indented": false },
+        { "text": "Aleluya, amén,", "indented": false },
+        { "text": "aleluya, amén.", "indented": false }
+      ]
+    }
+  ]
+}

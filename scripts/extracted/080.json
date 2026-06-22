@@ -1,0 +1,65 @@
+{
+  "number": 80,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Venid, pastorcillos,", "indented": false },
+        { "text": "venid a adorar", "indented": false },
+        { "text": "al Rey de los cielos", "indented": false },
+        { "text": "nacido en Judá;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "sin ricas ofrendas", "indented": false },
+        { "text": "podemos llegar,", "indented": false },
+        { "text": "que el Niño prefiere", "indented": false },
+        { "text": "la fe y la bondad.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Un rústico techo", "indented": false },
+        { "text": "abrigo le da,", "indented": false },
+        { "text": "por cuna un pesebre,", "indented": false },
+        { "text": "por templo un portal;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "en lecho de pajas", "indented": false },
+        { "text": "incógnito está", "indented": false },
+        { "text": "quien quiso a los astros", "indented": false },
+        { "text": "su gloria prestar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Hermoso lucero", "indented": false },
+        { "text": "le vino a anunciar,", "indented": false },
+        { "text": "y magos de oriente", "indented": false },
+        { "text": "buscándole van;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "delante se postran", "indented": false },
+        { "text": "del Rey de Judá;", "indented": false },
+        { "text": "de incienso, oro y mirra,", "indented": false },
+        { "text": "tributo le dan.", "indented": false }
+      ]
+    }
+  ]
+}

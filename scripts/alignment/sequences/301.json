@@ -1,0 +1,102 @@
+{
+  "number": 301,
+  "title": "Cristo es mi amante Salvador",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Cristo es mi amante Salvador, mi bien, mi paz, mi luz;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "pues demostró su grande amor muriendo allá en la cruz."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Cuando estoy triste encuentro en él consolador y amigo fiel;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "consolador, amigo fiel es Jesús."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Cristo es mi amante Salvador, su sangre me compró;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "por sus heridas y dolor perfecta paz me dio."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Dicha inmortal con él tendré, y para siempre reinaré,"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "dicha inmortal allí tendré con Jesús."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Cristo es mi amante Salvador, mi eterno Redentor."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "¡Jamás podré satisfacer la deuda de su amor!"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Le seguiré, pues, en la luz, no temeré llevar su cruz,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "no temeré llevar la cruz de Jesús."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Cristo es mi amante Salvador. Por él salvado soy;"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "la Roca es de la eternidad en quien seguro estoy."
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Gloria inmortal con él tendré, y para siempre reinaré,"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "gloria inmortal allí tendré con Jesús."
+    }
+  ]
+}

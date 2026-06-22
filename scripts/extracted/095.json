@@ -1,0 +1,108 @@
+{
+  "number": 95,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Un día que el cielo sus glorias", "indented": false },
+        { "text": "cantaba,", "indented": true },
+        { "text": "un día que el mal imperaba más", "indented": false },
+        { "text": "cruel,", "indented": true },
+        { "text": "Jesús descendió y al nacer de", "indented": false },
+        { "text": "una virgen", "indented": true },
+        { "text": "nos dio con su vida un ejemplo", "indented": false },
+        { "text": "tan fiel.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Vivo, me amaba; muerto,", "indented": false },
+        { "text": "salvome;", "indented": true },
+        { "text": "y en el sepulcro mi mal enterró;", "indented": false },
+        { "text": "resucitado, él es mi justicia;", "indented": false },
+        { "text": "un día él viene, pues lo", "indented": false },
+        { "text": "prometió.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Un día lleváronle al monte", "indented": false },
+        { "text": "Calvario,", "indented": true },
+        { "text": "un día enclaváronle sobre", "indented": false },
+        { "text": "una cruz;", "indented": true },
+        { "text": "sufriendo dolores y pena de", "indented": false },
+        { "text": "muerte,", "indented": true },
+        { "text": "expiando el pecado, salvome", "indented": false },
+        { "text": "Jesús.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Vivo, me amaba; muerto,", "indented": false },
+        { "text": "salvome;", "indented": true },
+        { "text": "y en el sepulcro mi mal enterró;", "indented": false },
+        { "text": "resucitado, él es mi justicia;", "indented": false },
+        { "text": "un día él viene, pues lo", "indented": false },
+        { "text": "prometió.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Un día la tumba ocultarle no", "indented": false },
+        { "text": "pudo,", "indented": true },
+        { "text": "un día el ángel la piedra quitó;", "indented": false },
+        { "text": "habiendo Jesús ya a la muerte", "indented": false },
+        { "text": "vencido,", "indented": true },
+        { "text": "a estar con su Padre en su trono,", "indented": false },
+        { "text": "ascendió.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Vivo, me amaba; muerto,", "indented": false },
+        { "text": "salvome;", "indented": true },
+        { "text": "y en el sepulcro mi mal enterró;", "indented": false },
+        { "text": "resucitado, él es mi justicia;", "indented": false },
+        { "text": "un día él viene, pues lo", "indented": false },
+        { "text": "prometió.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Un día vendrá y con voz de", "indented": false },
+        { "text": "arcángel", "indented": true },
+        { "text": "un día en su gloria el Señor", "indented": false },
+        { "text": "brillará.", "indented": true },
+        { "text": "¡Oh día admirable en que unido", "indented": false },
+        { "text": "su pueblo", "indented": true },
+        { "text": "loores a Cristo por siempre", "indented": false },
+        { "text": "dará*!*", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Vivo, me amaba; muerto,", "indented": false },
+        { "text": "salvome;", "indented": true },
+        { "text": "y en el sepulcro mi mal enterró;", "indented": false },
+        { "text": "resucitado, él es mi justicia;", "indented": false },
+        { "text": "un día él viene, pues lo", "indented": false },
+        { "text": "prometió.", "indented": true }
+      ]
+    }
+  ]
+}

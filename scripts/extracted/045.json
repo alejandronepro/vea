@@ -1,0 +1,61 @@
+{
+  "number": 45,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Después, Señor, de haber tenido", "indented": false },
+        { "text": "aquí", "indented": true },
+        { "text": "de tu Palabra la bendita luz,", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "a nuestro hogar condúcenos", "indented": false },
+        { "text": "y allí", "indented": true },
+        { "text": "de todos cuida, buen Pastor,", "indented": false },
+        { "text": "Jesús.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "En nuestras mentes grabe con", "indented": false },
+        { "text": "poder", "indented": true },
+        { "text": "tu fiel Palabra cada exhortación;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "y que tu Ley, pudiendo", "indented": false },
+        { "text": "comprender,", "indented": true },
+        { "text": "contigo estemos en mayor", "indented": false },
+        { "text": "unión.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Al terminar, Señor, mi vida aquí,", "indented": false },
+        { "text": "mis ojos pueda sin temor cerrar,", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "y en mi glorioso despertar", "indented": false },
+        { "text": "que en ti", "indented": true },
+        { "text": "de paz eterna pueda disfrutar.", "indented": false },
+        { "text": "Amén.", "indented": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "number": 148,
+  "audioDuration": 56.95,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Solo Cristo, solo él",
+      "start": 19.1,
+      "end": 26.02
+    },
+    {
+      "idx": 1,
+      "text": "me redime, me da paz.",
+      "start": 26.02,
+      "end": 32.96
+    },
+    {
+      "idx": 2,
+      "text": "El anhelo de mi ser",
+      "start": 34.28,
+      "end": 41.72
+    },
+    {
+      "idx": 3,
+      "text": "tan solo Cristo suplirá.",
+      "start": 41.72,
+      "end": 56.95
+    }
+  ]
+}

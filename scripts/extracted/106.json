@@ -1,0 +1,77 @@
+{
+  "number": 106,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Tuya es la gloria,", "indented": false },
+        { "text": "Cristo vencedor.", "indented": false },
+        { "text": "De la muerte invicto", "indented": false },
+        { "text": "eres, oh Señor.", "indented": false },
+        { "text": "Ángeles brillantes", "indented": false },
+        { "text": "vieron tu esplendor,", "indented": false },
+        { "text": "cuando derrotaste", "indented": false },
+        { "text": "muerte y dolor.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Tuya es la gloria,", "indented": false },
+        { "text": "Cristo vencedor.", "indented": false },
+        { "text": "De la muerte invicto", "indented": false },
+        { "text": "eres, oh Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Resucitado,", "indented": false },
+        { "text": "Cristo el Salvador,", "indented": false },
+        { "text": "con amor invita,", "indented": false },
+        { "text": "quita el temor.", "indented": false },
+        { "text": "Cante hoy la iglesia", "indented": false },
+        { "text": "cántico triunfal;", "indented": false },
+        { "text": "Cristo ha vencido", "indented": false },
+        { "text": "al bastión mortal.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Tuya es la gloria,", "indented": false },
+        { "text": "Cristo vencedor.", "indented": false },
+        { "text": "De la muerte invicto", "indented": false },
+        { "text": "eres, oh Señor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Ya no dudamos,", "indented": false },
+        { "text": "Príncipe inmortal:", "indented": false },
+        { "text": "solo tú das vida,", "indented": false },
+        { "text": "líbranos del mal.", "indented": false },
+        { "text": "Danos la victoria", "indented": false },
+        { "text": "por tu amor sin par;", "indented": false },
+        { "text": "llévanos a salvo", "indented": false },
+        { "text": "al eterno hogar.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Tuya es la gloria,", "indented": false },
+        { "text": "Cristo vencedor.", "indented": false },
+        { "text": "De la muerte invicto", "indented": false },
+        { "text": "eres, oh Señor.", "indented": false }
+      ]
+    }
+  ]
+}

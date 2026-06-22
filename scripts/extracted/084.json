@@ -1,0 +1,75 @@
+{
+  "number": 84,
+  "slides": [
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Ve, dilo en las montañas,", "indented": false },
+        { "text": "en todas partes, por doquier.", "indented": false },
+        { "text": "Ve, dilo en las montañas:", "indented": false },
+        { "text": "que Cristo, el Rey, nació.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Pastores muy piadosos,", "indented": false },
+        { "text": "con gran admiración,", "indented": false },
+        { "text": "oyeron, jubilosos,", "indented": false },
+        { "text": "del don de Salvación.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Ve, dilo en las montañas,", "indented": false },
+        { "text": "en todas partes, por doquier.", "indented": false },
+        { "text": "Ve, dilo en las montañas:", "indented": false },
+        { "text": "que Cristo, el Rey, nació.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "En esa noche oscura", "indented": false },
+        { "text": "los alumbró gran luz;", "indented": false },
+        { "text": "y luego, con premura,", "indented": false },
+        { "text": "buscaron a Jesús.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Ve, dilo en las montañas,", "indented": false },
+        { "text": "en todas partes, por doquier.", "indented": false },
+        { "text": "Ve, dilo en las montañas:", "indented": false },
+        { "text": "que Cristo, el Rey, nació.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Doquiera que estemos", "indented": false },
+        { "text": "debemos proclamar", "indented": false },
+        { "text": "que, en Cristo, hoy podemos", "indented": false },
+        { "text": "la redención gozar.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Ve, dilo en las montañas,", "indented": false },
+        { "text": "en todas partes, por doquier.", "indented": false },
+        { "text": "Ve, dilo en las montañas:", "indented": false },
+        { "text": "que Cristo, el Rey, nació.", "indented": false }
+      ]
+    }
+  ]
+}

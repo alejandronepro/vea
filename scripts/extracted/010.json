@@ -1,0 +1,65 @@
+{
+  "number": 10,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Alaba al Dios de Abraham,", "indented": false },
+        { "text": "quien reina con honor;", "indented": false },
+        { "text": "quien es anciano eterno", "indented": false },
+        { "text": "y gran Dios de amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Yo soy el gran Jehová", "indented": false },
+        { "text": "proclama a gran voz.", "indented": false },
+        { "text": "Me inclino y bendigo", "indented": false },
+        { "text": "el nombre del santo Dios.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Alaba al Dios de Abraham,", "indented": false },
+        { "text": "quien reina en majestad.", "indented": false },
+        { "text": "Me elevo y busco el gozo", "indented": false },
+        { "text": "que a su diestra va.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "La fama y el poder", "indented": false },
+        { "text": "todo esto lo dejé.", "indented": false },
+        { "text": "Él es mi parte, torre", "indented": false },
+        { "text": "y escudo que yo busqué.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Triunfante multitud", "indented": false },
+        { "text": "las gracias todos dan.", "indented": false },
+        { "text": "Al Padre, Hijo, Espíritu,", "indented": false },
+        { "text": "cantando están.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Alaba al Dios de Abraham,", "indented": false },
+        { "text": "Señor del gran confín.", "indented": false },
+        { "text": "Pues suyo es el poder,", "indented": false },
+        { "text": "majestad y loor sin fin.", "indented": false }
+      ]
+    }
+  ]
+}

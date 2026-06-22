@@ -1,0 +1,30 @@
+{
+  "number": 232,
+  "title": "Entrégate en oración",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Puedes hoy con Cristo a solas conversar,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "él te espera con sincero amor;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "todas tus lágrimas puede consolar."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Entrégate en oración."
+    }
+  ]
+}

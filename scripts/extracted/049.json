@@ -1,0 +1,45 @@
+{
+  "number": 49,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Cristo, ya la noche cierra;", "indented": false },
+        { "text": "al turbado da solaz;", "indented": false },
+        { "text": "nuestro error te confesamos;", "indented": false },
+        { "text": "da reposo, calma y paz.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Cuando el enemigo asalte", "indented": false },
+        { "text": "y ande en torno destrucción,", "indented": false },
+        { "text": "que tus ángeles, oh Padre,", "indented": false },
+        { "text": "den amparo y protección.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Aunque lóbrega la noche,", "indented": false },
+        { "text": "siempre vernos tú podrás;", "indented": false },
+        { "text": "vigilante, sin cansarte,", "indented": false },
+        { "text": "a tu pueblo guardarás.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Si la muerte nos alcanza", "indented": false },
+        { "text": "en el lecho nuestro aquí,", "indented": false },
+        { "text": "que Jesús en su gran día", "indented": false },
+        { "text": "nos despierte en gloria allí.", "indented": false }
+      ]
+    }
+  ]
+}

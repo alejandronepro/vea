@@ -1,0 +1,23 @@
+{
+  "number": 32,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Nos reunimos en tu santuario,", "indented": false },
+        { "text": "donde santos ángeles te rinden", "indented": false },
+        { "text": "su loor.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Vamos a adorar tu gran nombre;", "indented": false },
+        { "text": "en la santidad de tu presencia te", "indented": false },
+        { "text": "alabo, Señor.", "indented": true }
+      ]
+    }
+  ]
+}

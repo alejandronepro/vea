@@ -1,0 +1,31 @@
+{
+  "number": 56,
+  "audioDuration": 42.49,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "De tal manera amó al mundo nuestro Dios",
+      "start": 16.54,
+      "end": 23.76
+    },
+    {
+      "idx": 1,
+      "text": "que ha dado a su Hijo, Cristo el Señor;",
+      "start": 23.76,
+      "end": 30.96
+    },
+    {
+      "idx": 2,
+      "text": "que todos los que en él confían en verdad,",
+      "start": 30.96,
+      "end": 37.84
+    },
+    {
+      "idx": 3,
+      "text": "tienen vida eternal.",
+      "start": 37.84,
+      "end": 42.49
+    }
+  ]
+}

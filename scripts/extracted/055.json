@@ -1,0 +1,68 @@
+{
+  "number": 55,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Grande, Señor, es tu misericordia;", "indented": false },
+        { "text": "nunca termina, ni cambia jamás.", "indented": false },
+        { "text": "Tu compasión y bondad no se", "indented": false },
+        { "text": "agotan;", "indented": true },
+        { "text": "tal como has sido, por siempre", "indented": false },
+        { "text": "serás.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Tú eres fiel, Señor, eternamente fiel;", "indented": false },
+        { "text": "cada mañana renuevas tu amor.", "indented": false },
+        { "text": "Nada me falta, pues todo provees,", "indented": false },
+        { "text": "¡grande, Señor, es tu fidelidad*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "El firmamento, el sol y la luna,", "indented": false },
+        { "text": "las estaciones con su esplendor;", "indented": false },
+        { "text": "todos demuestran tu misericordia,", "indented": false },
+        { "text": "y testifican de tu gran amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Tú eres fiel, Señor, eternamente fiel;", "indented": false },
+        { "text": "cada mañana renuevas tu amor.", "indented": false },
+        { "text": "Nada me falta, pues todo provees,", "indented": false },
+        { "text": "¡grande, Señor, es tu fidelidad*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Tú me perdonas, me das paz y gozo;", "indented": false },
+        { "text": "con tu presencia me guías aquí.", "indented": false },
+        { "text": "Fuerza, esperanza y más", "indented": false },
+        { "text": "bendiciones", "indented": true },
+        { "text": "siempre derramas, Señor, sobre mí.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Tú eres fiel, Señor, eternamente fiel;", "indented": false },
+        { "text": "cada mañana renuevas tu amor.", "indented": false },
+        { "text": "Nada me falta, pues todo provees,", "indented": false },
+        { "text": "¡grande, Señor, es tu fidelidad*!*", "indented": false }
+      ]
+    }
+  ]
+}

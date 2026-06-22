@@ -1,0 +1,71 @@
+{
+  "number": 79,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Se oye un canto en alta esfera.", "indented": false },
+        { "text": "“En los cielos gloria a Dios;", "indented": false },
+        { "text": "al mortal paz en la tierra”,", "indented": false },
+        { "text": "canta la celeste voz.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Con los cielos alabemos", "indented": false },
+        { "text": "al eterno Rey, cantemos", "indented": false },
+        { "text": "a Jesús, a nuestro Bien,", "indented": false },
+        { "text": "con el coro de Belén.", "indented": false },
+        { "text": "Canta la celeste voz:", "indented": false },
+        { "text": "“¡En los cielos gloria a Dios*!*”", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "El Señor de los señores,", "indented": false },
+        { "text": "el Ungido celestial,", "indented": false },
+        { "text": "a salvar los pecadores", "indented": false },
+        { "text": "vino al seno virginal.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "¡Gloria al Verbo encarnado,", "indented": false },
+        { "text": "en humanidad velado*!*", "indented": false },
+        { "text": "¡Gloria al Santo de Israel,", "indented": false },
+        { "text": "cuyo nombre es Emanuel*!*", "indented": false },
+        { "text": "Canta la celeste voz:", "indented": false },
+        { "text": "“¡En los cielos gloria a Dios*!*”", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Príncipe de paz eterna,", "indented": false },
+        { "text": "¡gloria a ti, Señor Jesús*!*", "indented": false },
+        { "text": "Pues al dar tu vida entera", "indented": false },
+        { "text": "tú nos traes vida y luz.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Has tu majestad dejado,", "indented": false },
+        { "text": "y buscarnos te has dignado;", "indented": false },
+        { "text": "para darnos el vivir", "indented": false },
+        { "text": "a la muerte quieres ir.", "indented": false },
+        { "text": "Canta la celeste voz:", "indented": false },
+        { "text": "“¡En los cielos gloria a Dios*!*”", "indented": false }
+      ]
+    }
+  ]
+}

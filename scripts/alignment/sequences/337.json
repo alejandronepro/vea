@@ -1,0 +1,258 @@
+{
+  "number": 337,
+  "title": "Nunca más adiós",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Hay una tierra sin maldad,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "de dicha, paz y amor;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "con días sin oscuridad"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y goces sin dolor."
+    },
+    {
+      "idx": 4,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Vamos a la tierra de Emanuel,"
+    },
+    {
+      "idx": 5,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "la trompeta ya nos llama a Sion."
+    },
+    {
+      "idx": 6,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Reinaremos siempre allí con él"
+    },
+    {
+      "idx": 7,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y nunca habrá separación."
+    },
+    {
+      "idx": 8,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Qué! ¿Nunca más adiós?"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No, ¡nunca más adiós!"
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Qué! ¿Nunca más adiós?"
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No, ¡nunca más adiós!"
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Reinaremos siempre allí con él"
+    },
+    {
+      "idx": 13,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y nunca habrá separación."
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Es siempre primavera allá"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y sin marchita flor."
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Muy poco nos separa ya"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "de ese hogar mejor."
+    },
+    {
+      "idx": 18,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Vamos a la tierra de Emanuel,"
+    },
+    {
+      "idx": 19,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "la trompeta ya nos llama a Sion."
+    },
+    {
+      "idx": 20,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Reinaremos siempre allí con él"
+    },
+    {
+      "idx": 21,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y nunca habrá separación."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Qué! ¿Nunca más adiós?"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No, ¡nunca más adiós!"
+    },
+    {
+      "idx": 24,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Qué! ¿Nunca más adiós?"
+    },
+    {
+      "idx": 25,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No, ¡nunca más adiós!"
+    },
+    {
+      "idx": 26,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Reinaremos siempre allí con él"
+    },
+    {
+      "idx": 27,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y nunca habrá separación."
+    },
+    {
+      "idx": 28,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Si pudiésemos cual Moisés mirar"
+    },
+    {
+      "idx": 29,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "la hermosa tierra más allá,"
+    },
+    {
+      "idx": 30,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "los placeres que este mundo da"
+    },
+    {
+      "idx": 31,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "no nos encantarían más."
+    },
+    {
+      "idx": 32,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Vamos a la tierra de Emanuel,"
+    },
+    {
+      "idx": 33,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "la trompeta ya nos llama a Sion."
+    },
+    {
+      "idx": 34,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Reinaremos siempre allí con él"
+    },
+    {
+      "idx": 35,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y nunca habrá separación."
+    },
+    {
+      "idx": 36,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Qué! ¿Nunca más adiós?"
+    },
+    {
+      "idx": 37,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No, ¡nunca más adiós!"
+    },
+    {
+      "idx": 38,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "¡Qué! ¿Nunca más adiós?"
+    },
+    {
+      "idx": 39,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "No, ¡nunca más adiós!"
+    },
+    {
+      "idx": 40,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Reinaremos siempre allí con él"
+    },
+    {
+      "idx": 41,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "y nunca habrá separación."
+    }
+  ]
+}

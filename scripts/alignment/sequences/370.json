@@ -1,0 +1,78 @@
+{
+  "number": 370,
+  "title": "Por la excelsa majestad",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Por la excelsa majestad de los cielos, tierra y mar;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "por las alas de tu amor que nos cubren sin cesar;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "te ofrecemos, oh Señor, alabanzas con fervor."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Por la calma nocturnal, por la tibia luz del sol,"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "por el amplio cielo azul, por el árbol, por la flor;"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "te ofrecemos, oh Señor, alabanzas con fervor."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Por los lazos del amor que en familia y amistad"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "nos acercan hacia ti, nuestro Amigo siempre fiel;"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "te ofrecemos, oh Señor, alabanzas con fervor."
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Por las dádivas sin par que en Cristo tú nos das:"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "en los cielos, gozo y luz, en la tierra, vida y paz;"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "te ofrecemos, oh Señor, alabanzas con fervor."
+    }
+  ]
+}

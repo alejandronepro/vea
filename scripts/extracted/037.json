@@ -1,0 +1,85 @@
+{
+  "number": 37,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Dios os guarde en su divino amor,", "indented": false },
+        { "text": "hasta el día en que lleguemos", "indented": false },
+        { "text": "a la patria do estaremos", "indented": false },
+        { "text": "para siempre con el Salvador.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Al venir Jesús nos veremos", "indented": false },
+        { "text": "a los pies de nuestro Rey;", "indented": false },
+        { "text": "reunidos todos seremos,", "indented": false },
+        { "text": "un redil habrá y solo una grey.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Dios os guarde en su divino amor;", "indented": false },
+        { "text": "en la senda peligrosa", "indented": false },
+        { "text": "de esta vida tormentosa", "indented": false },
+        { "text": "os conserve en paz y sin temor.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Al venir Jesús nos veremos", "indented": false },
+        { "text": "a los pies de nuestro Rey;", "indented": false },
+        { "text": "reunidos todos seremos,", "indented": false },
+        { "text": "un redil habrá y solo una grey.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Dios os guarde en su divino amor,", "indented": false },
+        { "text": "os conduzca su bandera,", "indented": false },
+        { "text": "y os conceda en gran manera", "indented": false },
+        { "text": "de su Espíritu consolador.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Al venir Jesús nos veremos", "indented": false },
+        { "text": "a los pies de nuestro Rey;", "indented": false },
+        { "text": "reunidos todos seremos,", "indented": false },
+        { "text": "un redil habrá y solo una grey.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Dios os guarde en su divino amor,", "indented": false },
+        { "text": "con su gracia os sostenga", "indented": false },
+        { "text": "hasta cuando Cristo venga", "indented": false },
+        { "text": "en su reino con gran esplendor.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Al venir Jesús nos veremos", "indented": false },
+        { "text": "a los pies de nuestro Rey;", "indented": false },
+        { "text": "reunidos todos seremos,", "indented": false },
+        { "text": "un redil habrá y solo una grey.", "indented": false }
+      ]
+    }
+  ]
+}

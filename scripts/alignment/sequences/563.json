@@ -1,0 +1,78 @@
+{
+  "number": 563,
+  "title": "Escuchad, Jesús nos dice",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Escuchad, Jesús nos dice: \"¿Quiénes van a trabajar?"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Campos blancos hoy aguardan que los vayan a segar\"."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Él nos llama, cariñoso, nos constriñe con su amor."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¿Quién responde a su llamada: \"Heme aquí, voy yo, Señor\"?"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Si por tierras o por mares no pudieres transitar,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "puedes encontrar hambrientos en tu puerta que auxiliar."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Si careces de riquezas, lo que dio la viuda da;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "pues si por Jesús lo dieres, él te recompensará."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Si como elocuente apóstol no pudieres predicar,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "puedes de Jesús decirles cuánto al hombre supo amar."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Si no logras que sus culpas reconozca el pecador,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "conducir los niños puedes al benigno Salvador."
+    }
+  ]
+}

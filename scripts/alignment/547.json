@@ -1,0 +1,73 @@
+{
+  "number": 547,
+  "audioDuration": 56.1,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Sábado es, sábado es,",
+      "start": 19.5,
+      "end": 24.04
+    },
+    {
+      "idx": 1,
+      "text": "día del Señor,",
+      "start": 24.18,
+      "end": 26.02
+    },
+    {
+      "idx": 2,
+      "text": "lo hizo Dios por mí.",
+      "start": 26.08,
+      "end": 29.1
+    },
+    {
+      "idx": 3,
+      "text": "Me alegraré, me alegraré,",
+      "start": 29.14,
+      "end": 33.16
+    },
+    {
+      "idx": 4,
+      "text": "en su gran amor,",
+      "start": 33.16,
+      "end": 35.48
+    },
+    {
+      "idx": 5,
+      "text": "en su gran amor.",
+      "start": 35.76,
+      "end": 38.5
+    },
+    {
+      "idx": 6,
+      "text": "Sábado es, día del Señor;",
+      "start": 38.92,
+      "end": 43.34
+    },
+    {
+      "idx": 7,
+      "text": "me alegraré",
+      "start": 43.34,
+      "end": 45.16
+    },
+    {
+      "idx": 8,
+      "text": "en su gran amor.",
+      "start": 45.16,
+      "end": 48.1
+    },
+    {
+      "idx": 9,
+      "text": "Sábado es, sábado es,",
+      "start": 49.78,
+      "end": 52.98
+    },
+    {
+      "idx": 10,
+      "text": "día del Señor.",
+      "start": 52.98,
+      "end": 56.1
+    }
+  ]
+}

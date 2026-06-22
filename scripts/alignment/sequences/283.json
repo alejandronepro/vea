@@ -1,0 +1,30 @@
+{
+  "number": 283,
+  "title": "Ven, Señor Jesús",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Ven, Señor Jesús, dirige mi pensar;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "ven, Señor Jesús, protege mi mirar;"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "ven, Señor Jesús, modela mi hablar;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "oh, ven, Señor Jesús, mi corazón te entrego."
+    }
+  ]
+}

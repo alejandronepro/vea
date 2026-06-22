@@ -10,15 +10,23 @@ import type {
   MediaPayloadData,
 } from '../../shared/types';
 
+// Hymn lyric typography — FIXED size + centered zone so every slide's text is
+// identical in size and placement (consistent over custom per-hymn backgrounds).
+const HYMN_FONT_REM = 2.75;   // fixed lyric font size (tweak here to taste)
+const HYMN_MAX_WIDTH = '86%'; // safe-area width; long lines wrap within this
+const HYMN_TEXT_SHADOW = '0 2px 8px rgba(0,0,0,0.75)'; // legibility over images
+
 type PresentationRendererProps = {
   payload: PresentationPayload | null;
   clockSettings?: ClockSettings;
+  hymnFontSize?: number;
   className?: string;
 };
 
 export function PresentationRenderer({
   payload,
   clockSettings = { show: false, position: 'bottom-left' },
+  hymnFontSize,
   className,
 }: PresentationRendererProps) {
   const [clock, setClock] = useState('');
@@ -55,13 +63,26 @@ export function PresentationRenderer({
         </div>
       )}
 
-      {payload.type === 'hymn'       && <HymnSlide      data={payload.data} />}
+      {payload.type === 'hymn'       && <HymnSlide      data={payload.data} fontSize={hymnFontSize} />}
       {payload.type === 'bible'      && <BibleSlide      data={payload.data} />}
       {payload.type === 'message'    && <MessageOverlay  data={payload.data} />}
       {payload.type === 'countdown'  && <CountdownOverlay data={payload.data} />}
       {payload.type === 'background' && <BackgroundSlide data={payload.data} />}
       {payload.type === 'media'      && <MediaSlide      data={payload.data} />}
     </div>
+  );
+}
+
+// Parse inline *italic* runs in a hymn line. `*` is reserved as the italic
+// delimiter in slideTexts (hymn lyrics never contain a literal asterisk).
+// Text between paired asterisks is rendered italic; odd-index split parts are
+// the italic runs. Degrades gracefully on an unbalanced `*`.
+function renderInlineItalics(line: string) {
+  if (!line.includes('*')) return line;
+  return line.split('*').map((part, i) =>
+    i % 2 === 1
+      ? <span key={i} style={{ fontStyle: 'italic' }}>{part}</span>
+      : <span key={i}>{part}</span>
   );
 }
 
@@ -166,7 +187,9 @@ function AutoFitText({
           // so each logical hymn line starts on its own row and wraps naturally.
           <p style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{text}</p>
         ) : (
-          // Stanza mode — each \n line is its own no-wrap row
+          // Stanza mode — each \n line is its own no-wrap row.
+          // `\t` prefix = indented continuation; inline `*…*` runs = italic
+          // (matches the original Letra slides, which italicize some punctuation).
           text.split('\n').map((line, i) => {
             const isContinuation = line.startsWith('\t');
             const displayLine    = isContinuation ? line.substring(1) : line;
@@ -175,7 +198,7 @@ function AutoFitText({
                 key={i}
                 style={{ whiteSpace: 'nowrap', ...(isContinuation ? { paddingLeft: '0.6em' } : undefined) }}
               >
-                {displayLine || ' '}
+                {displayLine ? renderInlineItalics(displayLine) : ' '}
               </div>
             );
           })
@@ -189,7 +212,8 @@ function AutoFitText({
 // Slides
 // ─────────────────────────────────────────────────────────────────────────────
 
-function HymnSlide({ data }: { data: HymnPayloadData }) {
+function HymnSlide({ data, fontSize }: { data: HymnPayloadData; fontSize?: number }) {
+  const lyricRem = fontSize ?? data._hymnFontSize ?? HYMN_FONT_REM;
   if (data.slideType === 'title') {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center text-center">
@@ -206,15 +230,26 @@ function HymnSlide({ data }: { data: HymnPayloadData }) {
   }
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden">
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
       {data.content && (
-        // slideTexts (from OCR of original Letra images) provide the exact
-        // visual layout — each line is already pre-wrapped to match the source.
-        // wrap=false renders each \n line as its own row; \t-prefixed lines
-        // are rendered with paddingLeft for the continuation indent.
-        <AutoFitText text={data.content} align="left" wrap={false} maxSize={3} className="flex-1 min-h-0" />
+        // FIXED font size + centered safe-area zone → identical size/placement on every
+        // slide. pre-wrap keeps the (<=2) poetic line breaks AND word-wraps any long line
+        // within the max-width, at the same size (no per-slide inflation).
+        <div
+          style={{
+            maxWidth: HYMN_MAX_WIDTH,
+            fontSize: `${lyricRem}rem`,
+            lineHeight: 1.25,
+            textAlign: 'center',
+            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-word',
+            textShadow: HYMN_TEXT_SHADOW,
+          }}
+        >
+          {data.content}
+        </div>
       )}
-      <div className="flex-shrink-0 pb-1 pr-4 text-right text-sm font-medium text-white/20">
+      <div className="absolute bottom-1 right-4 text-sm font-medium text-white/20">
         {data.slideLabel}
       </div>
     </div>

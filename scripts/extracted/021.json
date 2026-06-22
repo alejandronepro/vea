@@ -1,0 +1,23 @@
+{
+  "number": 21,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Gloria sea al Padre", "indented": false },
+        { "text": "y al Hijo Dios", "indented": false },
+        { "text": "y al Santo Espíritu.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Como eran al principio,", "indented": false },
+        { "text": "son hoy y serán por siempre.", "indented": false },
+        { "text": "¡Gloria sin fin*!* Amén, amén.", "indented": false }
+      ]
+    }
+  ]
+}

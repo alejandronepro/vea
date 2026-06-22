@@ -1,0 +1,103 @@
+{
+  "number": 19,
+  "audioDuration": 100.02,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Padre nuestro, Padre nuestro,",
+      "start": 16.74,
+      "end": 22.82
+    },
+    {
+      "idx": 1,
+      "text": "te alabamos porque eres",
+      "start": 22.86,
+      "end": 26.08
+    },
+    {
+      "idx": 2,
+      "text": "nuestro Padre.",
+      "start": 26.08,
+      "end": 29.88
+    },
+    {
+      "idx": 3,
+      "text": "Elevamos nuestras mentes",
+      "start": 30.58,
+      "end": 33.22
+    },
+    {
+      "idx": 4,
+      "text": "como signo de amor.",
+      "start": 33.22,
+      "end": 37.6
+    },
+    {
+      "idx": 5,
+      "text": "Padre nuestro, Padre nuestro.",
+      "start": 37.8,
+      "end": 44.5
+    },
+    {
+      "idx": 6,
+      "text": "Jesucristo, Jesucristo,",
+      "start": 48.1,
+      "end": 51.32
+    },
+    {
+      "idx": 7,
+      "text": "gracias por tu muerte",
+      "start": 51.32,
+      "end": 52.9
+    },
+    {
+      "idx": 8,
+      "text": "cruenta en el Calvario.",
+      "start": 52.9,
+      "end": 57.64
+    },
+    {
+      "idx": 9,
+      "text": "Elevamos nuestras voces",
+      "start": 58.2,
+      "end": 60.66
+    },
+    {
+      "idx": 10,
+      "text": "como signo de amor. Jesucristo, Jesucristo.",
+      "start": 60.66,
+      "end": 71.0
+    },
+    {
+      "idx": 11,
+      "text": "Santo Espíritu, Santo Espíritu;",
+      "start": 72.2,
+      "end": 78.22
+    },
+    {
+      "idx": 12,
+      "text": "llena nuestros corazones plenamente.",
+      "start": 78.22,
+      "end": 84.76
+    },
+    {
+      "idx": 13,
+      "text": "Consagramos nuestras vidas",
+      "start": 84.8,
+      "end": 88.4
+    },
+    {
+      "idx": 14,
+      "text": "como signo de amor.",
+      "start": 88.4,
+      "end": 92.32
+    },
+    {
+      "idx": 15,
+      "text": "Santo Espíritu, Santo Espíritu.",
+      "start": 92.66,
+      "end": 100.02
+    }
+  ]
+}

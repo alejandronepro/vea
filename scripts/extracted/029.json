@@ -1,0 +1,65 @@
+{
+  "number": 29,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Del culto el tiempo llega,", "indented": false },
+        { "text": "comienza la oración,", "indented": false },
+        { "text": "el alma a Dios se entrega,", "indented": false },
+        { "text": "¡silencio y atención*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Si al santo Dios la mente", "indented": false },
+        { "text": "queremos elevar,", "indented": false },
+        { "text": "silencio reverente", "indented": false },
+        { "text": "habremos de guardar.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Mil coros celestiales", "indented": false },
+        { "text": "a Dios cantando están.", "indented": false },
+        { "text": "Con ellos los mortales", "indented": false },
+        { "text": "sus voces unirán.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Alcemos pues el alma", "indented": false },
+        { "text": "en santa devoción,", "indented": false },
+        { "text": "gozando en dulce calma", "indented": false },
+        { "text": "de Dios la comunión.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "La Biblia bendecida,", "indented": false },
+        { "text": "de Dios revelación,", "indented": false },
+        { "text": "a meditar convida", "indented": false },
+        { "text": "en nuestra condición.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "¡Silencio*!*, que ha llegado", "indented": false },
+        { "text": "del culto la ocasión;", "indented": false },
+        { "text": "Dios se halla a nuestro lado,", "indented": false },
+        { "text": "¡silencio y devoción*!*", "indented": false }
+      ]
+    }
+  ]
+}

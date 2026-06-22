@@ -1,0 +1,41 @@
+{
+  "number": 78,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¡Al mundo paz, nació Jesús,", "indented": false },
+        { "text": "nació ya nuestro Rey*!*", "indented": false },
+        { "text": "El corazón ya tiene luz,", "indented": false },
+        { "text": "y paz su santa grey,", "indented": false },
+        { "text": "y paz su santa grey,", "indented": false },
+        { "text": "y paz, y paz, su santa grey.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "¡Al mundo paz; el Salvador,", "indented": false },
+        { "text": "supremo reinará*!*", "indented": false },
+        { "text": "Ya es feliz el pecador:", "indented": false },
+        { "text": "Jesús perdón le da,", "indented": false },
+        { "text": "Jesús perdón le da,", "indented": false },
+        { "text": "Jesús, Jesús perdón le da.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Al mundo él gobernará", "indented": false },
+        { "text": "con gracia y con poder;", "indented": false },
+        { "text": "y a toda nación demostrará", "indented": false },
+        { "text": "su amor y su poder,", "indented": false },
+        { "text": "su amor y su poder,", "indented": false },
+        { "text": "su amor, su amor y su poder.", "indented": false }
+      ]
+    }
+  ]
+}

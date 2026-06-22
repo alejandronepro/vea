@@ -1,0 +1,102 @@
+{
+  "number": 109,
+  "title": "Un buen amigo tengo yo",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Un buen amigo tengo yo, su amor salvó mi vida;"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y por su muerte gozo hoy tal gracia inmerecida."
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Y con el lazo de este amor, que nunca se ha cortado,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "seguro puedo siempre andar, a él estoy ligado."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Un buen amigo tengo yo, el ser me dio al crearme,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "y a sí mismo se entregó a fin de rescatarme."
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Pues, cuanto tengo es todo de él, él mismo me lo ha dado;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "mi vida, fuerza y corazón, a él le he entregado."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Un buen amigo tengo yo, el Todopoderoso,"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "que quiere al fin llevarme a mí a su hogar glorioso."
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "Para animar mi vida aquí, me deja ver su gloria,"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "text": "y con la ayuda que me da yo gano la victoria."
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "Un buen amigo tengo yo, tan fiel y tan amante;"
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "mi sabio consejero es, mi protector constante."
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "De quien al mundo tanto amó, jamás podrá apartarme"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "text": "ni el mundo, ni la muerte, pues soy suyo para siempre."
+    }
+  ]
+}

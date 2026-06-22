@@ -168,11 +168,12 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
                 show: settings.showClockWhenLive,
                 position: settings.clockPosition,
               },
+              ...(payload.type === 'hymn' ? { _hymnFontSize: settings.hymnFontSize } : {}),
             },
           } as PresentationPayload);
     window.veaAPI?.sendToPresentation(withClock);
     notifyPresentation(payload);
-  }, [settings.showClockWhenLive, settings.clockPosition]);
+  }, [settings.showClockWhenLive, settings.clockPosition, settings.hymnFontSize]);
 
   // ── Navigation ──
   const openView = useCallback((id: string) => {

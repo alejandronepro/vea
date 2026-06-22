@@ -1,0 +1,162 @@
+{
+  "number": 553,
+  "title": "¿Os pusisteis a arar?",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¿Os pusisteis a arar?"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Pues seguid, seguid,"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "aunque duro el terreno encontréis."
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Luchad con tesón, firme el corazón,"
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y al fin rico paso tendréis."
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Los campos fecundos reverdecerán"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y áurea gloria revestirán;"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "con gozo veréis cosechar la mies;"
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "entonad, pues, con brío el refrán:"
+    },
+    {
+      "idx": 9,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Seguid, seguid, hermanos, seguid;"
+    },
+    {
+      "idx": 10,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "cansados, no vaciléis."
+    },
+    {
+      "idx": 11,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Venciendo, al fin alegre festín"
+    },
+    {
+      "idx": 12,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "con Cristo gozaréis."
+    },
+    {
+      "idx": 13,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "¿Os llamó Dios a su obra?"
+    },
+    {
+      "idx": 14,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "Seguid, seguid,"
+    },
+    {
+      "idx": 15,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "aunque densa la oscuridad."
+    },
+    {
+      "idx": 16,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "De Cristo Jesús vendrá clara luz,"
+    },
+    {
+      "idx": 17,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "en su lumbre gloriosa andad."
+    },
+    {
+      "idx": 18,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "En aquel fausto día de gozo y solaz,"
+    },
+    {
+      "idx": 19,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "en la patria de luz y amor,"
+    },
+    {
+      "idx": 20,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "celeste mansión, feliz galardón"
+    },
+    {
+      "idx": 21,
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "text": "os dará bondadoso el Señor."
+    },
+    {
+      "idx": 22,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Seguid, seguid, hermanos, seguid;"
+    },
+    {
+      "idx": 23,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "cansados, no vaciléis."
+    },
+    {
+      "idx": 24,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "Venciendo, al fin alegre festín"
+    },
+    {
+      "idx": 25,
+      "block": "chorus",
+      "stanzaIndex": null,
+      "text": "con Cristo gozaréis."
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "number": 6,
+  "audioDuration": 69.22,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Hosanna! ¡Hosanna! ¡Hosanna!",
+      "start": 10.12,
+      "end": 17.72
+    },
+    {
+      "idx": 1,
+      "text": "En cielo y tierra, es del Señor",
+      "start": 17.72,
+      "end": 21.26
+    },
+    {
+      "idx": 2,
+      "text": "la gloria y potestad,",
+      "start": 21.26,
+      "end": 24.79
+    },
+    {
+      "idx": 3,
+      "text": "y nos circunda con su amor",
+      "start": 25.84,
+      "end": 30.0
+    },
+    {
+      "idx": 4,
+      "text": "por la eternidad.",
+      "start": 30.0,
+      "end": 34.57
+    },
+    {
+      "idx": 5,
+      "text": "Alzad, pues, himnos de loor,",
+      "start": 35.45,
+      "end": 38.77
+    },
+    {
+      "idx": 6,
+      "text": "que es grato a nuestro Dios;",
+      "start": 39.11,
+      "end": 43.27
+    },
+    {
+      "idx": 7,
+      "text": "a él rindamos todo honor",
+      "start": 43.27,
+      "end": 47.07
+    },
+    {
+      "idx": 8,
+      "text": "ahora y siempre, amén.",
+      "start": 47.07,
+      "end": 51.71
+    },
+    {
+      "idx": 9,
+      "text": "¡A Dios rindamos todo honor,",
+      "start": 51.71,
+      "end": 56.37
+    },
+    {
+      "idx": 10,
+      "text": "todo honor, todo honor!",
+      "start": 56.93,
+      "end": 60.15
+    },
+    {
+      "idx": 11,
+      "text": "¡A Dios rindamos todo honor,",
+      "start": 60.19,
+      "end": 63.65
+    },
+    {
+      "idx": 12,
+      "text": "ahora y siempre! Amén.",
+      "start": 65.55,
+      "end": 69.22
+    }
+  ]
+}

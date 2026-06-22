@@ -1,0 +1,65 @@
+{
+  "number": 85,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Allá en el pesebre,", "indented": false },
+        { "text": "sin cuna especial,", "indented": false },
+        { "text": "Jesús tiernamente", "indented": false },
+        { "text": "reposa en paz.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Los astros nocturnos", "indented": false },
+        { "text": "derraman su luz", "indented": false },
+        { "text": "al rostro divino", "indented": false },
+        { "text": "del niño Jesús.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "La vaca mugiendo", "indented": false },
+        { "text": "despierta al bebé,", "indented": false },
+        { "text": "mas este, tranquilo,", "indented": false },
+        { "text": "sonríe en solaz.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Humildes pastores", "indented": false },
+        { "text": "con gran emoción", "indented": false },
+        { "text": "adoran al Niño", "indented": false },
+        { "text": "que trae salvación.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Jesús, yo te amo;", "indented": false },
+        { "text": "anhelo, Señor,", "indented": false },
+        { "text": "andar en tus sendas,", "indented": false },
+        { "text": "brindarte mi amor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "El día se acerca", "indented": false },
+        { "text": "en que te veré,", "indented": false },
+        { "text": "y en tus mansiones", "indented": false },
+        { "text": "feliz viviré.", "indented": false }
+      ]
+    }
+  ]
+}

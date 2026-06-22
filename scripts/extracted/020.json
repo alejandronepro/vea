@@ -1,0 +1,15 @@
+{
+  "number": 20,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "A Dios, el Padre celestial;", "indented": false },
+        { "text": "al Hijo, nuestro Redentor;", "indented": false },
+        { "text": "al eternal Consolador,", "indented": false },
+        { "text": "unidos, todos alabad. Amén.", "indented": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "number": 463,
+  "title": "Mi oración",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Que mi vida, cada día,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "cada paso que dé"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "sea un cuadro de amor,"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "cual Cristo fue."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Y que crezca en Jesús,"
+    },
+    {
+      "idx": 5,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "que conozca"
+    },
+    {
+      "idx": 6,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "más y más de su amor"
+    },
+    {
+      "idx": 7,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "y aumente mi fe."
+    },
+    {
+      "idx": 8,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Hasta el día feliz"
+    },
+    {
+      "idx": 9,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "cuando junto a él"
+    },
+    {
+      "idx": 10,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "pueda siempre vivir"
+    },
+    {
+      "idx": 11,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "en su gloria:"
+    },
+    {
+      "idx": 12,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "es mi oración."
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "number": 59,
+  "audioDuration": 50.54,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Mirad qué amor nos ha dado el Padre",
+      "start": 7.5,
+      "end": 11.0
+    },
+    {
+      "idx": 1,
+      "text": "al hacernos hijos de Dios;",
+      "start": 11.0,
+      "end": 14.28
+    },
+    {
+      "idx": 2,
+      "text": "mirad qué amor nos ha dado el Padre",
+      "start": 14.82,
+      "end": 18.06
+    },
+    {
+      "idx": 3,
+      "text": "al hacernos hijos de Dios;",
+      "start": 18.06,
+      "end": 21.62
+    },
+    {
+      "idx": 4,
+      "text": "para ser llamados hijos de Dios;",
+      "start": 23.38,
+      "end": 29.1
+    },
+    {
+      "idx": 5,
+      "text": "para ser llamados hijos de Dios.",
+      "start": 29.1,
+      "end": 36.08
+    },
+    {
+      "idx": 6,
+      "text": "Mirad qué amor nos ha dado el Padre",
+      "start": 36.76,
+      "end": 39.98
+    },
+    {
+      "idx": 7,
+      "text": "al hacernos hijos de Dios;",
+      "start": 39.98,
+      "end": 43.52
+    },
+    {
+      "idx": 8,
+      "text": "mirad qué amor nos ha dado el Padre",
+      "start": 43.52,
+      "end": 47.04
+    },
+    {
+      "idx": 9,
+      "text": "al hacernos hijos de Dios.",
+      "start": 47.04,
+      "end": 50.54
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "number": 41,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Que la gracia de Jesús, el amor", "indented": false },
+        { "text": "de Dios el Padre", "indented": true },
+        { "text": "y la comunión del Espíritu nos", "indented": false },
+        { "text": "llenen hoy.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Que la gracia de Jesús, el amor", "indented": false },
+        { "text": "de Dios el Padre", "indented": true },
+        { "text": "y la comunión del Espíritu eternal", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "perduren por siempre en nuestro", "indented": false },
+        { "text": "corazón.", "indented": true }
+      ]
+    }
+  ]
+}

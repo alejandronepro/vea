@@ -1,0 +1,35 @@
+{
+  "number": 54,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Tan bueno es Dios,", "indented": false },
+        { "text": "tan bueno es Dios,", "indented": false },
+        { "text": "tan bueno es Dios,", "indented": false },
+        { "text": "bueno para mí.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Cristo es real,", "indented": false },
+        { "text": "Cristo es real,", "indented": false },
+        { "text": "Cristo es real,", "indented": false },
+        { "text": "es real en mí.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Pronto él vendrá,", "indented": false },
+        { "text": "pronto él vendrá,", "indented": false },
+        { "text": "pronto él vendrá,", "indented": false },
+        { "text": "él vendrá por mí.", "indented": false }
+      ]
+    }
+  ]
+}

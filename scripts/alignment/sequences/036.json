@@ -1,0 +1,36 @@
+{
+  "number": 36,
+  "title": "¡Oh, Dios, que oyes cada oración!",
+  "lines": [
+    {
+      "idx": 0,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "¡Oh, Dios, que oyes cada oración,"
+    },
+    {
+      "idx": 1,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "escucha nuestra humilde petición!"
+    },
+    {
+      "idx": 2,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Tú, que eres vida, gozo y solaz;"
+    },
+    {
+      "idx": 3,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "danos tu gracia y tu dulce paz."
+    },
+    {
+      "idx": 4,
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "text": "Amén."
+    }
+  ]
+}

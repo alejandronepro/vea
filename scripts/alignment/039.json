@@ -1,0 +1,55 @@
+{
+  "number": 39,
+  "audioDuration": 49.84,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Despide hoy tu grey",
+      "start": 11.58,
+      "end": 14.66
+    },
+    {
+      "idx": 1,
+      "text": "en paz y bendición,",
+      "start": 14.66,
+      "end": 19.48
+    },
+    {
+      "idx": 2,
+      "text": "y las palabras de tu Ley",
+      "start": 20.36,
+      "end": 24.16
+    },
+    {
+      "idx": 3,
+      "text": "conserve el corazón.",
+      "start": 24.16,
+      "end": 28.31
+    },
+    {
+      "idx": 4,
+      "text": "Enséñanos, Señor,",
+      "start": 30.14,
+      "end": 34.22
+    },
+    {
+      "idx": 5,
+      "text": "tu Ley a meditar,",
+      "start": 34.68,
+      "end": 37.55
+    },
+    {
+      "idx": 6,
+      "text": "vivir unidos en amor,",
+      "start": 39.5,
+      "end": 43.5
+    },
+    {
+      "idx": 7,
+      "text": "y en él por siempre andar.",
+      "start": 43.5,
+      "end": 49.84
+    }
+  ]
+}

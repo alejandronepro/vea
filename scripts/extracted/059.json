@@ -1,0 +1,37 @@
+{
+  "number": 59,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Mirad qué amor nos ha dado el", "indented": false },
+        { "text": "Padre", "indented": true },
+        { "text": "al hacernos hijos de Dios;", "indented": false },
+        { "text": "mirad qué amor nos ha dado el", "indented": false },
+        { "text": "Padre", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "al hacernos hijos de Dios;", "indented": false },
+        { "text": "para ser llamados hijos de Dios;", "indented": false },
+        { "text": "para ser llamados hijos de Dios.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Mirad qué amor nos ha dado el", "indented": false },
+        { "text": "Padre", "indented": true },
+        { "text": "al hacernos hijos de Dios;", "indented": false },
+        { "text": "mirad qué amor nos ha dado el", "indented": false },
+        { "text": "Padre", "indented": true },
+        { "text": "al hacernos hijos de Dios.", "indented": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "number": 8,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¡Suenen dulces himnos gratos al", "indented": false },
+        { "text": "Señor", "indented": true },
+        { "text": "y óiganse en concierto universal*!*", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Desde el alto cielo baja el Salvador", "indented": false },
+        { "text": "para beneficio del mortal.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Gloria*!*, ¡gloria sea a nuestro", "indented": false },
+        { "text": "Dios*!*", "indented": true },
+        { "text": "¡Gloria*!*, sí, cantemos a una voz.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Y el cantar de gloria que se oyó", "indented": false },
+        { "text": "en Belén,", "indented": true },
+        { "text": "sea nuestro cántico también.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Montes y collados fluyan leche", "indented": false },
+        { "text": "y miel,", "indented": true },
+        { "text": "y abundancia esparzan y solaz.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Gócense los pueblos, gócese", "indented": false },
+        { "text": "Israel,", "indented": true },
+        { "text": "que a la tierra viene ya la paz.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Gloria*!*, ¡gloria sea a nuestro", "indented": false },
+        { "text": "Dios*!*", "indented": true },
+        { "text": "¡Gloria*!*, sí, cantemos a una voz.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Y el cantar de gloria que se oyó", "indented": false },
+        { "text": "en Belén,", "indented": true },
+        { "text": "sea nuestro cántico también.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Salte, de alegría lleno el", "indented": false },
+        { "text": "corazón,", "indented": true },
+        { "text": "la abatida y pobre humanidad;", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Dios se compadece viendo su", "indented": false },
+        { "text": "aflicción", "indented": true },
+        { "text": "y le muestra buena voluntad.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Gloria*!*, ¡gloria sea a nuestro", "indented": false },
+        { "text": "Dios*!*", "indented": true },
+        { "text": "¡Gloria*!*, sí, cantemos a una voz.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Y el cantar de gloria que se oyó", "indented": false },
+        { "text": "en Belén,", "indented": true },
+        { "text": "sea nuestro cántico también.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Vibre en nuestros pechos noble", "indented": false },
+        { "text": "gratitud", "indented": true },
+        { "text": "hacia quien nos brinda", "indented": false },
+        { "text": "redención;", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "y a Jesús el Cristo, que nos da", "indented": false },
+        { "text": "salud,", "indented": true },
+        { "text": "tributemos nuestra adoración.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "¡Gloria*!*, ¡gloria sea a nuestro", "indented": false },
+        { "text": "Dios*!*", "indented": true },
+        { "text": "¡Gloria*!*, sí, cantemos a una voz.", "indented": false }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Y el cantar de gloria que se oyó", "indented": false },
+        { "text": "en Belén,", "indented": true },
+        { "text": "sea nuestro cántico también.", "indented": false }
+      ]
+    }
+  ]
+}

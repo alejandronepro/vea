@@ -1,0 +1,80 @@
+{
+  "number": 441,
+  "audioDuration": 190.38,
+  "model": "medium",
+  "repaired": true,
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Jesús, te necesito, pues soy tan pobre y vil;",
+      "start": 59.98,
+      "end": 60.98
+    },
+    {
+      "idx": 1,
+      "text": "recorro, peregrino, un mundo muy hostil.",
+      "start": 64.3,
+      "end": 70.54
+    },
+    {
+      "idx": 2,
+      "text": "Tu amor será mi apoyo; me anima ver tu faz;",
+      "start": 72,
+      "end": 82.5
+    },
+    {
+      "idx": 3,
+      "text": "en medio del peligro descanso en tu paz.",
+      "start": 85.16,
+      "end": 96.04
+    },
+    {
+      "idx": 4,
+      "text": "Jesús, te necesito, anhelo a ti servir;",
+      "start": 96.04,
+      "end": 107.76
+    },
+    {
+      "idx": 5,
+      "text": "amargas aflicciones tú puedes compartir.",
+      "start": 111.22,
+      "end": 116.52
+    },
+    {
+      "idx": 6,
+      "text": "Tu Espíritu me ayuda en cada tentación,",
+      "start": 119.04,
+      "end": 130.98
+    },
+    {
+      "idx": 7,
+      "text": "me da en cada prueba consuelo y salvación.",
+      "start": 131.54,
+      "end": 143.02
+    },
+    {
+      "idx": 8,
+      "text": "Jesús, te necesito; muy pronto te veré,",
+      "start": 143.02,
+      "end": 154.9
+    },
+    {
+      "idx": 9,
+      "text": "y en calles celestiales contigo andaré.",
+      "start": 155.1,
+      "end": 166.04
+    },
+    {
+      "idx": 10,
+      "text": "Y con los redimidos elevaré mi voz",
+      "start": 166.04,
+      "end": 177.64
+    },
+    {
+      "idx": 11,
+      "text": "cantándote loores, mi Salvador, mi Dios.",
+      "start": 187.16,
+      "end": 190.38
+    }
+  ]
+}

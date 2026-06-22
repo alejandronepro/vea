@@ -1,0 +1,65 @@
+{
+  "number": 3,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Unidos en espíritu", "indented": false },
+        { "text": "al coro celestial,", "indented": false },
+        { "text": "cantemos con los ángeles", "indented": false },
+        { "text": "un cántico triunfal.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Y si vertimos lágrimas", "indented": false },
+        { "text": "al frente de la cruz,", "indented": false },
+        { "text": "rebose hoy el júbilo,", "indented": false },
+        { "text": "pues vive el buen Jesús.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Lo que en el triste Gólgota", "indented": false },
+        { "text": "derrota pareció,", "indented": false },
+        { "text": "desde el sellado túmulo", "indented": false },
+        { "text": "en triunfo se cambió.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Vencido el enemigo está,", "indented": false },
+        { "text": "menguado su poder;", "indented": false },
+        { "text": "y el mortal su súbdito", "indented": false },
+        { "text": "ya no habrá de ser.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Jesús, de gloria Príncipe,", "indented": false },
+        { "text": "autor de nuestra paz,", "indented": false },
+        { "text": "ven, muéstranos benévolo", "indented": false },
+        { "text": "tu esplendorosa faz.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Y acepta el dulce cántico", "indented": false },
+        { "text": "de nuestra gratitud,", "indented": false },
+        { "text": "por tu valiosa dádiva", "indented": false },
+        { "text": "de la eternal salud.", "indented": false }
+      ]
+    }
+  ]
+}

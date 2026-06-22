@@ -1,0 +1,61 @@
+{
+  "number": 11,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Alma, bendice al Señor, Rey", "indented": false },
+        { "text": "potente de gloria;", "indented": true },
+        { "text": "de sus mercedes esté viva en ti la", "indented": false },
+        { "text": "memoria.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "¡Oh, despertad*!* Y con salterio", "indented": false },
+        { "text": "entonad", "indented": true },
+        { "text": "himnos de honor y victoria.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Alma, bendice al Señor que a los", "indented": false },
+        { "text": "cielos gobierna,", "indented": true },
+        { "text": "y te conduce paciente con mano", "indented": false },
+        { "text": "paterna;", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "te perdonó, de todo mal te libró,", "indented": false },
+        { "text": "porque su gracia es eterna.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Alma, bendice al Señor, de tu vida", "indented": false },
+        { "text": "es la fuente", "indented": true },
+        { "text": "que te creó, y en salud te sostiene", "indented": false },
+        { "text": "clemente;", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "tu defensor en todo trance y", "indented": false },
+        { "text": "dolor;", "indented": true },
+        { "text": "su diestra es omnipotente.", "indented": false }
+      ]
+    }
+  ]
+}

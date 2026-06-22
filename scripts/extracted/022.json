@@ -1,0 +1,25 @@
+{
+  "number": 22,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Jehová está en su santo", "indented": false },
+        { "text": "templo,", "indented": true },
+        { "text": "Jehová está en su santo templo;", "indented": false },
+        { "text": "seamos reverentes,", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "seamos reverentes", "indented": false },
+        { "text": "ante el Señor.", "indented": false },
+        { "text": "¡Silencio*!*, ¡silencio*!*,", "indented": false },
+        { "text": "ante el Señor. Amén.", "indented": false }
+      ]
+    }
+  ]
+}

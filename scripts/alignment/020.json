@@ -1,0 +1,37 @@
+{
+  "number": 20,
+  "audioDuration": 58.044,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "A Dios, el Padre celestial;",
+      "start": 12.66,
+      "end": 20.96
+    },
+    {
+      "idx": 1,
+      "text": "al Hijo, nuestro Redentor;",
+      "start": 20.96,
+      "end": 29.5
+    },
+    {
+      "idx": 2,
+      "text": "al eternal Consolador,",
+      "start": 29.5,
+      "end": 38.12
+    },
+    {
+      "idx": 3,
+      "text": "unidos, todos alabad.",
+      "start": 38.12,
+      "end": 58.044
+    },
+    {
+      "idx": 4,
+      "text": "Amén.",
+      "start": 58.044,
+      "end": 58.044
+    }
+  ]
+}

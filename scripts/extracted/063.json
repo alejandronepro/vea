@@ -1,0 +1,72 @@
+{
+  "number": 63,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Al Rey adorad, grandioso Señor,", "indented": false },
+        { "text": "y con gratitud cantad de su amor.", "indented": false },
+        { "text": "Anciano de días, y gran Defensor,", "indented": false },
+        { "text": "de gloria vestido, te damos loor.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Load su amor, su gracia cantad;", "indented": false },
+        { "text": "vestido de luz y de majestad.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Su carro de fuego en las nubes", "indented": false },
+        { "text": "mirad,", "indented": true },
+        { "text": "refulgen sus huellas en la", "indented": false },
+        { "text": "tempestad.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Tu inmensa bondad, ¿quién", "indented": false },
+        { "text": "puede contar?", "indented": true },
+        { "text": "El cielo azul la muestra sin par.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "En valles y en montes alumbra", "indented": false },
+        { "text": "tu luz,", "indented": true },
+        { "text": "y con gran dulzura me cuidas,", "indented": false },
+        { "text": "Jesús.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Muy frágiles son los hombres", "indented": false },
+        { "text": "aquí,", "indented": true },
+        { "text": "mas por tu bondad confiamos", "indented": false },
+        { "text": "en ti.", "indented": true }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 3,
+      "lines": [
+        { "text": "Tu misericordia aceptamos,", "indented": false },
+        { "text": "Señor,", "indented": true },
+        { "text": "Creador nuestro, Amigo fiel y", "indented": false },
+        { "text": "Redentor.", "indented": true }
+      ]
+    }
+  ]
+}

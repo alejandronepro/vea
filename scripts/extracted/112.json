@@ -1,0 +1,79 @@
+{
+  "number": 112,
+  "slides": [
+    {
+      "block": "stanza",
+      "stanzaIndex": 0,
+      "lines": [
+        { "text": "Cristo hallome en la miseria y", "indented": false },
+        { "text": "el pecado,", "indented": true },
+        { "text": "lleno estaba el corazón de", "indented": false },
+        { "text": "iniquidad;", "indented": true },
+        { "text": "mas Jesús abrió sus brazos y", "indented": false },
+        { "text": "amoroso", "indented": true },
+        { "text": "guió mis pasos por la", "indented": false },
+        { "text": "senda de verdad.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Ningún otro me amó cual Cristo,", "indented": false },
+        { "text": "no hay amigo tan leal y fiel;", "indented": false },
+        { "text": "nadie más limpiar pudiera mis", "indented": false },
+        { "text": "pecados,", "indented": true },
+        { "text": "solo Cristo, mi buen Rey.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 1,
+      "lines": [
+        { "text": "Cada día mi Jesús me da más fuerza,", "indented": false },
+        { "text": "hoy entiendo su lenguaje", "indented": false },
+        { "text": "arrobador.", "indented": true },
+        { "text": "¿Por qué vino él del cielo a", "indented": false },
+        { "text": "salvarme?", "indented": true },
+        { "text": "Lo sabré tan solo allá,", "indented": false },
+        { "text": "en su mansión.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Ningún otro me amó cual Cristo,", "indented": false },
+        { "text": "no hay amigo tan leal y fiel;", "indented": false },
+        { "text": "nadie más limpiar pudiera mis", "indented": false },
+        { "text": "pecados,", "indented": true },
+        { "text": "solo Cristo, mi buen Rey.", "indented": false }
+      ]
+    },
+    {
+      "block": "stanza",
+      "stanzaIndex": 2,
+      "lines": [
+        { "text": "Yo quisiera hablarte del amor de", "indented": false },
+        { "text": "Cristo,", "indented": true },
+        { "text": "pues en él hallé un amigo fuerte", "indented": false },
+        { "text": "y fiel,", "indented": true },
+        { "text": "por su gracia transformó mi vida", "indented": false },
+        { "text": "entera;", "indented": true },
+        { "text": "todo lo que soy aquí", "indented": false },
+        { "text": "lo debo a él.", "indented": true }
+      ]
+    },
+    {
+      "block": "chorus",
+      "stanzaIndex": null,
+      "lines": [
+        { "text": "Ningún otro me amó cual Cristo,", "indented": false },
+        { "text": "no hay amigo tan leal y fiel;", "indented": false },
+        { "text": "nadie más limpiar pudiera mis", "indented": false },
+        { "text": "pecados,", "indented": true },
+        { "text": "solo Cristo, mi buen Rey.", "indented": false }
+      ]
+    }
+  ]
+}

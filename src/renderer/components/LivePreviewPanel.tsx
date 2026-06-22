@@ -113,6 +113,7 @@ export default function LivePreviewPanel() {
                   show: settings.showClockWhenLive,
                   position: settings.clockPosition,
                 }}
+                hymnFontSize={settings.hymnFontSize}
                 className="h-full w-full p-12"
               />
             </div>
