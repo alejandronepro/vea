@@ -166,16 +166,23 @@ function buildHymn(hymn, align, targetLeadMs, overlapMs, maxLines, maxHoldMs) {
   // ends (>= prevEnd), so it can't cut into singing — it only fills instrumental dead time.
   const MAX_DEAD_MS = 0;
   const MAX_LEAD_MS = 9000;
+  // A forced-aligned line whose END was smeared across an instrumental gap (e.g. #20's
+  // "unidos, todos alabad." stretched ~20s over the break before "Amén") looks implausibly long
+  // and HIDES the gap, so the next slide gets only the continuous lead and appears late. Cap the
+  // PERCEIVED line length so the real gap is exposed to the dead-cap. 13s is above p99 of real
+  // line durations (and above #162's ~12.4s sustains), so genuine long sustains are untouched.
+  const MAX_SUNG_LINE_MS = 13000;
   const timing = new Array(slideBlocks.length).fill(null);
   if (slideStart[0] != null) timing[0] = Math.max(0, slideStart[0] - targetLeadMs);
   for (let i = 1; i < timing.length; i++) {
     const start = slideStart[i];
     if (start == null) continue;
-    const prevEnd = slideEnd[i - 1];
+    const prevLineStart = slideLastStart[i - 1];
+    let prevEnd = slideEnd[i - 1];
+    if (prevEnd != null && prevLineStart != null) prevEnd = Math.min(prevEnd, prevLineStart + MAX_SUNG_LINE_MS);
     // earliest allowed show-time: full-lead cap, but not earlier than effOverlap before prev line ends
     let show = start - targetLeadMs;
     if (prevEnd != null) {
-      const prevLineStart = slideLastStart[i - 1];
       const prevLineDur = prevLineStart != null ? prevEnd - prevLineStart : Infinity;
       const effOverlap = Math.min(overlapMs, Math.max(0, prevLineDur - SHORT_LINE_MS));
       show = Math.max(show, prevEnd - effOverlap);

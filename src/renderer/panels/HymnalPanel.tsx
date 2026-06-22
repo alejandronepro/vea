@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { hymnal, buildSlideSequence, HYMN_CATEGORIES } from '../data/hymnal';
 import type { Hymn, HymnSlide } from '../data/hymnal';
 import { useViews } from '../context/ViewsContext';
@@ -256,23 +256,34 @@ export default function HymnalPanel() {
     [sendSlide, loadAudio, startAutoAdvance]
   );
 
+  // Move to a slide AND, when audio is playing, seek the music to that slide's start so the
+  // track follows the navigation. seq slide s starts when audio reaches timing[s-1] (title=0).
+  const seekToSlide = useCallback(
+    (seqIdx: number) => {
+      if (!activeHymn) return;
+      const clamped = Math.max(0, Math.min(seqIdx, slideSequence.length - 1));
+      setSlideIndex(clamped);
+      sendSlide(activeHymn, clamped);
+      const audio = audioRef.current;
+      const timing = activeHymn.timing;
+      if (audio && timing && timing.length) {
+        const ms = clamped === 0 ? 0 : (timing[clamped - 1] ?? 0);
+        audio.currentTime = ms / 1000;
+        setAudioCurrentTime(ms / 1000);
+      }
+    },
+    [activeHymn, slideSequence.length, sendSlide]
+  );
+
   const handleNextSlide = useCallback(() => {
     if (!activeHymn) return;
-    setSlideIndex((prev) => {
-      const next = Math.min(prev + 1, slideSequence.length - 1);
-      if (next !== prev) sendSlide(activeHymn, next);
-      return next;
-    });
-  }, [activeHymn, slideSequence.length, sendSlide]);
+    seekToSlide(slideIndex + 1);
+  }, [activeHymn, slideIndex, seekToSlide]);
 
   const handlePrevSlide = useCallback(() => {
     if (!activeHymn) return;
-    setSlideIndex((prev) => {
-      const next = Math.max(prev - 1, 0);
-      if (next !== prev) sendSlide(activeHymn, next);
-      return next;
-    });
-  }, [activeHymn, sendSlide]);
+    seekToSlide(slideIndex - 1);
+  }, [activeHymn, slideIndex, seekToSlide]);
 
   const handleStartOver = useCallback(() => {
     if (!activeHymn) return;
@@ -286,28 +297,33 @@ export default function HymnalPanel() {
     }
   }, [activeHymn, sendSlide, startAutoAdvance]);
 
-  const handleGoToSlide = useCallback(
-    (idx: number) => {
-      if (!activeHymn) return;
-      setSlideIndex(idx);
-      sendSlide(activeHymn, idx);
-    },
-    [activeHymn, sendSlide]
-  );
+  const handleGoToSlide = useCallback((idx: number) => seekToSlide(idx), [seekToSlide]);
+
+  // Seek the audio to an absolute time (ms); the auto-advance maps it back to the right slide.
+  const handleSeekMs = useCallback((ms: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const dur = audio.duration || 0;
+    const t = Math.max(0, Math.min(ms / 1000, dur > 0 ? dur : ms / 1000));
+    audio.currentTime = t;
+    setAudioCurrentTime(t);
+  }, []);
 
   // ── External event handlers ────────────────────────────────────
   useEffect(() => {
     const handler = (e: Event) => {
-      const action = (e as CustomEvent).detail;
+      const action = (e as CustomEvent).detail as string;
       if (action === 'hymn:prev') handlePrevSlide();
-      if (action === 'hymn:next') handleNextSlide();
-      if (action === 'hymn:start-over') handleStartOver();
-      if (action === 'hymn:end') stopEverything();
-      if (action === 'hymn:play-pause') togglePlayPause();
+      else if (action === 'hymn:next') handleNextSlide();
+      else if (action === 'hymn:start-over') handleStartOver();
+      else if (action === 'hymn:end') stopEverything();
+      else if (action === 'hymn:play-pause') togglePlayPause();
+      else if (action.startsWith('hymn:goto:')) handleGoToSlide(parseInt(action.slice('hymn:goto:'.length), 10));
+      else if (action.startsWith('hymn:seek:')) handleSeekMs(parseInt(action.slice('hymn:seek:'.length), 10));
     };
     window.addEventListener('vea:hymn-control', handler);
     return () => window.removeEventListener('vea:hymn-control', handler);
-  }, [handlePrevSlide, handleNextSlide, handleStartOver, stopEverything, togglePlayPause]);
+  }, [handlePrevSlide, handleNextSlide, handleStartOver, stopEverything, togglePlayPause, handleGoToSlide, handleSeekMs]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -333,6 +349,25 @@ export default function HymnalPanel() {
   const currentSlide = slideSequence[slideIndex];
   const isAtEnd = slideIndex >= slideSequence.length - 1;
 
+  // Section markers (stanza/chorus starts) so the control bar can jump to the start of each section.
+  const sectionMarkers = useMemo(() => {
+    const marks: { label: string; slideIndex: number; type: 'stanza' | 'chorus' }[] = [];
+    let lastKey = '';
+    slideSequence.forEach((sl, idx) => {
+      if (sl.type === 'title') return;
+      const key = sl.type === 'chorus' ? 'C' : `S${sl.stanzaIndex}`;
+      if (key !== lastKey) {
+        marks.push({
+          label: sl.type === 'chorus' ? 'Coro' : String((sl.stanzaIndex ?? 0) + 1),
+          slideIndex: idx,
+          type: sl.type as 'stanza' | 'chorus',
+        });
+        lastKey = key;
+      }
+    });
+    return marks;
+  }, [slideSequence]);
+
   // Broadcast hymn playback state to SchedulePanel via DOM event
   useEffect(() => {
     const slideName = currentSlide
@@ -351,12 +386,13 @@ export default function HymnalPanel() {
         currentTime: audioCurrentTime,
         duration: audioDuration,
         hasAudio: !!audioSrc,
+        sectionMarkers,
       },
     }));
-  }, [presentingHymn, slideIndex, slideSequence.length, currentSlide, isPlaying, audioCurrentTime, audioDuration, audioSrc]);
+  }, [presentingHymn, slideIndex, slideSequence.length, currentSlide, isPlaying, audioCurrentTime, audioDuration, audioSrc, sectionMarkers]);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto flex h-full max-w-3xl flex-col">
       <div className="mb-4 flex items-center gap-3">
         <FaMusic className="text-xl text-vea-accent" />
         <h2 className="text-2xl font-semibold">{tr('hymnal.title', lang)}</h2>
@@ -364,25 +400,6 @@ export default function HymnalPanel() {
           <span className="ml-auto text-sm text-vea-muted/60">{hymnal.length} himnos</span>
         )}
       </div>
-
-      {/* ── Compact "Now Presenting" banner — controls are in right pane ── */}
-      {presentingHymn !== null && activeHymn && (
-        <div className="mb-4 flex items-center gap-3 rounded-xl border border-vea-accent/30 bg-vea-accent/5 px-4 py-3">
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-vea-accent/20 text-sm font-bold text-vea-accent">
-            {activeHymn.number}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-vea-accent">{activeHymn.title}</p>
-            <p className="text-xs text-vea-muted/70">
-              Controls in the right panel ·{' '}
-              <span className="capitalize">{musicMode === 'lyrics' ? 'Lyrics' : musicMode === 'track' ? 'Instrumental' : 'Sung'}</span>
-            </p>
-          </div>
-          <span className="flex items-center gap-1.5 text-xs font-bold text-red-400">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-400" /> LIVE
-          </span>
-        </div>
-      )}
 
       {/* ──── SEARCH (always visible) ──── */}
       {(
@@ -464,8 +481,8 @@ export default function HymnalPanel() {
             </div>
           )}
 
-          {/* Hymn list */}
-          <div className="space-y-2">
+          {/* Hymn list — scrolls within its own container so the header stays in place */}
+          <div className="flex-1 min-h-0 space-y-2 overflow-y-auto pr-1">
             {filtered.length === 0 && (
               <p className="py-8 text-center text-vea-muted">{tr('hymnal.noMatch', lang)}</p>
             )}

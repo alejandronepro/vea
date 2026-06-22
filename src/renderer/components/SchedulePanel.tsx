@@ -106,6 +106,7 @@ export default function SchedulePanel() {
     currentTime: number;
     duration: number;
     hasAudio: boolean;
+    sectionMarkers?: { label: string; slideIndex: number; type: 'stanza' | 'chorus' }[];
   } | null>(null);
 
   const view = views.find((v) => v.id === activeViewId) ?? null;
@@ -151,6 +152,7 @@ export default function SchedulePanel() {
           currentTime: d.currentTime,
           duration: d.duration,
           hasAudio: d.hasAudio,
+          sectionMarkers: d.sectionMarkers,
         });
       }
     };
@@ -630,15 +632,51 @@ export default function SchedulePanel() {
                   >
                     {hymnState.isPlaying ? <FaPause size={10} /> : <FaPlay size={10} />}
                   </button>
-                  <div className="flex-1">
-                    <div className="relative h-1.5 rounded-full bg-vea-border">
-                      <div className="absolute h-full rounded-full bg-vea-accent"
-                        style={{ width: hymnState.duration > 0 ? `${(hymnState.currentTime / hymnState.duration) * 100}%` : '0%' }} />
+                  <div
+                    className="group flex-1 cursor-pointer py-1.5"
+                    title="Seek"
+                    onClick={(e) => {
+                      if (!(hymnState.duration > 0)) return;
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                      window.dispatchEvent(new CustomEvent('vea:hymn-control', { detail: `hymn:seek:${Math.round(frac * hymnState.duration * 1000)}` }));
+                    }}
+                  >
+                    <div className="relative h-1.5 overflow-hidden rounded-full bg-vea-border">
+                      <div className="absolute inset-y-0 left-0 rounded-full bg-vea-accent transition-[width] duration-100"
+                        style={{ width: `${hymnState.duration > 0 ? Math.max(0, Math.min(100, (hymnState.currentTime / hymnState.duration) * 100)) : 0}%` }} />
                     </div>
                   </div>
                   <span className="flex-shrink-0 text-[10px] tabular-nums text-vea-muted/60">
                     {fmtTime(hymnState.currentTime)} / {fmtTime(hymnState.duration)}
                   </span>
+                </div>
+              )}
+
+              {/* Section jump buttons — start of each stanza / chorus */}
+              {hymnState.sectionMarkers && hymnState.sectionMarkers.length > 1 && (
+                <div className="flex flex-wrap items-center gap-1">
+                  <span className="mr-0.5 text-[10px] uppercase tracking-wide text-vea-muted/50">Ir a</span>
+                  {hymnState.sectionMarkers.map((m, mi) => {
+                    const next = hymnState.sectionMarkers![mi + 1];
+                    const active = hymnState.slideIndex >= m.slideIndex && (!next || hymnState.slideIndex < next.slideIndex);
+                    return (
+                      <button
+                        key={`${m.type}-${m.slideIndex}`}
+                        onClick={() => window.dispatchEvent(new CustomEvent('vea:hymn-control', { detail: `hymn:goto:${m.slideIndex}` }))}
+                        title={m.type === 'chorus' ? 'Coro' : `Estrofa ${m.label}`}
+                        className={`min-w-[1.6rem] rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+                          active
+                            ? 'border-vea-accent bg-vea-accent text-white'
+                            : m.type === 'chorus'
+                            ? 'border-vea-accent/30 text-vea-accent hover:bg-vea-accent/10'
+                            : 'border-vea-border text-vea-muted hover:border-vea-accent/40 hover:text-vea-text'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
