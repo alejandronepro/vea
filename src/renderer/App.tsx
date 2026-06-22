@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type CSSProperties } from 'react';
 import LibraryTabs from './components/LibraryTabs';
 import LivePreviewPanel from './components/LivePreviewPanel';
 import SchedulePanel from './components/SchedulePanel';
@@ -68,6 +68,8 @@ export default function App() {
 
   return (
     <div className="flex h-screen w-screen flex-col bg-vea-bg text-vea-text">
+      {/* Draggable title strip — blends the (hidden) OS title bar into the app; leaves room for the inset traffic lights */}
+      <div className="h-7 flex-shrink-0 bg-vea-bg" style={{ WebkitAppRegion: 'drag' } as CSSProperties} />
       <div className="flex flex-1 overflow-hidden">
 
         {/* Left: content-type tabs */}
