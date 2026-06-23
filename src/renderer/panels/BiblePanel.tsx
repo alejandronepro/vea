@@ -1040,10 +1040,10 @@ export default function BiblePanel() {
 
       {/* ── LEFT: navigation ── */}
       <div className="flex w-[40%] min-w-[15rem] flex-shrink-0 flex-col overflow-hidden rounded-xl border border-vea-border bg-vea-surface/30">
-      <div className="flex-1 space-y-3 overflow-y-auto p-3">
+      <div className="flex-1 flex flex-col gap-3 overflow-hidden p-3">
 
       {/* ── Version selector — always visible ── */}
-      <div className="flex items-center gap-3 rounded-xl border border-vea-border bg-vea-surface px-3 py-2">
+      <div className="flex flex-shrink-0 items-center gap-3 rounded-xl border border-vea-border bg-vea-surface px-3 py-2">
         {/* Primary version pill */}
         <div className="relative" onClick={(e) => e.stopPropagation()}>
           <button
@@ -1158,15 +1158,15 @@ export default function BiblePanel() {
       </div>
 
       {selectedVersions.length === 0 ? (
-        <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-amber-400">
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-amber-400">
           {tr('bible.selectVersion', lang)}
         </div>
       ) : (
       <>
       {/* Navigation breadcrumb + chapter/verse quick-inputs */}
       {selectedBookIdx !== null && !showBookBrowser && (
-        <div className="rounded-xl border border-vea-border bg-vea-surface p-3">
-          {/* Breadcrumb row — Recent button lives here */}
+        <div className="flex-shrink-0 rounded-xl border border-vea-border bg-vea-surface p-3">
+          {/* Breadcrumb row */}
           <div className="mb-2.5 flex items-center gap-1.5 text-xs">
             <button
               onClick={() => { setSelectedBookIdx(null); setSelectedChapter(null); setActiveVerseIdx(null); setSelectedVerseIndices(new Set()); setChapterVerses([]); setShowBookBrowser(true); }}
@@ -1195,33 +1195,6 @@ export default function BiblePanel() {
                 <span className="text-vea-muted/40">&rsaquo;</span>
                 <span className="font-medium text-vea-text">{tr('bible.chapter', lang)} {selectedChapter}</span>
               </>
-            )}
-            {/* Recent dropdown — placed in breadcrumb row */}
-            {recentVerses.length > 0 && (
-              <div className="relative ml-auto" ref={recentDropdownRef}>
-                <button
-                  onClick={() => setShowRecentDropdown((prev) => !prev)}
-                  className={`flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-medium transition-colors ${showRecentDropdown ? 'border-vea-accent/40 bg-vea-accent/10 text-vea-accent' : 'border-vea-border text-vea-muted hover:border-vea-accent/40 hover:text-vea-accent'}`}
-                  title={lang === 'es' ? 'Versículos recientes' : 'Recent verses'}
-                >
-                  <FaClock size={9} />
-                  <span>{lang === 'es' ? 'Recientes' : 'Recent'}</span>
-                </button>
-                {showRecentDropdown && (
-                  <div className="absolute right-0 top-full z-40 mt-1 max-h-52 min-w-56 overflow-y-auto rounded-lg border border-vea-border bg-vea-surface p-1 shadow-lg">
-                    {recentVerses.map((recent) => (
-                      <button
-                        key={`recent-menu-${recent.reference}`}
-                        onClick={() => { loadRecentVerse(recent.bookIdx, recent.chapter, recent.range); setShowRecentDropdown(false); }}
-                        className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-vea-text transition-colors hover:bg-vea-accent/10"
-                        title={recent.reference}
-                      >
-                        {recent.reference}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
             )}
           </div>
 
@@ -1268,35 +1241,9 @@ export default function BiblePanel() {
         </div>
       )}
 
-      {/* Verse quick-pick grid — fills left pane when chapter is loaded */}
-      {selectedChapter && !loadingChapter && chapterVerses.length > 0 && (
-        <div>
-          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-vea-muted/50">
-            {tr('bible.verses', lang)}
-          </p>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(2.4rem,1fr))] gap-0.5">
-            {chapterVerses.map((verse, idx) => (
-              <button
-                key={idx}
-                onClick={() => sendVerseToPresentation(idx)}
-                className={`rounded border py-1.5 text-sm font-medium transition-colors ${
-                  activeVerseIdx === idx
-                    ? 'border-vea-accent bg-vea-accent/20 font-bold text-vea-accent'
-                    : selectedVerseIndices.has(idx)
-                    ? 'border-vea-accent/40 bg-vea-accent/10 text-vea-accent'
-                    : 'border-vea-border/50 text-vea-muted hover:border-vea-accent/40 hover:bg-vea-accent/5'
-                }`}
-              >
-                {verse.verse}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Add to view panel — positioned above verse list for visibility */}
+      {/* Add to view panel */}
       {showAddToView && (activeVerseIdx !== null || selectedVerseIndices.size > 0) && (
-        <div className="mb-3 animate-slide-up rounded-xl border border-vea-accent/30 bg-vea-accent/5 p-4">
+        <div className="flex-shrink-0 animate-slide-up rounded-xl border border-vea-accent/30 bg-vea-accent/5 p-4">
           <div className="flex items-center justify-end mb-2">
             <button
               onClick={() => setShowAddToView(false)}
@@ -1408,121 +1355,165 @@ export default function BiblePanel() {
         </div>
       )}
 
-      {/* Book browser — grid of all books grouped OT / NT */}
+      {/* Chapter boundary confirmation prompt */}
+      {chapterBoundaryPrompt && (
+        <div className="flex-shrink-0 animate-slide-up rounded-lg border border-vea-accent/30 bg-vea-accent/5 px-4 py-2.5 text-center text-sm">
+          <span className="text-vea-text">
+            {chapterBoundaryPrompt === 'prev'
+              ? tr('bible.goToPrevChapter', lang)
+              : tr('bible.goToNextChapter', lang)}
+          </span>
+          <span className="ml-2 text-xs text-vea-muted">
+            {tr('bible.pressEnterConfirm', lang)}
+          </span>
+        </div>
+      )}
+
+      {/* EXPANDING: Book browser — grid of all books grouped OT / NT */}
       {(showBookBrowser || selectedBookIdx === null) && (
         <div
-          className="mb-4 animate-slide-up rounded-xl border border-vea-border bg-vea-surface p-4"
+          className="flex flex-1 min-h-0 flex-col animate-slide-up rounded-xl border border-vea-border bg-vea-surface overflow-hidden"
           onMouseDown={(e) => {
-            // Keep search box focused when clicking anywhere in the book browser
             if ((e.target as HTMLElement).tagName !== 'INPUT') {
               e.preventDefault();
               bookSearchRef.current?.focus();
             }
           }}
         >
-          {/* Search */}
-          <div className="relative mb-3">
-            <FaMagnifyingGlass size={11} className="absolute left-3 top-1/2 -translate-y-1/2 text-vea-muted/50" />
-            <input
-              ref={bookSearchRef}
-              value={bookQuery}
-              onChange={(e) => setBookQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && highlightedBookIdx !== null) {
-                  e.preventDefault();
-                  selectBook(highlightedBookIdx);
-                } else if (e.key === 'Escape') {
-                  e.preventDefault();
-                  const input = bookSearchRef.current;
-                  if (!input) return;
-                  const allSelected = input.selectionStart === 0 && input.selectionEnd === input.value.length && input.value.length > 0;
-                  if (allSelected || input.value.length === 0) {
-                    // Second ESC (or empty): clear search to show all books
-                    setBookQuery('');
-                  } else {
-                    // First ESC: select all text
-                    input.select();
+          {/* Search + Recent header */}
+          <div className="flex-shrink-0 p-4 pb-2">
+            {recentVerses.length > 0 && (
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-vea-muted/50">
+                  {lang === 'es' ? 'Navegar' : 'Browse'}
+                </span>
+                <div className="relative" ref={recentDropdownRef}>
+                  <button
+                    onClick={() => setShowRecentDropdown((prev) => !prev)}
+                    className={`flex items-center gap-1.5 rounded border px-2 py-1 text-[10px] font-medium transition-colors ${showRecentDropdown ? 'border-vea-accent/40 bg-vea-accent/10 text-vea-accent' : 'border-vea-border text-vea-muted hover:border-vea-accent/40 hover:text-vea-accent'}`}
+                    title={lang === 'es' ? 'Versículos recientes' : 'Recent verses'}
+                  >
+                    <FaClock size={9} />
+                    <span>{lang === 'es' ? 'Recientes' : 'Recent'}</span>
+                  </button>
+                  {showRecentDropdown && (
+                    <div className="absolute right-0 top-full z-40 mt-1 max-h-52 min-w-56 overflow-y-auto rounded-lg border border-vea-border bg-vea-surface p-1 shadow-lg">
+                      {recentVerses.map((recent) => (
+                        <button
+                          key={`recent-menu-${recent.reference}`}
+                          onClick={() => { loadRecentVerse(recent.bookIdx, recent.chapter, recent.range); setShowRecentDropdown(false); }}
+                          className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-vea-text transition-colors hover:bg-vea-accent/10"
+                          title={recent.reference}
+                        >
+                          {recent.reference}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+            <div className="relative">
+              <FaMagnifyingGlass size={11} className="absolute left-3 top-1/2 -translate-y-1/2 text-vea-muted/50" />
+              <input
+                ref={bookSearchRef}
+                value={bookQuery}
+                onChange={(e) => setBookQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && highlightedBookIdx !== null) {
+                    e.preventDefault();
+                    selectBook(highlightedBookIdx);
+                  } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    const input = bookSearchRef.current;
+                    if (!input) return;
+                    const allSelected = input.selectionStart === 0 && input.selectionEnd === input.value.length && input.value.length > 0;
+                    if (allSelected || input.value.length === 0) {
+                      setBookQuery('');
+                    } else {
+                      input.select();
+                    }
                   }
-                }
-              }}
-              onBlur={() => {
-                // Re-focus after blur when book browser is still visible
-                if (showBookBrowser || selectedBookIdx === null) {
-                  setTimeout(() => bookSearchRef.current?.focus(), 10);
-                }
-              }}
-              placeholder={tr('bible.bookPlaceholder', lang)}
-              className="w-full rounded-lg border border-vea-border bg-vea-bg py-2 pl-8 pr-3 text-sm text-vea-text placeholder-vea-muted/50 outline-none focus:border-vea-accent"
-              autoFocus
-            />
+                }}
+                onBlur={() => {
+                  if (showBookBrowser || selectedBookIdx === null) {
+                    setTimeout(() => bookSearchRef.current?.focus(), 10);
+                  }
+                }}
+                placeholder={tr('bible.bookPlaceholder', lang)}
+                className="w-full rounded-lg border border-vea-border bg-vea-bg py-2 pl-8 pr-3 text-sm text-vea-text placeholder-vea-muted/50 outline-none focus:border-vea-accent"
+                autoFocus
+              />
+            </div>
           </div>
 
-          {/* Old Testament */}
-          {otIndices.length > 0 && (
-            <div className="mb-2">
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-vea-muted/60">
-                {tr('bible.oldTestament', lang)}
-              </p>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-0.5">
-                {otIndices.map((i) => (
-                  <button
-                    key={i}
-                    data-book-idx={i}
-                    onClick={() => selectBook(i)}
-                    className={`truncate rounded border px-1 py-0.5 text-[10px] font-medium transition-colors ${
-                      selectedBookIdx === i
-                        ? 'border-vea-accent bg-vea-accent/20 font-semibold text-vea-accent'
-                        : i === highlightedBookIdx
-                        ? 'border-vea-accent/60 bg-vea-accent/10 text-vea-accent'
-                        : 'border-vea-border/50 text-vea-text hover:border-vea-accent/40 hover:bg-vea-accent/5'
-                    }`}
-                    title={bookNames[i]}
-                  >
-                    {bookNames[i]}
-                  </button>
-                ))}
+          {/* Scrollable book grids */}
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-4">
+            {/* Old Testament */}
+            {otIndices.length > 0 && (
+              <div>
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-vea-muted/60">
+                  {tr('bible.oldTestament', lang)}
+                </p>
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-1">
+                  {otIndices.map((i) => (
+                    <button
+                      key={i}
+                      data-book-idx={i}
+                      onClick={() => selectBook(i)}
+                      className={`rounded border px-2 py-1.5 text-xs font-medium transition-colors text-left leading-tight ${
+                        selectedBookIdx === i
+                          ? 'border-vea-accent bg-vea-accent/20 font-semibold text-vea-accent'
+                          : i === highlightedBookIdx
+                          ? 'border-vea-accent/60 bg-vea-accent/10 text-vea-accent'
+                          : 'border-vea-border/50 text-vea-text hover:border-vea-accent/40 hover:bg-vea-accent/5'
+                      }`}
+                      title={bookNames[i]}
+                    >
+                      {bookNames[i]}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* New Testament */}
-          {ntIndices.length > 0 && (
-            <div>
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-vea-muted/60">
-                {tr('bible.newTestament', lang)}
-              </p>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-0.5">
-                {ntIndices.map((i) => (
-                  <button
-                    key={i}
-                    data-book-idx={i}
-                    onClick={() => selectBook(i)}
-                    className={`truncate rounded border px-1 py-0.5 text-[10px] font-medium transition-colors ${
-                      selectedBookIdx === i
-                        ? 'border-vea-accent bg-vea-accent/20 font-semibold text-vea-accent'
-                        : i === highlightedBookIdx
-                        ? 'border-vea-accent/60 bg-vea-accent/10 text-vea-accent'
-                        : 'border-vea-border/50 text-vea-text hover:border-vea-accent/40 hover:bg-vea-accent/5'
-                    }`}
-                    title={bookNames[i]}
-                  >
-                    {bookNames[i]}
-                  </button>
-                ))}
+            {/* New Testament */}
+            {ntIndices.length > 0 && (
+              <div className={otIndices.length > 0 ? 'mt-5' : ''}>
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-vea-muted/60">
+                  {tr('bible.newTestament', lang)}
+                </p>
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-1">
+                  {ntIndices.map((i) => (
+                    <button
+                      key={i}
+                      data-book-idx={i}
+                      onClick={() => selectBook(i)}
+                      className={`rounded border px-2 py-1.5 text-xs font-medium transition-colors text-left leading-tight ${
+                        selectedBookIdx === i
+                          ? 'border-vea-accent bg-vea-accent/20 font-semibold text-vea-accent'
+                          : i === highlightedBookIdx
+                          ? 'border-vea-accent/60 bg-vea-accent/10 text-vea-accent'
+                          : 'border-vea-border/50 text-vea-text hover:border-vea-accent/40 hover:bg-vea-accent/5'
+                      }`}
+                      title={bookNames[i]}
+                    >
+                      {bookNames[i]}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
 
-      {/* Chapter grid — only show when no chapter selected */}
+      {/* EXPANDING: Chapter grid — only show when no chapter selected */}
       {selectedBookIdx !== null && !showBookBrowser && availableChapters.length > 0 && !selectedChapter && (
-        <div className="mb-4 animate-slide-up">
-          <div className="mb-2 flex items-center justify-between">
-            <p className="text-sm font-semibold uppercase tracking-wider text-vea-muted">
-              {tr('bible.chapters', lang)}
-            </p>
-          </div>
+        <div className="flex-1 min-h-0 overflow-y-auto animate-slide-up">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-vea-muted">
+            {tr('bible.chapters', lang)}
+          </p>
           <div className="flex flex-wrap gap-1">
             {availableChapters.map((ch) => (
               <button
@@ -1544,17 +1535,29 @@ export default function BiblePanel() {
         </div>
       )}
 
-      {/* Chapter boundary confirmation prompt */}
-      {chapterBoundaryPrompt && (
-        <div className="animate-slide-up rounded-lg border border-vea-accent/30 bg-vea-accent/5 px-4 py-2.5 text-center text-sm">
-          <span className="text-vea-text">
-            {chapterBoundaryPrompt === 'prev'
-              ? tr('bible.goToPrevChapter', lang)
-              : tr('bible.goToNextChapter', lang)}
-          </span>
-          <span className="ml-2 text-xs text-vea-muted">
-            {tr('bible.pressEnterConfirm', lang)}
-          </span>
+      {/* EXPANDING: Verse quick-pick grid — fills remaining space when chapter is loaded */}
+      {selectedChapter && !loadingChapter && chapterVerses.length > 0 && (
+        <div className="flex-1 min-h-0 overflow-y-auto">
+          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-vea-muted/50">
+            {tr('bible.verses', lang)}
+          </p>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(2.4rem,1fr))] gap-0.5">
+            {chapterVerses.map((verse, idx) => (
+              <button
+                key={idx}
+                onClick={() => sendVerseToPresentation(idx)}
+                className={`rounded border py-1.5 text-sm font-medium transition-colors ${
+                  activeVerseIdx === idx
+                    ? 'border-vea-accent bg-vea-accent/20 font-bold text-vea-accent'
+                    : selectedVerseIndices.has(idx)
+                    ? 'border-vea-accent/40 bg-vea-accent/10 text-vea-accent'
+                    : 'border-vea-border/50 text-vea-muted hover:border-vea-accent/40 hover:bg-vea-accent/5'
+                }`}
+              >
+                {verse.verse}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
