@@ -74,7 +74,7 @@ export interface MessagePreset {
 export interface BackgroundAsset {
   id: string;
   name: string;
-  type: 'image' | 'video-loop';
+  type: 'image' | 'video-loop' | 'document';
   src: string;
   deleted?: boolean;
 }

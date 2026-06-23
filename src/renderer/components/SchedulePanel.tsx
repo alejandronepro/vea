@@ -174,7 +174,7 @@ export default function SchedulePanel() {
 
   // ── Service creation ──────────────────────────────────────────────────────
   const handleCreate = () => {
-    const name = newViewName.trim() || `Service ${new Date().toLocaleDateString()}`;
+    const name = newViewName.trim() || `Schedule ${new Date().toLocaleDateString()}`;
     createView(name);
     setNewViewName('');
     setShowNewView(false);
@@ -227,7 +227,7 @@ export default function SchedulePanel() {
     try {
       const item = JSON.parse(e.dataTransfer.getData('application/vea-item')) as Omit<ViewItem, 'id'>;
       // If no service is selected, start one automatically so ad-hoc drops always work.
-      const viewId = activeViewId ?? createView(`Servicio ${new Date().toLocaleDateString()}`);
+      const viewId = activeViewId ?? createView(`Programa ${new Date().toLocaleDateString()}`);
       addItem(viewId, item);
     } catch { /* ignore */ }
   };
@@ -254,7 +254,7 @@ export default function SchedulePanel() {
           className="flex min-w-0 max-w-[55%] items-center gap-2 rounded-lg border border-vea-border bg-vea-bg px-3 py-1.5 text-sm hover:border-vea-accent/40"
         >
           <FaLayerGroup className="flex-shrink-0 text-vea-accent" size={12} />
-          <span className="truncate font-medium text-vea-text">{view ? view.name : 'Sin servicio'}</span>
+          <span className="truncate font-medium text-vea-text">{view ? view.name : 'Sin programa'}</span>
           <FaChevronDown size={9} className={`flex-shrink-0 text-vea-muted/60 transition-transform ${showServiceMenu ? 'rotate-180' : ''}`} />
         </button>
         {view && (
@@ -280,12 +280,12 @@ export default function SchedulePanel() {
 
         {/* Overlay header */}
         <div className="flex items-center gap-2 border-b border-vea-border px-3 py-2">
-          <span className="text-sm font-semibold text-vea-text">Servicios</span>
+          <span className="text-sm font-semibold text-vea-text">Programas</span>
           <div className="flex-1" />
           {section === 'active' && (
             <button
               onClick={() => setShowNewView((s) => !s)}
-              title="Nuevo servicio"
+              title="Nuevo programa"
               className="flex h-7 items-center gap-1.5 rounded-lg bg-vea-accent px-2.5 text-xs font-semibold text-white hover:bg-vea-accent-hover"
             >
               <FaPlus size={9} /> Nuevo
@@ -299,7 +299,7 @@ export default function SchedulePanel() {
         {/* Section tabs (icons) */}
         <div className="flex items-center gap-1 border-b border-vea-border px-2 py-1.5">
           {([
-            { id: 'active' as ServiceSection, label: 'Servicios', Icon: FaLayerGroup },
+            { id: 'active' as ServiceSection, label: 'Programas', Icon: FaLayerGroup },
             { id: 'archived' as ServiceSection, label: 'Archivo', Icon: FaBoxArchive },
             { id: 'trash' as ServiceSection, label: 'Papelera', Icon: FaTrash },
           ]).map(({ id, label, Icon }) => (
@@ -329,7 +329,7 @@ export default function SchedulePanel() {
                 if (e.key === 'Enter') handleCreate();
                 if (e.key === 'Escape') { setShowNewView(false); setNewViewName(''); }
               }}
-              placeholder="Service name…"
+              placeholder="Schedule name…"
               className="mb-1.5 w-full rounded border border-vea-border bg-vea-bg px-2 py-1 text-[11px] text-vea-text outline-none focus:border-vea-accent"
             />
             <div className="flex gap-1">
@@ -349,7 +349,7 @@ export default function SchedulePanel() {
             <div className="p-3 text-center">
               <FaLayerGroup className="mx-auto mb-2 text-xl text-vea-muted/20" />
               <p className="text-[10px] text-vea-muted/40">
-                {section === 'active' ? 'No services' : section === 'archived' ? 'Nothing archived' : 'Trash is empty'}
+                {section === 'active' ? 'No schedules' : section === 'archived' ? 'Nothing archived' : 'Trash is empty'}
               </p>
             </div>
           )}
@@ -532,7 +532,7 @@ export default function SchedulePanel() {
         >
           {externalDragOver && (
             <div className="pointer-events-none absolute inset-0 z-10 m-2 flex items-center justify-center rounded-xl border-2 border-dashed border-vea-accent/50">
-              <p className="text-xs font-semibold text-vea-accent">{activeViewId ? 'Soltar para agregar' : 'Soltar para crear un servicio'}</p>
+              <p className="text-xs font-semibold text-vea-accent">{activeViewId ? 'Soltar para agregar' : 'Soltar para crear un programa'}</p>
             </div>
           )}
 
@@ -541,7 +541,7 @@ export default function SchedulePanel() {
             <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
               <FaLayerGroup className="text-3xl text-vea-muted/20" />
               <div>
-                <p className="mb-1 text-sm font-medium text-vea-text">No service selected</p>
+                <p className="mb-1 text-sm font-medium text-vea-text">No schedule selected</p>
                 <p className="text-xs text-vea-muted/60">Pick or create one above — or drag content here to start one.</p>
               </div>
             </div>

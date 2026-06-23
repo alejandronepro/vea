@@ -594,7 +594,7 @@ export default function HymnalPanel() {
                 <button
                   onClick={() => addToSchedule(detailHymn)}
                   disabled={!activeViewId}
-                  title={activeViewId ? 'Agregar a la lista' : 'Selecciona un servicio primero'}
+                  title={activeViewId ? 'Agregar a la lista' : 'Selecciona un programa primero'}
                   className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-colors ${
                     addedHymn === detailHymn.number
                       ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'

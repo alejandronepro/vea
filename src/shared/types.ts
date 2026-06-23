@@ -61,7 +61,8 @@ export interface CountdownPayloadData {
 export interface BackgroundPayloadData {
   name: string;
   src?: string;
-  bgType?: 'image' | 'video-loop';
+  bgType?: 'image' | 'video-loop' | 'document';
+  videoPaused?: boolean;
   _clockSettings?: ClockSettings;
 }
 
@@ -110,6 +111,8 @@ export interface VeaAPI {
   dbSave: (key: string, data: unknown) => Promise<boolean>;
   openFileDialog: (type: 'image' | 'video-loop' | 'media') => Promise<ImportedFile[] | null>;
   getHymnAudioPath: (hymnNumber: number, mode: 'cantado' | 'instrumental') => Promise<string | null>;
+  getStandardDirs: () => Promise<{ name: string; path: string }[]>;
+  readDir: (dirPath: string) => Promise<{ name: string; path: string; isDir: boolean; size?: number; mtime?: number }[]>;
 }
 
 declare global {

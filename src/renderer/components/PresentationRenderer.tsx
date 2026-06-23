@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useLayoutEffect, useCallback } from 'react';
+import { assetUrl, assetKind } from '../utils/assetUrl';
 import type {
   PresentationPayload,
   ClockSettings,
@@ -403,12 +404,28 @@ function CountdownOverlay({ data }: { data: CountdownPayloadData }) {
 }
 
 function BackgroundSlide({ data }: { data: BackgroundPayloadData }) {
-  const src     = data.src || '';
-  const isVideo = data.bgType === 'video-loop' || /\.(mp4|webm|mov|avi|mkv)$/i.test(src);
-  const isImage = data.bgType === 'image'      || /\.(jpe?g|png|gif|webp|bmp|svg)$/i.test(src);
+  const raw = data.src || '';
+  const url = assetUrl(raw);
+  const kind = raw ? assetKind(raw) : 'other';
+  const videoRef = useRef<HTMLVideoElement>(null);
 
-  if (src && isVideo) return <video src={src} autoPlay loop muted playsInline className="h-full w-full object-cover" />;
-  if (src && isImage) return <img src={src} alt={data.name} className="h-full w-full object-cover" draggable={false} />;
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (data.videoPaused) v.pause();
+    else v.play().catch(() => {});
+  }, [data.videoPaused]);
+
+  if (url && kind === 'video') return <video ref={videoRef} src={url} autoPlay loop muted playsInline className="h-full w-full object-cover" />;
+  if (url && kind === 'image') return <img src={url} alt={data.name} className="h-full w-full object-cover" draggable={false} />;
+  // PDFs render in Chromium's built-in viewer; fit the page to the screen.
+  if (url && kind === 'pdf') return <iframe src={`${url}#toolbar=0&navpanes=0&view=FitH`} title={data.name} className="h-full w-full border-0 bg-white" />;
+  if (url && kind === 'pptx') return (
+    <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-white/40">
+      <p className="text-xl">{data.name || 'Presentation'}</p>
+      <p className="text-sm">PowerPoint no se puede proyectar directamente — exporta a PDF.</p>
+    </div>
+  );
   return (
     <div className="flex h-full w-full items-center justify-center">
       <p className="text-xl text-white/30">{data.name || 'Background'}</p>

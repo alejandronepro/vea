@@ -1,4 +1,5 @@
 import { useState, useEffect, type CSSProperties } from 'react';
+import { FaUpload } from 'react-icons/fa6';
 import LibraryTabs from './components/LibraryTabs';
 import LivePreviewPanel from './components/LivePreviewPanel';
 import SchedulePanel from './components/SchedulePanel';
@@ -28,9 +29,37 @@ export type LibraryTab =
 /** Alias kept for any panel that still imports PanelId from App */
 export type PanelId = LibraryTab;
 
+const FILE_IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg']);
+const FILE_VIDEO_EXTS = new Set(['mp4', 'webm', 'mov', 'avi', 'mkv']);
+const FILE_DOC_EXTS   = new Set(['pdf', 'pptx', 'ppt']);
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<LibraryTab>('hymnal');
-  const { settings } = useSettings();
+  const [globalDragOver, setGlobalDragOver] = useState(false);
+  const { settings, addBackground, logAction } = useSettings();
+
+  const handleGlobalDragOver = (e: React.DragEvent) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    setGlobalDragOver(true);
+  };
+
+  const handleGlobalDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setGlobalDragOver(false);
+    let imported = 0;
+    for (const f of Array.from(e.dataTransfer.files)) {
+      const src = (f as unknown as { path?: string }).path || '';
+      if (!src) continue;
+      const ext = src.split('.').pop()?.toLowerCase() ?? '';
+      const type = FILE_IMAGE_EXTS.has(ext) ? 'image' : FILE_VIDEO_EXTS.has(ext) ? 'video-loop' : FILE_DOC_EXTS.has(ext) ? 'document' : null;
+      if (!type) continue;
+      addBackground({ name: f.name.replace(/\.[^.]+$/, ''), type, src });
+      logAction('asset:import', `Imported ${type} "${f.name}"`);
+      imported++;
+    }
+    if (imported > 0) setActiveTab('assets');
+  };
 
   useEffect(() => {
     setLanguage(settings.appLanguage);
@@ -67,7 +96,23 @@ export default function App() {
   };
 
   return (
-    <div className="relative flex h-screen w-screen flex-col bg-vea-bg text-vea-text">
+    <div
+      className="relative flex h-screen w-screen flex-col bg-vea-bg text-vea-text"
+      onDragOver={handleGlobalDragOver}
+      onDrop={handleGlobalDrop}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setGlobalDragOver(false); }}
+    >
+      {/* Global file-drop overlay */}
+      {globalDragOver && (
+        <div className="pointer-events-none absolute inset-0 z-[100] flex items-center justify-center bg-vea-bg/80 backdrop-blur-sm">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-vea-accent/60 px-16 py-10">
+            <FaUpload className="text-4xl text-vea-accent" />
+            <p className="text-lg font-semibold text-vea-accent">
+              {settings.appLanguage === 'es' ? 'Suelta para importar' : 'Drop to import'}
+            </p>
+          </div>
+        </div>
+      )}
       {/* Transparent drag region over the top of the nav rail + center (not the right column, so the
           preview's top buttons stay clickable). Columns fill behind it so dividers reach the top. */}
       <div

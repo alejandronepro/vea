@@ -54,4 +54,11 @@ contextBridge.exposeInMainWorld('veaAPI', {
   /** Get the file path for a hymnal audio file */
   getHymnAudioPath: (hymnNumber: number, mode: 'cantado' | 'instrumental') =>
     ipcRenderer.invoke('hymnal:audioPath', hymnNumber, mode),
+
+  // ── Local file browser ────────────────────
+  getStandardDirs: (): Promise<{ name: string; path: string }[]> =>
+    ipcRenderer.invoke('fs:standardDirs'),
+
+  readDir: (dirPath: string): Promise<{ name: string; path: string; isDir: boolean }[]> =>
+    ipcRenderer.invoke('fs:readDir', dirPath),
 });

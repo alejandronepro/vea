@@ -20,7 +20,22 @@ protocol.registerSchemesAsPrivileged([
     scheme: 'hymnal-letra',
     privileges: { standard: true, secure: true, supportFetchAPI: true, bypassCSP: true },
   },
+  {
+    // Serves arbitrary local files (imported assets) by absolute path.
+    scheme: 'vea-asset',
+    privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, bypassCSP: true },
+  },
 ]);
+
+const ASSET_MIME: Record<string, string> = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp',
+  bmp: 'image/bmp', svg: 'image/svg+xml',
+  mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', avi: 'video/x-msvideo', mkv: 'video/x-matroska',
+  mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg',
+  pdf: 'application/pdf',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  ppt: 'application/vnd.ms-powerpoint',
+};
 
 // ── Helpers ────────────────────────────────────────────────────────
 function getRendererURL(route: string): string {
@@ -293,6 +308,41 @@ ipcMain.handle('hymnal:audioPath', (_event, hymnNumber: number, mode: 'cantado' 
   return null;
 });
 
+// ── Local file browser ────────────────────────────────────────────
+const BROWSEABLE_EXTS = new Set([
+  'jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg',
+  'mp4', 'webm', 'mov', 'avi', 'mkv',
+  'pdf', 'pptx', 'ppt',
+]);
+
+ipcMain.handle('fs:standardDirs', () => [
+  { name: 'Desktop',   path: app.getPath('desktop') },
+  { name: 'Documents', path: app.getPath('documents') },
+  { name: 'Downloads', path: app.getPath('downloads') },
+  { name: 'Pictures',  path: app.getPath('pictures') },
+  { name: 'Videos',    path: path.join(app.getPath('home'), 'Movies') },
+]);
+
+ipcMain.handle('fs:readDir', async (_event, dirPath: string) => {
+  try {
+    const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+    return entries
+      .filter((e) =>
+        e.isDirectory()
+          ? !e.name.startsWith('.')
+          : BROWSEABLE_EXTS.has(path.extname(e.name).slice(1).toLowerCase())
+      )
+      .map((e) => {
+        const fullPath = path.join(dirPath, e.name);
+        let size = 0, mtime = 0;
+        try { const st = fs.statSync(fullPath); size = st.size; mtime = st.mtimeMs; } catch {}
+        return { name: e.name, path: fullPath, isDir: e.isDirectory(), size, mtime };
+      });
+  } catch {
+    return [];
+  }
+});
+
 // ── Display change watching ────────────────────────────────────────
 function notifyDisplayChange() {
   const displays = screen.getAllDisplays().map((d) => ({
@@ -365,6 +415,35 @@ app.whenReady().then(() => {
       : path.join(process.resourcesPath, 'Letra', hymnFolder);
     const filePath = path.join(letraDir, file);
     return net.fetch(`file://${filePath}`);
+  });
+
+  // Serve imported assets (images / video / pdf) by absolute path: vea-asset://local/?p=<encoded path>
+  protocol.handle('vea-asset', async (request) => {
+    const url = new URL(request.url);
+    const filePath = decodeURIComponent(url.searchParams.get('p') || '');
+    if (!filePath) return new Response('Bad request', { status: 400 });
+    let buf: Buffer;
+    try {
+      buf = await fs.promises.readFile(filePath);
+    } catch {
+      return new Response('Not found', { status: 404 });
+    }
+    const ext = path.extname(filePath).slice(1).toLowerCase();
+    const mime = ASSET_MIME[ext] || 'application/octet-stream';
+    const total = buf.length;
+    const headers: Record<string, string> = { 'Content-Type': mime, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache' };
+    const rangeHeader = request.headers.get('range');
+    if (rangeHeader && mime.startsWith('video')) {
+      const m = /bytes=(\d*)-(\d*)/.exec(rangeHeader);
+      let start = m && m[1] ? parseInt(m[1], 10) : 0;
+      let end = m && m[2] ? parseInt(m[2], 10) : total - 1;
+      if (!Number.isFinite(start) || start < 0) start = 0;
+      if (!Number.isFinite(end) || end >= total) end = total - 1;
+      if (start > end) start = 0;
+      const chunk = buf.subarray(start, end + 1);
+      return new Response(chunk, { status: 206, headers: { ...headers, 'Content-Range': `bytes ${start}-${end}/${total}`, 'Content-Length': String(chunk.length) } });
+    }
+    return new Response(buf, { status: 200, headers: { ...headers, 'Content-Length': String(total) } });
   });
 
   createControlWindow();
