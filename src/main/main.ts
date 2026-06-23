@@ -42,9 +42,10 @@ function createControlWindow(): void {
     height: Math.min(height, 900),
     title: 'Vea — Control Panel',
     backgroundColor: '#0f0f14',
-    // Blend the OS title bar into the dark app: hide the bar, keep inset traffic lights,
-    // and let the app paint the top strip (see the drag region in App.tsx).
-    titleBarStyle: 'hiddenInset',
+    // Blend the OS title bar into the app: fully hidden bar (avoids the hiddenInset hairline),
+    // with the traffic lights positioned into the nav-rail top. Drag region is in App.tsx.
+    titleBarStyle: 'hidden',
+    trafficLightPosition: { x: 18, y: 18 },
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

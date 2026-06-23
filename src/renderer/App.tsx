@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type CSSProperties } from 'react';
 import LibraryTabs from './components/LibraryTabs';
 import LivePreviewPanel from './components/LivePreviewPanel';
 import SchedulePanel from './components/SchedulePanel';
@@ -67,9 +67,13 @@ export default function App() {
   };
 
   return (
-    <div className="flex h-screen w-screen flex-col bg-vea-bg text-vea-text">
-      {/* Columns fill to the very top so the nav rail and pane dividers reach the (hidden) OS title
-          bar; the nav rail reserves space for the inset traffic lights and provides the drag region. */}
+    <div className="relative flex h-screen w-screen flex-col bg-vea-bg text-vea-text">
+      {/* Transparent drag region over the top of the nav rail + center (not the right column, so the
+          preview's top buttons stay clickable). Columns fill behind it so dividers reach the top. */}
+      <div
+        className="absolute left-0 right-[600px] top-0 z-40 h-7"
+        style={{ WebkitAppRegion: 'drag' } as CSSProperties}
+      />
       <div className="flex flex-1 overflow-hidden">
 
         {/* Left: content-type tabs */}

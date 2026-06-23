@@ -6,13 +6,13 @@ export default {
     extend: {
       colors: {
         vea: {
-          bg: '#0f0f14',
-          surface: '#1a1a24',
-          border: '#2a2a3a',
-          accent: '#6366f1',
-          'accent-hover': '#818cf8',
-          text: '#e2e8f0',
-          muted: '#94a3b8',
+          bg: 'rgb(var(--vea-bg) / <alpha-value>)',
+          surface: 'rgb(var(--vea-surface) / <alpha-value>)',
+          border: 'rgb(var(--vea-border) / <alpha-value>)',
+          accent: 'rgb(var(--vea-accent) / <alpha-value>)',
+          'accent-hover': 'rgb(var(--vea-accent-hover) / <alpha-value>)',
+          text: 'rgb(var(--vea-text) / <alpha-value>)',
+          muted: 'rgb(var(--vea-muted) / <alpha-value>)',
         },
       },
       fontFamily: {

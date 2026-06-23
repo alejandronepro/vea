@@ -2,21 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Light mode overrides ─────────────────────────────── */
-:root.light .bg-vea-bg { background-color: #f5f5f7 !important; }
-:root.light .bg-vea-surface { background-color: #ffffff !important; }
-:root.light .bg-vea-border { background-color: #e2e2e8 !important; }
-:root.light .bg-vea-accent { background-color: #6366f1 !important; }
-:root.light .hover\:bg-vea-accent-hover:hover { background-color: #4f46e5 !important; }
-
-:root.light .text-vea-text { color: #1e1e2e !important; }
-:root.light .text-vea-muted { color: #64748b !important; }
-:root.light .text-vea-accent { color: #6366f1 !important; }
-
-:root.light .border-vea-border { border-color: #e2e2e8 !important; }
-:root.light .border-vea-accent { border-color: #6366f1 !important; }
-
-:root.light .placeholder-vea-muted::placeholder { color: #64748b !important; }
+/* ── Theme color variables ──────────────────────────────
+   vea.* colors in tailwind.config resolve to rgb(var(--vea-x) / <alpha>),
+   so opacity variants (e.g. bg-vea-surface/30) adapt to the theme too. */
+:root {
+  --vea-bg: 15 15 20;
+  --vea-surface: 26 26 36;
+  --vea-border: 42 42 58;
+  --vea-accent: 99 102 241;
+  --vea-accent-hover: 129 140 248;
+  --vea-text: 226 232 240;
+  --vea-muted: 148 163 184;
+}
+:root.light {
+  --vea-bg: 245 245 247;
+  --vea-surface: 255 255 255;
+  --vea-border: 226 226 232;
+  --vea-accent: 99 102 241;
+  --vea-accent-hover: 79 70 229;
+  --vea-text: 30 30 46;
+  --vea-muted: 100 116 139;
+}
 
 /* Light-mode badge & element overrides for better contrast */
 :root.light .text-emerald-300 { color: #059669 !important; }
@@ -41,11 +47,6 @@
 :root.light .bg-indigo-500\/10 { background-color: rgba(67,56,202,0.12) !important; }
 :root.light .bg-blue-500\/15 { background-color: rgba(30,64,175,0.12) !important; }
 :root.light .bg-blue-500\/30 { background-color: rgba(30,64,175,0.2) !important; }
-/* Light-mode Bible verse circle & muted opacity overrides */
-:root.light .bg-vea-border\/30 { background-color: rgba(226,226,232,0.6) !important; }
-:root.light .text-vea-muted\/60 { color: #475569 !important; }
-:root.light .text-vea-muted\/40 { color: #64748b !important; }
-:root.light .text-vea-muted\/50 { color: #64748b !important; }
 /* ── Global resets ─────────────────────────────────── */
 body {
   margin: 0;
