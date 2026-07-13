@@ -2,7 +2,9 @@ import { useState, useEffect, type CSSProperties } from 'react';
 import { FaUpload } from 'react-icons/fa6';
 import LibraryTabs from './components/LibraryTabs';
 import LivePreviewPanel from './components/LivePreviewPanel';
+import PreviewOutputPanel from './components/PreviewOutputPanel';
 import SchedulePanel from './components/SchedulePanel';
+import TransportBar from './components/TransportBar';
 import ViewsPanel from './panels/ViewsPanel';
 import HymnalPanel from './panels/HymnalPanel';
 import BiblePanel from './panels/BiblePanel';
@@ -13,7 +15,7 @@ import CountdownPanel from './panels/CountdownPanel';
 import SettingsPanel from './panels/SettingsPanel';
 import { useSettings } from './context/SettingsContext';
 import { setLanguage } from './utils/i18n';
-import { setClockSettingsGetter, setHymnFontSizeGetter } from './utils/presentationBus';
+import { setClockSettingsGetter, setHymnFontSizeGetter, setPresentModeGetter, takePreviewToLive, hasStagedPreview } from './utils/presentationBus';
 import { PANEL_RESET_EVENT } from '../shared/constants';
 
 export type LibraryTab =
@@ -87,6 +89,25 @@ export default function App() {
     window.veaAPI?.setPresentationDisplay?.(settings.presentationDisplay);
   }, [settings.presentationDisplay]);
 
+  // Keep the presentation bus aware of the current present mode (direct vs preview-first).
+  useEffect(() => {
+    setPresentModeGetter(() => settings.presentMode);
+  }, [settings.presentMode]);
+
+  // Space (or Enter) takes the staged Preview slide to the live Output.
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      const el = document.activeElement as HTMLElement | null;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+      if (!hasStagedPreview()) return;
+      e.preventDefault();
+      takePreviewToLive();
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
+
   const handleTabSelect = (tab: LibraryTab) => {
     if (tab === activeTab) {
       window.dispatchEvent(new CustomEvent(PANEL_RESET_EVENT, { detail: tab }));
@@ -113,36 +134,57 @@ export default function App() {
           </div>
         </div>
       )}
-      {/* Transparent drag region over the top of the nav rail + center (not the right column, so the
-          preview's top buttons stay clickable). Columns fill behind it so dividers reach the top. */}
+
+      {/* Window title / brand bar */}
       <div
-        className="absolute left-0 right-[600px] top-0 z-40 h-7"
+        className="flex h-9 flex-shrink-0 items-center border-b border-vea-border bg-vea-surface pr-3"
         style={{ WebkitAppRegion: 'drag' } as CSSProperties}
-      />
+      >
+        {/* clear the macOS traffic lights */}
+        <div className="w-[78px] flex-shrink-0" />
+        <div className="flex items-center gap-2">
+          <div className="flex h-[18px] w-[18px] items-center justify-center rounded-md bg-vea-accent text-[9px] font-extrabold leading-none text-white shadow-sm shadow-vea-accent/30">V</div>
+          <span className="text-[12px] font-bold tracking-wide text-vea-text">Vea</span>
+        </div>
+      </div>
+
+      {/* Main area — left→right pipeline: pick (browser) → arrange (programs) → preview/output */}
       <div className="flex flex-1 overflow-hidden">
 
-        {/* Left: content-type tabs */}
-        <LibraryTabs activeTab={activeTab} onSelect={handleTabSelect} />
-
-        {/* Center: library browser */}
-        <main className="flex-1 overflow-y-auto p-4">
-          {activeTab === 'hymnal'    && <HymnalPanel />}
-          {activeTab === 'bible'     && <BiblePanel />}
-          {activeTab === 'assets'    && <AssetsPanel />}
-          {activeTab === 'messages'  && <MessagesPanel />}
-          {activeTab === 'countdown' && <CountdownPanel />}
-          {activeTab === 'media'     && <DownloaderPanel />}
-          {activeTab === 'services'  && <ViewsPanel />}
-          {activeTab === 'settings'  && <SettingsPanel />}
-        </main>
-
-        {/* Right: preview (top 16:9) + schedule (fills rest) */}
-        <div className="flex w-[600px] flex-shrink-0 flex-col border-l border-vea-border">
-          <LivePreviewPanel />
-          <SchedulePanel />
+        {/* Left: content browser — the library you pick from (tabs sit directly atop it) */}
+        <div className="flex flex-1 flex-col overflow-hidden border-r border-vea-border">
+          <LibraryTabs activeTab={activeTab} onSelect={handleTabSelect} />
+          <main className="flex-1 overflow-y-auto p-5">
+            {activeTab === 'hymnal'    && <HymnalPanel />}
+            {activeTab === 'bible'     && <BiblePanel />}
+            {activeTab === 'assets'    && <AssetsPanel />}
+            {activeTab === 'messages'  && <MessagesPanel />}
+            {activeTab === 'countdown' && <CountdownPanel />}
+            {activeTab === 'media'     && <DownloaderPanel />}
+            {activeTab === 'services'  && <ViewsPanel />}
+            {activeTab === 'settings'  && <SettingsPanel />}
+          </main>
         </div>
 
+        {/* Right: live rail — Output (primary) + Up Next (compact) + Programs (drill-down) */}
+        <aside className="flex w-[380px] flex-shrink-0 flex-col overflow-hidden bg-vea-surface/40">
+          {/* Output monitor — always-on view of what's on the projector */}
+          <div data-fly-target="output" className="flex h-[300px] flex-shrink-0 flex-col overflow-hidden border-b border-vea-border">
+            <LivePreviewPanel />
+          </div>
+          {/* Up Next — compact, adaptive (thumbnail when staging, label otherwise) */}
+          <div className="flex flex-shrink-0 flex-col overflow-hidden border-b border-vea-border">
+            <PreviewOutputPanel />
+          </div>
+          {/* Programs / rundown — fills the rest */}
+          <div data-fly-target="programs" className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <SchedulePanel />
+          </div>
+        </aside>
       </div>
+
+      {/* Full-width transport / live-control bar */}
+      <TransportBar />
     </div>
   );
 }

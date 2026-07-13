@@ -4,6 +4,9 @@ import type { Hymn, HymnSlide } from '../data/hymnal';
 import { useViews } from '../context/ViewsContext';
 import { useSettings } from '../context/SettingsContext';
 import { sendToScreen } from '../utils/presentationBus';
+import { fadeOutAudio } from '../utils/audio';
+import { flyTo } from '../utils/flyTo';
+import PanelHeader from '../components/PanelHeader';
 import { tr } from '../utils/i18n';
 import { FaXmark } from 'react-icons/fa6';
 import {
@@ -12,35 +15,41 @@ import {
   FaCompactDisc,
   FaMicrophone,
   FaPlus,
-  FaChevronDown,
-  FaChevronUp,
-  FaPlay,
-  FaPause,
-  FaStop,
-  FaRotateLeft,
-  FaForwardStep,
-  FaBackwardStep,
-  FaVolumeHigh,
+  FaLayerGroup,
   FaFilter,
   FaMagnifyingGlass,
+  FaArrowRight,
+  FaClock,
+  FaDeleteLeft,
 } from 'react-icons/fa6';
 
 type MusicMode = 'lyrics' | 'track' | 'sung';
 
+// Recently-presented hymn numbers, kept module-level so they survive panel switches.
+let _recentHymns: number[] = [];
+
 export default function HymnalPanel() {
-  const { activeViewId, addItem } = useViews();
-  const { settings, updateSettings } = useSettings();
+  const { activeViewId, addItem, createView } = useViews();
+  const { settings } = useSettings();
   const lang = settings.appLanguage;
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [showCategories, setShowCategories] = useState(false);
   const [selectedHymn, setSelectedHymn] = useState<number | null>(null);
   const [addedHymn, setAddedHymn] = useState<number | null>(null);
+  // Retained copy of the selected hymn so the detail pane can animate *out* (fade +
+  // column collapse) before its content unmounts. Tracks `detailHymn` with a delay.
+  const [displayHymn, setDisplayHymn] = useState<Hymn | null>(null);
+  // Single-pane quick-jump rail: numeric keypad input + recently-presented hymns.
+  const [padInput, setPadInput] = useState('');
+  const [recentHymns, setRecentHymns] = useState<number[]>(_recentHymns);
 
   // Active presentation state
   const [presentingHymn, setPresentingHymn] = useState<number | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
   const [musicMode, setMusicMode] = useState<MusicMode>('lyrics');
+  // In preview mode a presented hymn is "staged" until taken to Output (Space / Take).
+  const [isStaged, setIsStaged] = useState(false);
 
   // Audio state
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -49,6 +58,9 @@ export default function HymnalPanel() {
   const [audioCurrentTime, setAudioCurrentTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
   const autoAdvanceRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // In preview-first mode, audio playback is deferred until the slide is "taken" to Output.
+  const pendingAudioRef = useRef<{ hymnNumber: number; mode: 'track' | 'sung' } | null>(null);
 
   // Computed values
   const activeHymn = presentingHymn !== null ? hymnal.find((h) => h.number === presentingHymn) ?? null : null;
@@ -225,7 +237,8 @@ export default function HymnalPanel() {
 
   const stopEverything = useCallback(() => {
     if (audioRef.current) {
-      audioRef.current.pause();
+      // Ease the track out rather than cutting it cold.
+      fadeOutAudio(audioRef.current, 600);
       audioRef.current = null;
     }
     setAudioSrc(null);
@@ -233,8 +246,10 @@ export default function HymnalPanel() {
     setAudioCurrentTime(0);
     setAudioDuration(0);
     stopAutoAdvance();
+    pendingAudioRef.current = null;
     setPresentingHymn(null);
     setSlideIndex(0);
+    setIsStaged(false);
     sendToScreen({ type: 'clear', data: null });
   }, [stopAutoAdvance]);
 
@@ -247,15 +262,65 @@ export default function HymnalPanel() {
       setPresentingHymn(hymnNumber);
       setSlideIndex(0);
       setMusicMode(mode);
-      sendSlide(hymn, 0); // Start on title slide
+      setIsStaged(settings.presentMode === 'preview');
+      setRecentHymns((prev) => {
+        const next = [hymnNumber, ...prev.filter((n) => n !== hymnNumber)].slice(0, 12);
+        _recentHymns = next;
+        return next;
+      });
+      pendingAudioRef.current = null;
+      sendSlide(hymn, 0); // Start on title slide (stages to Preview when in preview mode)
 
       if (mode === 'track' || mode === 'sung') {
-        await loadAudio(hymnNumber, mode);
-        startAutoAdvance(hymn);
+        // Preview-first: hold the audio until the slide is taken to Output.
+        if (settings.presentMode === 'preview') {
+          pendingAudioRef.current = { hymnNumber, mode };
+        } else {
+          await loadAudio(hymnNumber, mode);
+          startAutoAdvance(hymn);
+        }
       }
     },
-    [sendSlide, loadAudio, startAutoAdvance]
+    [sendSlide, loadAudio, startAutoAdvance, settings.presentMode]
   );
+
+  // When a staged hymn is taken to Output, start its (deferred) audio playback.
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const p = (e as CustomEvent).detail as { type?: string; data?: { number?: number } } | null;
+      const pend = pendingAudioRef.current;
+      if (!pend || !p || p.type !== 'hymn' || p.data?.number !== pend.hymnNumber) return;
+      pendingAudioRef.current = null;
+      const hymn = hymnal.find((h) => h.number === pend.hymnNumber);
+      if (!hymn) return;
+      loadAudio(pend.hymnNumber, pend.mode).then(() => startAutoAdvance(hymn));
+    };
+    window.addEventListener('vea:preview-taken', handler);
+    return () => window.removeEventListener('vea:preview-taken', handler);
+  }, [loadAudio, startAutoAdvance]);
+
+  // Any staged hymn taken to Output is no longer "staged" — flip the badge to live.
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const p = (e as CustomEvent).detail as { type?: string } | null;
+      if (p?.type === 'hymn') setIsStaged(false);
+    };
+    window.addEventListener('vea:preview-taken', handler);
+    return () => window.removeEventListener('vea:preview-taken', handler);
+  }, []);
+
+  // Staged hymn discarded from the Up Next strip — drop our staged badge/state.
+  useEffect(() => {
+    const handler = () => {
+      if (!isStaged) return;
+      setIsStaged(false);
+      setPresentingHymn(null);
+      setSlideIndex(0);
+      pendingAudioRef.current = null;
+    };
+    window.addEventListener('vea:preview-discarded', handler);
+    return () => window.removeEventListener('vea:preview-discarded', handler);
+  }, [isStaged]);
 
   // Move to a slide AND, when audio is playing, seek the music to that slide's start so the
   // track follows the navigation. seq slide s starts when audio reaches timing[s-1] (title=0).
@@ -394,85 +459,96 @@ export default function HymnalPanel() {
 
   // No auto-selection: the detail pane stays empty until the user picks a hymn.
   const detailHymn = selectedHymn != null ? (hymnal.find((h) => h.number === selectedHymn) ?? null) : null;
+  const expanded = detailHymn != null;
+
+  // Keep the detail content mounted through the collapse animation: adopt the new hymn
+  // immediately on select, but defer clearing until the exit transition (~360ms) finishes.
+  useEffect(() => {
+    if (detailHymn) {
+      setDisplayHymn(detailHymn);
+      return;
+    }
+    const t = setTimeout(() => setDisplayHymn(null), 360);
+    return () => clearTimeout(t);
+  }, [detailHymn]);
   // For ad-hoc present (Enter / button): use the selected hymn, else the top search result.
   const presentTarget = detailHymn ?? filtered[0] ?? null;
   const modeLabel = musicMode === 'lyrics' ? tr('hymnal.lyrics', lang) : musicMode === 'track' ? tr('hymnal.instrumental', lang) : tr('hymnal.sung', lang);
-  const addToSchedule = (hymn: Hymn) => {
-    if (!activeViewId) return;
-    addItem(activeViewId, { type: 'hymn', label: hymn.title, ref: String(hymn.number), displayName: hymn.title });
+  const hymnItem = (hymn: Hymn) =>
+    ({ type: 'hymn', label: hymn.title, ref: String(hymn.number), displayName: hymn.title } as const);
+
+  // Quick-jump keypad (single-pane rail)
+  const padHymn = padInput ? (hymnal.find((h) => h.number === parseInt(padInput, 10)) ?? null) : null;
+  const pushPad = (d: string) => setPadInput((p) => (p.length >= 3 ? p : p + d));
+  const goPad = () => { if (padHymn) { setSelectedHymn(padHymn.number); setPadInput(''); } };
+
+  const flashAdded = (hymn: Hymn, src?: HTMLElement | null) => {
+    flyTo(src ?? null, document.querySelector('[data-fly-target="programs"]'));
     setAddedHymn(hymn.number);
     setTimeout(() => setAddedHymn(null), 1500);
+  };
+
+  const addToSchedule = (hymn: Hymn, src?: HTMLElement | null) => {
+    if (!activeViewId) return;
+    addItem(activeViewId, hymnItem(hymn));
+    flashAdded(hymn, src);
+  };
+
+  const addToNewProgram = (hymn: Hymn, src?: HTMLElement | null) => {
+    const viewId = createView(`${tr('schedule.program', lang)} ${new Date().toLocaleDateString()}`);
+    addItem(viewId, hymnItem(hymn));
+    flashAdded(hymn, src);
   };
 
   return (
     <div className="mx-auto flex h-full w-full max-w-6xl flex-col">
       {/* Title */}
-      <div className="mb-3 flex items-center gap-3">
-        <FaMusic className="text-xl text-vea-accent" />
-        <h2 className="text-2xl font-semibold">{tr('hymnal.title', lang)}</h2>
-        <span className="ml-auto text-sm text-vea-muted/60">{hymnal.length} himnos</span>
-      </div>
+      <PanelHeader
+        icon={FaMusic}
+        title={tr('hymnal.title', lang)}
+        subtitle={lang === 'es' ? 'Himnario Adventista del Séptimo Día' : 'Seventh-day Adventist Hymnal'}
+        accent="text-purple-400"
+        iconBg="bg-purple-500/15"
+        right={
+          <span className="rounded-full bg-vea-surface px-2.5 py-1 text-xs font-medium text-vea-muted/70">
+            {hymnal.length} {lang === 'es' ? 'himnos' : 'hymns'}
+          </span>
+        }
+      />
 
-      {/* ── Mode selector — segmented control ── */}
-      <div className="mb-3 flex overflow-hidden rounded-xl border border-vea-border bg-vea-surface p-1">
-        {(
-          [
-            { id: 'lyrics' as MusicMode, Icon: FaFileLines,   label: tr('hymnal.lyrics', lang) },
-            { id: 'track'  as MusicMode, Icon: FaCompactDisc, label: tr('hymnal.instrumental', lang) },
-            { id: 'sung'   as MusicMode, Icon: FaMicrophone,  label: tr('hymnal.sung', lang) },
-          ] as const
-        ).map(({ id, Icon, label }) => (
-          <button
-            key={id}
-            onClick={() => setMusicMode(id)}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium transition-all ${
-              musicMode === id ? 'bg-vea-accent text-white shadow-sm' : 'text-vea-muted hover:text-vea-text'
-            }`}
-          >
-            <Icon size={13} />
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {/* ── Search + category filter ── */}
-      <div className="mb-3 flex gap-2">
-        <div className="relative flex-1">
-          <FaMagnifyingGlass size={13} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-vea-muted/50" />
+      {/* ── Toolbar: search + category filter (run mode now lives in the detail pane) ── */}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        {/* Search */}
+        <div className="relative min-w-[12rem] flex-1">
+          <FaMagnifyingGlass size={13} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-vea-muted/50" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && presentTarget) handleStartPresenting(presentTarget.number, musicMode); }}
             placeholder={tr('hymnal.search', lang)}
-            className="w-full rounded-xl border-2 border-vea-border bg-vea-surface py-3 pl-11 pr-10 text-base text-vea-text placeholder-vea-muted/60 outline-none transition-colors focus:border-vea-accent"
+            className="h-10 w-full rounded-xl border border-vea-border bg-vea-surface pl-10 pr-9 text-sm text-vea-text placeholder-vea-muted/60 outline-none transition-colors focus:border-vea-accent focus:ring-2 focus:ring-vea-accent/20"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-vea-muted/60 hover:bg-vea-border/40 hover:text-vea-text"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-vea-muted/60 hover:bg-vea-border/40 hover:text-vea-text"
               title="Clear search"
             >
               <FaXmark size={12} />
             </button>
           )}
         </div>
+
+        {/* Category filter — icon only (keeps the search field wide) */}
         <button
           onClick={() => setShowCategories(!showCategories)}
-          className={`flex items-center gap-1.5 rounded-xl border-2 px-4 text-xs font-medium ${
-            categoryFilter ? 'border-vea-accent/40 bg-vea-accent/10 text-vea-accent' : 'border-vea-border text-vea-muted hover:border-vea-accent/40'
+          title={categoryFilter ? `Categoría: ${categoryFilter}` : 'Categoría'}
+          className={`relative flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border transition-colors ${
+            categoryFilter ? 'border-vea-accent/40 bg-vea-accent/10 text-vea-accent' : 'border-vea-border text-vea-muted hover:border-vea-accent/40 hover:text-vea-text'
           }`}
         >
-          <FaFilter size={10} />
-          {categoryFilter || 'Categoría'}
-        </button>
-        {/* Ad-hoc: present the top/selected result immediately (also via Enter in the search box) */}
-        <button
-          onClick={() => presentTarget && handleStartPresenting(presentTarget.number, musicMode)}
-          disabled={!presentTarget}
-          title="Presentar el resultado (Enter)"
-          className="flex flex-shrink-0 items-center gap-2 rounded-xl bg-vea-accent px-4 text-sm font-semibold text-white transition-colors hover:bg-vea-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <FaPlay size={11} /> Presentar
+          <FaFilter size={12} />
+          {categoryFilter && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-vea-bg bg-vea-accent" />}
         </button>
       </div>
 
@@ -497,12 +573,32 @@ export default function HymnalPanel() {
         </div>
       )}
 
-      {/* ── Two-pane: list (master) + detail ── */}
-      <div className="flex min-h-0 flex-1 gap-3">
+      {/* ── Master/detail: a single list pane that animates open into two panes ──
+          The columns are driven by an animated CSS grid (fr tracks interpolate on the
+          compositor far more smoothly than animating flex widths, which would reflow the
+          wrapped lyrics every frame). The detail *content* is staged to fade/slide in only
+          after the column has finished expanding, so text never reflows mid-resize. */}
+      <div
+        className="grid min-h-0 flex-1 transition-[grid-template-columns,column-gap] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        style={{
+          gridTemplateColumns: expanded ? 'minmax(15rem, 2fr) minmax(0, 3fr)' : 'minmax(0, 1fr) minmax(0, 0fr)',
+          columnGap: expanded ? '0.75rem' : '0rem',
+        }}
+      >
+        {/* LEFT AREA — hymn list, plus a quick-jump rail that fills the width while single-pane.
+             An inner grid collapses the rail to 0fr in sync with the main reveal, so the list
+             stays single-column throughout and nothing reflows against the outer animation. */}
+        <div
+          className="grid min-h-0 min-w-0 transition-[grid-template-columns,column-gap] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          style={{
+            gridTemplateColumns: expanded ? 'minmax(0, 1fr) minmax(0, 0fr)' : 'minmax(0, 1fr) 18rem',
+            columnGap: expanded ? '0rem' : '0.75rem',
+          }}
+        >
         {/* LEFT — hymn list */}
-        <div className="flex w-2/5 min-w-[15rem] flex-shrink-0 flex-col overflow-hidden rounded-xl border border-vea-border bg-vea-surface/30">
+        <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-vea-border bg-vea-surface/30">
           <div className="border-b border-vea-border/60 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-vea-muted/50">
-            {filtered.length} {filtered.length === 1 ? 'resultado' : 'resultados'}
+            {filtered.length} {filtered.length === 1 ? tr('hymnal.result', lang) : tr('hymnal.results', lang)}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {filtered.length === 0 && (
@@ -524,7 +620,7 @@ export default function HymnalPanel() {
                     </div>
                   )}
                   <button
-                    onClick={() => setSelectedHymn(hymn.number)}
+                    onClick={() => setSelectedHymn((prev) => (prev === hymn.number ? null : hymn.number))}
                     onDoubleClick={() => handleStartPresenting(hymn.number, musicMode)}
                     draggable
                     onDragStart={(e) => {
@@ -551,52 +647,174 @@ export default function HymnalPanel() {
                         {hymn.stanzas.length}e{hymn.chorus ? '+coro' : ''} · {hymn.category}
                       </span>
                     </span>
-                    {isLiveHymn && <span className="h-1.5 w-1.5 flex-shrink-0 animate-pulse rounded-full bg-red-400" title="En vivo" />}
+                    {isLiveHymn && (
+                      <span
+                        className={`h-1.5 w-1.5 flex-shrink-0 animate-pulse rounded-full ${isStaged ? 'bg-amber-400' : 'bg-red-400'}`}
+                        title={isStaged ? tr('common.staged', lang) : tr('common.live', lang)}
+                      />
+                    )}
                   </button>
                 </div>
               );
             })}
           </div>
-        </div>
+        </div>{/* end LEFT list card */}
 
-        {/* RIGHT — detail of selected hymn */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-vea-border bg-vea-surface/30">
-          {detailHymn ? (
-            <>
+        {/* RAIL — quick-jump keypad + recents. Visible only single-pane; fades out on select. */}
+        <div className="min-w-0 overflow-hidden">
+          <div className={`flex h-full min-h-0 flex-col gap-3 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+            expanded ? 'pointer-events-none translate-x-4 opacity-0' : 'translate-x-0 opacity-100 delay-150'
+          }`}>
+            {/* Quick jump */}
+            <div className="flex-shrink-0 rounded-xl border border-vea-border bg-vea-surface/30 p-3">
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-vea-muted/50">
+                {lang === 'es' ? 'Ir al himno' : 'Go to hymn'}
+              </p>
+              <div className="mb-2 flex h-11 items-center gap-2 rounded-lg border border-vea-border bg-vea-bg px-3">
+                <span className="text-xl font-bold tabular-nums text-vea-text">{padInput || '—'}</span>
+                {padHymn && <span className="min-w-0 flex-1 truncate text-xs text-vea-muted">{padHymn.title}</span>}
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+                  <button
+                    key={d}
+                    onClick={() => pushPad(d)}
+                    className="rounded-lg border border-vea-border bg-vea-surface py-2 text-base font-semibold text-vea-text transition-colors hover:border-vea-accent/40 hover:text-vea-accent"
+                  >
+                    {d}
+                  </button>
+                ))}
+                <button
+                  onClick={() => setPadInput((p) => p.slice(0, -1))}
+                  disabled={!padInput}
+                  className="flex items-center justify-center rounded-lg border border-vea-border bg-vea-surface py-2 text-vea-muted transition-colors hover:border-vea-accent/40 hover:text-vea-text disabled:opacity-30"
+                  title={lang === 'es' ? 'Borrar' : 'Delete'}
+                >
+                  <FaDeleteLeft size={14} />
+                </button>
+                <button
+                  onClick={() => pushPad('0')}
+                  className="rounded-lg border border-vea-border bg-vea-surface py-2 text-base font-semibold text-vea-text transition-colors hover:border-vea-accent/40 hover:text-vea-accent"
+                >
+                  0
+                </button>
+                <button
+                  onClick={goPad}
+                  disabled={!padHymn}
+                  className="rounded-lg bg-vea-accent py-2 text-sm font-semibold text-white transition-colors hover:bg-vea-accent-hover disabled:opacity-30"
+                >
+                  {lang === 'es' ? 'Ir' : 'Go'}
+                </button>
+              </div>
+            </div>
+
+            {/* Recently presented */}
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-vea-border bg-vea-surface/30">
+              <div className="flex flex-shrink-0 items-center gap-2 border-b border-vea-border/60 px-3 py-2">
+                <FaClock size={10} className="text-vea-muted/60" />
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-vea-muted/50">
+                  {lang === 'es' ? 'Recientes' : 'Recent'}
+                </span>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
+                {recentHymns.length === 0 ? (
+                  <p className="px-2 py-6 text-center text-xs text-vea-muted/50">
+                    {lang === 'es' ? 'Sin himnos recientes' : 'No recent hymns'}
+                  </p>
+                ) : (
+                  recentHymns.map((n) => {
+                    const h = hymnal.find((x) => x.number === n);
+                    if (!h) return null;
+                    return (
+                      <button
+                        key={n}
+                        onClick={() => setSelectedHymn(n)}
+                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-vea-border/25"
+                      >
+                        <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md bg-vea-accent/10 text-[11px] font-bold text-vea-accent">
+                          {n}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-xs text-vea-text">{h.title}</span>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>{/* end LEFT area inner grid */}
+
+        {/* RIGHT — detail of selected hymn. The column itself is animated by the grid; the
+            inner content fades + slides, delayed on the way in so it lands at its final width. */}
+        <div className="min-w-0 overflow-hidden rounded-xl border border-vea-border bg-vea-surface/30 motion-reduce:transition-none"
+          style={{ borderWidth: expanded ? undefined : 0 }}
+        >
+          {displayHymn && (
+            <div
+              className={`flex h-full min-w-0 flex-col transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+                expanded ? 'translate-x-0 opacity-100 delay-150' : 'translate-x-4 opacity-0'
+              }`}
+            >
               {/* Detail header */}
               <div className="flex items-start gap-3 border-b border-vea-border/60 p-4">
                 <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-vea-accent/10 text-lg font-bold text-vea-accent">
-                  {detailHymn.number}
+                  {displayHymn.number}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-lg font-semibold text-vea-text">{detailHymn.title}</h3>
+                  <div className="flex items-center gap-2">
+                    <h3 className="truncate text-lg font-semibold text-vea-text">{displayHymn.title}</h3>
+                    {presentingHymn === displayHymn.number && (
+                      <span className={`flex flex-shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        isStaged ? 'bg-amber-400/15 text-amber-400' : 'bg-red-500/15 text-red-400'
+                      }`}>
+                        <span className={`h-1.5 w-1.5 animate-pulse rounded-full ${isStaged ? 'bg-amber-400' : 'bg-red-400'}`} />
+                        {isStaged ? tr('common.staged', lang) : tr('common.live', lang)}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-vea-muted">
-                    {detailHymn.category} · {detailHymn.stanzas.length} estrofa{detailHymn.stanzas.length > 1 ? 's' : ''}{detailHymn.chorus ? ' + coro' : ''}
-                    {detailHymn.bibleReference ? <span className="text-vea-muted/60"> · {detailHymn.bibleReference}</span> : null}
+                    {displayHymn.category} · {displayHymn.stanzas.length} {displayHymn.stanzas.length === 1 ? tr('hymnal.stanza', lang).toLowerCase() : tr('hymnal.stanzas', lang)}{displayHymn.chorus ? ` + ${tr('hymnal.chorus', lang).toLowerCase()}` : ''}
+                    {displayHymn.bibleReference ? <span className="text-vea-muted/60"> · {displayHymn.bibleReference}</span> : null}
                   </p>
                 </div>
-                {presentingHymn === detailHymn.number && (
-                  <span className="flex flex-shrink-0 items-center gap-1.5 rounded-full bg-red-500/15 px-2.5 py-1 text-[10px] font-bold text-red-400">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-400" /> EN VIVO
-                  </span>
-                )}
               </div>
 
-              {/* Actions */}
+              {/* Actions — options (left) · program buttons · Go-live (right, ejects to the rail) */}
               <div className="flex items-center gap-2 border-b border-vea-border/60 px-4 py-3">
+                {/* Run-mode selector */}
+                <div className="flex h-9 flex-shrink-0 items-center gap-0.5 rounded-lg border border-vea-border bg-vea-surface p-0.5">
+                  {(
+                    [
+                      { id: 'lyrics' as MusicMode, Icon: FaFileLines,   label: tr('hymnal.lyrics', lang) },
+                      { id: 'track'  as MusicMode, Icon: FaCompactDisc, label: tr('hymnal.instrumental', lang) },
+                      { id: 'sung'   as MusicMode, Icon: FaMicrophone,  label: tr('hymnal.sung', lang) },
+                    ] as const
+                  ).map(({ id, Icon, label }) => (
+                    <button
+                      key={id}
+                      onClick={() => setMusicMode(id)}
+                      title={label}
+                      className={`flex h-full items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors ${
+                        musicMode === id ? 'bg-vea-accent text-white shadow-sm' : 'text-vea-muted hover:bg-vea-border/30 hover:text-vea-text'
+                      }`}
+                    >
+                      <Icon size={12} />
+                      <span className="hidden xl:inline">{label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Divider — separates "how to present" from "add to a program" */}
+                <div className="h-6 w-px flex-shrink-0 bg-vea-border" />
+
+                {/* Program buttons — add to the open program, or start a new one */}
                 <button
-                  onClick={() => handleStartPresenting(detailHymn.number, musicMode)}
-                  className="flex items-center gap-2 rounded-lg bg-vea-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-vea-accent-hover"
-                >
-                  <FaPlay size={11} /> Presentar
-                  <span className="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-medium">{modeLabel}</span>
-                </button>
-                <button
-                  onClick={() => addToSchedule(detailHymn)}
+                  onClick={(e) => addToSchedule(displayHymn, e.currentTarget)}
                   disabled={!activeViewId}
-                  title={activeViewId ? 'Agregar a la lista' : 'Selecciona un programa primero'}
-                  className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-colors ${
-                    addedHymn === detailHymn.number
+                  title={activeViewId ? tr('hymnal.addToCurrent', lang) : tr('hymnal.newView', lang)}
+                  className={`flex h-9 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-sm transition-colors ${
+                    addedHymn === displayHymn.number
                       ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
                       : activeViewId
                       ? 'border-vea-border text-vea-muted hover:border-vea-accent/40 hover:text-vea-accent'
@@ -604,34 +822,52 @@ export default function HymnalPanel() {
                   }`}
                 >
                   <FaPlus size={10} />
-                  {addedHymn === detailHymn.number ? 'Agregado' : 'Lista'}
+                  {addedHymn === displayHymn.number ? tr('hymnal.added', lang) : tr('hymnal.addToCurrent', lang)}
+                </button>
+                <button
+                  onClick={(e) => addToNewProgram(displayHymn, e.currentTarget)}
+                  title={tr('hymnal.addToNew', lang)}
+                  className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-vea-border text-vea-muted transition-colors hover:border-vea-accent/40 hover:text-vea-accent"
+                >
+                  <FaLayerGroup size={12} />
+                </button>
+
+                <div className="flex-1" />
+
+                {/* Go-live / Present — right-aligned, shaped to read as ejecting toward the rail */}
+                <button
+                  onClick={(e) => {
+                    const target = settings.presentMode === 'preview'
+                      ? '[data-fly-target="preview"]'
+                      : '[data-fly-target="output"]';
+                    flyTo(e.currentTarget, document.querySelector(target));
+                    handleStartPresenting(displayHymn.number, musicMode);
+                  }}
+                  title={settings.presentMode === 'preview'
+                    ? (lang === 'es' ? 'Enviar a vista previa' : 'Send to preview')
+                    : (lang === 'es' ? 'Enviar a pantalla' : 'Send to output')}
+                  className="group flex h-9 flex-shrink-0 items-center gap-2 rounded-lg bg-vea-accent pl-4 pr-3 text-sm font-semibold text-white shadow-sm shadow-vea-accent/30 transition-colors hover:bg-vea-accent-hover"
+                >
+                  {settings.presentMode === 'preview' ? tr('hymnal.present', lang) : tr('preview.goLive', lang)}
+                  <span className="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-medium">{modeLabel}</span>
+                  <FaArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
                 </button>
               </div>
 
               {/* Lyrics preview */}
               <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-                {detailHymn.stanzas.map((s, i) => (
+                {displayHymn.stanzas.map((s, i) => (
                   <div key={i}>
-                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-vea-muted/50">Estrofa {i + 1}</p>
+                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-vea-muted/50">{tr('hymnal.stanza', lang)} {i + 1}</p>
                     <p className="whitespace-pre-line text-sm leading-relaxed text-vea-text/90">{s}</p>
                   </div>
                 ))}
-                {detailHymn.chorus && (
+                {displayHymn.chorus && (
                   <div className="rounded-lg border-l-2 border-vea-accent/50 bg-vea-accent/5 px-3 py-2">
-                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-vea-accent/80">Coro</p>
-                    <p className="whitespace-pre-line text-sm italic leading-relaxed text-vea-text/90">{detailHymn.chorus}</p>
+                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-vea-accent/80">{tr('hymnal.chorus', lang)}</p>
+                    <p className="whitespace-pre-line text-sm italic leading-relaxed text-vea-text/90">{displayHymn.chorus}</p>
                   </div>
                 )}
-              </div>
-            </>
-          ) : (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-              <FaMagnifyingGlass className="text-3xl text-vea-muted/20" />
-              <div>
-                <p className="text-sm font-medium text-vea-text/80">{lang === 'es' ? 'Selecciona o busca un himno' : 'Select or search a hymn'}</p>
-                <p className="mt-1 text-xs text-vea-muted/50">
-                  {lang === 'es' ? 'Elige uno de la lista, o escribe y presiona Enter para presentarlo.' : 'Pick one from the list, or type and press Enter to present it.'}
-                </p>
               </div>
             </div>
           )}

@@ -11,6 +11,7 @@ import {
 import { useSettings } from './SettingsContext';
 import { hymnal, buildSlideSequence } from '../data/hymnal';
 import { notifyPresentation } from '../utils/presentationBus';
+import { fadeOutAudio } from '../utils/audio';
 import { resolvePresentationPayload } from '../utils/presentationResolver';
 import type { PresentationPayload } from '../../shared/types';
 import { DB_KEYS } from '../../shared/constants';
@@ -68,6 +69,14 @@ interface ViewsContextValue extends ViewsState {
   goNext: () => void;
   goPrevious: () => void;
   goToItem: (index: number) => void;
+  /** Jump to a sub-slide (stanza/chorus) of the current live item */
+  goToSubSlide: (slideIdx: number) => void;
+  /** Live hymn track playback state (for the transport bar) */
+  hymnAudio: { playing: boolean; currentTime: number; duration: number; hasAudio: boolean };
+  /** Play/pause the live hymn's track */
+  toggleHymnAudio: () => void;
+  /** Seek the live hymn's track to an absolute time in ms */
+  seekHymnAudioMs: (ms: number) => void;
   /** Resolve & send an item to the presentation screen without going live */
   previewItem: (item: ViewItem) => void;
   /** Get the total sub-slide count for an item (e.g. stanzas for a hymn) */
@@ -104,6 +113,14 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const autoAdvanceRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const currentHymnRef = useRef<{ number: number; hymnIndex: number } | null>(null);
+  /** Playback state of the live hymn's track — surfaced to the transport bar. */
+  const [hymnAudio, setHymnAudio] = useState({ playing: false, currentTime: 0, duration: 0, hasAudio: false });
+  /** Always-fresh mirror of live nav state, for audio callbacks that outlive their closure. */
+  const navRef = useRef<{ isLive: boolean; activeViewId: string | null; views: View[]; currentItemIndex: number }>(
+    { isLive: false, activeViewId: null, views: [], currentItemIndex: -1 }
+  );
+  /** Ref to the latest startHymnAutoPlay so the audio "ended" handler can chain hymns. */
+  const startHymnAutoPlayRef = useRef<(item: ViewItem, hymnIdx: number) => void>();
 
   // ── Load persisted data on mount ──
   useEffect(() => {
@@ -149,6 +166,9 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
   const deletedViews = useMemo(() => views.filter((v) => v.status === 'deleted'), [views]);
 
   const activeView = views.find((v) => v.id === activeViewId) ?? null;
+
+  // Keep the nav mirror current so deferred audio callbacks see live values.
+  navRef.current = { isLive, activeViewId, views, currentItemIndex };
 
   const getVisibleItems = useCallback(
     (view: View | null) => (view ? view.items.filter((i) => !i.hidden && !i.deleted) : []),
@@ -498,61 +518,73 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
 
   // ── Hymn auto-play management ──
   const stopHymnAutoPlay = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current = null;
-    }
+    // Ease the track out instead of a cold cut. Detach the ref immediately so a
+    // hymn starting right after (next item) gets a clean element while the old
+    // one fades independently.
+    const audio = audioRef.current;
+    audioRef.current = null;
+    if (audio) fadeOutAudio(audio, 600);
     if (autoAdvanceRef.current) {
       clearInterval(autoAdvanceRef.current);
       autoAdvanceRef.current = null;
     }
     currentHymnRef.current = null;
+    setHymnAudio({ playing: false, currentTime: 0, duration: 0, hasAudio: false });
   }, []);
 
-  const startAutoAdvance = useCallback((hymnNum: number) => {
-    const hymn = hymnal.find((h) => h.number === hymnNum);
-    if (!hymn || !hymn.timing || hymn.timing.length === 0) return;
+  /**
+   * Seek the playing hymn's audio so it lines up with a manually-chosen slide.
+   * Lets the operator skip stanzas while music plays — the 100ms auto-advance
+   * loop reads `currentTime`, so once we move the playhead it agrees and won't
+   * snap back. Slide `s` starts at `timing[s-1]` (title slide = 0).
+   */
+  const seekHymnAudioToSlide = useCallback((item: ViewItem, slideIdx: number) => {
+    const audio = audioRef.current;
+    if (!audio || item.type !== 'hymn') return;
+    const hymn = hymnal.find((h) => h.number === parseInt(item.ref, 10));
+    if (!hymn?.timing?.length) return;
+    const ms = slideIdx <= 0 ? 0 : (hymn.timing[slideIdx - 1] ?? 0);
+    audio.currentTime = ms / 1000;
+  }, []);
+
+  /**
+   * Timed slide auto-advance, driven straight from the playing item so it never
+   * depends on a (possibly stale) currentItemIndex — that bug stopped live program
+   * hymns from updating the Output slide.
+   */
+  const startAutoAdvance = useCallback((item: ViewItem) => {
+    const hymn = hymnal.find((h) => h.number === parseInt(item.ref, 10));
+    if (!hymn?.timing?.length) return;
     if (autoAdvanceRef.current) clearInterval(autoAdvanceRef.current);
 
     const timing = hymn.timing;
     const seq = buildSlideSequence(hymn);
 
     autoAdvanceRef.current = setInterval(() => {
-      if (!audioRef.current || audioRef.current.paused) return;
-      const currentMs = audioRef.current.currentTime * 1000;
+      const audio = audioRef.current;
+      if (!audio || audio.paused) return;
+      const currentMs = audio.currentTime * 1000;
 
-      // Find the slide we should be on based on timing
       let targetSlide = 0;
       for (let i = 0; i < timing.length; i++) {
-        if (currentMs >= timing[i]) {
-          targetSlide = i + 1;
-        }
+        if (currentMs >= timing[i]) targetSlide = i + 1;
       }
-
-      // Clamp to valid range
       if (targetSlide >= seq.length) targetSlide = seq.length - 1;
 
       setSubIndex((prev) => {
         if (prev !== targetSlide) {
-          // Get current performing hymn item from the active view's visible items
-          const view = views.find((v) => v.id === activeViewId);
-          if (view && currentHymnRef.current) {
-            const visibleItems = view.items.filter((i) => !i.hidden && !i.deleted);
-            const currentItem = visibleItems[currentItemIndex];
-            if (currentItem && currentItem.type === 'hymn' && parseInt(currentItem.ref, 10) === hymnNum) {
-              resolveAndSend(currentItem, targetSlide);
-            }
-          }
+          resolveAndSend(item, targetSlide);
           return targetSlide;
         }
         return prev;
       });
     }, 100);
-  }, [views, activeViewId, currentItemIndex, resolveAndSend]);
+  }, [resolveAndSend]);
 
   const startHymnAutoPlay = useCallback(
-    (hymnNum: number, hymnIdx: number) => {
+    (item: ViewItem, hymnIdx: number) => {
       stopHymnAutoPlay();
+      const hymnNum = parseInt(item.ref, 10);
 
       const audioMode = settings.hymnalAudioMode === 'sung' ? 'cantado' : 'instrumental';
       const padded = String(hymnNum).padStart(3, '0');
@@ -561,39 +593,44 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
       const audio = new Audio(src);
       audioRef.current = audio;
       currentHymnRef.current = { number: hymnNum, hymnIndex: hymnIdx };
+      setHymnAudio({ playing: false, currentTime: 0, duration: 0, hasAudio: true });
 
       audio.addEventListener('loadedmetadata', () => {
-        // Start auto-advance once audio is ready
-        startAutoAdvance(hymnNum);
+        setHymnAudio((s) => ({ ...s, duration: audio.duration }));
+        startAutoAdvance(item);
       });
+      audio.addEventListener('timeupdate', () => {
+        setHymnAudio((s) => ({ ...s, currentTime: audio.currentTime, playing: !audio.paused }));
+      });
+      audio.addEventListener('play',  () => setHymnAudio((s) => ({ ...s, playing: true })));
+      audio.addEventListener('pause', () => setHymnAudio((s) => ({ ...s, playing: false })));
 
       audio.addEventListener('ended', () => {
         stopHymnAutoPlay();
-        // Move to next item or stop live
-        if (isLive && activeViewId) {
-          const view = views.find((v) => v.id === activeViewId);
-          if (!view) return;
-          const visible = view.items.filter((i) => !i.hidden && !i.deleted);
+        // Read *fresh* nav state — this fires long after the closure was created.
+        const { isLive: live, activeViewId: avid, views: vs, currentItemIndex: cur } = navRef.current;
+        if (!live || !avid) return;
+        const view = vs.find((v) => v.id === avid);
+        if (!view) return;
+        const visible = view.items.filter((i) => !i.hidden && !i.deleted);
 
-          if (currentItemIndex < visible.length - 1) {
-            // Move to next item
-            setCompletedItemIds((prev) => new Set(prev).add(visible[currentItemIndex].id));
-            setCurrentItemIndex(currentItemIndex + 1);
-            setSubIndex(0);
-            setTimeout(() => {
-              const nextItem = visible[currentItemIndex + 1];
-              if (nextItem) {
-                resolveAndSend(nextItem, 0);
-              }
-            }, 300);
-          } else {
-            // Last item ended - stop live
-            setIsLive(false);
-            setIsPaused(false);
-            setCurrentItemIndex(-1);
-            setSubIndex(-1);
-            sendPresentation({ type: 'clear', data: null });
-          }
+        if (cur < visible.length - 1) {
+          setCompletedItemIds((prev) => new Set(prev).add(visible[cur].id));
+          const nextIdx = cur + 1;
+          setCurrentItemIndex(nextIdx);
+          setSubIndex(0);
+          setTimeout(() => {
+            const nextItem = visible[nextIdx];
+            if (!nextItem) return;
+            resolveAndSend(nextItem, 0);
+            if (nextItem.type === 'hymn') startHymnAutoPlayRef.current?.(nextItem, nextIdx);
+          }, 300);
+        } else {
+          setIsLive(false);
+          setIsPaused(false);
+          setCurrentItemIndex(-1);
+          setSubIndex(-1);
+          sendPresentation({ type: 'clear', data: null });
         }
       });
 
@@ -606,8 +643,26 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
         console.error('Hymn audio play error:', err);
       });
     },
-    [stopHymnAutoPlay, startAutoAdvance, views, activeViewId, currentItemIndex, isLive, setCompletedItemIds, setCurrentItemIndex, setSubIndex, setIsLive, setIsPaused, resolveAndSend, sendPresentation, settings]
+    [stopHymnAutoPlay, startAutoAdvance, settings, resolveAndSend, sendPresentation]
   );
+  // Keep the chaining ref pointed at the latest implementation.
+  startHymnAutoPlayRef.current = startHymnAutoPlay;
+
+  /** Play/pause the live hymn's track from the transport bar. */
+  const toggleHymnAudio = useCallback(() => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (a.paused) a.play().catch(() => {}); else a.pause();
+  }, []);
+
+  /** Seek the live hymn's track to an absolute time (ms); auto-advance maps it to a slide. */
+  const seekHymnAudioMs = useCallback((ms: number) => {
+    const a = audioRef.current;
+    if (!a) return;
+    const dur = a.duration || 0;
+    a.currentTime = Math.max(0, Math.min(ms / 1000, dur > 0 ? dur : ms / 1000));
+    setHymnAudio((s) => ({ ...s, currentTime: a.currentTime }));
+  }, []);
 
   // ── Live presentation ──
   const goLive = useCallback((startIndex?: number) => {
@@ -638,8 +693,7 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
 
       // Start hymn auto-play if this is a hymn item
       if (item.type === 'hymn') {
-        const hymnNum = parseInt(item.ref, 10);
-        startHymnAutoPlay(hymnNum, idx);
+        startHymnAutoPlay(item, idx);
       }
     }, 300);
   }, [activeView, getVisibleItems, settings.defaultBackground, resolveAndSend, startHymnAutoPlay]);
@@ -656,6 +710,9 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
 
   const pauseLive = useCallback(() => {
     setIsPaused(true);
+    // Hold the music while paused — the auto-advance loop already idles when the
+    // element is paused, so this also freezes timed slide changes.
+    audioRef.current?.pause();
     if (settings.defaultBackground) {
       sendPresentation({
         type: 'background',
@@ -671,6 +728,8 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
     if (currentItemIndex >= 0 && currentItemIndex < visible.length) {
       const item = visible[currentItemIndex];
       resolveAndSend(item, subIndex);
+      // Resume the held track if this item is the playing hymn.
+      audioRef.current?.play().catch(() => {});
     }
   }, [activeView, getVisibleItems, currentItemIndex, subIndex, resolveAndSend]);
 
@@ -684,9 +743,10 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
     const nextSub = subIndex + 1;
 
     if (nextSub < totalSub) {
-      // Advance within the same item (next stanza)
+      // Advance within the same item (next stanza) — keep the music in sync.
       setSubIndex(nextSub);
       resolveAndSend(currentItem, nextSub);
+      seekHymnAudioToSlide(currentItem, nextSub);
     } else if (currentItemIndex < visible.length - 1) {
       // Move to next item
       stopHymnAutoPlay(); // Stop current hymn if playing
@@ -699,25 +759,27 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
 
       // Start hymn auto-play if next item is a hymn
       if (nextItem.type === 'hymn') {
-        const hymnNum = parseInt(nextItem.ref, 10);
-        startHymnAutoPlay(hymnNum, nextIndex);
+        startHymnAutoPlay(nextItem, nextIndex);
       }
     } else {
       // Last sub-slide of last item — mark complete
       setCompletedItemIds((prev) => new Set(prev).add(currentItem.id));
     }
-  }, [activeView, isLive, isPaused, currentItemIndex, subIndex, getVisibleItems, getSubSlideCount, resolveAndSend, stopHymnAutoPlay, startHymnAutoPlay]);
+  }, [activeView, isLive, isPaused, currentItemIndex, subIndex, getVisibleItems, getSubSlideCount, resolveAndSend, seekHymnAudioToSlide, stopHymnAutoPlay, startHymnAutoPlay]);
 
   const goPrevious = useCallback(() => {
     if (!activeView || !isLive || isPaused) return;
     const visible = getVisibleItems(activeView);
 
     if (subIndex > 0) {
-      // Go back within the same item (previous stanza)
+      // Go back within the same item (previous stanza) — keep the music in sync.
       const prevSub = subIndex - 1;
       setSubIndex(prevSub);
       resolveAndSend(visible[currentItemIndex], prevSub);
+      seekHymnAudioToSlide(visible[currentItemIndex], prevSub);
     } else if (currentItemIndex > 0) {
+      // Leaving this item — stop its music before stepping back.
+      stopHymnAutoPlay();
       // Move to previous item's last sub-slide
       const prevIndex = currentItemIndex - 1;
       const prevItem = visible[prevIndex];
@@ -727,17 +789,23 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
         return next;
       });
       setCurrentItemIndex(prevIndex);
-      const prevSub = getSubSlideCount(prevItem) - 1;
-      setSubIndex(prevSub);
-      resolveAndSend(prevItem, prevSub);
+      // Restart the previous item from its first slide (hymns replay from the top
+      // with their track) rather than dropping in on the last stanza.
+      setSubIndex(0);
+      resolveAndSend(prevItem, 0);
+      if (prevItem.type === 'hymn') {
+        startHymnAutoPlay(prevItem, prevIndex);
+      }
     }
-  }, [activeView, isLive, isPaused, currentItemIndex, subIndex, getVisibleItems, getSubSlideCount, resolveAndSend]);
+  }, [activeView, isLive, isPaused, currentItemIndex, subIndex, getVisibleItems, getSubSlideCount, resolveAndSend, seekHymnAudioToSlide, stopHymnAutoPlay, startHymnAutoPlay]);
 
   const goToItem = useCallback(
     (index: number) => {
       if (!activeView || !isLive) return;
       const visible = getVisibleItems(activeView);
       if (index < 0 || index >= visible.length) return;
+      // Jumping to a different item — stop whatever hymn is currently playing.
+      stopHymnAutoPlay();
       const newCompleted = new Set<string>();
       for (let i = 0; i < index; i++) {
         newCompleted.add(visible[i].id);
@@ -748,9 +816,26 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
       setIsPaused(false);
       const item = visible[index];
       resolveAndSend(item, 0);
+      // Start audio + timed auto-advance if we landed on a hymn.
+      if (item.type === 'hymn') {
+        startHymnAutoPlay(item, index);
+      }
     },
-    [activeView, isLive, getVisibleItems, resolveAndSend]
+    [activeView, isLive, getVisibleItems, resolveAndSend, stopHymnAutoPlay, startHymnAutoPlay]
   );
+
+  /** Jump straight to a sub-slide of the live item (section markers in the transport). */
+  const goToSubSlide = useCallback((slideIdx: number) => {
+    if (!activeView || !isLive) return;
+    const visible = getVisibleItems(activeView);
+    const item = visible[currentItemIndex];
+    if (!item) return;
+    const total = getSubSlideCount(item);
+    const clamped = Math.max(0, Math.min(slideIdx, total - 1));
+    setSubIndex(clamped);
+    resolveAndSend(item, clamped);
+    seekHymnAudioToSlide(item, clamped);
+  }, [activeView, isLive, getVisibleItems, currentItemIndex, getSubSlideCount, resolveAndSend, seekHymnAudioToSlide]);
 
   const previewItem = useCallback(
     (item: ViewItem) => {
@@ -808,6 +893,10 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
     goNext,
     goPrevious,
     goToItem,
+    goToSubSlide,
+    hymnAudio,
+    toggleHymnAudio,
+    seekHymnAudioMs,
     previewItem,
     getSubSlideCount,
     reorderActiveViews,
@@ -821,7 +910,8 @@ export function ViewsProvider({ children }: { children: ReactNode }) {
     togglePin, toggleLock, setViewGroup, createGroup, renameGroup, deleteGroup, toggleGroupLock,
     addItem, addItems, removeItem, restoreItem, permanentDeleteItem, renameItem,
     toggleHideItem, moveItem, goLive, stopLive, pauseLive, resumeLive, goNext,
-    goPrevious, goToItem, previewItem, getSubSlideCount, reorderActiveViews,
+    goPrevious, goToItem, goToSubSlide, hymnAudio, toggleHymnAudio, seekHymnAudioMs,
+    previewItem, getSubSlideCount, reorderActiveViews,
     activeViews, archivedViews, deletedViews,
   ]);
 

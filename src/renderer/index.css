@@ -90,6 +90,44 @@ body {
   animation: slideUp 0.2s ease-out;
 }
 
+/* ── Idle empty-state pulse (calm, slow breathing) ── */
+@keyframes pulseSoft {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50%      { opacity: 0.7;  transform: scale(1.06); }
+}
+.animate-pulse-soft {
+  animation: pulseSoft 3.2s ease-in-out infinite;
+}
+
+/* ── "Fly to target" ghost — brief cue when adding/presenting an item.
+   A clone is positioned fixed at the source and animated toward the target. ── */
+@keyframes flyGhost {
+  0%   { opacity: 0.9; transform: translate(0, 0) scale(1); }
+  70%  { opacity: 0.6; }
+  100% { opacity: 0;   transform: translate(var(--fly-dx), var(--fly-dy)) scale(0.4); }
+}
+.vea-fly-ghost {
+  position: fixed;
+  z-index: 200;
+  pointer-events: none;
+  border-radius: 0.5rem;
+  animation: flyGhost 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* ── Book grid auto-fit: pills scale so all books fill height, never scroll.
+   `gap` separates Old/New Testament sections; it scales with --bs too. ── */
+.book-fit { --bs: 1; display: flex; gap: calc(0.85rem * var(--bs)); }
+.book-fit .book-sec-label {
+  font-size: calc(0.58rem * var(--bs));
+  margin-bottom: calc(0.32rem * var(--bs));
+}
+.book-fit .book-row { gap: calc(0.2rem * var(--bs)); }
+.book-fit .book-pill {
+  font-size: calc(0.6rem * var(--bs));
+  padding: calc(0.1rem * var(--bs)) calc(0.42rem * var(--bs));
+  line-height: 1.15;
+}
+
 /* ── Ticker animation ─────────────────────────────── */
 .vea-ticker-wrap {
   display: inline-block;

@@ -12,6 +12,7 @@ import { useViews } from '../context/ViewsContext';
 import { sendToScreen, onPresentationEvent } from '../utils/presentationBus';
 import { assetUrl, assetKind } from '../utils/assetUrl';
 import { tr } from '../utils/i18n';
+import PanelHeader from '../components/PanelHeader';
 
 type AssetType = 'image' | 'video-loop' | 'document';
 type Filter = 'all' | 'image' | 'video-loop' | 'document';
@@ -40,6 +41,16 @@ function formatBytes(bytes: number) {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
   if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
   return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`;
+}
+
+function formatMtime(ms: number) {
+  const d = new Date(ms);
+  const now = new Date();
+  const diffDays = Math.floor((now.getTime() - d.getTime()) / 86400000);
+  if (diffDays === 0) return 'Hoy';
+  if (diffDays === 1) return 'Ayer';
+  if (diffDays < 30) return `${diffDays}d`;
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
 // ── Shared media preview (used in list rows) ───────────────────────────────────
@@ -195,6 +206,7 @@ export default function AssetsPanel() {
   // ── Asset-list state
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<'recent' | 'name' | 'type'>('recent');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [query, setQuery] = useState('');
   const [showTrash, setShowTrash] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -209,7 +221,8 @@ export default function AssetsPanel() {
   const [browseLoading, setBrowseLoading] = useState(false);
   const [historyStack, setHistoryStack] = useState<string[]>([]);
   const [selectedBrowse, setSelectedBrowse] = useState<{ name: string; path: string } | null>(null);
-  const [browseSort, setBrowseSort] = useState<'name' | 'type' | 'size' | 'mtime'>('name');
+  const [browseSort, setBrowseSort] = useState<'name' | 'type' | 'size' | 'mtime'>('mtime');
+  const [browseSortDir, setBrowseSortDir] = useState<'asc' | 'desc'>('desc');
 
   // ── Live video tracking
   const [liveVideoSrc, setLiveVideoSrc] = useState<string | null>(null);
@@ -226,11 +239,28 @@ export default function AssetsPanel() {
   };
   const q = query.trim().toLowerCase();
   let visible = activeBgs.filter((b) => (filter === 'all' || b.type === filter) && (!q || b.name.toLowerCase().includes(q)));
-  if (sort === 'name') visible = [...visible].sort((a, b) => a.name.localeCompare(b.name));
-  else if (sort === 'type') visible = [...visible].sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
-  else visible = [...visible].reverse();
+  if (sort === 'name') visible = [...visible].sort((a, b) => sortDir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
+  else if (sort === 'type') visible = [...visible].sort((a, b) => { const c = a.type.localeCompare(b.type) || a.name.localeCompare(b.name); return sortDir === 'asc' ? c : -c; });
+  else visible = sortDir === 'desc' ? [...visible].reverse() : [...visible];
 
   const selectedAsset = selectedId ? activeBgs.find((b) => b.id === selectedId) ?? null : null;
+
+  // The detail pane reveals when a file is selected; clicking the row again collapses it.
+  const assetExpanded = source !== 'vea' ? selectedBrowse !== null : selectedAsset !== null;
+
+  // Retained copies so the detail can animate *out* (fade + column collapse) before unmounting.
+  const [displayAsset, setDisplayAsset] = useState<BackgroundAsset | null>(null);
+  const [displayBrowse, setDisplayBrowse] = useState<{ name: string; path: string } | null>(null);
+  useEffect(() => {
+    if (selectedAsset) { setDisplayAsset(selectedAsset); return; }
+    const t = setTimeout(() => setDisplayAsset(null), 360);
+    return () => clearTimeout(t);
+  }, [selectedAsset]);
+  useEffect(() => {
+    if (selectedBrowse) { setDisplayBrowse(selectedBrowse); return; }
+    const t = setTimeout(() => setDisplayBrowse(null), 360);
+    return () => clearTimeout(t);
+  }, [selectedBrowse]);
 
   // ── Track presentation events to sync live state
   useEffect(() => {
@@ -371,16 +401,27 @@ export default function AssetsPanel() {
   return (
     <div className="mx-auto flex h-full w-full max-w-6xl flex-col animate-fade-in">
       {/* ── Header ── */}
-      <div className="mb-3 flex items-center gap-3">
-        <FaPalette className="text-xl text-vea-accent" />
-        <h2 className="text-2xl font-semibold">{tr('nav.assets', lang)}</h2>
-      </div>
+      <PanelHeader
+        icon={FaPalette}
+        title={tr('nav.assets', lang)}
+        subtitle={lang === 'es' ? 'Fondos, imágenes y video' : 'Backgrounds, images & video'}
+        accent="text-pink-400"
+        iconBg="bg-pink-500/15"
+      />
 
-      {/* ── Two-pane layout ── */}
-      <div className="flex min-h-0 flex-1 gap-3">
+      {/* ── Master/detail: list animates open into list + preview (animated CSS grid — fr
+           tracks interpolate on the compositor; the detail is staged to fade in after the
+           column settles). ── */}
+      <div
+        className="grid min-h-0 flex-1 transition-[grid-template-columns,column-gap] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        style={{
+          gridTemplateColumns: assetExpanded ? 'minmax(14rem, 2fr) minmax(0, 3fr)' : 'minmax(0, 1fr) minmax(0, 0fr)',
+          columnGap: assetExpanded ? '0.75rem' : '0rem',
+        }}
+      >
 
         {/* ── LEFT: sources + list ── */}
-        <div className="flex w-[42%] min-w-[14rem] flex-shrink-0 flex-col overflow-hidden rounded-xl border border-vea-border bg-vea-surface/30">
+        <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-vea-border bg-vea-surface/30">
 
           {/* Sources bar */}
           <div className="border-b border-vea-border/60 p-2">
@@ -395,16 +436,6 @@ export default function AssetsPanel() {
               >
                 <FaPalette size={8} /> Vea
               </button>
-              {/* Import button next to Vea pill */}
-              {source === 'vea' && (
-                <button
-                  onClick={handleImport}
-                  title={lang === 'es' ? 'Importar archivo' : 'Import file'}
-                  className="flex items-center gap-1 rounded-full border border-vea-accent/40 bg-vea-accent/10 px-2.5 py-1 text-[10px] font-medium text-vea-accent transition-colors hover:bg-vea-accent/20"
-                >
-                  <FaPlus size={8} /> {lang === 'es' ? 'Importar' : 'Import'}
-                </button>
-              )}
               {/* Standard dirs */}
               {standardDirs.map((d) => (
                 <button
@@ -427,47 +458,63 @@ export default function AssetsPanel() {
             <>
               {/* Search + controls */}
               <div className="border-b border-vea-border/60 p-2 space-y-2">
-                <div className="relative">
-                  <FaMagnifyingGlass size={11} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-vea-muted/50" />
-                  <input
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder={lang === 'es' ? 'Buscar...' : 'Search...'}
-                    className="w-full rounded-lg border border-vea-border bg-vea-bg py-1.5 pl-8 pr-7 text-xs text-vea-text placeholder-vea-muted outline-none focus:border-vea-accent"
-                  />
-                  {query && (
-                    <button onClick={() => setQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-vea-muted/60 hover:text-vea-text">
-                      <FaXmark size={10} />
-                    </button>
-                  )}
-                </div>
                 <div className="flex items-center gap-1.5">
-                  <div className="flex gap-1 flex-1 flex-wrap">
-                    {filters.map(({ id, label }) => (
+                  <div className="relative flex-1">
+                    <FaMagnifyingGlass size={11} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-vea-muted/50" />
+                    <input
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder={lang === 'es' ? 'Buscar...' : 'Search...'}
+                      className="w-full rounded-lg border border-vea-border bg-vea-bg py-1.5 pl-8 pr-7 text-xs text-vea-text placeholder-vea-muted outline-none focus:border-vea-accent"
+                    />
+                    {query && (
+                      <button onClick={() => setQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-vea-muted/60 hover:text-vea-text">
+                        <FaXmark size={10} />
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    onClick={handleImport}
+                    title={lang === 'es' ? 'Importar archivo' : 'Import file'}
+                    className="flex-shrink-0 flex items-center gap-1 rounded-lg border border-vea-accent/40 bg-vea-accent/10 px-2 py-1.5 text-[10px] font-semibold text-vea-accent transition-colors hover:bg-vea-accent hover:text-white"
+                  >
+                    <FaPlus size={9} /> {lang === 'es' ? 'Importar' : 'Import'}
+                  </button>
+                </div>
+                {/* Filter pills */}
+                <div className="flex flex-wrap gap-1">
+                  {filters.map(({ id, label }) => (
+                    <button
+                      key={id}
+                      onClick={() => setFilter(id)}
+                      className={`flex-shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                        filter === id ? 'border-vea-accent bg-vea-accent/15 text-vea-accent' : 'border-vea-border text-vea-muted hover:border-vea-accent/40'
+                      }`}
+                    >
+                      {label} <span className="text-vea-muted/50">{counts[id]}</span>
+                    </button>
+                  ))}
+                </div>
+                {/* Sort controls */}
+                <div className="flex items-center gap-1">
+                  <div className="flex flex-1 gap-0.5">
+                    {(['recent', 'name', 'type'] as const).map((s) => (
                       <button
-                        key={id}
-                        onClick={() => setFilter(id)}
-                        className={`rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors ${
-                          filter === id ? 'border-vea-accent bg-vea-accent/15 text-vea-accent' : 'border-vea-border text-vea-muted hover:border-vea-accent/40'
+                        key={s}
+                        onClick={() => sort === s ? setSortDir((d) => d === 'asc' ? 'desc' : 'asc') : setSort(s)}
+                        className={`flex flex-1 items-center justify-center gap-0.5 rounded border px-1.5 py-1 text-[10px] font-medium transition-colors ${
+                          sort === s ? 'border-vea-accent/50 bg-vea-accent/15 text-vea-accent' : 'border-vea-border text-vea-muted hover:border-vea-accent/40'
                         }`}
                       >
-                        {label} <span className="text-vea-muted/50">{counts[id]}</span>
+                        {s === 'recent' ? (lang === 'es' ? 'Fecha' : 'Date') : s === 'name' ? (lang === 'es' ? 'Nombre' : 'Name') : (lang === 'es' ? 'Tipo' : 'Type')}
+                        {sort === s && <span className="opacity-60">{sortDir === 'asc' ? ' ↑' : ' ↓'}</span>}
                       </button>
                     ))}
                   </div>
-                  <select
-                    value={sort}
-                    onChange={(e) => setSort(e.target.value as 'recent' | 'name' | 'type')}
-                    className="rounded border border-vea-border bg-vea-surface px-1.5 py-1 text-[10px] text-vea-muted outline-none"
-                  >
-                    <option value="recent">{lang === 'es' ? 'Recientes' : 'Recent'}</option>
-                    <option value="name">{lang === 'es' ? 'Nombre' : 'Name'}</option>
-                    <option value="type">{lang === 'es' ? 'Tipo' : 'Type'}</option>
-                  </select>
                   <button
                     onClick={() => { setShowTrash((s) => !s); setSelectedId(null); }}
                     title={lang === 'es' ? 'Papelera' : 'Trash'}
-                    className={`flex items-center gap-1 rounded border px-1.5 py-1 text-[10px] ${showTrash ? 'border-vea-accent/40 bg-vea-accent/10 text-vea-accent' : 'border-vea-border text-vea-muted hover:border-vea-accent/40'}`}
+                    className={`flex-shrink-0 flex items-center gap-1 rounded border px-1.5 py-1 text-[10px] ${showTrash ? 'border-vea-accent/40 bg-vea-accent/10 text-vea-accent' : 'border-vea-border text-vea-muted hover:border-vea-accent/40'}`}
                   >
                     <FaTrash size={9} />{deletedBgs.length > 0 && <span>{deletedBgs.length}</span>}
                   </button>
@@ -509,7 +556,7 @@ export default function AssetsPanel() {
                           e.dataTransfer.effectAllowed = 'copy';
                           e.dataTransfer.setData('application/vea-item', JSON.stringify({ type: 'background', label: bg.name, ref: bg.name, displayName: bg.name }));
                         }}
-                        onClick={() => setSelectedId(bg.id)}
+                        onClick={() => setSelectedId((prev) => (prev === bg.id ? null : bg.id))}
                         className={`flex cursor-pointer items-center gap-2.5 border-b border-vea-border/40 px-3 py-2.5 transition-colors ${isSel ? 'bg-vea-accent/10' : 'hover:bg-vea-surface/50'}`}
                       >
                         <div className="h-9 w-14 flex-shrink-0 overflow-hidden rounded bg-black">
@@ -529,7 +576,9 @@ export default function AssetsPanel() {
                           ) : (
                             <p className={`truncate text-xs font-medium ${isSel ? 'text-vea-text' : ''}`}>{bg.name}</p>
                           )}
-                          <p className="text-[10px] text-vea-muted/60">{typeLabel(bg.type, lang)}</p>
+                          <p className="text-[10px] text-vea-muted/60">
+                            {typeLabel(bg.type, lang)}{bg.addedAt ? ` · ${formatMtime(bg.addedAt)}` : ''}
+                          </p>
                         </div>
                         <div className="flex flex-shrink-0 items-center gap-1">
                           {isLiveSrc && (
@@ -550,8 +599,8 @@ export default function AssetsPanel() {
             <>
               {/* Nav bar + sort */}
               <div className="flex items-center gap-1 border-b border-vea-border/60 px-2 py-1.5">
-                {/* Back button — only when inside a subdirectory */}
-                {browsePath && (
+                {/* Back button — only when inside a subdirectory (hidden at source root) */}
+                {historyStack.length > 0 && (
                   <button onClick={navigateBack} className="flex-shrink-0 rounded border border-vea-border p-1 text-vea-muted hover:text-vea-text" title="Back">
                     <FaChevronLeft size={9} />
                   </button>
@@ -587,17 +636,21 @@ export default function AssetsPanel() {
                     ))}
                   </div>
                 )}
-                {/* Sort dropdown — always visible */}
-                <select
-                  value={browseSort}
-                  onChange={(e) => setBrowseSort(e.target.value as typeof browseSort)}
-                  className="ml-auto flex-shrink-0 rounded border border-vea-border bg-vea-surface px-1.5 py-1 text-[10px] text-vea-muted outline-none"
-                >
-                  <option value="name">{lang === 'es' ? 'Nombre' : 'Name'}</option>
-                  <option value="type">{lang === 'es' ? 'Tipo' : 'Type'}</option>
-                  <option value="size">{lang === 'es' ? 'Tamaño' : 'Size'}</option>
-                  <option value="mtime">{lang === 'es' ? 'Fecha mod.' : 'Modified'}</option>
-                </select>
+                {/* Sort pills */}
+                <div className="ml-auto flex items-center gap-0.5">
+                  {(['mtime', 'name', 'type', 'size'] as const).map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => browseSort === s ? setBrowseSortDir((d) => d === 'asc' ? 'desc' : 'asc') : setBrowseSort(s)}
+                      className={`flex items-center gap-0.5 rounded border px-1.5 py-0.5 text-[9px] font-medium transition-colors ${
+                        browseSort === s ? 'border-vea-accent/50 bg-vea-accent/15 text-vea-accent' : 'border-vea-border text-vea-muted hover:border-vea-accent/40'
+                      }`}
+                    >
+                      {s === 'mtime' ? (lang === 'es' ? 'Fecha' : 'Date') : s === 'name' ? (lang === 'es' ? 'Nombre' : 'Name') : s === 'type' ? (lang === 'es' ? 'Tipo' : 'Type') : (lang === 'es' ? 'Tam.' : 'Size')}
+                      {browseSort === s && <span className="opacity-60">{browseSortDir === 'asc' ? '↑' : '↓'}</span>}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="min-h-0 flex-1 overflow-y-auto">
@@ -610,21 +663,22 @@ export default function AssetsPanel() {
                     .sort((a, b) => {
                       // Directories always first
                       if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
-                      if (browseSort === 'size') return (b.size ?? 0) - (a.size ?? 0);
-                      if (browseSort === 'mtime') return (b.mtime ?? 0) - (a.mtime ?? 0);
+                      if (browseSort === 'size') return browseSortDir === 'desc' ? (b.size ?? 0) - (a.size ?? 0) : (a.size ?? 0) - (b.size ?? 0);
+                      if (browseSort === 'mtime') return browseSortDir === 'desc' ? (b.mtime ?? 0) - (a.mtime ?? 0) : (a.mtime ?? 0) - (b.mtime ?? 0);
                       if (browseSort === 'type') {
                         const extA = a.name.split('.').pop()?.toLowerCase() ?? '';
                         const extB = b.name.split('.').pop()?.toLowerCase() ?? '';
-                        return extA.localeCompare(extB) || a.name.localeCompare(b.name);
+                        const c = extA.localeCompare(extB) || a.name.localeCompare(b.name);
+                        return browseSortDir === 'asc' ? c : -c;
                       }
-                      return a.name.localeCompare(b.name);
+                      return browseSortDir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
                     })
                     .map((item) => {
                     const isSelBrowse = selectedBrowse?.path === item.path;
                     return (
                       <div
                         key={item.path}
-                        onClick={() => item.isDir ? navigateInto(item.path) : setSelectedBrowse(item)}
+                        onClick={() => item.isDir ? navigateInto(item.path) : setSelectedBrowse((prev) => (prev?.path === item.path ? null : item))}
                         className={`flex cursor-pointer items-center gap-2.5 border-b border-vea-border/40 px-3 py-2.5 transition-colors ${isSelBrowse ? 'bg-vea-accent/10' : 'hover:bg-vea-surface/50'}`}
                       >
                         {item.isDir ? (
@@ -643,7 +697,7 @@ export default function AssetsPanel() {
                           <p className="text-[10px] text-vea-muted/60">
                             {item.isDir
                               ? (lang === 'es' ? 'Carpeta' : 'Folder')
-                              : [item.name.split('.').pop()?.toUpperCase(), item.size ? formatBytes(item.size) : null].filter(Boolean).join(' · ')}
+                              : [item.name.split('.').pop()?.toUpperCase(), item.size ? formatBytes(item.size) : null, item.mtime ? formatMtime(item.mtime) : null].filter(Boolean).join(' · ')}
                           </p>
                         </div>
                       </div>
@@ -655,12 +709,15 @@ export default function AssetsPanel() {
           )}
         </div>
 
-        {/* ── RIGHT: preview + detail ── */}
-        <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-vea-border bg-vea-surface/30">
+        {/* ── RIGHT: preview + detail — column animated by the grid, content staged in ── */}
+        <div className="min-w-0 overflow-hidden rounded-xl border border-vea-border bg-vea-surface/30"
+          style={{ borderWidth: assetExpanded ? undefined : 0 }}
+        >
+        <div className={`flex h-full flex-col transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${assetExpanded ? 'translate-x-0 opacity-100 delay-150' : 'translate-x-4 opacity-0'}`}>
           {!isBrowse ? (
-            selectedAsset ? (
+            displayAsset ? (
               <AssetDetail
-                bg={selectedAsset}
+                bg={displayAsset}
                 lang={lang}
                 activeViewId={activeViewId}
                 editingId={editingId}
@@ -668,41 +725,44 @@ export default function AssetsPanel() {
                 setEditName={setEditName}
                 liveVideoSrc={liveVideoSrc}
                 liveVideoPaused={liveVideoPaused}
-                onStartRename={() => { setEditingId(selectedAsset.id); setEditName(selectedAsset.name); }}
-                onCommitRename={() => commitRename(selectedAsset.id)}
+                onStartRename={() => { setEditingId(displayAsset.id); setEditName(displayAsset.name); }}
+                onCommitRename={() => commitRename(displayAsset.id)}
                 onCancelRename={() => setEditingId(null)}
                 onSendLive={() => {
-                  if (selectedAsset.type === 'video-loop') sendVideoLive(selectedAsset);
-                  else sendToScreen({ type: 'background', data: { name: selectedAsset.name, src: selectedAsset.src, bgType: selectedAsset.type } });
+                  if (displayAsset.type === 'video-loop') sendVideoLive(displayAsset);
+                  else sendToScreen({ type: 'background', data: { name: displayAsset.name, src: displayAsset.src, bgType: displayAsset.type } });
                 }}
-                onToggleLivePause={() => toggleLivePause(selectedAsset.src, selectedAsset.name)}
+                onToggleLivePause={() => toggleLivePause(displayAsset.src, displayAsset.name)}
                 onStopLive={stopLiveVideo}
-                onAddToSchedule={activeViewId ? () => { addItem(activeViewId, { type: 'background', label: selectedAsset.name, ref: selectedAsset.name, displayName: selectedAsset.name }); flashAdded(selectedAsset.id); } : undefined}
-                onDelete={() => { deleteBackground(selectedAsset.id); setSelectedId(null); }}
+                onAddToSchedule={activeViewId ? () => { addItem(activeViewId, { type: 'background', label: displayAsset.name, ref: displayAsset.name, displayName: displayAsset.name }); flashAdded(displayAsset.id); } : undefined}
+                onDelete={() => { deleteBackground(displayAsset.id); setSelectedId(null); }}
               />
             ) : (
               <EmptyDetail lang={lang} />
             )
           ) : (
-            selectedBrowse ? (
+            displayBrowse ? (
               <BrowseDetail
-                item={selectedBrowse}
+                item={displayBrowse}
                 lang={lang}
                 activeViewId={activeViewId}
                 liveVideoSrc={liveVideoSrc}
                 liveVideoPaused={liveVideoPaused}
-                onSendLive={() => sendBrowseLive(selectedBrowse.path, selectedBrowse.name)}
-                onToggleLivePause={() => toggleLivePause(selectedBrowse.path, selectedBrowse.name.replace(/\.[^.]+$/, ''))}
+                onSendLive={() => sendBrowseLive(displayBrowse.path, displayBrowse.name)}
+                onToggleLivePause={() => toggleLivePause(displayBrowse.path, displayBrowse.name.replace(/\.[^.]+$/, ''))}
                 onStopLive={stopLiveVideo}
-                onAddToAssets={() => importFromBrowse(selectedBrowse.path, selectedBrowse.name)}
+                onAddToAssets={() => importFromBrowse(displayBrowse.path, displayBrowse.name)}
                 onAddToSchedule={activeViewId ? () => {
-                  addItem(activeViewId, { type: 'background', label: selectedBrowse.name, ref: selectedBrowse.name, displayName: selectedBrowse.name });
+                  addItem(activeViewId, { type: 'background', label: displayBrowse.name, ref: displayBrowse.name, displayName: displayBrowse.name });
                 } : undefined}
+                browseItems={browseItems.filter((i) => !i.isDir)}
+                onSelectBrowse={setSelectedBrowse}
               />
             ) : (
               <EmptyDetail lang={lang} />
             )
           )}
+        </div>
         </div>
 
       </div>
@@ -852,7 +912,7 @@ function AssetDetail({
                 onClick={onAddToSchedule}
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-vea-border py-2.5 text-sm font-medium text-vea-muted hover:border-vea-accent/40 hover:text-vea-accent"
               >
-                <FaUpload size={12} /> {lang === 'es' ? 'Agregar al programa' : 'Add to Schedule'}
+                <FaUpload size={12} /> {lang === 'es' ? 'Agregar al programa' : 'Add to program'}
               </button>
             )}
           </div>
@@ -862,7 +922,7 @@ function AssetDetail({
             onClick={onAddToSchedule}
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-vea-border py-2 text-sm font-medium text-vea-muted hover:border-vea-accent/40 hover:text-vea-accent"
           >
-            <FaUpload size={12} /> {lang === 'es' ? 'Agregar al programa' : 'Add to Schedule'}
+            <FaUpload size={12} /> {lang === 'es' ? 'Agregar al programa' : 'Add to program'}
           </button>
         )}
 
@@ -880,6 +940,7 @@ function AssetDetail({
 function BrowseDetail({
   item, lang, activeViewId, liveVideoSrc, liveVideoPaused,
   onSendLive, onToggleLivePause, onStopLive, onAddToAssets, onAddToSchedule,
+  browseItems, onSelectBrowse,
 }: {
   item: { name: string; path: string };
   lang: 'es' | 'en';
@@ -891,6 +952,8 @@ function BrowseDetail({
   onStopLive: () => void;
   onAddToAssets: () => void;
   onAddToSchedule?: () => void;
+  browseItems?: { name: string; path: string }[];
+  onSelectBrowse?: (item: { name: string; path: string }) => void;
 }) {
   const [added, setAdded] = useState(false);
   const ext = item.path.split('.').pop()?.toUpperCase() ?? '';
@@ -956,7 +1019,7 @@ function BrowseDetail({
                 onClick={onAddToSchedule}
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-vea-border py-2.5 text-sm font-medium text-vea-muted hover:border-vea-accent/40 hover:text-vea-accent"
               >
-                <FaUpload size={12} /> {lang === 'es' ? 'Programa' : 'Schedule'}
+                <FaUpload size={12} /> {lang === 'es' ? 'Programa' : 'Program'}
               </button>
             )}
           </div>
@@ -966,8 +1029,34 @@ function BrowseDetail({
             onClick={onAddToSchedule}
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-vea-border py-2 text-sm font-medium text-vea-muted hover:border-vea-accent/40 hover:text-vea-accent"
           >
-            <FaUpload size={12} /> {lang === 'es' ? 'Programa' : 'Schedule'}
+            <FaUpload size={12} /> {lang === 'es' ? 'Programa' : 'Program'}
           </button>
+        )}
+
+        {/* Other files in this folder */}
+        {browseItems && browseItems.filter((f) => f.path !== item.path).length > 0 && (
+          <div className="mt-auto border-t border-vea-border/60 pt-3">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-vea-muted/50">
+              {lang === 'es' ? 'En esta carpeta' : 'In this folder'}
+            </p>
+            <div className="grid grid-cols-4 gap-1">
+              {browseItems
+                .filter((f) => f.path !== item.path)
+                .slice(0, 12)
+                .map((f) => (
+                  <button
+                    key={f.path}
+                    onClick={() => onSelectBrowse?.(f)}
+                    className="overflow-hidden rounded border border-vea-border/40 text-left transition-colors hover:border-vea-accent/50"
+                  >
+                    <div className="aspect-video bg-black">
+                      <TinyPreview src={f.path} name={f.name} />
+                    </div>
+                    <p className="truncate px-1 py-0.5 text-[8px] text-vea-muted">{f.name.replace(/\.[^.]+$/, '')}</p>
+                  </button>
+                ))}
+            </div>
+          </div>
         )}
       </div>
     </>

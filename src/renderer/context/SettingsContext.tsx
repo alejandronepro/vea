@@ -29,6 +29,7 @@ export interface AppSettings {
     hymnalAudioMode: 'instrumental' | 'sung';
   presentationDisplay: number | 'auto'; // display id or 'auto' for first external
   hymnFontSize: number; // hymn lyric font size in rem
+  presentMode: 'direct' | 'preview'; // 'preview' stages content before going to Output
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -43,6 +44,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   presentationDisplay: 'auto',
   hymnalAudioMode: 'instrumental',
   hymnFontSize: 2.75,
+  presentMode: 'direct',
 };
 
 // ── Downloaded file model ─────────────────────────────
@@ -77,6 +79,7 @@ export interface BackgroundAsset {
   type: 'image' | 'video-loop' | 'document';
   src: string;
   deleted?: boolean;
+  addedAt?: number;
 }
 
 const INITIAL_BACKGROUNDS: BackgroundAsset[] = [];
@@ -228,7 +231,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   // Backgrounds
   const addBackground = useCallback((asset: Omit<BackgroundAsset, 'id'>) => {
     const id = `bg-${Date.now()}`;
-    setBackgrounds((prev) => [...prev, { ...asset, id }]);
+    setBackgrounds((prev) => [...prev, { ...asset, id, addedAt: Date.now() }]);
   }, []);
 
   const renameBackground = useCallback((id: string, name: string) => {

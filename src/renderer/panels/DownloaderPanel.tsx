@@ -3,6 +3,7 @@ import { useSettings } from '../context/SettingsContext';
 import { useViews } from '../context/ViewsContext';
 import { sendToScreen } from '../utils/presentationBus';
 import { tr } from '../utils/i18n';
+import PanelHeader from '../components/PanelHeader';
 import {
   FaDownload,
   FaSpinner,
@@ -382,10 +383,13 @@ export default function DownloaderPanel() {
 
   return (
     <div className="mx-auto max-w-3xl animate-fade-in">
-      <div className="mb-4 flex items-center gap-3">
-        <FaDownload className="text-xl text-vea-accent" />
-        <h2 className="text-2xl font-semibold">{tr('download.title', lang)}</h2>
-      </div>
+      <PanelHeader
+        icon={FaDownload}
+        title={tr('download.title', lang)}
+        subtitle={lang === 'es' ? 'Descargar video y audio' : 'Download video & audio'}
+        accent="text-blue-400"
+        iconBg="bg-blue-500/15"
+      />
 
       {/* Supported sources */}
       <div className="mb-4 flex items-center gap-3">

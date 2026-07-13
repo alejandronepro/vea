@@ -10,6 +10,7 @@ import { useSettings } from '../context/SettingsContext';
 import { useViews } from '../context/ViewsContext';
 import { sendToScreen } from '../utils/presentationBus';
 import { tr } from '../utils/i18n';
+import PanelHeader from '../components/PanelHeader';
 
 export default function CountdownPanel() {
   const { logAction, settings } = useSettings();
@@ -85,10 +86,13 @@ export default function CountdownPanel() {
 
   return (
     <div className="mx-auto max-w-3xl animate-fade-in">
-      <div className="mb-4 flex items-center gap-3">
-        <FaClock className="text-xl text-vea-accent" />
-        <h2 className="text-2xl font-semibold">{tr('countdown.title', lang)}</h2>
-      </div>
+      <PanelHeader
+        icon={FaClock}
+        title={tr('countdown.title', lang)}
+        subtitle={lang === 'es' ? 'Temporizador para el servicio' : 'Service countdown timer'}
+        accent="text-orange-400"
+        iconBg="bg-orange-500/15"
+      />
 
       <div className="rounded-xl border border-vea-border bg-vea-surface p-6">
         {/* Live countdown display */}

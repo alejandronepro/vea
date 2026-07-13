@@ -6,6 +6,7 @@ import { useSettings } from '../context/SettingsContext';
 import { sendToScreen, onPresentationEvent, notifyPresentation } from '../utils/presentationBus';
 import { FaBookBible, FaMagnifyingGlass, FaPlus, FaChevronRight, FaCheck, FaClock, FaXmark, FaChevronDown } from 'react-icons/fa6';
 import { tr } from '../utils/i18n';
+import PanelHeader from '../components/PanelHeader';
 import { parseVerseRange, indicesToRangeString, toSuperscript } from '../utils/bibleUtils';
 
 /** A verse with multi-version text loaded from per-book files. */
@@ -111,6 +112,9 @@ export default function BiblePanel() {
   const verseListRef = useRef<HTMLDivElement>(null);
   const verseRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
 
+  // Book grid auto-fit — scales pills so all books fill the height without scrolling
+  const bookGridRef = useRef<HTMLDivElement>(null);
+
   // Close recent dropdown when clicking outside.
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
@@ -193,6 +197,36 @@ export default function BiblePanel() {
     const el = document.querySelector(`[data-book-idx="${highlightedBookIdx}"]`);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [highlightedBookIdx]);
+
+  // Auto-fit the book grid: binary-search the largest pill scale that still fits the height.
+  useEffect(() => {
+    const el = bookGridRef.current;
+    if (!el) return;
+    const fit = () => {
+      const node = bookGridRef.current;
+      if (!node || node.clientHeight === 0) return;
+      let lo = 0.5, hi = 1.5;
+      for (let i = 0; i < 12; i++) {
+        const mid = (lo + hi) / 2;
+        node.style.setProperty('--bs', mid.toFixed(3));
+        if (node.scrollHeight <= node.clientHeight) lo = mid;
+        else hi = mid;
+      }
+      node.style.setProperty('--bs', lo.toFixed(3));
+    };
+    fit();
+    // Re-fit on every animation frame the container resizes (rAF-throttled to one fit per
+    // frame) so the pills track the pane's width *continuously* during the collapse/expand
+    // reveal instead of snapping once the animation settles. One fit per frame keeps the
+    // binary-search cost bounded (no synchronous reflow storm).
+    let raf = 0;
+    const ro = new ResizeObserver(() => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; fit(); });
+    });
+    ro.observe(el);
+    return () => { ro.disconnect(); if (raf) cancelAnimationFrame(raf); };
+  }, [bookBrowserVisible, otIndices.length, ntIndices.length, lang]);
 
   // Available chapters for selected book
   const availableChapters = useMemo(() => {
@@ -289,6 +323,7 @@ export default function BiblePanel() {
   const loadRecentVerse = useCallback((bookIdx: number, chapter: number, range: string) => {
     setSelectedBookIdx(bookIdx);
     setSelectedChapter(chapter);
+    setShowBookBrowser(false);
     const indices = parseVerseRange(range, 999);
     setSelectedVerseIndices(new Set(indices));
     if (indices.length > 0) {
@@ -409,16 +444,17 @@ export default function BiblePanel() {
   // Chapter boundary confirmation state
   const [chapterBoundaryPrompt, setChapterBoundaryPrompt] = useState<'prev' | 'next' | null>(null);
 
-  // Smooth-scroll active verse to near the top of the list
+  // Smooth-scroll active verse to ~1/3 from top so context is visible above and below
   useEffect(() => {
     if (activeVerseIdx === null) return;
     const el = verseRefs.current.get(activeVerseIdx);
     const container = verseListRef.current;
     if (el && container) {
-      const targetTop = el.offsetTop - 32;
+      const containerH = container.clientHeight;
+      const targetTop = el.offsetTop - Math.floor(containerH / 3);
       container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
     }
-  }, [activeVerseIdx]);
+  }, [activeVerseIdx, chapterVerses.length]);
 
   // Navigate to previous chapter
   const handlePrevChapter = useCallback(() => {
@@ -1027,109 +1063,54 @@ export default function BiblePanel() {
     return () => document.removeEventListener('click', h);
   }, [showVersionPicker]);
 
-  return (
-    <div className="mx-auto flex h-full w-full max-w-6xl flex-col animate-fade-in">
-      {/* Header */}
-      <div className="mb-3 flex items-center gap-3">
-        <FaBookBible className="text-xl text-vea-accent" />
-        <h2 className="text-2xl font-semibold">{tr('bible.title', lang)}</h2>
+  // Version selector — always visible at the top of the left navigation pane.
+  const versionSelector = (
+    <div className="flex flex-shrink-0 items-center gap-3 rounded-xl border border-vea-border bg-vea-surface px-3 py-2">
+      {/* Primary version pill */}
+      <div className="relative" onClick={(e) => e.stopPropagation()}>
+        <button
+          onClick={() => setShowVersionPicker(showVersionPicker === 'primary' ? null : 'primary')}
+          className="flex items-center gap-2 rounded-lg border border-vea-border bg-vea-bg px-3 py-1.5 text-sm font-semibold text-vea-text hover:border-vea-accent/50 transition-colors"
+        >
+          <span>{BIBLE_VERSIONS.find((v) => v.id === selectedVersions[0])?.abbreviation || selectedVersions[0]}</span>
+          <FaChevronDown size={10} className="text-vea-muted/60" />
+        </button>
+        {showVersionPicker === 'primary' && (
+          <div className="absolute left-0 top-full z-40 mt-1 min-w-[220px] overflow-hidden rounded-xl border border-vea-border bg-vea-surface shadow-xl">
+            {BIBLE_LANGUAGES.map((langDef) => {
+              const versions = BIBLE_VERSIONS.filter((v) => v.language === langDef.code && v.id !== selectedVersions[1]);
+              if (!versions.length) return null;
+              return (
+                <div key={langDef.code}>
+                  <div className="border-b border-t border-vea-border bg-vea-border/20 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-vea-muted">{langDef.label}</div>
+                  {versions.map((v) => (
+                    <button key={v.id}
+                      onClick={() => { setSelectedVersions((prev) => [v.id, ...prev.slice(1)]); setShowVersionPicker(null); }}
+                      className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-vea-accent/10 ${selectedVersions[0] === v.id ? 'text-vea-accent font-semibold' : 'text-vea-text'}`}
+                    >
+                      <span className="w-10 font-bold text-vea-accent/80">{v.abbreviation}</span>
+                      <span className="text-xs text-vea-muted">{v.name}</span>
+                      {selectedVersions[0] === v.id && <FaCheck size={10} className="ml-auto text-vea-accent" />}
+                    </button>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      {/* ── Two-pane layout ── */}
-      <div className="flex min-h-0 flex-1 gap-3">
-
-      {/* ── LEFT: navigation ── */}
-      <div className="flex w-[40%] min-w-[15rem] flex-shrink-0 flex-col overflow-hidden rounded-xl border border-vea-border bg-vea-surface/30">
-      <div className="flex-1 flex flex-col gap-3 overflow-hidden p-3">
-
-      {/* ── Version selector — always visible ── */}
-      <div className="flex flex-shrink-0 items-center gap-3 rounded-xl border border-vea-border bg-vea-surface px-3 py-2">
-        {/* Primary version pill */}
-        <div className="relative" onClick={(e) => e.stopPropagation()}>
-          <button
-            onClick={() => setShowVersionPicker(showVersionPicker === 'primary' ? null : 'primary')}
-            className="flex items-center gap-2 rounded-lg border border-vea-border bg-vea-bg px-3 py-1.5 text-sm font-semibold text-vea-text hover:border-vea-accent/50 transition-colors"
-          >
-            <span>{BIBLE_VERSIONS.find((v) => v.id === selectedVersions[0])?.name || selectedVersions[0]}</span>
-            <FaChevronDown size={10} className="text-vea-muted/60" />
-          </button>
-          {showVersionPicker === 'primary' && (
-            <div className="absolute left-0 top-full z-40 mt-1 min-w-[220px] overflow-hidden rounded-xl border border-vea-border bg-vea-surface shadow-xl">
-              {BIBLE_LANGUAGES.map((langDef) => {
-                const versions = BIBLE_VERSIONS.filter((v) => v.language === langDef.code && v.id !== selectedVersions[1]);
-                if (!versions.length) return null;
-                return (
-                  <div key={langDef.code}>
-                    <div className="border-b border-t border-vea-border bg-vea-border/20 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-vea-muted">{langDef.label}</div>
-                    {versions.map((v) => (
-                      <button key={v.id}
-                        onClick={() => { setSelectedVersions((prev) => [v.id, ...prev.slice(1)]); setShowVersionPicker(null); }}
-                        className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-vea-accent/10 ${selectedVersions[0] === v.id ? 'text-vea-accent font-semibold' : 'text-vea-text'}`}
-                      >
-                        <span className="w-10 font-bold text-vea-accent/80">{v.abbreviation}</span>
-                        <span className="text-xs text-vea-muted">{v.name}</span>
-                        {selectedVersions[0] === v.id && <FaCheck size={10} className="ml-auto text-vea-accent" />}
-                      </button>
-                    ))}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Secondary version — existing or add button */}
-        {selectedVersions.length > 1 ? (
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-vea-muted/40">/</span>
-            <div className="relative" onClick={(e) => e.stopPropagation()}>
-              <button
-                onClick={() => setShowVersionPicker(showVersionPicker === 'secondary' ? null : 'secondary')}
-                className="flex items-center gap-2 rounded-lg border border-vea-border bg-vea-bg px-3 py-1.5 text-sm font-semibold text-vea-text hover:border-vea-accent/50 transition-colors"
-              >
-                <span>{BIBLE_VERSIONS.find((v) => v.id === selectedVersions[1])?.abbreviation || selectedVersions[1]}</span>
-                <FaChevronDown size={10} className="text-vea-muted/60" />
-              </button>
-              {showVersionPicker === 'secondary' && (
-                <div className="absolute left-0 top-full z-40 mt-1 min-w-[220px] overflow-hidden rounded-xl border border-vea-border bg-vea-surface shadow-xl">
-                  {BIBLE_LANGUAGES.map((langDef) => {
-                    const versions = BIBLE_VERSIONS.filter((v) => v.language === langDef.code && v.id !== selectedVersions[0]);
-                    if (!versions.length) return null;
-                    return (
-                      <div key={langDef.code}>
-                        <div className="border-b border-t border-vea-border bg-vea-border/20 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-vea-muted">{langDef.label}</div>
-                        {versions.map((v) => (
-                          <button key={v.id}
-                            onClick={() => { setSelectedVersions((prev) => [prev[0], v.id]); setShowVersionPicker(null); }}
-                            className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-vea-accent/10 ${selectedVersions[1] === v.id ? 'text-vea-accent font-semibold' : 'text-vea-text'}`}
-                          >
-                            <span className="w-10 font-bold text-vea-accent/80">{v.abbreviation}</span>
-                            <span className="text-xs text-vea-muted">{v.name}</span>
-                            {selectedVersions[1] === v.id && <FaCheck size={10} className="ml-auto text-vea-accent" />}
-                          </button>
-                        ))}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-            <button
-              onClick={() => setSelectedVersions([selectedVersions[0]])}
-              className="rounded p-1 text-vea-muted/30 hover:text-red-400 transition-colors"
-              title="Remove 2nd version"
-            >
-              <FaXmark size={10} />
-            </button>
-            <span className="text-[10px] font-medium text-vea-accent/60">Side by side</span>
-          </div>
-        ) : (
+      {/* Secondary version — existing or add button */}
+      {selectedVersions.length > 1 ? (
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-vea-muted/40">/</span>
           <div className="relative" onClick={(e) => e.stopPropagation()}>
             <button
               onClick={() => setShowVersionPicker(showVersionPicker === 'secondary' ? null : 'secondary')}
-              className="flex items-center gap-1.5 rounded-lg border border-dashed border-vea-border px-3 py-1.5 text-xs font-medium text-vea-muted hover:border-vea-accent/50 hover:text-vea-accent transition-colors"
+              className="flex items-center gap-2 rounded-lg border border-vea-border bg-vea-bg px-3 py-1.5 text-sm font-semibold text-vea-text hover:border-vea-accent/50 transition-colors"
             >
-              <FaPlus size={9} /> {lang === 'es' ? 'Agregar 2da versión' : 'Add 2nd version'}
+              <span>{BIBLE_VERSIONS.find((v) => v.id === selectedVersions[1])?.abbreviation || selectedVersions[1]}</span>
+              <FaChevronDown size={10} className="text-vea-muted/60" />
             </button>
             {showVersionPicker === 'secondary' && (
               <div className="absolute left-0 top-full z-40 mt-1 min-w-[220px] overflow-hidden rounded-xl border border-vea-border bg-vea-surface shadow-xl">
@@ -1141,11 +1122,12 @@ export default function BiblePanel() {
                       <div className="border-b border-t border-vea-border bg-vea-border/20 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-vea-muted">{langDef.label}</div>
                       {versions.map((v) => (
                         <button key={v.id}
-                          onClick={() => { setSelectedVersions((prev) => [...prev, v.id]); setShowVersionPicker(null); }}
-                          className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-vea-text hover:bg-vea-accent/10"
+                          onClick={() => { setSelectedVersions((prev) => [prev[0], v.id]); setShowVersionPicker(null); }}
+                          className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-vea-accent/10 ${selectedVersions[1] === v.id ? 'text-vea-accent font-semibold' : 'text-vea-text'}`}
                         >
                           <span className="w-10 font-bold text-vea-accent/80">{v.abbreviation}</span>
                           <span className="text-xs text-vea-muted">{v.name}</span>
+                          {selectedVersions[1] === v.id && <FaCheck size={10} className="ml-auto text-vea-accent" />}
                         </button>
                       ))}
                     </div>
@@ -1154,8 +1136,83 @@ export default function BiblePanel() {
               </div>
             )}
           </div>
-        )}
-      </div>
+          <button
+            onClick={() => setSelectedVersions([selectedVersions[0]])}
+            className="rounded p-1 text-vea-muted/30 hover:text-red-400 transition-colors"
+            title="Remove 2nd version"
+          >
+            <FaXmark size={10} />
+          </button>
+          <span className="text-[10px] font-medium text-vea-accent/60">Side by side</span>
+        </div>
+      ) : (
+        <div className="relative" onClick={(e) => e.stopPropagation()}>
+          <button
+            onClick={() => setShowVersionPicker(showVersionPicker === 'secondary' ? null : 'secondary')}
+            className="flex items-center gap-1.5 rounded-lg border border-dashed border-vea-border px-3 py-1.5 text-xs font-medium text-vea-muted hover:border-vea-accent/50 hover:text-vea-accent transition-colors"
+          >
+            <FaPlus size={9} /> {lang === 'es' ? 'Agregar 2da versión' : 'Add 2nd version'}
+          </button>
+          {showVersionPicker === 'secondary' && (
+            <div className="absolute left-0 top-full z-40 mt-1 min-w-[220px] overflow-hidden rounded-xl border border-vea-border bg-vea-surface shadow-xl">
+              {BIBLE_LANGUAGES.map((langDef) => {
+                const versions = BIBLE_VERSIONS.filter((v) => v.language === langDef.code && v.id !== selectedVersions[0]);
+                if (!versions.length) return null;
+                return (
+                  <div key={langDef.code}>
+                    <div className="border-b border-t border-vea-border bg-vea-border/20 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-vea-muted">{langDef.label}</div>
+                    {versions.map((v) => (
+                      <button key={v.id}
+                        onClick={() => { setSelectedVersions((prev) => [...prev, v.id]); setShowVersionPicker(null); }}
+                        className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-vea-text hover:bg-vea-accent/10"
+                      >
+                        <span className="w-10 font-bold text-vea-accent/80">{v.abbreviation}</span>
+                        <span className="text-xs text-vea-muted">{v.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  // The verse-list pane reveals once a chapter is loaded (or while it loads); browsing
+  // books/chapters stays a single full-width pane. Going back collapses via the breadcrumb.
+  const bibleExpanded = selectedChapter !== null && (loadingChapter || chapterVerses.length > 0);
+
+  return (
+    <div className="mx-auto flex h-full w-full max-w-6xl flex-col animate-fade-in">
+      {/* Header */}
+      <PanelHeader
+        icon={FaBookBible}
+        title={tr('bible.title', lang)}
+        subtitle={lang === 'es' ? 'Versículos y pasajes' : 'Verses & passages'}
+        accent="text-amber-400"
+        iconBg="bg-amber-500/15"
+      />
+
+      {/* ── Master/detail: nav pane animates open into nav + verse list (animated CSS grid —
+           fr tracks interpolate on the compositor; the verse list is staged to fade in after
+           the column settles). ── */}
+      <div
+        className="grid min-h-0 flex-1 transition-[grid-template-columns,column-gap] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        style={{
+          gridTemplateColumns: bibleExpanded ? 'minmax(15rem, 2fr) minmax(0, 3fr)' : 'minmax(0, 1fr) minmax(0, 0fr)',
+          columnGap: bibleExpanded ? '0.75rem' : '0rem',
+        }}
+      >
+
+      {/* ── LEFT: navigation ── */}
+      <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-vea-border bg-vea-surface/30">
+      <div className="flex-1 flex flex-col gap-3 overflow-hidden p-3">
+
+      {/* ── Version selector — revealed once a chapter's verses are loaded.
+           While picking book/chapter the default version(s) drive loading silently. ── */}
+      {chapterVerses.length > 0 && versionSelector}
 
       {selectedVersions.length === 0 ? (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-amber-400">
@@ -1167,14 +1224,14 @@ export default function BiblePanel() {
       {selectedBookIdx !== null && !showBookBrowser && (
         <div className="flex-shrink-0 rounded-xl border border-vea-border bg-vea-surface p-3">
           {/* Breadcrumb row */}
-          <div className="mb-2.5 flex items-center gap-1.5 text-xs">
+          <div className="mb-2 flex min-w-0 items-center gap-1 overflow-hidden text-[10px]">
             <button
               onClick={() => { setSelectedBookIdx(null); setSelectedChapter(null); setActiveVerseIdx(null); setSelectedVerseIndices(new Set()); setChapterVerses([]); setShowBookBrowser(true); }}
-              className="text-vea-accent hover:underline"
+              className="flex-shrink-0 text-vea-accent hover:underline"
             >
-              {tr('bible.allBooks', lang)}
+              {lang === 'es' ? 'Libros' : 'Books'}
             </button>
-            <span className="text-vea-muted/40">&rsaquo;</span>
+            <span className="flex-shrink-0 text-vea-muted/40">&rsaquo;</span>
             <button
               onClick={() => {
                 if (selectedChapter !== null) {
@@ -1186,14 +1243,14 @@ export default function BiblePanel() {
                   setShowBookBrowser(true);
                 }
               }}
-              className={`font-medium hover:text-vea-accent ${selectedChapter ? 'text-vea-muted' : 'text-vea-text'}`}
+              className={`min-w-0 truncate font-medium hover:text-vea-accent ${selectedChapter ? 'text-vea-muted' : 'text-vea-text'}`}
             >
               {selectedBookName}
             </button>
             {selectedChapter && (
               <>
-                <span className="text-vea-muted/40">&rsaquo;</span>
-                <span className="font-medium text-vea-text">{tr('bible.chapter', lang)} {selectedChapter}</span>
+                <span className="flex-shrink-0 text-vea-muted/40">&rsaquo;</span>
+                <span className="flex-shrink-0 font-medium text-vea-text">{lang === 'es' ? 'Cap.' : 'Ch.'} {selectedChapter}</span>
               </>
             )}
           </div>
@@ -1231,9 +1288,9 @@ export default function BiblePanel() {
                   setVerseInputFocused(true);
                 }}
                 onBlur={() => setVerseInputFocused(false)}
-                placeholder="—"
+                placeholder=""
                 disabled={!selectedChapter || chapterVerses.length === 0}
-                className="h-12 w-24 rounded-xl border-2 border-vea-border bg-vea-bg px-2 py-2 text-center text-lg font-bold text-vea-text placeholder-vea-muted/30 outline-none focus:border-vea-accent disabled:opacity-30"
+                className="h-12 w-16 rounded-xl border-2 border-vea-border bg-vea-bg px-2 py-2 text-center text-lg font-bold text-vea-text placeholder-vea-muted/30 outline-none focus:border-vea-accent disabled:opacity-30"
               />
               <span className="text-[10px] font-medium uppercase tracking-wider text-vea-muted/60">{tr('bible.verse', lang)}</span>
             </div>
@@ -1380,39 +1437,8 @@ export default function BiblePanel() {
             }
           }}
         >
-          {/* Search + Recent header */}
-          <div className="flex-shrink-0 p-4 pb-2">
-            {recentVerses.length > 0 && (
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-vea-muted/50">
-                  {lang === 'es' ? 'Navegar' : 'Browse'}
-                </span>
-                <div className="relative" ref={recentDropdownRef}>
-                  <button
-                    onClick={() => setShowRecentDropdown((prev) => !prev)}
-                    className={`flex items-center gap-1.5 rounded border px-2 py-1 text-[10px] font-medium transition-colors ${showRecentDropdown ? 'border-vea-accent/40 bg-vea-accent/10 text-vea-accent' : 'border-vea-border text-vea-muted hover:border-vea-accent/40 hover:text-vea-accent'}`}
-                    title={lang === 'es' ? 'Versículos recientes' : 'Recent verses'}
-                  >
-                    <FaClock size={9} />
-                    <span>{lang === 'es' ? 'Recientes' : 'Recent'}</span>
-                  </button>
-                  {showRecentDropdown && (
-                    <div className="absolute right-0 top-full z-40 mt-1 max-h-52 min-w-56 overflow-y-auto rounded-lg border border-vea-border bg-vea-surface p-1 shadow-lg">
-                      {recentVerses.map((recent) => (
-                        <button
-                          key={`recent-menu-${recent.reference}`}
-                          onClick={() => { loadRecentVerse(recent.bookIdx, recent.chapter, recent.range); setShowRecentDropdown(false); }}
-                          className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-vea-text transition-colors hover:bg-vea-accent/10"
-                          title={recent.reference}
-                        >
-                          {recent.reference}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
+          {/* Search header */}
+          <div className="flex-shrink-0 p-3 pb-1.5">
             <div className="relative">
               <FaMagnifyingGlass size={11} className="absolute left-3 top-1/2 -translate-y-1/2 text-vea-muted/50" />
               <input
@@ -1447,28 +1473,27 @@ export default function BiblePanel() {
             </div>
           </div>
 
-          {/* Scrollable book grids */}
-          <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-4">
+          {/* Book grids — brick layout, pills scale to fill height, no scroll */}
+          <div ref={bookGridRef} className="book-fit flex-1 min-h-0 overflow-hidden px-3 pb-1 flex flex-col">
             {/* Old Testament */}
             {otIndices.length > 0 && (
-              <div>
-                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-vea-muted/60">
+              <div className="book-sec">
+                <p className="book-sec-label font-semibold uppercase tracking-wider text-vea-muted/60">
                   {tr('bible.oldTestament', lang)}
                 </p>
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-1">
+                <div className="book-row flex flex-wrap">
                   {otIndices.map((i) => (
                     <button
                       key={i}
                       data-book-idx={i}
                       onClick={() => selectBook(i)}
-                      className={`rounded border px-2 py-1.5 text-xs font-medium transition-colors text-left leading-tight ${
+                      className={`book-pill whitespace-nowrap rounded border font-medium transition-colors ${
                         selectedBookIdx === i
                           ? 'border-vea-accent bg-vea-accent/20 font-semibold text-vea-accent'
                           : i === highlightedBookIdx
                           ? 'border-vea-accent/60 bg-vea-accent/10 text-vea-accent'
                           : 'border-vea-border/50 text-vea-text hover:border-vea-accent/40 hover:bg-vea-accent/5'
                       }`}
-                      title={bookNames[i]}
                     >
                       {bookNames[i]}
                     </button>
@@ -1479,24 +1504,23 @@ export default function BiblePanel() {
 
             {/* New Testament */}
             {ntIndices.length > 0 && (
-              <div className={otIndices.length > 0 ? 'mt-5' : ''}>
-                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-vea-muted/60">
+              <div className="book-sec">
+                <p className="book-sec-label font-semibold uppercase tracking-wider text-vea-muted/60">
                   {tr('bible.newTestament', lang)}
                 </p>
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-1">
+                <div className="book-row flex flex-wrap">
                   {ntIndices.map((i) => (
                     <button
                       key={i}
                       data-book-idx={i}
                       onClick={() => selectBook(i)}
-                      className={`rounded border px-2 py-1.5 text-xs font-medium transition-colors text-left leading-tight ${
+                      className={`book-pill whitespace-nowrap rounded border font-medium transition-colors ${
                         selectedBookIdx === i
                           ? 'border-vea-accent bg-vea-accent/20 font-semibold text-vea-accent'
                           : i === highlightedBookIdx
                           ? 'border-vea-accent/60 bg-vea-accent/10 text-vea-accent'
                           : 'border-vea-border/50 text-vea-text hover:border-vea-accent/40 hover:bg-vea-accent/5'
                       }`}
-                      title={bookNames[i]}
                     >
                       {bookNames[i]}
                     </button>
@@ -1564,13 +1588,44 @@ export default function BiblePanel() {
       </>
       )}
       </div>{/* end scroll wrapper */}
+
+      {/* Recent verses — compact button pinned at bottom */}
+      {recentVerses.length > 0 && (
+        <div className="relative flex-shrink-0 border-t border-vea-border/40" ref={recentDropdownRef}>
+          <button
+            onClick={() => setShowRecentDropdown((prev) => !prev)}
+            className={`flex w-full items-center justify-center gap-2 py-1.5 text-[10px] font-medium transition-colors ${showRecentDropdown ? 'bg-vea-accent/5 text-vea-accent' : 'text-vea-muted hover:bg-vea-accent/5 hover:text-vea-accent'}`}
+          >
+            <FaClock size={9} />
+            {lang === 'es' ? 'Versículos Recientes' : 'Recent Verses'}
+          </button>
+          {showRecentDropdown && (
+            <div className="absolute bottom-full left-0 right-0 z-40 max-h-52 overflow-y-auto rounded-t-lg border border-b-0 border-vea-border bg-vea-surface p-1 shadow-lg">
+              {recentVerses.map((recent) => (
+                <button
+                  key={`recent-ver-${recent.reference}`}
+                  onClick={() => { loadRecentVerse(recent.bookIdx, recent.chapter, recent.range); setShowRecentDropdown(false); }}
+                  className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-vea-text transition-colors hover:bg-vea-accent/10"
+                  title={recent.reference}
+                >
+                  {recent.reference}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       </div>{/* end left pane */}
 
-      {/* ── RIGHT: verse list ── */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-vea-border bg-vea-surface/30">
+      {/* ── RIGHT: verse list — column animated by the grid, content staged in ── */}
+      <div className="min-w-0 overflow-hidden rounded-xl border border-vea-border bg-vea-surface/30"
+        style={{ borderWidth: bibleExpanded ? undefined : 0 }}
+      >
+      <div className={`flex h-full min-h-0 flex-col transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${bibleExpanded ? 'translate-x-0 opacity-100 delay-150' : 'translate-x-4 opacity-0'}`}>
         {!selectedChapter || chapterVerses.length === 0 && !loadingChapter ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-vea-muted/30">
-            <FaBookBible size={40} />
+          <div className="flex h-full flex-col items-center justify-center gap-3 text-vea-muted/30">
+            <FaBookBible size={48} className="animate-pulse-soft text-amber-400/40" />
             <p className="text-sm">
               {selectedVersions.length === 0
                 ? (lang === 'es' ? 'Selecciona una versión' : 'Select a version')
@@ -1791,6 +1846,7 @@ export default function BiblePanel() {
             </>)}
           </div>
         )}
+      </div>{/* end staged content */}
       </div>{/* end right pane */}
 
       </div>{/* end two-pane */}

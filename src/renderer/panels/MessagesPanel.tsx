@@ -14,6 +14,7 @@ import { useSettings } from '../context/SettingsContext';
 import { useViews } from '../context/ViewsContext';
 import { sendToScreen } from '../utils/presentationBus';
 import { tr } from '../utils/i18n';
+import PanelHeader from '../components/PanelHeader';
 
 type OverlayMode = 'full' | 'ticker' | 'lower-third';
 type FontSize = 'small' | 'medium' | 'large';
@@ -88,10 +89,13 @@ export default function MessagesPanel() {
 
   return (
     <div className="mx-auto flex h-full w-full max-w-5xl flex-col animate-fade-in">
-      <div className="mb-4 flex items-center gap-3">
-        <FaBullhorn className="text-xl text-vea-accent" />
-        <h2 className="text-2xl font-semibold">{tr('messages.title', lang)}</h2>
-      </div>
+      <PanelHeader
+        icon={FaBullhorn}
+        title={tr('messages.title', lang)}
+        subtitle={lang === 'es' ? 'Anuncios en pantalla' : 'On-screen announcements'}
+        accent="text-emerald-400"
+        iconBg="bg-emerald-500/15"
+      />
 
       <div className="flex min-h-0 flex-1 gap-4">
         {/* ── LEFT: compose ── */}

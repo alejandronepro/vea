@@ -5,6 +5,7 @@
  */
 
 import type { PresentationPayload, ClockSettings } from '../../shared/types';
+import { flyTo } from './flyTo';
 
 // ── Internal coordination events (not sent to IPC) ────────────────────────────
 
@@ -49,12 +50,103 @@ export function onPresentationEvent(listener: Listener): () => void {
   return () => { listeners.delete(listener); };
 }
 
+// ── Preview / Program staging ─────────────────────────────────────────────────
+//
+// In "preview" mode, ad-hoc present actions are staged to the Preview monitor
+// instead of going straight to the live Output. The operator reviews the staged
+// slide and then "takes" it to Output. Navigation of content that is already live
+// (same content identity) keeps flowing straight to Output, so live control is
+// never interrupted.
+
+export type PresentMode = 'direct' | 'preview';
+
+let presentModeGetter: (() => PresentMode) | null = null;
+export function setPresentModeGetter(fn: () => PresentMode) { presentModeGetter = fn; }
+export function getPresentMode(): PresentMode { return presentModeGetter?.() ?? 'direct'; }
+
+/** Stable content-identity key — used to tell "navigate live content" from "stage something new". */
+function payloadKey(p: PresentationPayload): string {
+  const d = p.data as Record<string, unknown> | null;
+  switch (p.type) {
+    case 'hymn':       return `hymn:${d?.number}`;
+    case 'bible':      return `bible:${d?.bookIdx}:${d?.chapter}`;
+    case 'background': return `background:${d?.src ?? d?.name ?? ''}`;
+    case 'media':      return 'media';
+    case 'countdown':  return 'countdown';
+    case 'message':    return 'message';
+    default:           return p.type;
+  }
+}
+
+/** Identity of the content currently shown on the live Output (null when cleared). */
+let liveKey: string | null = null;
+
+let stagedPreview: PresentationPayload | null = null;
+const previewListeners = new Set<(p: PresentationPayload | null) => void>();
+
+export function onPreviewEvent(fn: (p: PresentationPayload | null) => void): () => void {
+  previewListeners.add(fn);
+  return () => { previewListeners.delete(fn); };
+}
+
+function notifyPreview() { previewListeners.forEach((fn) => fn(stagedPreview)); }
+
+export function getStagedPreview(): PresentationPayload | null { return stagedPreview; }
+export function hasStagedPreview(): boolean { return stagedPreview !== null; }
+
+export function stageToPreview(payload: PresentationPayload) {
+  stagedPreview = payload;
+  notifyPreview();
+}
+
+export function clearPreview() {
+  if (stagedPreview) {
+    stagedPreview = null;
+    notifyPreview();
+    // Distinct from a "take" — lets panels (e.g. HymnalPanel) drop their staged badge.
+    window.dispatchEvent(new CustomEvent('vea:preview-discarded'));
+  }
+}
+
+/** Push the staged preview slide to the live Output. */
+export function takePreviewToLive() {
+  if (!stagedPreview) return;
+  const p = stagedPreview;
+  // Visual cue: the staged thumbnail flies up into the Output monitor.
+  flyTo(
+    document.querySelector('[data-fly-target="preview"]') as HTMLElement | null,
+    document.querySelector('[data-fly-target="output"]')
+  );
+  stagedPreview = null;
+  notifyPreview();
+  sendToScreen(p, { force: true });
+  // Let panels with deferred side-effects (e.g. hymn audio) react to the take.
+  window.dispatchEvent(new CustomEvent('vea:preview-taken', { detail: p }));
+}
+
 /**
  * Send payload to the presentation screen via IPC, injecting clock settings.
  * Also notifies the ControlBar via the event bus.
  * Use this from panels instead of calling window.veaAPI directly.
+ *
+ * In "preview" mode a fresh present action is staged to the Preview monitor;
+ * pass `{ force: true }` (used by Take and by live-content navigation) to send
+ * straight to Output.
  */
-export function sendToScreen(payload: PresentationPayload) {
+export function sendToScreen(payload: PresentationPayload, opts?: { force?: boolean }) {
+  const isControl = payload.type === 'clear' || payload.type === 'settings';
+  const key = isControl ? null : payloadKey(payload);
+
+  // Route to the Preview monitor when staging is on and this isn't already-live content.
+  if (getPresentMode() === 'preview' && !opts?.force && !isControl && key !== liveKey) {
+    stageToPreview(payload);
+    return;
+  }
+
+  // Going live — track what's on Output so its navigation keeps flowing through.
+  if (payload.type === 'clear') liveKey = null;
+  else if (!isControl) liveKey = key;
+
   const clockSettings = clockSettingsGetter?.() ?? { show: false, position: 'top-right' as const };
 
   const withClock: PresentationPayload =
