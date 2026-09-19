@@ -1,122 +1,310 @@
 /**
- * Type declarations for the Vea preload API exposed via contextBridge.
+ * Vea domain types.
+ *
+ * These are shared verbatim between the Electron main process and the renderer.
+ * Nothing here may import from `electron` or from React.
  */
+
+// ── Displays ────────────────────────────────────────────────────────────────
 
 export interface DisplayInfo {
   id: number;
   label: string;
   width: number;
   height: number;
+  scaleFactor: number;
   isPrimary: boolean;
 }
 
+/** Where the output window currently lives. */
+export interface OutputWindowState {
+  open: boolean;
+  /** Display id the output window is on, or null when it floats on the primary. */
+  displayId: number | null;
+  /** True when the window is filling a real second display. */
+  fullscreen: boolean;
+}
+
+// ── Output theme ────────────────────────────────────────────────────────────
+
+export type ClockPosition =
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'bottom-center';
+
 export interface ClockSettings {
   show: boolean;
-  position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'bottom-center';
+  position: ClockPosition;
 }
 
-// ── Presentation payload data shapes ─────────────────────────────────────────
+/**
+ * Everything about how a slide is painted, independent of what it says.
+ * Travels with every payload so the output window — which shares no React
+ * context with the control window — always renders exactly what the operator
+ * previewed.
+ */
+export interface OutputTheme {
+  /** Family stack used for lyrics and verse bodies. */
+  fontFamily: string;
+  /** Lyric size in rem against the fixed 1280x720 canvas. */
+  lyricSize: number;
+  /** Verse size in rem. */
+  verseSize: number;
+  textColor: string;
+  accentColor: string;
+  /** Backdrop painted under every slide when the slide has no media of its own. */
+  backdrop: string;
+  /** Drop shadow behind text, for legibility over imagery. */
+  textShadow: boolean;
+  /** Safe-area inset in px against the 1280x720 canvas. */
+  safeArea: number;
+  /** Uppercase all lyric/verse body text. */
+  uppercase: boolean;
+  /** Show the stanza/chorus marker in the corner of lyric slides. */
+  showSlideLabel: boolean;
+  /** Show the reference line under Bible verses. */
+  showReference: boolean;
+}
 
-export interface HymnPayloadData {
+// ── Slide payloads ──────────────────────────────────────────────────────────
+
+export type SlideKind =
+  | 'blank'
+  | 'hymn'
+  | 'bible'
+  | 'message'
+  | 'countdown'
+  | 'media'
+  | 'image';
+
+export interface HymnSlideData {
   number: number;
   title: string;
-  bibleReference: string | null;
+  reference: string | null;
+  /** Lyric body. Empty on the title slide. */
   content: string;
-  slideType: 'title' | 'stanza' | 'chorus';
-  slideLabel: string;
-  slideIndex?: number;
-  mode: 'lyrics' | string;
-  _clockSettings?: ClockSettings;
-  _hymnFontSize?: number; // lyric font size in rem (from settings)
+  variant: 'title' | 'stanza' | 'chorus';
+  /** Short marker shown in the corner, e.g. "2" or "Coro". */
+  marker: string;
+  index: number;
+  total: number;
 }
 
-export interface BiblePayloadData {
-  reference: string;
-  localizedReference?: string;
-  label?: string;
-  versions: { versionName: string; text: string }[];
-  _clockSettings?: ClockSettings;
-}
-
-export interface MessagePayloadData {
+export interface BibleVerseColumn {
+  versionId: string;
+  versionLabel: string;
   text: string;
-  mode: 'full' | 'ticker' | 'lower-third';
-  fontSize?: 'small' | 'medium' | 'large';
-  bold?: boolean;
-  italic?: boolean;
-  uppercase?: boolean;
-  _hideClock?: boolean;
-  _clockSettings?: ClockSettings;
 }
 
-export interface CountdownPayloadData {
-  minutes?: number;
-  seconds?: number;
-  paused?: boolean;
-  action?: 'pause' | 'resume' | 'reset';
-  _ts?: number;
-  _clockSettings?: ClockSettings;
+export interface BibleSlideData {
+  reference: string;
+  columns: BibleVerseColumn[];
+  index: number;
+  total: number;
 }
 
-export interface BackgroundPayloadData {
-  name: string;
-  src?: string;
-  bgType?: 'image' | 'video-loop' | 'document';
-  videoPaused?: boolean;
-  _clockSettings?: ClockSettings;
+export type MessageLayout = 'full' | 'lower-third' | 'ticker';
+export type MessageScale = 'sm' | 'md' | 'lg';
+
+export interface MessageSlideData {
+  text: string;
+  layout: MessageLayout;
+  scale: MessageScale;
+  bold: boolean;
+  italic: boolean;
+  uppercase: boolean;
 }
 
-export interface MediaPayloadData {
-  src?: string;
-  format?: 'video' | 'audio';
-  name?: string;
-  duration?: string;
-  action?: 'pause' | 'resume' | 'restart' | 'seek' | 'volume';
-  volume?: number;
-  seconds?: number;
-  _clockSettings?: ClockSettings;
+export interface CountdownSlideData {
+  /** Absolute epoch ms the countdown ends at. Survives window reloads. */
+  endsAt: number;
+  /** Frozen remaining ms while paused; null when running. */
+  frozenMs: number | null;
+  message: string;
+  /** Shown once the clock reaches zero. */
+  doneMessage: string;
 }
 
-export interface SettingsPayloadData {
-  _clockSettings: ClockSettings;
-  _hymnFontSize?: number;
-}
-
-export interface ImportedFile {
-  name: string;
+export interface MediaSlideData {
+  /** Absolute local path or http(s) URL. */
   src: string;
+  name: string;
+  loop: boolean;
+  muted: boolean;
+  /** 0..1 */
+  volume: number;
+  /** Monotonic counter — bumping it re-issues the transport command. */
+  commandId: number;
+  command: 'play' | 'pause' | 'restart' | 'stop' | null;
+  /** Absolute seek target in seconds, applied when command is 'play'. */
+  seekTo: number | null;
+}
+
+export interface ImageSlideData {
+  src: string;
+  name: string;
+  /** How the image sits in the 16:9 frame. */
+  fit: 'cover' | 'contain';
+}
+
+/** A slide, fully resolved and ready to paint. */
+export type SlidePayload =
+  | { kind: 'blank'; data: null }
+  | { kind: 'hymn'; data: HymnSlideData }
+  | { kind: 'bible'; data: BibleSlideData }
+  | { kind: 'message'; data: MessageSlideData }
+  | { kind: 'countdown'; data: CountdownSlideData }
+  | { kind: 'media'; data: MediaSlideData }
+  | { kind: 'image'; data: ImageSlideData };
+
+/**
+ * Output screen state. One object fully describes the projector at any instant,
+ * which is what makes replay-on-reload and pixel-identical preview possible.
+ */
+export interface OutputState {
+  slide: SlidePayload;
+  /** Painted behind the slide. Cleared with the slide unless pinned. */
+  backdrop: ImageSlideData | MediaSlideData | null;
+  backdropKind: 'image' | 'media' | null;
+  /** Operator kill switches, applied on top of everything. */
+  black: boolean;
+  freeze: boolean;
+  theme: OutputTheme;
+  clock: ClockSettings;
+  /** Bumped on every send; lets the output window ignore stale frames. */
+  revision: number;
+}
+
+// ── Library / rundown ───────────────────────────────────────────────────────
+
+export type CueKind = 'hymn' | 'bible' | 'message' | 'countdown' | 'media' | 'image';
+
+/**
+ * One entry in a service rundown. `ref` is interpreted per kind:
+ *   hymn      → hymn number, e.g. "246"
+ *   bible     → "<bookIndex>:<chapter>:<verseSpec>", e.g. "18:22:1-6"
+ *   message   → the message text
+ *   countdown → duration in seconds
+ *   media     → absolute file path or URL
+ *   image     → absolute file path
+ */
+export interface Cue {
+  id: string;
+  kind: CueKind;
+  /** Auto-derived label, e.g. "Himno 246". */
+  label: string;
+  /** Operator override shown instead of `label`. */
+  title?: string;
+  ref: string;
+  /** Free-form operator note, shown in the rundown. */
+  note?: string;
+  /** Skipped during playback but kept in the list. */
+  skipped?: boolean;
+  /** Per-cue overrides, merged over the service theme. */
+  options?: CueOptions;
+}
+
+export interface CueOptions {
+  /** Bible: which version ids to show side by side. */
+  versions?: string[];
+  /** Bible: put the whole selection on one slide instead of one verse per slide. */
+  combineVerses?: boolean;
+  /** Hymn: play the backing track and auto-advance with it. */
+  autoplay?: boolean;
+  /** Hymn: which recording to play. */
+  track?: 'instrumental' | 'sung';
+  /** Message: layout + emphasis. */
+  message?: Partial<MessageSlideData>;
+  /** Media: loop / mute. */
+  loop?: boolean;
+  muted?: boolean;
+}
+
+export interface Service {
+  id: string;
+  name: string;
+  cues: Cue[];
+  /** ISO date the service is planned for, e.g. "2026-09-26". */
+  date?: string;
+  /** "HH:MM" local start time. */
+  time?: string;
+  /** Recurring weekday indices, 0 = Sunday. */
+  repeatDays?: number[];
+  notes?: string;
+  pinned?: boolean;
+  archived?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ── Assets ──────────────────────────────────────────────────────────────────
+
+export type AssetKind = 'image' | 'video' | 'audio' | 'document';
+
+export interface Asset {
+  id: string;
+  name: string;
+  kind: AssetKind;
+  /** Absolute path on disk. */
+  path: string;
+  sizeBytes?: number;
+  addedAt: string;
+}
+
+export interface MessagePreset {
+  id: string;
+  name: string;
+  text: string;
+  layout: MessageLayout;
+  scale: MessageScale;
+  bold: boolean;
+  italic: boolean;
+  uppercase: boolean;
+}
+
+// ── Settings ────────────────────────────────────────────────────────────────
+
+export type Language = 'es' | 'en';
+export type Appearance = 'dark' | 'light';
+
+export interface Settings {
+  language: Language;
+  appearance: Appearance;
+  /** Bible versions shown by default, in column order. */
+  bibleVersions: string[];
+  /** Hymn recording used when a cue does not override it. */
+  hymnTrack: 'instrumental' | 'sung';
+  /** Play the backing track automatically when a hymn goes live. */
+  hymnAutoplay: boolean;
+  /** Preview-first workflow: content stages to Preview before it can go live. */
+  previewFirst: boolean;
+  /** Display id for the output window, or 'auto' for the first non-primary. */
+  outputDisplay: number | 'auto';
+  /** Open the output window as soon as the app starts. */
+  openOutputOnLaunch: boolean;
+  /** Asset id painted behind slides when nothing else is set. */
+  houseBackgroundId: string | null;
+  clock: ClockSettings;
+  theme: OutputTheme;
+  /** Last directory used by the file browser. */
+  lastBrowseDir: string | null;
+}
+
+// ── Filesystem browsing ─────────────────────────────────────────────────────
+
+export interface DirEntry {
+  name: string;
+  path: string;
+  isDir: boolean;
+  sizeBytes: number;
+  modifiedAt: number;
+}
+
+export interface PickedFile {
+  name: string;
+  path: string;
   ext: string;
-}
-
-// ── Discriminated union for all presentation payloads ─────────────────────────
-
-export type PresentationPayload =
-  | { type: 'hymn'; data: HymnPayloadData }
-  | { type: 'bible'; data: BiblePayloadData }
-  | { type: 'media'; data: MediaPayloadData }
-  | { type: 'message'; data: MessagePayloadData }
-  | { type: 'countdown'; data: CountdownPayloadData }
-  | { type: 'background'; data: BackgroundPayloadData }
-  | { type: 'settings'; data: SettingsPayloadData }
-  | { type: 'clear'; data: null };
-
-export interface VeaAPI {
-  sendToPresentation: (payload: PresentationPayload) => void;
-  onPresentationUpdate: (callback: (payload: PresentationPayload) => void) => () => void;
-  getDisplays: () => Promise<DisplayInfo[]>;
-  onDisplaysChanged: (callback: (displays: DisplayInfo[]) => void) => () => void;
-  setPresentationDisplay: (displayId: number | 'auto') => Promise<boolean>;
-  renderPreview: (payload: PresentationPayload) => Promise<string>;
-  dbLoad: (key: string) => Promise<unknown>;
-  dbSave: (key: string, data: unknown) => Promise<boolean>;
-  openFileDialog: (type: 'image' | 'video-loop' | 'media') => Promise<ImportedFile[] | null>;
-  getHymnAudioPath: (hymnNumber: number, mode: 'cantado' | 'instrumental') => Promise<string | null>;
-  getStandardDirs: () => Promise<{ name: string; path: string }[]>;
-  readDir: (dirPath: string) => Promise<{ name: string; path: string; isDir: boolean; size?: number; mtime?: number }[]>;
-}
-
-declare global {
-  interface Window {
-    veaAPI: VeaAPI;
-  }
+  sizeBytes: number;
 }

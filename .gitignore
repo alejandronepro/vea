@@ -18,3 +18,6 @@ scripts/repair-report.json
 scripts/backup/
 scripts/alignment-prerepair-merge/
 .claude/
+
+# Local verification scripts are checked in; their output is not.
+.devtools/out/

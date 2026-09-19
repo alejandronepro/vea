@@ -1,73 +1,132 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for Claude Code when working in this repository.
 
 ## Project overview
 
-**Vea** is an Electron + React + TypeScript desktop app for routing church presentation
-content (hymns, Bible verses, messages, countdowns, media, backgrounds) from a
-control panel to a projector/external display. UI text is primarily Spanish
-(default language `es`).
+**Vea** is an Electron + React + TypeScript desktop app for running the projection
+screen at a Spanish-speaking Seventh-day Adventist church: hymns from the
+Himnario Adventista, Bible passages, announcements, countdowns and media, routed
+from a control window to a projector.
+
+The operator is a volunteer, not an AV technician, working in a dim room once a
+week. Two things drive every design decision: they must be able to tell what is
+on the screen at a glance, and the fastest path to any piece of content should be
+the same path — type what you want.
+
+UI text is Spanish first (`language: 'es'`).
 
 ## Commands
 
-- `npm run dev` — runs the Vite renderer dev server (port 5173) and Electron main process concurrently. This is the standard way to run the app during development.
-- `npm run dev:renderer` — Vite dev server only.
-- `npm run dev:main` — compile `src/main` and launch Electron only.
-- `npm run build` — compile main process (`tsc -p tsconfig.main.json`) and build the renderer (`vite build`) into `dist/`.
-- `npm start` — run `electron .` against the built `dist/` output.
-- `npm run clean` — remove `dist/`.
+- `npm run dev` — Vite dev server (5173) plus Electron, with `VEA_DEV=1` so the
+  main process loads the renderer from Vite.
+- `npm run build` — compiles the main process and builds the renderer into `dist/`.
+- `npm start` — runs the built app from `dist/`. It does **not** use the dev server.
+- `npm run typecheck` — both TypeScript projects.
+- `npm run clean` — removes `dist/`.
 
-There is no lint or test command configured.
+There is no lint or unit-test command. Verification is done by driving the real
+app: see **Checking your work** below.
 
 ## Architecture
 
-### Two-process Electron structure
+### Processes
 
-- `src/main/main.ts` — Electron main process. Creates and manages three `BrowserWindow`s:
-  - **Control window** — primary display, loads route `/` (the `App` UI).
-  - **Presentation window** — external display (or a floating 16:9 window if none), loads route `/presentation`, borderless/fullscreen/always-on-top when an external display exists.
-  - **Offscreen preview window** — hidden, used only to render a payload and capture a screenshot for `LivePreviewPanel`.
-  - Also registers two privileged custom protocols, `hymnal-audio://` and `hymnal-letra://`, for serving hymn audio (`assets/hymnal-audio/`) and OCR'd slide images (`Letra/`) from disk.
-  - Hosts IPC handlers: `presentation:update`, `preview:capture`, `displays:list`/`presentation:setDisplay`, `dialog:openFile`, `db:load`/`db:save` (JSON files under Electron `userData/vea-data/`), and `hymnal:audioPath`.
-- `src/main/preload.ts` — the **only** bridge between Node and the renderer, exposing `window.veaAPI` via `contextBridge`. All renderer↔main communication goes through this API (see `src/shared/types.ts` for the `VeaAPI` interface).
-- `src/renderer/` — the React/Vite app, built and routed with `HashRouter` (`main.tsx`):
-  - `/*` → `App.tsx` (control panel UI)
-  - `/presentation` → `PresentationScreen.tsx` (rendered in both the presentation window and the offscreen preview window)
+- **`src/main/`** — Electron main, split by concern:
+  - `main.ts` — lifecycle only (single-instance lock, startup, crash logging).
+  - `windows.ts` — the two windows (control and output), display tracking, and
+    the last `OutputState`, which is replayed whenever the output window loads.
+    The dev server is used only when `VEA_DEV=1`.
+  - `store.ts` — the JSON store. Writes are atomic (temp file + fsync + rename)
+    with a `.bak` rollover; a corrupt file falls back to the backup, then to
+    defaults, then to importing 1.x data.
+  - `protocols.ts` — `vea-file://` and `vea-hymn://`, streamed from disk with
+    real HTTP range support. Requests are checked against a directory allowlist
+    **and** a media-type allowlist.
+  - `ipc.ts` — every handler treats its arguments as untrusted input.
+  - `paths.ts` — resource and data locations. 2.x writes to `userData/store`;
+    `userData/vea-data` belongs to 1.x and is only ever read.
+- **`src/main/preload.ts`** — the only bridge. Everything the renderer can do is
+  in `VeaAPI` (`src/shared/ipc.ts`).
+- **`src/shared/`** — types, the IPC contract, and the persisted schema with its
+  migrations. No imports from `electron` or React.
+- **`src/renderer/`** — one bundle, two surfaces. `#/output` mounts the projector
+  view; anything else mounts the control surface.
 
-### Presentation data flow
+### The one idea worth knowing
 
-1. Panels (e.g. `HymnalPanel`, `BiblePanel`, `MessagesPanel`) or `ViewsContext` build a `PresentationPayload` — a discriminated union (`type: 'hymn' | 'bible' | 'media' | 'message' | 'countdown' | 'background' | 'settings' | 'clear'`) defined in `src/shared/types.ts`.
-2. `src/renderer/utils/presentationBus.ts` (`sendToScreen`) or `ViewsContext`'s `sendPresentation` injects `_clockSettings` into the payload, sends it via `window.veaAPI.sendToPresentation`, and notifies an in-process listener bus (`onPresentationEvent`) used by `ControlBar`/`LivePreviewPanel`.
-3. Main process forwards `presentation:update` IPC messages verbatim to the presentation window (and, for previews, to the offscreen preview window which screenshots itself via `preview:capture`).
-4. `PresentationScreen.tsx` receives the payload and renders it with `PresentationRenderer`, using fixed `PRESENTATION_WIDTH`/`PRESENTATION_HEIGHT` (1280×720, see `utils/presentationLayout.ts`) scaled via CSS transform — this same fixed-canvas approach is shared by the live preview so preview and output match pixel-for-pixel.
+**Everything is a cue, and every cue becomes slides in one place.**
 
-### Views / Service rundowns (`ViewsContext`)
+1.x had two presentation engines — one in the hymnal panel for ad-hoc picks and
+one in the rundown context for live services. They drifted apart and fought over
+the same `<audio>` element. In 2.x:
 
-- A **View** (`src/renderer/data/views.ts`) is a service rundown: an ordered list of `ViewItem`s (`hymn | bible | media | message | countdown | background`), each with a `ref` string the resolver interprets.
-- `ViewsContext` (`src/renderer/context/ViewsContext.tsx`) owns view/group CRUD, soft-delete/archive/restore, scheduling metadata, and **live presentation state** (`isLive`, `isPaused`, `currentItemIndex`, `subIndex`, `completedItemIds`).
-- `goLive`/`goNext`/`goPrevious`/`goToItem` advance through items and sub-slides (e.g. hymn stanzas), calling `resolvePresentationPayload` (`utils/presentationResolver.ts`) to turn a `ViewItem` into a `PresentationPayload`, then `sendPresentation`.
-- Hymns with `timing` data auto-advance: `ViewsContext` plays audio from `hymnal-audio://{cantado|instrumental}/NNN.mp3` and uses the hymn's millisecond `timing` array to auto-advance slides in sync with playback, auto-moving to the next view item when audio ends.
-- All views/groups/settings/downloads/backgrounds/message-presets persist via `window.veaAPI.dbLoad`/`dbSave` (`src/shared/constants.ts` `DB_KEYS`) to JSON files in Electron's `userData/vea-data/`. Views auto-purge soft-deleted items older than 3 months on load.
+- A `Cue` (`src/shared/types.ts`) describes something projectable. A service is a
+  list of cues; picking a hymn from the library is a deck of one.
+- `src/renderer/domain/deck.ts` is the only code that turns a cue into slides.
+- `src/renderer/state/playbackStore.ts` is the only engine: cursor, backing
+  track, and timed auto-advance.
+- `src/renderer/state/outputStore.ts` holds one `OutputState` object that fully
+  describes the projector. It is pushed to main, which replays it on reload.
 
-### Hymnal data
+Because one object describes the screen, the control window's Preview and
+Program monitors mount the *same* `OutputCanvas` component, scaled down. Preview
+is not a picture of the slide; it is the slide.
 
-- `src/renderer/data/hymnal-data.json` is **generated** (not hand-edited) — 613 hymns with stanzas, chorus, timing, and OCR-derived `slideTexts`/`slideBlocks` that preserve the exact line breaks of the original Letra slide images.
-- Generation pipeline lives in `scripts/`: `parse-hymnal.js` parses `himnario-adventista-main/*.txt` (+ timing HTML) into base hymn data; `extract-visual-lines.js` / `build-slide-texts.js` / `resplit-lines.js` use Tesseract OCR over `Letra/NNN/*.jpg` to derive `slideTexts`, `slideLineCounts`, and `slideBlocks`. These are one-off data-build scripts, not part of the app runtime.
-- `src/renderer/data/hymnal.ts` exports `hymnal` (typed from the JSON) and `buildSlideSequence(hymn)`, which assembles the ordered title/stanza/chorus slide sequence — preferring `slideBlocks`/`slideTexts` when present, else falling back to proportional text splitting (`distributeSlots`/`splitTextBlock`).
+Panels never touch the output store. They build a cue and call `sendCue` /
+`addCueToService` in `src/renderer/state/actions.ts`, which applies the one rule
+that decides what "send" means (straight to air, or staged first).
 
-### Bible data
+### Data
 
-- `public/bibles/{kjv,rvr}/{bookIndex}.json` + `meta.json` are fetched/generated via `scripts/fetch-bibles.mjs` from an external source and loaded lazily/cached at runtime by `src/renderer/data/bible-loader.ts` (`loadMeta`, `loadBook`, `getChapter`).
-- `src/renderer/data/bible.ts` holds static book lists (EN/ES), version metadata, and chapter counts used for UI before async data loads.
-- `utils/bibleUtils.ts` handles verse-range parsing (`1-3`, `1,3,5`, etc.) and superscript verse numbering for multi-verse display.
+- `src/renderer/domain/hymnal-data.json` is **generated**, not hand-edited: 613
+  hymns with `slideTexts` and `timing`. Nearly every slide is a single line, and
+  `timing` has one mark per slide, so slides follow the recording line by line.
+  The build scripts live in `scripts/` and are not part of the runtime.
+- `public/bibles/{kjv,rvr}/` is fetched by `scripts/fetch-bibles.mjs` and loaded
+  per book on demand.
+- Bible references are stored as `"<bookIndex>:<chapter>:<verses>"`, so a
+  reference survives a language change.
 
-### Settings & i18n
+### Persistence
 
-- `SettingsContext` (`src/renderer/context/SettingsContext.tsx`) holds `AppSettings` (language, default Bible versions, clock, media/import directories, hymnal audio mode, presentation display selection), an audit log (`logAction`), downloads, message presets, and background assets — all persisted via `db:load`/`db:save`.
-- `src/renderer/utils/i18n.ts` is a flat key→`{en, es}` translation dictionary with `setLanguage`/`t()`; the app language is driven by `settings.appLanguage` (default `es`).
+`src/shared/schema.ts` owns the stored shapes, the defaults and the migrations.
+Every file is `{ version, data }`. When a stored shape changes, bump
+`SCHEMA_VERSION` and add a step to `MIGRATIONS` — steps must be total.
 
-### Path aliases
+1.x data is imported once, on first read of each key.
 
-- `@/*` → `src/renderer/*`, `@shared/*` → `src/shared/*` (configured in both `tsconfig.json` and `vite.config.ts`).
-- `src/main` is compiled separately via `tsconfig.main.json` (CommonJS, output to `dist/main`) since it's a Node/Electron context, while the renderer uses ESM/bundler resolution.
+## Conventions
+
+- Colour means state, never decoration: red is on air, amber is staged, teal is
+  the operator's selection. Greys are chrome. Tokens are in
+  `src/renderer/styles/tokens.css`; the Tailwind palette is *replaced*, not
+  extended, so stray defaults like `indigo-500` cannot appear.
+- One row height (30px) and one control radius (4px). Radius encodes elevation —
+  a monitor has square corners because a screen does.
+- Copy is sentence case, active voice, and uses the same word for the same action
+  throughout. Empty states say what to do next; errors say what to fix.
+- `t()` reads module state. `useLanguage()` is called once at the App root, which
+  is what makes a language change repaint the tree.
+
+## Path aliases
+
+`@/*` → `src/renderer/*`, `@shared/*` → `src/shared/*`, configured in both
+`tsconfig.json` and `vite.config.ts`. `src/main` and `src/shared` compile
+separately via `tsconfig.main.json` (CommonJS, into `dist/`).
+
+## Checking your work
+
+Type-checking is not enough: several real bugs in this codebase only appeared in
+a production build (a conditional hook, a font size cleared by an effect). Drive
+the built app instead.
+
+`.devtools/` holds Playwright scripts that launch the real Electron app, identify
+the control and output windows by their route, screenshot both, and report
+console errors:
+
+```bash
+npm run build && node .devtools/tour.mjs /tmp/shots
+```
+
+Look at the screenshots. The output window is the product.

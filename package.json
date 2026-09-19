@@ -1,27 +1,31 @@
 {
   "name": "vea",
   "version": "0.1.0",
-  "description": "Church presentation & media router",
+  "description": "Control de proyecci\u00f3n para el culto \u2014 himnario, Biblia y multimedia",
   "main": "dist/main/main.js",
   "scripts": {
-    "dev": "concurrently \"npm run dev:renderer\" \"npm run dev:main\"",
+    "dev": "concurrently -n vite,electron -c cyan,magenta \"npm:dev:renderer\" \"npm:dev:main\"",
     "dev:renderer": "vite",
-    "dev:main": "tsc -p tsconfig.main.json && electron .",
-    "build": "tsc -p tsconfig.main.json && vite build",
+    "dev:main": "tsc -p tsconfig.main.json && VEA_DEV=1 electron .",
+    "build": "npm run build:main && npm run build:renderer",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:renderer": "vite build",
     "start": "electron .",
-    "clean": "rm -rf dist"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.main.json --noEmit",
+    "clean": "rm -rf dist tsconfig.main.tsbuildinfo"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.47.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-icons": "^5.5.0",
-    "react-router-dom": "^6.20.0",
-    "uuid": "^13.0.0"
+    "zustand": "^5.0.15"
   },
   "devDependencies": {
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",
-    "@types/uuid": "^10.0.0",
     "@vitejs/plugin-react": "^4.2.1",
     "autoprefixer": "^10.4.16",
     "concurrently": "^8.2.2",

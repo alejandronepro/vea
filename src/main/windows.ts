@@ -1,0 +1,283 @@
+/**
+ * Window manager.
+ *
+ * Two windows: the control surface and the output (projector) window. 1.x also
+ * kept a hidden offscreen window purely to screenshot slides for the preview
+ * pane; 2.x renders preview with the same React component in-process, so that
+ * window — and the 150 ms capture race it depended on — is gone.
+ *
+ * Main owns the last OutputState. The output window can be closed, reopened, or
+ * moved between displays at any time and will be repainted with current state.
+ */
+
+import { BrowserWindow, screen, shell, type Display } from 'electron';
+import path from 'path';
+import { CH } from '../shared/ipc';
+import type { DisplayInfo, OutputState, OutputWindowState } from '../shared/types';
+
+/**
+ * The Vite dev server, used only when `npm run dev` says so.
+ *
+ * Keying this off `app.isPackaged` (as 1.x did) means `npm start` on a built
+ * bundle still tries to load from localhost:5173 — and silently picks up
+ * whatever stale dev server happens to be listening there.
+ */
+const DEV_SERVER_URL = process.env.VEA_DEV_SERVER || 'http://localhost:5173';
+const useDevServer = process.env.VEA_DEV === '1';
+
+let controlWindow: BrowserWindow | null = null;
+let outputWindow: BrowserWindow | null = null;
+
+/** Preferred output display; 'auto' means "first display that isn't primary". */
+let preferredDisplay: number | 'auto' = 'auto';
+
+/** Last state pushed by the control window, replayed to any new output window. */
+let lastOutput: OutputState | null = null;
+
+// ── URLs ────────────────────────────────────────────────────────────────────
+
+function rendererURL(route: string): string {
+  if (useDevServer) return `${DEV_SERVER_URL}/#${route}`;
+  return `file://${path.join(__dirname, '..', 'renderer', 'index.html')}#${route}`;
+}
+
+function preloadPath(): string {
+  return path.join(__dirname, 'preload.js');
+}
+
+// ── Display helpers ─────────────────────────────────────────────────────────
+
+export function describeDisplays(): DisplayInfo[] {
+  const primaryId = screen.getPrimaryDisplay().id;
+  return screen.getAllDisplays().map((d) => ({
+    id: d.id,
+    label: d.label || `Pantalla ${d.id}`,
+    width: d.size.width,
+    height: d.size.height,
+    scaleFactor: d.scaleFactor,
+    isPrimary: d.id === primaryId,
+  }));
+}
+
+/** The display the output window should use, or null when none is suitable. */
+function targetDisplay(): Display | null {
+  const all = screen.getAllDisplays();
+  const primary = screen.getPrimaryDisplay();
+  if (preferredDisplay !== 'auto') {
+    const match = all.find((d) => d.id === preferredDisplay);
+    if (match) return match;
+  }
+  return all.find((d) => d.id !== primary.id) ?? null;
+}
+
+/** A centred 16:9 window on the primary display, for rehearsing without a projector. */
+function floatingBounds() {
+  const { width, height, x, y } = screen.getPrimaryDisplay().workArea;
+  const w = Math.round(Math.min(width * 0.55, height * 0.75 * (16 / 9)));
+  const h = Math.round((w * 9) / 16);
+  return { x: x + Math.round((width - w) / 2), y: y + Math.round((height - h) / 2), width: w, height: h };
+}
+
+// ── Control window ──────────────────────────────────────────────────────────
+
+export function createControlWindow(): BrowserWindow {
+  if (controlWindow && !controlWindow.isDestroyed()) {
+    controlWindow.focus();
+    return controlWindow;
+  }
+
+  const { width, height } = screen.getPrimaryDisplay().workArea;
+
+  controlWindow = new BrowserWindow({
+    width: Math.min(width, 1560),
+    height: Math.min(height, 960),
+    minWidth: 1100,
+    minHeight: 700,
+    title: 'Vea',
+    backgroundColor: '#14110F',
+    show: false,
+    titleBarStyle: process.platform === 'darwin' ? 'hidden' : 'default',
+    trafficLightPosition: { x: 14, y: 14 },
+    webPreferences: {
+      preload: preloadPath(),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      spellcheck: false,
+      // The hymn clock and auto-advance run in this window. If Chromium
+      // throttles its timers while the operator is in another app, slides stop
+      // following the music mid-verse.
+      backgroundThrottling: false,
+    },
+  });
+
+  controlWindow.once('ready-to-show', () => controlWindow?.show());
+  void controlWindow.loadURL(rendererURL('/'));
+
+  controlWindow.on('closed', () => {
+    controlWindow = null;
+    closeOutputWindow();
+  });
+
+  hardenWindow(controlWindow);
+  return controlWindow;
+}
+
+export function getControlWindow(): BrowserWindow | null {
+  return controlWindow && !controlWindow.isDestroyed() ? controlWindow : null;
+}
+
+// ── Output window ───────────────────────────────────────────────────────────
+
+export function openOutputWindow(): OutputWindowState {
+  if (outputWindow && !outputWindow.isDestroyed()) {
+    placeOutputWindow();
+    outputWindow.showInactive();
+    return outputWindowState();
+  }
+
+  const display = targetDisplay();
+  const bounds = display ? display.bounds : floatingBounds();
+
+  outputWindow = new BrowserWindow({
+    ...bounds,
+    frame: false,
+    show: false,
+    backgroundColor: '#000000',
+    title: 'Vea — Salida',
+    skipTaskbar: true,
+    fullscreenable: true,
+    webPreferences: {
+      preload: preloadPath(),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      backgroundThrottling: false,
+      spellcheck: false,
+    },
+  });
+
+  void outputWindow.loadURL(rendererURL('/output'));
+
+  outputWindow.once('ready-to-show', () => {
+    if (!outputWindow || outputWindow.isDestroyed()) return;
+    placeOutputWindow();
+    // showInactive keeps focus on the control window — the operator is typing there.
+    outputWindow.showInactive();
+    replayOutput();
+  });
+
+  // A reload (or a crash recovery) must not leave a black projector.
+  outputWindow.webContents.on('did-finish-load', replayOutput);
+
+  outputWindow.on('closed', () => {
+    outputWindow = null;
+    broadcastOutputWindowState();
+  });
+
+  hardenWindow(outputWindow);
+  broadcastOutputWindowState();
+  return outputWindowState();
+}
+
+export function closeOutputWindow(): OutputWindowState {
+  if (outputWindow && !outputWindow.isDestroyed()) outputWindow.close();
+  outputWindow = null;
+  return outputWindowState();
+}
+
+export function setOutputDisplay(displayId: number | 'auto'): OutputWindowState {
+  preferredDisplay = displayId;
+  placeOutputWindow();
+  broadcastOutputWindowState();
+  return outputWindowState();
+}
+
+/** Move the output window onto its target display, or float it when there is none. */
+function placeOutputWindow(): void {
+  if (!outputWindow || outputWindow.isDestroyed()) return;
+  const display = targetDisplay();
+
+  if (display) {
+    // Leaving fullscreen before re-bounding avoids a macOS space swap that
+    // leaves the window stranded on the old display.
+    if (outputWindow.isFullScreen()) outputWindow.setFullScreen(false);
+    outputWindow.setBounds(display.bounds);
+    outputWindow.setAlwaysOnTop(true, 'screen-saver');
+    outputWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    outputWindow.setFullScreen(true);
+  } else {
+    if (outputWindow.isFullScreen()) outputWindow.setFullScreen(false);
+    outputWindow.setAlwaysOnTop(false);
+    outputWindow.setVisibleOnAllWorkspaces(false);
+    outputWindow.setBounds(floatingBounds());
+  }
+}
+
+export function outputWindowState(): OutputWindowState {
+  const open = !!outputWindow && !outputWindow.isDestroyed();
+  const display = open ? targetDisplay() : null;
+  return { open, displayId: display?.id ?? null, fullscreen: open && !!display };
+}
+
+function broadcastOutputWindowState(): void {
+  getControlWindow()?.webContents.send(CH.outputWindowState, outputWindowState());
+}
+
+// ── Output state routing ────────────────────────────────────────────────────
+
+export function pushOutput(state: OutputState): void {
+  lastOutput = state;
+  if (outputWindow && !outputWindow.isDestroyed()) {
+    outputWindow.webContents.send(CH.outputState, state);
+  }
+}
+
+/** Re-send the last known state, e.g. after the output window reloads. */
+export function replayOutput(): void {
+  if (!lastOutput || !outputWindow || outputWindow.isDestroyed()) return;
+  outputWindow.webContents.send(CH.outputState, lastOutput);
+}
+
+// ── Display change watching ─────────────────────────────────────────────────
+
+export function watchDisplays(): void {
+  const onChange = () => {
+    const displays = describeDisplays();
+    getControlWindow()?.webContents.send(CH.displaysChanged, displays);
+    // A projector unplugged mid-service must not leave a window on a display
+    // that no longer exists — fall back to floating on the primary.
+    placeOutputWindow();
+    broadcastOutputWindowState();
+  };
+
+  screen.on('display-added', onChange);
+  screen.on('display-removed', onChange);
+  screen.on('display-metrics-changed', onChange);
+}
+
+// ── Security ────────────────────────────────────────────────────────────────
+
+/**
+ * Nothing in Vea should ever navigate away from its own bundle or spawn a
+ * window. External links (a media URL the operator pasted) open in the real
+ * browser instead.
+ */
+function hardenWindow(win: BrowserWindow): void {
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) void shell.openExternal(url);
+    return { action: 'deny' };
+  });
+
+  win.webContents.on('will-navigate', (event, url) => {
+    const current = win.webContents.getURL();
+    const sameDocument = url.split('#')[0] === current.split('#')[0];
+    if (sameDocument) return; // hash routing
+    event.preventDefault();
+    if (/^https?:\/\//i.test(url)) void shell.openExternal(url);
+  });
+
+  win.webContents.on('render-process-gone', (_event, details) => {
+    console.error('[vea] renderer gone:', details.reason);
+  });
+}

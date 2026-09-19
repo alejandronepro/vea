@@ -1,0 +1,248 @@
+/**
+ * Translations.
+ *
+ * Spanish is written first in every entry because it is the language the app is
+ * actually operated in; English is the secondary. Keys are typed, so a missing
+ * or misspelled string is a compile error rather than a key leaking to screen.
+ *
+ * Copy rules followed here: sentence case, active verbs, and the same word for
+ * the same action everywhere — the button says "Enviar", the confirmation says
+ * "Enviado". Empty states say what to do next; errors say what to fix.
+ */
+
+import { useSyncExternalStore } from 'react';
+import type { Language } from '../../shared/types';
+
+const dict = {
+  // ── Chrome ────────────────────────────────────────────────────────────────
+  'app.name':            ['Vea', 'Vea'],
+  'nav.hymnal':          ['Himnario', 'Hymnal'],
+  'nav.bible':           ['Biblia', 'Bible'],
+  'nav.assets':          ['Recursos', 'Assets'],
+  'nav.messages':        ['Mensajes', 'Messages'],
+  'nav.timer':           ['Cuenta regresiva', 'Countdown'],
+  'nav.services':        ['Programas', 'Services'],
+  'nav.settings':        ['Ajustes', 'Settings'],
+  'nav.search':          ['Buscar en todo', 'Search everything'],
+
+  // ── Monitors ──────────────────────────────────────────────────────────────
+  'monitor.preview':     ['Preparado', 'Preview'],
+  'monitor.program':     ['En pantalla', 'Program'],
+  'monitor.onair':       ['AL AIRE', 'ON AIR'],
+  'monitor.empty':       ['Pantalla en negro', 'Screen is black'],
+  'monitor.nothingStaged': ['Nada preparado', 'Nothing staged'],
+  'monitor.take':        ['Enviar', 'Take'],
+  'monitor.takeHint':    ['Enviar a pantalla', 'Send to the screen'],
+  'monitor.clear':       ['Vaciar', 'Clear'],
+  'monitor.discard':     ['Descartar', 'Discard'],
+  'monitor.openOutput':  ['Abrir pantalla', 'Open output'],
+  'monitor.closeOutput': ['Cerrar pantalla', 'Close output'],
+  'monitor.noOutput':    ['La pantalla de salida está cerrada', 'The output window is closed'],
+  'monitor.floating':    ['Ventana flotante', 'Floating window'],
+
+  // ── Transport ─────────────────────────────────────────────────────────────
+  'transport.previous':  ['Anterior', 'Previous'],
+  'transport.next':      ['Siguiente', 'Next'],
+  'transport.play':      ['Reproducir', 'Play'],
+  'transport.pause':     ['Pausar', 'Pause'],
+  'transport.restart':   ['Desde el principio', 'Start over'],
+  'transport.stop':      ['Terminar', 'End'],
+  'transport.black':     ['Negro', 'Black'],
+  'transport.freeze':    ['Congelar', 'Freeze'],
+  'transport.idle':      ['Nada en pantalla', 'Nothing on screen'],
+  'transport.goLive':    ['Comenzar programa', 'Start service'],
+  'transport.elapsed':   ['Transcurrido', 'Elapsed'],
+  'transport.slide':     ['Diapositiva', 'Slide'],
+
+  // ── Hymnal ────────────────────────────────────────────────────────────────
+  'hymnal.search':       ['Número, título o letra', 'Number, title or lyrics'],
+  'hymnal.count':        ['himnos', 'hymns'],
+  'hymnal.stanza':       ['Estrofa', 'Stanza'],
+  'hymnal.chorus':       ['Coro', 'Chorus'],
+  'hymnal.titleSlide':   ['Portada', 'Title'],
+  'hymnal.track':        ['Pista', 'Track'],
+  'hymnal.instrumental': ['Instrumental', 'Instrumental'],
+  'hymnal.sung':         ['Cantado', 'Sung'],
+  'hymnal.noTrack':      ['Sin pista', 'No track'],
+  'hymnal.autoplay':     ['Avanzar con la música', 'Follow the music'],
+  'hymnal.empty':        ['Busca un himno por número o por su primera línea.', 'Find a hymn by number or first line.'],
+  'hymnal.noResults':    ['Ningún himno coincide.', 'No hymn matches that.'],
+  'hymnal.category':     ['Categoría', 'Category'],
+  'hymnal.allCategories':['Todas', 'All'],
+
+  // ── Bible ─────────────────────────────────────────────────────────────────
+  'bible.search':        ['Referencia o texto — "Juan 3:16"', 'Reference or text — "John 3:16"'],
+  'bible.oldTestament':  ['Antiguo Testamento', 'Old Testament'],
+  'bible.newTestament':  ['Nuevo Testamento', 'New Testament'],
+  'bible.chapter':       ['Capítulo', 'Chapter'],
+  'bible.verse':         ['Versículo', 'Verse'],
+  'bible.versions':      ['Versiones', 'Versions'],
+  'bible.selected':      ['seleccionados', 'selected'],
+  'bible.clearSelection':['Quitar selección', 'Clear selection'],
+  'bible.empty':         ['Elige un libro para leer.', 'Pick a book to read.'],
+  'bible.searchEmpty':   ['Nada coincide con esa búsqueda.', 'Nothing matches that search.'],
+  'bible.searching':     ['Buscando…', 'Searching…'],
+  'bible.oneVersePerSlide': ['Un versículo por diapositiva', 'One verse per slide'],
+
+  // ── Assets ────────────────────────────────────────────────────────────────
+  'assets.library':      ['Mis recursos', 'My assets'],
+  'assets.browse':       ['Explorar el equipo', 'Browse this computer'],
+  'assets.add':          ['Añadir archivos', 'Add files'],
+  'assets.empty':        ['Arrastra imágenes o videos aquí, o añádelos desde el equipo.', 'Drag images or video here, or add them from this computer.'],
+  'assets.browseEmpty':  ['Esta carpeta no tiene imágenes ni videos.', 'This folder has no images or video.'],
+  'assets.setHouse':     ['Usar como fondo de casa', 'Use as house background'],
+  'assets.houseBackground': ['Fondo de casa', 'House background'],
+  'assets.remove':       ['Quitar de mis recursos', 'Remove from my assets'],
+  'assets.asBackdrop':   ['Poner de fondo', 'Set as backdrop'],
+  'assets.clearBackdrop':['Quitar el fondo', 'Clear the backdrop'],
+  'assets.loop':         ['Repetir', 'Loop'],
+  'assets.mute':         ['Silenciar', 'Mute'],
+  'assets.missing':      ['El archivo ya no está en esa ubicación.', 'That file is no longer at that location.'],
+
+  // ── Messages ──────────────────────────────────────────────────────────────
+  'messages.text':       ['Mensaje', 'Message'],
+  'messages.placeholder':['Escribe lo que aparecerá en pantalla…', 'Type what the screen will say…'],
+  'messages.layout':     ['Presentación', 'Layout'],
+  'messages.full':       ['Pantalla completa', 'Full screen'],
+  'messages.lowerThird': ['Banda inferior', 'Lower third'],
+  'messages.ticker':     ['Cinta', 'Ticker'],
+  'messages.size':       ['Tamaño', 'Size'],
+  'messages.emphasis':   ['Énfasis', 'Emphasis'],
+  'messages.presets':    ['Guardados', 'Saved'],
+  'messages.save':       ['Guardar mensaje', 'Save message'],
+  'messages.presetsEmpty': ['Guarda los avisos que repites cada semana.', 'Save the notices you repeat each week.'],
+
+  // ── Countdown ─────────────────────────────────────────────────────────────
+  'timer.minutes':       ['Minutos', 'Minutes'],
+  'timer.start':         ['Iniciar', 'Start'],
+  'timer.label':         ['Texto bajo el reloj', 'Text under the clock'],
+  'timer.labelDefault':  ['El culto comienza en', 'The service begins in'],
+  'timer.doneDefault':   ['Comenzamos', 'Beginning now'],
+  'timer.done':          ['Texto al terminar', 'Text when it ends'],
+  'timer.running':       ['En marcha', 'Running'],
+
+  // ── Services ──────────────────────────────────────────────────────────────
+  'service.new':         ['Nuevo programa', 'New service'],
+  'service.rundown':     ['Orden del culto', 'Rundown'],
+  'service.empty':       ['Añade himnos, lecturas y avisos desde la biblioteca.', 'Add hymns, readings and notices from the library.'],
+  'service.noneSelected':['Elige o crea un programa para armar el orden del culto.', 'Pick or create a service to build a rundown.'],
+  'service.listEmpty':   ['Aún no hay programas. Crea el primero.', 'No services yet. Create the first one.'],
+  'service.rename':      ['Cambiar el nombre', 'Rename'],
+  'service.duplicate':   ['Duplicar', 'Duplicate'],
+  'service.archive':     ['Archivar', 'Archive'],
+  'service.unarchive':   ['Desarchivar', 'Unarchive'],
+  'service.delete':      ['Eliminar', 'Delete'],
+  'service.archived':    ['Archivados', 'Archived'],
+  'service.pin':         ['Fijar arriba', 'Pin to top'],
+  'service.unpin':       ['Dejar de fijar', 'Unpin'],
+  'service.date':        ['Fecha', 'Date'],
+  'service.time':        ['Hora', 'Time'],
+  'service.notes':       ['Notas', 'Notes'],
+  'service.addTo':       ['Añadir al programa', 'Add to service'],
+  'service.added':       ['Añadido al programa', 'Added to the service'],
+  'service.skip':        ['Saltar', 'Skip'],
+  'service.unskip':      ['No saltar', "Don't skip"],
+  'service.removeCue':   ['Quitar', 'Remove'],
+  'service.cueNote':     ['Nota para el operador', 'Note for the operator'],
+  'service.untitled':    ['Programa sin nombre', 'Untitled service'],
+  'service.restored':    ['Se recuperó el programa donde lo dejaste.', 'Picked the service back up where you left it.'],
+
+  // ── Settings ──────────────────────────────────────────────────────────────
+  'settings.general':    ['General', 'General'],
+  'settings.output':     ['Pantalla de salida', 'Output screen'],
+  'settings.type':       ['Tipografía de las diapositivas', 'Slide typography'],
+  'settings.language':   ['Idioma', 'Language'],
+  'settings.appearance': ['Apariencia', 'Appearance'],
+  'settings.dark':       ['Oscura', 'Dark'],
+  'settings.light':      ['Clara', 'Light'],
+  'settings.display':    ['Pantalla', 'Display'],
+  'settings.displayAuto':['La primera pantalla externa', 'The first external display'],
+  'settings.openOnLaunch': ['Abrir la pantalla al iniciar', 'Open the output screen at launch'],
+  'settings.previewFirst': ['Preparar antes de enviar', 'Stage before sending'],
+  'settings.previewFirstHelp': ['Lo que elijas va primero a Preparado y solo sale a pantalla cuando pulsas Enviar.', 'What you pick goes to Preview first and only reaches the screen when you press Take.'],
+  'settings.clock':      ['Reloj en pantalla', 'Clock on screen'],
+  'settings.clockPosition': ['Posición del reloj', 'Clock position'],
+  'settings.lyricSize':  ['Tamaño de la letra', 'Lyric size'],
+  'settings.verseSize':  ['Tamaño del versículo', 'Verse size'],
+  'settings.safeArea':   ['Margen seguro', 'Safe area'],
+  'settings.textShadow': ['Sombra tras el texto', 'Shadow behind text'],
+  'settings.showSlideLabel': ['Marcar estrofa y coro', 'Mark stanza and chorus'],
+  'settings.showReference': ['Mostrar la referencia', 'Show the reference'],
+  'settings.bibleVersions': ['Versiones de la Biblia', 'Bible versions'],
+  'settings.hymnTrack':  ['Pista del himnario', 'Hymnal track'],
+  'settings.hymnAutoplay': ['Avanzar las diapositivas con la música', 'Advance slides with the music'],
+  'settings.data':       ['Datos', 'Data'],
+  'settings.dataFolder': ['Carpeta de datos', 'Data folder'],
+  'settings.revealData': ['Abrir la carpeta', 'Open the folder'],
+  'settings.about':      ['Acerca de', 'About'],
+  'settings.resetTheme': ['Restablecer la tipografía', 'Reset typography'],
+
+  // ── Command palette ───────────────────────────────────────────────────────
+  'palette.placeholder': ['Busca un himno, una referencia, un recurso o un programa…', 'Search a hymn, a reference, an asset or a service…'],
+  'palette.hymns':       ['Himnos', 'Hymns'],
+  'palette.bible':       ['Biblia', 'Bible'],
+  'palette.assets':      ['Recursos', 'Assets'],
+  'palette.services':    ['Programas', 'Services'],
+  'palette.actions':     ['Acciones', 'Actions'],
+  'palette.recent':      ['Recientes', 'Recent'],
+  'palette.noResults':   ['Nada coincide. Prueba con un número o una referencia.', 'Nothing matches. Try a number or a reference.'],
+
+  // ── Shared ────────────────────────────────────────────────────────────────
+  'common.send':         ['Enviar', 'Send'],
+  'common.sent':         ['Enviado a pantalla', 'Sent to the screen'],
+  'common.stage':        ['Preparar', 'Stage'],
+  'common.staged':       ['Preparado', 'Staged'],
+  'common.cancel':       ['Cancelar', 'Cancel'],
+  'common.save':         ['Guardar', 'Save'],
+  'common.delete':       ['Eliminar', 'Delete'],
+  'common.undo':         ['Deshacer', 'Undo'],
+  'common.close':        ['Cerrar', 'Close'],
+  'common.back':         ['Atrás', 'Back'],
+  'common.of':           ['de', 'of'],
+  'common.today':        ['Hoy', 'Today'],
+  'common.keyboard':     ['Atajos del teclado', 'Keyboard shortcuts'],
+  'common.errorTitle':   ['Vea encontró un problema', 'Vea hit a problem'],
+  'common.errorBody':    ['La pantalla de salida sigue mostrando lo último que enviaste. Recarga el panel para continuar.', 'The output screen still shows what you last sent. Reload the control panel to carry on.'],
+  'common.reload':       ['Recargar el panel', 'Reload the panel'],
+} satisfies Record<string, readonly [string, string]>;
+
+export type MessageKey = keyof typeof dict;
+
+let current: Language = 'es';
+
+const listeners = new Set<() => void>();
+
+export function setLanguage(language: Language): void {
+  if (language === current) return;
+  current = language;
+  document.documentElement.lang = language;
+  listeners.forEach((listener) => listener());
+}
+
+export function t(key: MessageKey): string {
+  const entry = dict[key];
+  return current === 'en' ? entry[1] : entry[0];
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function snapshot(): Language {
+  return current;
+}
+
+/**
+ * Subscribe a component to the current language.
+ *
+ * `t()` reads module state, which React cannot see. Calling this once at the
+ * root is enough: a language change re-renders the root, and since nothing in
+ * the tree is memoised, every `t()` below it is re-evaluated. Components that
+ * mount outside that tree would need their own call.
+ */
+export function useLanguage(): Language {
+  return useSyncExternalStore(subscribe, snapshot, snapshot);
+}

@@ -1,0 +1,109 @@
+/**
+ * The renderer <-> main contract.
+ *
+ * `VeaAPI` is what `preload.ts` puts on `window.vea`. Keeping the channel names
+ * and the signatures in one file means a renamed channel is a type error rather
+ * than a silent no-op at runtime.
+ */
+
+import type {
+  DirEntry,
+  DisplayInfo,
+  OutputState,
+  OutputWindowState,
+  PickedFile,
+} from './types';
+import type { StoreKey } from './schema';
+
+export const CH = {
+  // Output routing
+  outputPush: 'output:push',
+  outputSubscribe: 'output:subscribe',
+  outputState: 'output:state',
+  outputOpen: 'output:open',
+  outputClose: 'output:close',
+  outputWindowState: 'output:window-state',
+  outputSetDisplay: 'output:set-display',
+
+  // Displays
+  displaysList: 'displays:list',
+  displaysChanged: 'displays:changed',
+
+  // Store
+  storeLoad: 'store:load',
+  storeSave: 'store:save',
+  storeReveal: 'store:reveal',
+
+  // Files
+  filePick: 'file:pick',
+  fileRoots: 'file:roots',
+  fileList: 'file:list',
+  fileStat: 'file:stat',
+
+  // Hymnal audio
+  hymnAudioAvailable: 'hymn:audio-available',
+
+  // App
+  appInfo: 'app:info',
+  appError: 'app:error',
+} as const;
+
+export type FilePickKind = 'image' | 'video' | 'audio' | 'media' | 'document';
+
+export interface AppInfo {
+  version: string;
+  electron: string;
+  platform: NodeJS.Platform;
+  isDev: boolean;
+  /** Where the JSON store lives, shown in Settings. */
+  dataDir: string;
+  /** True when a 1.x data folder was found and imported on first launch. */
+  migratedFromLegacy: boolean;
+}
+
+export interface VeaAPI {
+  // ── Output ────────────────────────────────────────────────────────────────
+  /** Replace the projector state. Main keeps the last one and replays it. */
+  pushOutput(state: OutputState): void;
+  /** Output window only: receive state. Returns an unsubscribe function. */
+  onOutputState(cb: (state: OutputState) => void): () => void;
+  /** Output window only: ask main for the current state after a reload. */
+  requestOutputState(): void;
+
+  openOutput(): Promise<OutputWindowState>;
+  closeOutput(): Promise<OutputWindowState>;
+  setOutputDisplay(displayId: number | 'auto'): Promise<OutputWindowState>;
+  onOutputWindowState(cb: (state: OutputWindowState) => void): () => void;
+
+  // ── Displays ──────────────────────────────────────────────────────────────
+  listDisplays(): Promise<DisplayInfo[]>;
+  onDisplaysChanged(cb: (displays: DisplayInfo[]) => void): () => void;
+
+  // ── Store ─────────────────────────────────────────────────────────────────
+  load<T>(key: StoreKey): Promise<T>;
+  save(key: StoreKey, data: unknown): Promise<{ ok: boolean; error?: string }>;
+  /** Open the data folder in the OS file manager. */
+  revealDataDir(): Promise<void>;
+
+  // ── Files ─────────────────────────────────────────────────────────────────
+  pickFiles(kind: FilePickKind): Promise<PickedFile[]>;
+  /** Home, Desktop, Documents, Downloads, Pictures, Movies, Music. */
+  fileRoots(): Promise<{ name: string; path: string }[]>;
+  listDir(dir: string): Promise<{ entries: DirEntry[]; error?: string }>;
+  statFile(path: string): Promise<PickedFile | null>;
+
+  // ── Hymnal ────────────────────────────────────────────────────────────────
+  /** Which hymn recordings exist on disk, as a set of hymn numbers. */
+  hymnAudioAvailable(track: 'instrumental' | 'sung'): Promise<number[]>;
+
+  // ── App ───────────────────────────────────────────────────────────────────
+  appInfo(): Promise<AppInfo>;
+  /** Report a renderer crash so main can log it next to the data folder. */
+  reportError(message: string, stack?: string): void;
+}
+
+declare global {
+  interface Window {
+    vea: VeaAPI;
+  }
+}

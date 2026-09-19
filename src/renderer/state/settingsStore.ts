@@ -1,0 +1,90 @@
+import { create } from 'zustand';
+import { DEFAULT_SETTINGS, DEFAULT_THEME } from '../../shared/schema';
+import type { DisplayInfo, OutputTheme, OutputWindowState, Settings } from '../../shared/types';
+import { setLanguage } from '../lib/i18n';
+import { hydrate, persist } from './persist';
+
+interface SettingsState {
+  settings: Settings;
+  ready: boolean;
+  displays: DisplayInfo[];
+  outputWindow: OutputWindowState;
+
+  init(): Promise<void>;
+  update(patch: Partial<Settings>): void;
+  updateTheme(patch: Partial<OutputTheme>): void;
+  resetTheme(): void;
+  setOutputDisplay(displayId: number | 'auto'): Promise<void>;
+  openOutput(): Promise<void>;
+  closeOutput(): Promise<void>;
+}
+
+/** Appearance and language are side effects of settings, applied in one place. */
+function applyChrome(settings: Settings): void {
+  document.documentElement.dataset.appearance = settings.appearance;
+  setLanguage(settings.language);
+}
+
+export const useSettings = create<SettingsState>((set, get) => ({
+  settings: DEFAULT_SETTINGS,
+  ready: false,
+  displays: [],
+  outputWindow: { open: false, displayId: null, fullscreen: false },
+
+  async init() {
+    const stored = await hydrate<Settings>('settings', DEFAULT_SETTINGS);
+    // Merge over the defaults so a key added in a later build is present even
+    // when the stored file predates it.
+    const settings: Settings = {
+      ...DEFAULT_SETTINGS,
+      ...stored,
+      clock: { ...DEFAULT_SETTINGS.clock, ...(stored.clock ?? {}) },
+      theme: { ...DEFAULT_THEME, ...(stored.theme ?? {}) },
+    };
+    applyChrome(settings);
+    set({ settings, ready: true });
+
+    const [displays, info] = await Promise.all([
+      window.vea.listDisplays(),
+      window.vea.openOutput().catch(() => get().outputWindow),
+    ]);
+    set({ displays, outputWindow: info });
+
+    window.vea.onDisplaysChanged((next) => set({ displays: next }));
+    window.vea.onOutputWindowState((next) => set({ outputWindow: next }));
+  },
+
+  update(patch) {
+    const settings = { ...get().settings, ...patch };
+    applyChrome(settings);
+    set({ settings });
+    persist('settings', settings);
+  },
+
+  updateTheme(patch) {
+    get().update({ theme: { ...get().settings.theme, ...patch } });
+  },
+
+  resetTheme() {
+    get().update({ theme: DEFAULT_THEME });
+  },
+
+  async setOutputDisplay(displayId) {
+    get().update({ outputDisplay: displayId });
+    const state = await window.vea.setOutputDisplay(displayId);
+    set({ outputWindow: state });
+  },
+
+  async openOutput() {
+    set({ outputWindow: await window.vea.openOutput() });
+  },
+
+  async closeOutput() {
+    set({ outputWindow: await window.vea.closeOutput() });
+  },
+}));
+
+/** Non-reactive read, for callbacks that must not re-subscribe. */
+export function currentSettings(): Settings {
+  return useSettings.getState().settings;
+}

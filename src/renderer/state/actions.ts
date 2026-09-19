@@ -1,0 +1,114 @@
+/**
+ * The verbs the library panels call.
+ *
+ * Panels never touch the output store directly. They describe a cue and say
+ * "send it" or "add it", and this module applies the one rule that decides what
+ * that means: in preview-first mode a send stages, otherwise it goes to air.
+ */
+
+import type { Cue } from '../../shared/types';
+import { cueTitle } from '../domain/deck';
+import { t } from '../lib/i18n';
+import { useLibrary } from './libraryStore';
+import { useOutput } from './outputStore';
+import { usePlayback } from './playbackStore';
+import { currentSettings } from './settingsStore';
+import { toast } from './uiStore';
+
+/**
+ * Put a cue on the screen, or into Preview when the operator works that way.
+ * Returns what actually happened, so a caller can word its own feedback.
+ */
+export async function sendCue(cue: Cue, slideIndex = 0): Promise<'sent' | 'staged'> {
+  note(cue);
+
+  if (!currentSettings().previewFirst) {
+    await usePlayback.getState().quickSend(cue, slideIndex);
+    return 'sent';
+  }
+
+  const prepared = await usePlayback.getState().prepare(cue, slideIndex);
+  if (!prepared) return 'sent';
+
+  useOutput.getState().stage({ ...prepared, cueId: cue.id, slideIndex });
+  return 'staged';
+}
+
+/** Stage explicitly, whatever the mode — used by "prepare" affordances. */
+export async function stageCue(cue: Cue, slideIndex = 0): Promise<void> {
+  const prepared = await usePlayback.getState().prepare(cue, slideIndex);
+  if (!prepared) return;
+  useOutput.getState().stage({ ...prepared, cueId: cue.id, slideIndex });
+}
+
+/** Append to the open service, telling the operator which one received it. */
+export function addCueToService(cue: Cue): boolean {
+  const library = useLibrary.getState();
+  const serviceId = library.activeServiceId;
+
+  if (!serviceId) {
+    toast(t('service.noneSelected'), { tone: 'warn' });
+    return false;
+  }
+
+  library.addCues(serviceId, [cue]);
+  toast(`${cueTitle(cue)} → ${t('service.added')}`, {
+    tone: 'good',
+    action: {
+      label: t('common.undo'),
+      run: () => library.removeCue(serviceId, cue.id),
+    },
+  });
+  return true;
+}
+
+/** Start the open service from the top, or from a given cue. */
+export async function startService(serviceId: string, from = 0): Promise<void> {
+  const library = useLibrary.getState();
+  const service = library.services.find((s) => s.id === serviceId);
+  if (!service || service.cues.length === 0) return;
+
+  library.noteService(serviceId);
+  applyHouseBackground();
+  await usePlayback.getState().start(service.cues, { kind: 'service', serviceId }, from);
+}
+
+/**
+ * Put the house background behind the slides, if one is set and nothing else
+ * is already there. Lyrics over the church's own image is the look most
+ * services want, and forgetting to set it is the commonest opening mistake.
+ */
+export function applyHouseBackground(): void {
+  const output = useOutput.getState();
+  if (output.live.backdrop) return;
+
+  const { houseBackgroundId } = currentSettings();
+  if (!houseBackgroundId) return;
+
+  const asset = useLibrary.getState().assets.find((item) => item.id === houseBackgroundId);
+  if (!asset) return;
+
+  if (asset.kind === 'video') {
+    output.setBackdrop(
+      {
+        src: asset.path,
+        name: asset.name,
+        loop: true,
+        muted: true,
+        volume: 0,
+        commandId: Date.now(),
+        command: 'play',
+        seekTo: null,
+      },
+      'media',
+    );
+  } else if (asset.kind === 'image') {
+    output.setBackdrop({ src: asset.path, name: asset.name, fit: 'cover' }, 'image');
+  }
+}
+
+function note(cue: Cue): void {
+  const library = useLibrary.getState();
+  if (cue.kind === 'hymn') library.noteHymn(parseInt(cue.ref, 10));
+  if (cue.kind === 'bible') library.noteBible(cue.ref);
+}

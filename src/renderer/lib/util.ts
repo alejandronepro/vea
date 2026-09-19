@@ -1,0 +1,95 @@
+/** Small helpers with no domain knowledge. */
+
+export function uid(prefix = ''): string {
+  const raw =
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : Math.random().toString(36).slice(2) + Date.now().toString(36);
+  return prefix ? `${prefix}_${raw.replace(/-/g, '').slice(0, 12)}` : raw;
+}
+
+export function clamp(value: number, min: number, max: number): number {
+  return value < min ? min : value > max ? max : value;
+}
+
+/** "3:07". Negative and NaN inputs render as "0:00" rather than "-1:NaN". */
+export function timecode(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) seconds = 0;
+  const total = Math.floor(seconds);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+/** "12:05" for a countdown, padding minutes so the display never reflows. */
+export function countdownDigits(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+export function fileSize(bytes: number): string {
+  if (!bytes) return '';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return `${value < 10 && unit > 0 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`;
+}
+
+/**
+ * Accent- and case-insensitive contains, so "cuan grande" finds
+ * "¡Cuán grande es Él!" — essential when the whole hymnal is in Spanish and the
+ * operator is typing fast.
+ */
+export function fold(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase();
+}
+
+export function matches(haystack: string, needle: string): boolean {
+  return fold(haystack).includes(fold(needle));
+}
+
+/** Move an item within an array, returning a new array. */
+export function reorder<T>(list: T[], from: number, to: number): T[] {
+  if (from === to || from < 0 || from >= list.length) return list;
+  const next = list.slice();
+  const [moved] = next.splice(from, 1);
+  next.splice(clamp(to, 0, next.length), 0, moved);
+  return next;
+}
+
+/** Debounce trailing-edge. Returns the wrapped fn plus a `flush`. */
+export function debounce<A extends unknown[]>(fn: (...args: A) => void, ms: number) {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let pending: A | null = null;
+
+  const wrapped = (...args: A) => {
+    pending = args;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      const a = pending;
+      pending = null;
+      if (a) fn(...a);
+    }, ms);
+  };
+
+  wrapped.flush = () => {
+    if (!timer) return;
+    clearTimeout(timer);
+    timer = null;
+    const a = pending;
+    pending = null;
+    if (a) fn(...a);
+  };
+
+  return wrapped;
+}

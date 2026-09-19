@@ -1,0 +1,118 @@
+/*
+ * Vea design tokens.
+ *
+ * The premise: this is an instrument panel wrapped around a lit rectangle.
+ * The brightest thing on screen should always be the projector feed, so the
+ * chrome is a warm unlit room — brown-black rather than blue-black, which keeps
+ * it from competing with the cool light of a projected slide.
+ *
+ * State colour follows broadcast convention, because that is the vocabulary an
+ * operator already reads without thinking:
+ *   red    = on air
+ *   amber  = staged, not yet live
+ *   teal   = the operator's own selection (deliberately outside the red/amber
+ *            band so it can never be misread as a state)
+ */
+
+:root {
+  /* ── Surfaces: a single warm hue, stepped by value ──────────────────────── */
+  --ink-900: #14110f;  /* app floor */
+  --ink-850: #191614;  /* sunken wells, list bodies */
+  --ink-800: #1f1b19;  /* panels */
+  --ink-750: #272220;  /* raised rows, inputs */
+  --ink-700: #322c28;  /* hover */
+  --ink-600: #3d3632;  /* hairlines */
+  --ink-500: #564d47;  /* strong hairlines, disabled edges */
+
+  /* ── Text ───────────────────────────────────────────────────────────────── */
+  --bone:      #efe9e1;
+  --bone-soft: #c2b8ae;
+  --bone-dim:  #8d827a;
+  --bone-faint:#645b55;
+
+  /* ── State ──────────────────────────────────────────────────────────────── */
+  --onair:       #ff4a35;
+  --onair-soft:  rgba(255, 74, 53, 0.14);
+  --onair-edge:  rgba(255, 74, 53, 0.45);
+
+  --stage:       #f5a623;
+  --stage-soft:  rgba(245, 166, 35, 0.13);
+  --stage-edge:  rgba(245, 166, 35, 0.42);
+
+  --signal:      #38c7c0;
+  --signal-lift: #57ded7;
+  --signal-soft: rgba(56, 199, 192, 0.14);
+  --signal-edge: rgba(56, 199, 192, 0.42);
+
+  --good:  #5fb97a;
+  --warn:  #d99a3c;
+  --sunk:  rgba(0, 0, 0, 0.32);
+
+  /* ── Type ───────────────────────────────────────────────────────────────── */
+  --font-ui: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-num: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* A compact scale. The UI lives between 11 and 15px; anything larger is a
+     deliberate focal point (a hymn number, a countdown), never body text. */
+  --t-micro: 10.5px;
+  --t-small: 11.5px;
+  --t-base:  12.5px;
+  --t-mid:   13.5px;
+  --t-lead:  15px;
+  --t-head:  19px;
+
+  /* ── Geometry ───────────────────────────────────────────────────────────── */
+  /* Radius encodes elevation: flat controls are barely rounded, floating
+     surfaces are clearly rounded, and a monitor is square because a screen is. */
+  --r-control: 4px;
+  --r-panel:   6px;
+  --r-float:   10px;
+  --r-screen:  0px;
+
+  --row: 30px;          /* the one row height everything snaps to */
+  --rail: 40px;         /* title rail */
+  --transport: 58px;
+
+  --lift: 0 12px 34px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * Light appearance. Not a tint of the dark theme — a genuinely different room:
+ * paper-warm, with the same three state colours darkened enough to hold their
+ * meaning against white. For a daytime rehearsal, not for the service itself.
+ */
+:root[data-appearance='light'] {
+  --ink-900: #f3f0ec;
+  --ink-850: #ffffff;
+  --ink-800: #ffffff;
+  --ink-750: #f6f3ef;
+  --ink-700: #ebe6e0;
+  --ink-600: #ddd6cd;
+  --ink-500: #bdb3a8;
+
+  --bone:      #201b18;
+  --bone-soft: #4b423c;
+  --bone-dim:  #6f645c;
+  --bone-faint:#9a8e85;
+
+  --onair:      #d6301c;
+  --onair-soft: rgba(214, 48, 28, 0.1);
+  --onair-edge: rgba(214, 48, 28, 0.4);
+
+  --stage:      #b1701a;
+  --stage-soft: rgba(177, 112, 26, 0.1);
+  --stage-edge: rgba(177, 112, 26, 0.38);
+
+  --signal:      #0f827c;
+  --signal-lift: #0b6c67;
+  --signal-soft: rgba(15, 130, 124, 0.1);
+  --signal-edge: rgba(15, 130, 124, 0.36);
+
+  --good: #2f7d4c;
+  --warn: #9a6a15;
+  --sunk: rgba(0, 0, 0, 0.06);
+
+  --lift: 0 10px 30px rgba(60, 46, 34, 0.14), 0 2px 5px rgba(60, 46, 34, 0.1);
+}

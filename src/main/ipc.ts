@@ -1,0 +1,216 @@
+/**
+ * IPC handlers. Every handler treats its arguments as untrusted input.
+ */
+
+import { app, dialog, ipcMain, shell } from 'electron';
+import fs from 'fs';
+import path from 'path';
+import { CH, type AppInfo, type FilePickKind } from '../shared/ipc';
+import type { DirEntry, OutputState, PickedFile } from '../shared/types';
+import { dataDir, ensureDir, hymnAudioDir, isAllowedPath } from './paths';
+import { appendErrorLog, didMigrateFromLegacy, load, save } from './store';
+import {
+  closeOutputWindow,
+  describeDisplays,
+  getControlWindow,
+  openOutputWindow,
+  outputWindowState,
+  pushOutput,
+  replayOutput,
+  setOutputDisplay,
+} from './windows';
+
+const PICK_FILTERS: Record<FilePickKind, Electron.FileFilter[]> = {
+  image: [{ name: 'Imágenes', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'avif'] }],
+  video: [{ name: 'Video', extensions: ['mp4', 'webm', 'mov', 'm4v', 'mkv', 'avi'] }],
+  audio: [{ name: 'Audio', extensions: ['mp3', 'm4a', 'wav', 'ogg', 'aac', 'flac'] }],
+  document: [{ name: 'Documentos', extensions: ['pdf'] }],
+  media: [
+    {
+      name: 'Multimedia',
+      extensions: [
+        'jpg','jpeg','png','webp','gif','bmp','avif',
+        'mp4','webm','mov','m4v','mkv','avi',
+        'mp3','m4a','wav','ogg','aac','flac',
+        'pdf',
+      ],
+    },
+  ],
+};
+
+/** Extensions the in-app file browser will list. */
+const BROWSEABLE = new Set([
+  'jpg','jpeg','png','webp','gif','bmp','avif',
+  'mp4','webm','mov','m4v','mkv','avi',
+  'mp3','m4a','wav','ogg','aac','flac',
+  'pdf',
+]);
+
+function describeFile(file: string): PickedFile | null {
+  try {
+    const stat = fs.statSync(file);
+    if (!stat.isFile()) return null;
+    return {
+      name: path.basename(file),
+      path: file,
+      ext: path.extname(file).slice(1).toLowerCase(),
+      sizeBytes: stat.size,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function registerIpc(): void {
+  // ── Output ────────────────────────────────────────────────────────────────
+  ipcMain.on(CH.outputPush, (_e, state: OutputState) => {
+    if (!state || typeof state !== 'object') return;
+    pushOutput(state);
+  });
+
+  ipcMain.on(CH.outputSubscribe, () => replayOutput());
+
+  ipcMain.handle(CH.outputOpen, () => openOutputWindow());
+  ipcMain.handle(CH.outputClose, () => closeOutputWindow());
+  ipcMain.handle(CH.outputSetDisplay, (_e, displayId: number | 'auto') => {
+    const valid = displayId === 'auto' || Number.isInteger(displayId);
+    return valid ? setOutputDisplay(displayId) : outputWindowState();
+  });
+
+  // ── Displays ──────────────────────────────────────────────────────────────
+  ipcMain.handle(CH.displaysList, () => describeDisplays());
+
+  // ── Store ─────────────────────────────────────────────────────────────────
+  ipcMain.handle(CH.storeLoad, (_e, key: string) => {
+    try {
+      return load(key);
+    } catch (err) {
+      appendErrorLog(`store.load(${key}) failed`, String(err));
+      throw err;
+    }
+  });
+
+  ipcMain.handle(CH.storeSave, (_e, key: string, data: unknown) => {
+    try {
+      save(key, data);
+      return { ok: true };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      appendErrorLog(`store.save(${key}) failed: ${message}`);
+      return { ok: false, error: message };
+    }
+  });
+
+  ipcMain.handle(CH.storeReveal, async () => {
+    ensureDir(dataDir());
+    await shell.openPath(dataDir());
+  });
+
+  // ── Files ─────────────────────────────────────────────────────────────────
+  ipcMain.handle(CH.filePick, async (_e, kind: FilePickKind): Promise<PickedFile[]> => {
+    const filters = PICK_FILTERS[kind] ?? PICK_FILTERS.media;
+    const parent = getControlWindow();
+    const options: Electron.OpenDialogOptions = {
+      properties: ['openFile', 'multiSelections'],
+      filters,
+    };
+    const result = parent
+      ? await dialog.showOpenDialog(parent, options)
+      : await dialog.showOpenDialog(options);
+    if (result.canceled) return [];
+    return result.filePaths.map(describeFile).filter((f): f is PickedFile => f !== null);
+  });
+
+  ipcMain.handle(CH.fileRoots, () => {
+    const roots: { name: string; path: string }[] = [
+      { name: 'Inicio', path: app.getPath('home') },
+      { name: 'Escritorio', path: app.getPath('desktop') },
+      { name: 'Documentos', path: app.getPath('documents') },
+      { name: 'Descargas', path: app.getPath('downloads') },
+      { name: 'Imágenes', path: app.getPath('pictures') },
+      { name: 'Videos', path: app.getPath('videos') },
+      { name: 'Música', path: app.getPath('music') },
+    ];
+    return roots.filter((r) => {
+      try {
+        return fs.statSync(r.path).isDirectory();
+      } catch {
+        return false;
+      }
+    });
+  });
+
+  ipcMain.handle(CH.fileList, (_e, dir: string): { entries: DirEntry[]; error?: string } => {
+    if (typeof dir !== 'string' || !dir) return { entries: [], error: 'Ruta vacía' };
+    const resolved = path.resolve(dir);
+    if (!isAllowedPath(resolved)) return { entries: [], error: 'Carpeta fuera de las rutas permitidas' };
+
+    let raw: fs.Dirent[];
+    try {
+      raw = fs.readdirSync(resolved, { withFileTypes: true });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudo leer la carpeta';
+      return { entries: [], error: message };
+    }
+
+    const entries: DirEntry[] = [];
+    for (const item of raw) {
+      if (item.name.startsWith('.')) continue;
+      const isDir = item.isDirectory();
+      if (!isDir && !BROWSEABLE.has(path.extname(item.name).slice(1).toLowerCase())) continue;
+
+      const full = path.join(resolved, item.name);
+      let sizeBytes = 0;
+      let modifiedAt = 0;
+      try {
+        const stat = fs.statSync(full);
+        sizeBytes = stat.size;
+        modifiedAt = stat.mtimeMs;
+      } catch {
+        continue; // a broken symlink or a file we cannot stat is not listable
+      }
+      entries.push({ name: item.name, path: full, isDir, sizeBytes, modifiedAt });
+    }
+
+    entries.sort((a, b) => {
+      if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
+      return a.name.localeCompare(b.name, 'es', { numeric: true, sensitivity: 'base' });
+    });
+    return { entries };
+  });
+
+  ipcMain.handle(CH.fileStat, (_e, file: string) => {
+    if (typeof file !== 'string' || !isAllowedPath(file)) return null;
+    return describeFile(path.resolve(file));
+  });
+
+  // ── Hymnal ────────────────────────────────────────────────────────────────
+  ipcMain.handle(CH.hymnAudioAvailable, (_e, track: 'instrumental' | 'sung'): number[] => {
+    const dir = hymnAudioDir(track === 'sung' ? 'sung' : 'instrumental');
+    try {
+      return fs
+        .readdirSync(dir)
+        .filter((f) => f.toLowerCase().endsWith('.mp3'))
+        .map((f) => parseInt(f, 10))
+        .filter((n) => Number.isInteger(n) && n > 0)
+        .sort((a, b) => a - b);
+    } catch {
+      return [];
+    }
+  });
+
+  // ── App ───────────────────────────────────────────────────────────────────
+  ipcMain.handle(CH.appInfo, (): AppInfo => ({
+    version: app.getVersion(),
+    electron: process.versions.electron,
+    platform: process.platform,
+    isDev: !app.isPackaged,
+    dataDir: dataDir(),
+    migratedFromLegacy: didMigrateFromLegacy(),
+  }));
+
+  ipcMain.on(CH.appError, (_e, message: string, stack?: string) => {
+    console.error('[vea:renderer]', message, stack ?? '');
+    appendErrorLog(`renderer: ${message}`, stack);
+  });
+}
