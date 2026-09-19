@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { ListMusic, ListPlus, Music2, Play, Search } from 'lucide-react';
-import { hymnSlides, searchHymns, type Hymn } from '../../domain/hymnal';
+import { hymnal, hymnSlides, searchHymns, type Hymn } from '../../domain/hymnal';
 import { hymnCue } from '../../domain/deck';
 import { addCueToService, sendCue } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
@@ -71,7 +71,9 @@ export function HymnalBrowser() {
             aria-label={t('hymnal.search')}
             className="h-full flex-1 bg-transparent text-mid text-bone placeholder:text-bone-faint focus:outline-none"
           />
-          <span className="num shrink-0 text-small text-bone-faint">{results.length}</span>
+          <span className="num shrink-0 text-small text-bone-faint">
+            {query.trim() ? results.length : hymnal.length}
+          </span>
         </div>
 
         {query === '' && recentHymns.length > 0 && (

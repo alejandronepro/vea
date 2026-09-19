@@ -5,6 +5,7 @@ import type { OutputState, SlidePayload } from '../../shared/types';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../output/OutputCanvas';
 import { isOnAir, useOutput } from '../state/outputStore';
 import { usePlayback } from '../state/playbackStore';
+import { takeToAir } from '../state/actions';
 import { useSettings } from '../state/settingsStore';
 import { Chip, IconButton, Kbd } from '../ui';
 import { t } from '../lib/i18n';
@@ -22,13 +23,11 @@ export function Monitors() {
   const live = useOutput((s) => s.live);
   const liveLabel = useOutput((s) => s.liveLabel);
   const takeSignal = useOutput((s) => s.takeSignal);
-  const take = useOutput((s) => s.take);
   const discard = useOutput((s) => s.discard);
   const clear = useOutput((s) => s.clear);
   const setBackdrop = useOutput((s) => s.setBackdrop);
 
   const upNext = usePlayback((s) => s.upNext);
-  const playback = usePlayback();
   const outputWindow = useSettings((s) => s.outputWindow);
   const openOutput = useSettings((s) => s.openOutput);
   const closeOutput = useSettings((s) => s.closeOutput);
@@ -37,10 +36,6 @@ export function Monitors() {
   const previewLabel = staged?.label ?? upNext?.label ?? '';
   const onAir = isOnAir(live);
 
-  const handleTake = () => {
-    const taken = take();
-    if (taken?.cueId) void playback.goToSlide(taken.slideIndex ?? 0);
-  };
 
   return (
     <div className="rule-b grid shrink-0 grid-cols-2">
@@ -70,7 +65,7 @@ export function Monitors() {
           staged && (
             <button
               type="button"
-              onClick={handleTake}
+              onClick={() => void takeToAir()}
               className="flex h-[26px] w-full items-center justify-center gap-1.5 rounded-control bg-stage text-small font-semibold text-ink-900 transition-[filter] hover:brightness-110"
             >
               <CornerUpRight size={13} />

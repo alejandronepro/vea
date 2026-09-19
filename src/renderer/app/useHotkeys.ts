@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useOutput } from '../state/outputStore';
 import { usePlayback } from '../state/playbackStore';
 import { useUi, type LibraryTab } from '../state/uiStore';
+import { takeToAir } from '../state/actions';
 
 const TAB_ORDER: LibraryTab[] = ['hymnal', 'bible', 'assets', 'messages', 'timer'];
 
@@ -53,12 +54,8 @@ export function useHotkeys(): void {
         case 'Enter':
           event.preventDefault();
           // Space means "go": take what is staged, or advance what is live.
-          if (output.staged) {
-            const taken = output.take();
-            if (taken?.cueId) void playback.goToSlide(taken.slideIndex ?? 0);
-          } else {
-            void playback.next();
-          }
+          if (output.staged) void takeToAir();
+          else void playback.next();
           break;
 
         case 'ArrowRight':

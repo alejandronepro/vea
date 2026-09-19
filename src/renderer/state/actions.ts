@@ -30,15 +30,30 @@ export async function sendCue(cue: Cue, slideIndex = 0): Promise<'sent' | 'stage
   const prepared = await usePlayback.getState().prepare(cue, slideIndex);
   if (!prepared) return 'sent';
 
-  useOutput.getState().stage({ ...prepared, cueId: cue.id, slideIndex });
+  useOutput.getState().stage({ ...prepared, cue, slideIndex });
   return 'staged';
+}
+
+/**
+ * Put the staged slide on air.
+ *
+ * A staged cue is handed to the playback engine rather than painted directly,
+ * so taking a hymn starts its recording and leaves the transport able to step
+ * through its stanzas — the same state as sending it straight to air.
+ */
+export async function takeToAir(): Promise<void> {
+  const staged = useOutput.getState().take();
+  if (!staged) return;
+
+  if (staged.cue) await usePlayback.getState().quickSend(staged.cue, staged.slideIndex);
+  else useOutput.getState().send(staged.slide, staged.label);
 }
 
 /** Stage explicitly, whatever the mode — used by "prepare" affordances. */
 export async function stageCue(cue: Cue, slideIndex = 0): Promise<void> {
   const prepared = await usePlayback.getState().prepare(cue, slideIndex);
   if (!prepared) return;
-  useOutput.getState().stage({ ...prepared, cueId: cue.id, slideIndex });
+  useOutput.getState().stage({ ...prepared, cue, slideIndex });
 }
 
 /** Append to the open service, telling the operator which one received it. */

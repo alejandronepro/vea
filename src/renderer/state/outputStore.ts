@@ -8,6 +8,7 @@
 
 import { create } from 'zustand';
 import type {
+  Cue,
   ImageSlideData,
   MediaSlideData,
   OutputState,
@@ -20,9 +21,13 @@ import { currentSettings } from './settingsStore';
 export interface Staged {
   slide: SlidePayload;
   label: string;
-  /** Set when the staged slide came from a cue, so Take can start playback. */
-  cueId?: string;
-  slideIndex?: number;
+  /**
+   * The cue this slide came from. Taking it loads that cue into the playback
+   * engine, so the operator lands on a running deck — with its backing track —
+   * rather than on a single painted frame.
+   */
+  cue?: Cue;
+  slideIndex: number;
 }
 
 interface OutputStore {
@@ -33,6 +38,10 @@ interface OutputStore {
 
   send(slide: SlidePayload, label: string): void;
   stage(staged: Staged): void;
+  /**
+   * Clear the staged slide and report it. Putting it on air is the caller's
+   * job — a staged cue goes through the playback engine, not through `send`.
+   */
   take(): Staged | null;
   discard(): void;
   clear(): void;
@@ -96,7 +105,6 @@ export const useOutput = create<OutputStore>((set, get) => ({
     const staged = get().staged;
     if (!staged) return null;
     set({ staged: null, takeSignal: get().takeSignal + 1 });
-    get().send(staged.slide, staged.label);
     return staged;
   },
 

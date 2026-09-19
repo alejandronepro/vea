@@ -273,6 +273,11 @@ export const usePlayback = create<PlaybackState>((set, get) => {
       set({ cueIndex, slideIndex: index, current: resolved });
       paint(resolved, index);
       if (leavingCue) beginTrack(resolved);
+      else if (resolved.hymn && audioSnapshot().hasTrack) {
+        // Staying on the same hymn: move the recording with the slide, or the
+        // follower drags the slide back to wherever the music is.
+        seekTrack(timeOfSlide(resolved.hymn, index));
+      }
       void computeUpNext();
 
       const { live, source } = get();

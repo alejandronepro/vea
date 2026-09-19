@@ -104,6 +104,12 @@ function serveFile(file: string, request: Request): Response {
     'Cache-Control': 'no-cache',
   };
 
+  // An empty file has no byte range to serve; hand back an empty 200 rather
+  // than building a read stream whose end index is -1.
+  if (total === 0) {
+    return new Response(null, { status: 200, headers: { ...base, 'Content-Length': '0' } });
+  }
+
   const rangeHeader = request.headers.get('range');
   const range = parseRange(rangeHeader, total);
 

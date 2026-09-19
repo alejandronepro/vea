@@ -71,6 +71,13 @@ export async function resolveCue(
   language: Language,
   defaultVersions: string[],
 ): Promise<ResolvedCue> {
+  // A countdown carries the moment it ends and media carries a transport
+  // command, so both must be rebuilt every time. Handing back a cached
+  // countdown would put an already-expired clock on the screen.
+  if (cue.kind === 'countdown' || cue.kind === 'media') {
+    return build(cue, language, defaultVersions);
+  }
+
   const key = cacheKey(cue, language);
   const hit = cache.get(key);
   if (hit) return { ...hit, cue };
@@ -220,7 +227,7 @@ function buildMedia(cue: Cue): SlidePayload {
       loop: cue.options?.loop ?? false,
       muted: cue.options?.muted ?? false,
       volume: 1,
-      commandId: 0,
+      commandId: Date.now(),
       command: 'play',
       seekTo: null,
     },

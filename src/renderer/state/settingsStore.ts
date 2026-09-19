@@ -44,11 +44,14 @@ export const useSettings = create<SettingsState>((set, get) => ({
     applyChrome(settings);
     set({ settings, ready: true });
 
-    const [displays, info] = await Promise.all([
+    // `setOutputDisplay` re-applies the stored display preference and reports
+    // the window state without opening anything — main decides at startup
+    // whether the output window should exist.
+    const [displays, windowState] = await Promise.all([
       window.vea.listDisplays(),
-      window.vea.openOutput().catch(() => get().outputWindow),
+      window.vea.setOutputDisplay(settings.outputDisplay).catch(() => get().outputWindow),
     ]);
-    set({ displays, outputWindow: info });
+    set({ displays, outputWindow: windowState });
 
     window.vea.onDisplaysChanged((next) => set({ displays: next }));
     window.vea.onOutputWindowState((next) => set({ outputWindow: next }));
