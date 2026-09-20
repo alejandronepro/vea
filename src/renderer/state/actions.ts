@@ -9,6 +9,7 @@
 import type { Cue } from '../../shared/types';
 import { cueTitle } from '../domain/deck';
 import { t } from '../lib/i18n';
+import { stopTrack } from './hymnAudio';
 import { useLibrary } from './libraryStore';
 import { useOutput } from './outputStore';
 import { usePlayback } from './playbackStore';
@@ -47,6 +48,24 @@ export async function takeToAir(): Promise<void> {
 
   if (staged.cue) await usePlayback.getState().quickSend(staged.cue, staged.slideIndex);
   else useOutput.getState().send(staged.slide, staged.label);
+}
+
+/**
+ * Blank the screen, and stop whatever is playing behind it.
+ *
+ * Clearing used to leave the hymn's recording running under an empty screen,
+ * which is the loudest mistake this app can make in a quiet room. A quick pick
+ * has no deck to return to, so clearing it ends it outright; a running service
+ * keeps its place in the rundown and only loses the screen.
+ */
+export function clearScreen(): void {
+  const playback = usePlayback.getState();
+  if (!playback.live) {
+    playback.stop();
+    return;
+  }
+  stopTrack();
+  useOutput.getState().clear();
 }
 
 /** Stage explicitly, whatever the mode — used by "prepare" affordances. */

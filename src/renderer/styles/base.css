@@ -122,6 +122,55 @@
     font-feature-settings: 'zero' 1;
   }
 
+  /*
+   * A control that is only there on hover.
+   *
+   * One rule, so the fade always matches the row tint underneath it. Left to
+   * Tailwind's utilities the button snapped in at 0ms while the row eased over
+   * 150ms, which reads as a glitch rather than as a control appearing.
+   */
+  .reveal {
+    opacity: 0;
+    transition: opacity 150ms var(--ease);
+  }
+  .group:hover .reveal,
+  .group:focus-within .reveal,
+  .reveal:focus-visible {
+    opacity: 1;
+  }
+
+  /*
+   * A search field that looks like one. The bare underline-less input it
+   * replaced was invisible until the operator happened to click it, and typing
+   * is the fastest path to every piece of content in the app.
+   */
+  .searchbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: calc(var(--row) + 4px);
+    padding: 0 0.625rem;
+    border: 1px solid var(--ink-600);
+    border-radius: var(--r-control);
+    background: var(--ink-850);
+    transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease);
+  }
+  .searchbar:focus-within {
+    border-color: var(--signal);
+    box-shadow: 0 0 0 2px var(--signal-soft);
+  }
+  .searchbar > input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: none;
+    border: 0;
+    outline: none;
+    font-size: var(--t-mid);
+    color: var(--bone);
+  }
+  .searchbar > input::placeholder { color: var(--bone-faint); }
+
   .drag-region { -webkit-app-region: drag; }
   .no-drag { -webkit-app-region: no-drag; }
 }

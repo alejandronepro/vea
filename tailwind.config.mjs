@@ -57,7 +57,12 @@ export default {
     extend: {
       boxShadow: { lift: 'var(--lift)' },
       transitionTimingFunction: { out: 'var(--ease)' },
-      spacing: { row: 'var(--row)', rail: 'var(--rail)', transport: 'var(--transport)' },
+      spacing: {
+        row: 'var(--row)',
+        rail: 'var(--rail)',
+        transport: 'var(--transport)',
+        bar: 'var(--bar)',
+      },
     },
   },
   plugins: [],

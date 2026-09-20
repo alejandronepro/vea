@@ -246,7 +246,7 @@ function CueList({ service }: { service: Service }) {
             >
               <GripVertical
                 size={11}
-                className="shrink-0 cursor-grab text-bone-faint opacity-0 group-hover:opacity-100"
+                className="reveal shrink-0 cursor-grab text-bone-faint"
               />
 
               {/* Position column. This is a real sequence, so it is numbered —

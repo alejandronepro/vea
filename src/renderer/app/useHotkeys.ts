@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useOutput } from '../state/outputStore';
 import { usePlayback } from '../state/playbackStore';
 import { useUi, type LibraryTab } from '../state/uiStore';
-import { takeToAir } from '../state/actions';
+import { clearScreen, takeToAir } from '../state/actions';
 
 const TAB_ORDER: LibraryTab[] = ['hymnal', 'bible', 'assets', 'messages', 'timer'];
 
@@ -96,7 +96,7 @@ export function useHotkeys(): void {
           // Escape backs out one step at a time: first the staged slide, then
           // the screen. It never stops a running service — that needs a button.
           if (output.staged) output.discard();
-          else if (output.live.slide.kind !== 'blank') output.clear();
+          else if (output.live.slide.kind !== 'blank') clearScreen();
           break;
 
         case '?':

@@ -52,14 +52,22 @@
   --font-ui: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-num: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  /* A compact scale. The UI lives between 11 and 15px; anything larger is a
-     deliberate focal point (a hymn number, a countdown), never body text. */
-  --t-micro: 10.5px;
-  --t-small: 11.5px;
-  --t-base:  12.5px;
-  --t-mid:   13.5px;
-  --t-lead:  15px;
-  --t-head:  19px;
+  /*
+   * One knob sizes the whole panel.
+   *
+   * Every type step and every row height is a multiple of --ui-scale, so the
+   * Settings control moves the entire instrument together rather than growing
+   * text inside boxes that stay put. The volunteer running the screen may be
+   * seventy; 1 is legible across a desk, and the scale goes up from there.
+   */
+  --ui-scale: 1;
+
+  --t-micro: calc(11px   * var(--ui-scale));
+  --t-small: calc(12.5px * var(--ui-scale));
+  --t-base:  calc(14px   * var(--ui-scale));
+  --t-mid:   calc(15px   * var(--ui-scale));
+  --t-lead:  calc(17px   * var(--ui-scale));
+  --t-head:  calc(21px   * var(--ui-scale));
 
   /* ── Geometry ───────────────────────────────────────────────────────────── */
   /* Radius encodes elevation: flat controls are barely rounded, floating
@@ -69,9 +77,10 @@
   --r-float:   10px;
   --r-screen:  0px;
 
-  --row: 30px;          /* the one row height everything snaps to */
-  --rail: 40px;         /* title rail */
-  --transport: 58px;
+  --row:  calc(32px * var(--ui-scale));   /* the one row height everything snaps to */
+  --rail: calc(42px * var(--ui-scale));  /* title rail */
+  --transport: calc(62px * var(--ui-scale));
+  --bar:  calc(44px * var(--ui-scale));  /* search and reference bars */
 
   --lift: 0 12px 34px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
 

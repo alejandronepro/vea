@@ -133,7 +133,13 @@ export function Textarea({ className, id, ...rest }: TextareaHTMLAttributes<HTML
     <textarea
       id={id ?? fieldId}
       {...rest}
-      className={clsx(FIELD, 'h-auto resize-none py-2 leading-relaxed', className)}
+      // Line spacing is set outright rather than inherited: a message is read
+      // in paragraphs, and the field's single-row leading packed them together.
+      className={clsx(
+        FIELD,
+        'h-auto min-h-[calc(var(--row)*2)] resize-none py-2.5 leading-[1.6]',
+        className,
+      )}
     />
   );
 }

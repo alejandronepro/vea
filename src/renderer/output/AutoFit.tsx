@@ -12,7 +12,9 @@ interface AutoFitProps {
    * 'wrap' lets the browser wrap a paragraph, which is right for prose verses.
    */
   mode: 'lines' | 'wrap';
-  align?: 'center' | 'left';
+  align?: 'center' | 'left' | 'right';
+  /** Overrides the mode's own line spacing. */
+  lineHeight?: number;
   className?: string;
   style?: React.CSSProperties;
   /** Reports the size actually used, so sibling columns can agree on one. */
@@ -34,6 +36,7 @@ export function AutoFit({
   min = 0.8,
   mode,
   align = 'center',
+  lineHeight,
   className,
   style,
   onFit,
@@ -121,7 +124,8 @@ export function AutoFit({
         minHeight: 0,
         minWidth: 0,
         alignItems: 'center',
-        justifyContent: align === 'left' ? 'flex-start' : 'center',
+        justifyContent:
+          align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center',
         overflow: 'hidden',
         ...style,
       }}
@@ -130,7 +134,7 @@ export function AutoFit({
         ref={textRef}
         style={{
           fontSize: `${resolved}rem`,
-          lineHeight: mode === 'lines' ? 1.28 : 1.34,
+          lineHeight: lineHeight ?? (mode === 'lines' ? 1.28 : 1.34),
           textAlign: align,
           maxWidth: '100%',
         }}

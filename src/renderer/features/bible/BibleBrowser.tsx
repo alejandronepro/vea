@@ -1,6 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { BookOpen, ListPlus, Play, Search } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  ListPlus,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Play,
+  Search,
+  X,
+} from 'lucide-react';
 import {
   BOOKS_EN,
   BOOKS_ES,
@@ -8,25 +20,34 @@ import {
   OLD_TESTAMENT_END,
   VERSIONS,
   compactVerses,
+  findBook,
   formatRef,
   loadChapter,
   parseQuery,
+  parseVerses,
   searchText,
+  type BibleRef,
   type VerseHit,
 } from '../../domain/bible';
 import { bibleCue } from '../../domain/deck';
 import { addCueToService, sendCue } from '../../state/actions';
+import { usePlayback } from '../../state/playbackStore';
 import { useSettings } from '../../state/settingsStore';
-import { Button, Chip, Empty, IconButton } from '../../ui';
+import { Button, Chip, Empty, IconButton, Kbd, Segmented } from '../../ui';
 import { t } from '../../lib/i18n';
+
+/** What the pending chapter load should leave selected once it arrives. */
+type Pending = 'none' | 'first' | 'last' | number[];
 
 /**
  * Scripture.
  *
- * Three columns in the order a passage is actually found: book, chapter, verse.
- * The search field above them takes what a person would say out loud — "juan
- * 3:16", "sal 23" — and jumps straight there; anything it cannot read as a
- * reference it searches for as text instead.
+ * The reference bar is the panel: book, then chapter, then verse, in the order
+ * a passage is spoken. Tab walks forward through the three, Escape walks back,
+ * and Enter puts the passage on the screen — so a reading called from the
+ * platform can be found without the hand ever leaving the keyboard. The book
+ * and chapter panes are there for the times nobody knows what they are looking
+ * for, and fold away when they are not needed.
  */
 export function BibleBrowser() {
   const settings = useSettings((s) => s.settings);
@@ -38,23 +59,120 @@ export function BibleBrowser() {
   const [selected, setSelected] = useState<number[]>([]);
   const [verses, setVerses] = useState<string[]>([]);
   const [combine, setCombine] = useState(false);
+  const [panes, setPanes] = useState(true);
 
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<VerseHit[] | null>(null);
   const [searching, setSearching] = useState(false);
 
-  const primaryVersion = settings.bibleVersions[0] ?? 'rvr';
+  const rootRef = useRef<HTMLDivElement>(null);
+  const pending = useRef<Pending>('none');
 
+  const primaryVersion = settings.bibleVersions[0] ?? 'rvr';
+  const ref = useMemo<BibleRef>(() => ({ book, chapter, verses: selected }), [book, chapter, selected]);
+  const canSend = selected.length > 0;
+
+  /** True when what is on the screen came from this panel. */
+  const onAir = usePlayback((s) => s.current?.cue.kind === 'bible');
+
+  const send = useCallback(
+    (target: BibleRef) =>
+      void sendCue(
+        bibleCue(target, language, {
+          versions: settings.bibleVersions,
+          combineVerses: combine,
+        }),
+      ),
+    [language, settings.bibleVersions, combine],
+  );
+
+  // Loading a chapter and choosing what to select are one step: an arrow that
+  // walks backwards into the previous chapter cannot know its last verse until
+  // the text is here.
   useEffect(() => {
     let cancelled = false;
     void loadChapter(primaryVersion, book, chapter).then((loaded) => {
-      if (!cancelled) setVerses(loaded);
+      if (cancelled) return;
+      setVerses(loaded);
+
+      const request = pending.current;
+      pending.current = 'none';
+      const next =
+        request === 'first'
+          ? [1]
+          : request === 'last'
+            ? [Math.max(1, loaded.length)]
+            : Array.isArray(request)
+              ? request.filter((v) => v >= 1 && v <= loaded.length)
+              : [];
+      setSelected(next);
+      if (next.length && usePlayback.getState().current?.cue.kind === 'bible') {
+        send({ book, chapter, verses: next });
+      }
     });
-    setSelected([]);
     return () => {
       cancelled = true;
     };
+    // `send` is deliberately out: re-sending on a settings change would put a
+    // passage back on the screen the operator had moved on from.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [primaryVersion, book, chapter]);
+
+  /** Open a chapter, saying what should be selected when its text arrives. */
+  const openChapter = useCallback((nextBook: number, nextChapter: number, select: Pending) => {
+    pending.current = select;
+    setBook(nextBook);
+    setChapter(nextChapter);
+  }, []);
+
+  /**
+   * Step a chapter, rolling over into the neighbouring book at either end.
+   * Forward lands on the first verse, back on the last, so holding an arrow
+   * reads the Bible in the direction it is pointing.
+   */
+  const stepChapter = useCallback(
+    (delta: 1 | -1) => {
+      let nextBook = book;
+      let nextChapter = chapter + delta;
+
+      if (nextChapter < 1) {
+        nextBook = book - 1;
+        if (nextBook < 0) return;
+        nextChapter = CHAPTER_COUNTS[nextBook] ?? 1;
+      } else if (nextChapter > (CHAPTER_COUNTS[book] ?? 1)) {
+        nextBook = book + 1;
+        if (nextBook > 65) return;
+        nextChapter = 1;
+      }
+
+      openChapter(nextBook, nextChapter, delta > 0 ? 'first' : 'last');
+    },
+    [book, chapter, openChapter],
+  );
+
+  /** Step one verse, carrying on into the next chapter at the boundary. */
+  const stepVerse = useCallback(
+    (delta: 1 | -1) => {
+      if (selected.length === 0) {
+        if (verses.length) {
+          const next = [delta > 0 ? 1 : verses.length];
+          setSelected(next);
+          if (onAir) send({ book, chapter, verses: next });
+        }
+        return;
+      }
+
+      const anchor = delta > 0 ? Math.max(...selected) : Math.min(...selected);
+      const target = anchor + delta;
+      if (target < 1 || target > verses.length) {
+        stepChapter(delta);
+        return;
+      }
+      setSelected([target]);
+      if (onAir) send({ book, chapter, verses: [target] });
+    },
+    [selected, verses.length, onAir, send, book, chapter, stepChapter],
+  );
 
   // A reference resolves instantly; free text becomes a scan, abandoned as soon
   // as the operator types another character.
@@ -63,21 +181,6 @@ export function BibleBrowser() {
     if (!text) {
       setHits(null);
       setSearching(false);
-      return;
-    }
-
-    const ref = parseQuery(text);
-    if (ref) {
-      setHits(null);
-      setSearching(false);
-      setBook(ref.book);
-      setChapter(ref.chapter);
-      if (ref.verses.length) setSelected(ref.verses);
-      return;
-    }
-
-    if (text.length < 3) {
-      setHits(null);
       return;
     }
 
@@ -98,110 +201,292 @@ export function BibleBrowser() {
     };
   }, [query, primaryVersion]);
 
-  const ref = useMemo(
-    () => ({ book, chapter, verses: selected }),
-    [book, chapter, selected],
-  );
-  const canSend = selected.length > 0;
+  /** Click selects one verse; shift-click extends; cmd-click adds one more. */
+  function toggle(number: number, event: React.MouseEvent) {
+    setSelected((previous) => {
+      if (event.shiftKey && previous.length > 0) {
+        const anchor = previous[previous.length - 1];
+        const from = Math.min(anchor, number);
+        const to = Math.max(anchor, number);
+        const range: number[] = [];
+        for (let v = from; v <= to; v++) range.push(v);
+        return range;
+      }
+      if (event.metaKey || event.ctrlKey) {
+        return previous.includes(number)
+          ? previous.filter((v) => v !== number)
+          : [...previous, number].sort((a, b) => a - b);
+      }
+      return previous.length === 1 && previous[0] === number ? [] : [number];
+    });
+  }
 
-  const send = () =>
-    void sendCue(
-      bibleCue(ref, language, { versions: settings.bibleVersions, combineVerses: combine }),
-    );
+  /**
+   * The panel's own keyboard. Up and down walk the verses, left and right walk
+   * the chapters, and while a passage is live every one of those moves the
+   * screen with it. These stop here rather than reaching the global transport,
+   * which would otherwise read the same arrows as "next slide".
+   */
+  function onPanelKey(event: React.KeyboardEvent) {
+    const node = event.target as HTMLElement;
+    if (node.tagName === 'INPUT' || node.tagName === 'TEXTAREA') return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        event.stopPropagation();
+        stepVerse(1);
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        event.stopPropagation();
+        stepVerse(-1);
+        break;
+      case 'ArrowRight':
+        event.preventDefault();
+        event.stopPropagation();
+        stepChapter(1);
+        break;
+      case 'ArrowLeft':
+        event.preventDefault();
+        event.stopPropagation();
+        stepChapter(-1);
+        break;
+      case 'Enter':
+        if (!canSend) break;
+        event.preventDefault();
+        event.stopPropagation();
+        send(ref);
+        break;
+      default:
+        break;
+    }
+  }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      {/* Search */}
-      <div className="rule-b flex h-10 shrink-0 items-center gap-2 px-2.5">
-        <Search size={13} className="shrink-0 text-bone-faint" />
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('bible.search')}
-          aria-label={t('bible.search')}
-          className="h-full flex-1 bg-transparent text-mid text-bone placeholder:text-bone-faint focus:outline-none"
+    <div
+      ref={rootRef}
+      tabIndex={-1}
+      onKeyDown={onPanelKey}
+      className="flex h-full min-h-0 flex-col focus:outline-none"
+    >
+      {/* Reference bar */}
+      <div className="rule-b flex shrink-0 items-center gap-2 p-2">
+        <IconButton
+          label={panes ? t('bible.hidePanes') : t('bible.showPanes')}
+          tone="outline"
+          active={panes}
+          onClick={() => setPanes(!panes)}
+        >
+          {panes ? <PanelLeftClose size={14} /> : <PanelLeftOpen size={14} />}
+        </IconButton>
+
+        <ReferenceBar
+          books={books}
+          book={book}
+          chapter={chapter}
+          verses={selected}
+          onBook={(index) => openChapter(index, 1, 'none')}
+          onChapter={(n) => openChapter(book, n, 'none')}
+          onVerses={(list) => setSelected(list)}
+          onSend={() => {
+            if (selected.length) send({ book, chapter, verses: selected });
+            rootRef.current?.focus();
+          }}
+          onTextSearch={(text) => setQuery(text)}
         />
-        {searching && <span className="text-small text-bone-faint">{t('bible.searching')}</span>}
+
+        <div className="searchbar w-[190px] shrink-0">
+          <Search size={13} className="shrink-0 text-bone-faint" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t('bible.searchText')}
+            aria-label={t('bible.searchText')}
+          />
+          {query && (
+            <IconButton label={t('common.close')} size="sm" onClick={() => setQuery('')}>
+              <X size={12} />
+            </IconButton>
+          )}
+        </div>
+
         <VersionPicker />
       </div>
 
-      {hits ? (
+      {hits || searching ? (
         <SearchResults
-          hits={hits}
+          hits={hits ?? []}
+          searching={searching}
           language={language}
           onPick={(hit) => {
             setQuery('');
-            setBook(hit.book);
-            setChapter(hit.chapter);
-            setSelected([hit.verse]);
+            openChapter(hit.book, hit.chapter, [hit.verse]);
           }}
         />
       ) : (
         <div className="flex min-h-0 flex-1">
-          {/* Books */}
-          <nav className="rule-r w-[168px] shrink-0 overflow-y-auto py-1.5" aria-label={t('nav.bible')}>
-            <Section label={t('bible.oldTestament')} />
-            {books.slice(0, OLD_TESTAMENT_END).map((name, index) => (
-              <BookRow key={index} name={name} active={book === index} onSelect={() => pick(index)} />
-            ))}
-            <Section label={t('bible.newTestament')} />
-            {books.slice(OLD_TESTAMENT_END).map((name, offset) => {
-              const index = offset + OLD_TESTAMENT_END;
-              return (
-                <BookRow key={index} name={name} active={book === index} onSelect={() => pick(index)} />
-              );
-            })}
-          </nav>
+          {panes && (
+            <>
+              {/* Books — full names, wide enough that "1 Tesalonicenses" is not
+                  a guess at a truncation. */}
+              <nav
+                className="rule-r w-[calc(212px*var(--ui-scale))] shrink-0 overflow-y-auto py-1.5"
+                aria-label={t('bible.book')}
+              >
+                <Section label={t('bible.oldTestament')} />
+                {books.slice(0, OLD_TESTAMENT_END).map((name, index) => (
+                  <BookRow
+                    key={index}
+                    name={name}
+                    active={book === index}
+                    onSelect={() => openChapter(index, 1, 'none')}
+                  />
+                ))}
+                <Section label={t('bible.newTestament')} />
+                {books.slice(OLD_TESTAMENT_END).map((name, offset) => {
+                  const index = offset + OLD_TESTAMENT_END;
+                  return (
+                    <BookRow
+                      key={index}
+                      name={name}
+                      active={book === index}
+                      onSelect={() => openChapter(index, 1, 'none')}
+                    />
+                  );
+                })}
+              </nav>
 
-          {/* Chapters */}
-          <div className="rule-r w-[104px] shrink-0 overflow-y-auto p-1.5">
-            <div className="grid grid-cols-3 gap-1">
-              {Array.from({ length: CHAPTER_COUNTS[book] ?? 1 }, (_, index) => index + 1).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setChapter(n)}
-                  className={clsx(
-                    'num flex h-[26px] items-center justify-center rounded-control text-small transition-colors',
-                    chapter === n
-                      ? 'bg-signal font-semibold text-ink-900'
-                      : 'text-bone-dim hover:bg-ink-700 hover:text-bone',
+              {/* Chapters */}
+              <div className="rule-r w-[calc(158px*var(--ui-scale))] shrink-0 overflow-y-auto p-2">
+                <div className="grid grid-cols-4 gap-1">
+                  {Array.from({ length: CHAPTER_COUNTS[book] ?? 1 }, (_, index) => index + 1).map(
+                    (n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => openChapter(book, n, 'none')}
+                        className={clsx(
+                          'num flex h-[30px] items-center justify-center rounded-control text-small transition-colors',
+                          chapter === n
+                            ? 'bg-signal font-semibold text-ink-900'
+                            : 'text-bone-dim hover:bg-ink-700 hover:text-bone',
+                        )}
+                      >
+                        {n}
+                      </button>
+                    ),
                   )}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
+                </div>
+              </div>
+            </>
+          )}
 
           {/* Verses */}
           <div className="flex min-w-0 flex-1 flex-col">
-            <header className="rule-b flex h-10 shrink-0 items-center gap-2.5 px-3">
+            <header className="rule-b flex h-row shrink-0 items-center gap-2.5 px-3">
               <h2 className="truncate text-mid font-semibold text-bone">
                 {books[book]} {chapter}
               </h2>
-              {selected.length > 0 && (
-                <Chip tone="signal">
-                  {compactVerses(selected)}
-                </Chip>
+              {selected.length > 0 && <Chip tone="signal">{compactVerses(selected)}</Chip>}
+              {onAir && <Chip tone="live">{t('monitor.onair')}</Chip>}
+              <span className="ml-auto hidden shrink-0 text-small text-bone-faint xl:block">
+                {t('bible.liveHint')}
+              </span>
+            </header>
+
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              {verses.length === 0 ? (
+                <Empty icon={<BookOpen size={22} />}>{t('bible.empty')}</Empty>
+              ) : (
+                <ol>
+                  {verses.map((text, index) => {
+                    const number = index + 1;
+                    const active = selected.includes(number);
+                    return (
+                      <li key={number}>
+                        <VerseRow
+                          number={number}
+                          text={text}
+                          active={active}
+                          onClick={(event) => toggle(number, event)}
+                          onSend={() => send({ book, chapter, verses: [number] })}
+                        />
+                      </li>
+                    );
+                  })}
+                </ol>
               )}
+            </div>
+
+            {/* Verse controls. The reading itself is driven from here when the
+                operator is on the mouse rather than the keyboard. */}
+            <div className="rule-t flex min-h-transport shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 bg-ink-850 px-3 py-1.5">
+              <div className="flex shrink-0 items-center gap-1">
+                <IconButton
+                  label={t('bible.previousChapter')}
+                  tone="outline"
+                  onClick={() => stepChapter(-1)}
+                  className="h-8 w-9"
+                >
+                  <ChevronLeft size={16} />
+                </IconButton>
+                <IconButton
+                  label={t('bible.previousVerse')}
+                  tone="outline"
+                  onClick={() => stepVerse(-1)}
+                  className="h-8 w-9"
+                >
+                  <ChevronUp size={16} />
+                </IconButton>
+                <IconButton
+                  label={t('bible.nextVerse')}
+                  tone="outline"
+                  onClick={() => stepVerse(1)}
+                  className="h-8 w-9"
+                >
+                  <ChevronDown size={16} />
+                </IconButton>
+                <IconButton
+                  label={t('bible.nextChapter')}
+                  tone="outline"
+                  onClick={() => stepChapter(1)}
+                  className="h-8 w-9"
+                >
+                  <ChevronRight size={16} />
+                </IconButton>
+              </div>
+
+              <Button
+                size="sm"
+                tone="outline"
+                onClick={() =>
+                  setSelected(Array.from({ length: verses.length }, (_, index) => index + 1))
+                }
+              >
+                {t('bible.selectAll')}
+              </Button>
+              {selected.length > 0 && (
+                <Button size="sm" onClick={() => setSelected([])}>
+                  {t('bible.clearSelection')}
+                </Button>
+              )}
+
+              {/* How a multi-verse selection reaches the screen: as a reading
+                  the operator steps through, or whole, on one slide. */}
+              <Segmented
+                size="sm"
+                className={clsx(selected.length > 1 ? 'opacity-100' : 'pointer-events-none opacity-35')}
+                value={combine ? 'together' : 'each'}
+                onChange={(value) => setCombine(value === 'together')}
+                options={[
+                  { value: 'each', label: t('bible.perSlide') },
+                  { value: 'together', label: t('bible.together') },
+                ]}
+              />
+
               <div className="ml-auto flex shrink-0 items-center gap-1.5">
-                {selected.length > 1 && (
-                  <label className="flex cursor-pointer items-center gap-1.5 text-small text-bone-dim">
-                    <input
-                      type="checkbox"
-                      checked={!combine}
-                      onChange={(event) => setCombine(!event.target.checked)}
-                      className="accent-[var(--signal)]"
-                    />
-                    {t('bible.oneVersePerSlide')}
-                  </label>
-                )}
-                {selected.length > 0 && (
-                  <Button size="sm" onClick={() => setSelected([])}>
-                    {t('bible.clearSelection')}
-                  </Button>
-                )}
                 <IconButton
                   label={t('service.addTo')}
                   tone="outline"
@@ -217,93 +502,368 @@ export function BibleBrowser() {
                 >
                   <ListPlus size={14} />
                 </IconButton>
-                <Button tone="solid" icon={<Play size={12} />} disabled={!canSend} onClick={send}>
+                <Button
+                  tone="solid"
+                  icon={<Play size={12} />}
+                  disabled={!canSend}
+                  onClick={() => send(ref)}
+                >
                   {t('common.send')}
                 </Button>
               </div>
-            </header>
-
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              {verses.length === 0 ? (
-                <Empty icon={<BookOpen size={22} />}>{t('bible.empty')}</Empty>
-              ) : (
-                <ol>
-                  {verses.map((text, index) => {
-                    const number = index + 1;
-                    const active = selected.includes(number);
-                    return (
-                      <li key={number}>
-                        <button
-                          type="button"
-                          onClick={(event) => toggle(number, event.shiftKey)}
-                          onDoubleClick={() =>
-                            void sendCue(
-                              bibleCue({ book, chapter, verses: [number] }, language, {
-                                versions: settings.bibleVersions,
-                              }),
-                            )
-                          }
-                          className={clsx(
-                            'flex w-full gap-2.5 px-3 py-1.5 text-left transition-colors',
-                            active ? 'bg-signal-soft' : 'hover:bg-ink-800',
-                          )}
-                        >
-                          <span
-                            className={clsx(
-                              'num w-6 shrink-0 pt-px text-right text-small',
-                              active ? 'font-semibold text-signal' : 'text-bone-faint',
-                            )}
-                          >
-                            {number}
-                          </span>
-                          <span
-                            className={clsx(
-                              'text-base leading-relaxed',
-                              active ? 'text-bone' : 'text-bone-soft',
-                            )}
-                          >
-                            {text}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
-              )}
             </div>
           </div>
         </div>
       )}
     </div>
   );
+}
 
-  function pick(index: number) {
-    setBook(index);
-    setChapter(1);
+// ── Reference bar ───────────────────────────────────────────────────────────
+
+/**
+ * Book › chapter › verse, as three fields in one well.
+ *
+ * Tab and Enter walk forward, Escape and a Backspace on an empty field walk
+ * back. Typing a book narrows a list under the field and the first match is
+ * always the one Tab commits, so "sal" + Tab + "23" + Tab + "1-6" + Enter is
+ * the whole interaction.
+ */
+function ReferenceBar({
+  books,
+  book,
+  chapter,
+  verses,
+  onBook,
+  onChapter,
+  onVerses,
+  onSend,
+  onTextSearch,
+}: {
+  books: string[];
+  book: number;
+  chapter: number;
+  verses: number[];
+  onBook(index: number): void;
+  onChapter(chapter: number): void;
+  onVerses(verses: number[]): void;
+  onSend(): void;
+  onTextSearch(text: string): void;
+}) {
+  const [bookDraft, setBookDraft] = useState<string | null>(null);
+  const [chapterDraft, setChapterDraft] = useState<string | null>(null);
+  const [verseDraft, setVerseDraft] = useState<string | null>(null);
+  const [highlight, setHighlight] = useState(0);
+
+  const bookRef = useRef<HTMLInputElement>(null);
+  const chapterRef = useRef<HTMLInputElement>(null);
+  const verseRef = useRef<HTMLInputElement>(null);
+
+  /**
+   * Set when Tab hands focus on to the next field, which has already been
+   * emptied ready to type. Without it the field's own select-on-focus ran a
+   * frame later and swallowed the first character typed into it.
+   */
+  const handedOver = useRef(false);
+
+  /** Select what is in a field on focus, unless Tab just cleared it. */
+  function selectOnFocus(node: HTMLInputElement | null) {
+    if (handedOver.current) {
+      handedOver.current = false;
+      return;
+    }
+    requestAnimationFrame(() => node?.select());
   }
 
-  /** Click selects one verse; shift-click extends from the last selection. */
-  function toggle(number: number, extend: boolean) {
-    setSelected((previous) => {
-      if (extend && previous.length > 0) {
-        const anchor = previous[previous.length - 1];
-        const from = Math.min(anchor, number);
-        const to = Math.max(anchor, number);
-        const range: number[] = [];
-        for (let v = from; v <= to; v++) range.push(v);
-        return range;
-      }
-      return previous.includes(number)
-        ? previous.filter((v) => v !== number)
-        : [...previous, number].sort((a, b) => a - b);
+  const maxChapter = CHAPTER_COUNTS[book] ?? 1;
+
+  /** Books matching what has been typed so far, best first. */
+  const matches = useMemo(() => {
+    const text = (bookDraft ?? '').trim();
+    if (!text) return [];
+    const exact = findBook(text);
+    const normalised = text
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase();
+    const prefix: number[] = [];
+    const inside: number[] = [];
+    books.forEach((name, index) => {
+      const candidate = name
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .toLowerCase();
+      if (candidate.startsWith(normalised)) prefix.push(index);
+      else if (candidate.includes(normalised)) inside.push(index);
     });
+    const ordered = [...(exact !== null ? [exact] : []), ...prefix, ...inside];
+    return [...new Set(ordered)].slice(0, 8);
+  }, [bookDraft, books]);
+
+  useEffect(() => setHighlight(0), [bookDraft]);
+
+  function commitBook(index: number | undefined) {
+    if (index === undefined) return false;
+    onBook(index);
+    setBookDraft(null);
+    setChapterDraft('');
+    handedOver.current = true;
+    chapterRef.current?.focus();
+    return true;
   }
+
+  function onBookKey(event: React.KeyboardEvent<HTMLInputElement>) {
+    const text = (bookDraft ?? '').trim();
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setHighlight((h) => {
+        const next = event.key === 'ArrowDown' ? h + 1 : h - 1;
+        return Math.max(0, Math.min(next, matches.length - 1));
+      });
+      return;
+    }
+
+    // A whole reference pasted or typed in one go — "juan 3:16" — is taken as
+    // one thing rather than being walked through field by field.
+    if (event.key === 'Enter' || event.key === 'Tab') {
+      const whole = parseQuery(text);
+      if (whole) {
+        event.preventDefault();
+        onBook(whole.book);
+        if (whole.chapter) onChapter(whole.chapter);
+        if (whole.verses.length) onVerses(whole.verses);
+        setBookDraft(null);
+        setChapterDraft(null);
+        setVerseDraft(null);
+        if (event.key === 'Enter' && whole.verses.length) onSend();
+        else verseRef.current?.focus();
+        return;
+      }
+      if (matches.length) {
+        event.preventDefault();
+        commitBook(matches[highlight] ?? matches[0]);
+        return;
+      }
+      if (text.length >= 3) {
+        event.preventDefault();
+        onTextSearch(text);
+        setBookDraft(null);
+      }
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      setBookDraft(null);
+      bookRef.current?.blur();
+    }
+  }
+
+  function onChapterKey(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter' || event.key === 'Tab') {
+      event.preventDefault();
+      setChapterDraft(null);
+      setVerseDraft('');
+      handedOver.current = true;
+      verseRef.current?.focus();
+      return;
+    }
+    if (event.key === 'Escape' || (event.key === 'Backspace' && !chapterDraft)) {
+      event.preventDefault();
+      event.stopPropagation();
+      setChapterDraft(null);
+      setBookDraft(books[book]);
+      bookRef.current?.focus();
+      bookRef.current?.select();
+      return;
+    }
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      const next = chapter + (event.key === 'ArrowUp' ? -1 : 1);
+      if (next >= 1 && next <= maxChapter) {
+        onChapter(next);
+        setChapterDraft(null);
+      }
+    }
+  }
+
+  function onVerseKey(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      setVerseDraft(null);
+      onSend();
+      return;
+    }
+    if (event.key === 'Escape' || (event.key === 'Backspace' && !verseDraft)) {
+      event.preventDefault();
+      event.stopPropagation();
+      setVerseDraft(null);
+      setChapterDraft(String(chapter));
+      chapterRef.current?.focus();
+      chapterRef.current?.select();
+    }
+  }
+
+  const showMatches = bookDraft !== null && bookDraft.trim().length > 0;
+
+  return (
+    <div className="relative min-w-0 flex-1">
+      <div className="searchbar">
+        <input
+          ref={bookRef}
+          value={bookDraft ?? books[book]}
+          onChange={(event) => setBookDraft(event.target.value)}
+          onFocus={() => setBookDraft('')}
+          onBlur={() => setTimeout(() => setBookDraft(null), 120)}
+          onKeyDown={onBookKey}
+          placeholder={t('bible.book')}
+          aria-label={t('bible.book')}
+          className="!flex-[2]"
+        />
+        <span className="shrink-0 text-bone-faint">›</span>
+        <input
+          ref={chapterRef}
+          value={chapterDraft ?? String(chapter)}
+          inputMode="numeric"
+          onChange={(event) => {
+            const digits = event.target.value.replace(/\D/g, '').slice(0, 3);
+            setChapterDraft(digits);
+            const n = parseInt(digits, 10);
+            if (Number.isInteger(n) && n >= 1 && n <= maxChapter) onChapter(n);
+          }}
+          onFocus={() => selectOnFocus(chapterRef.current)}
+          onBlur={() => setChapterDraft(null)}
+          onKeyDown={onChapterKey}
+          placeholder={t('bible.chapter')}
+          aria-label={t('bible.chapter')}
+          className="num !w-[52px] !flex-none text-center"
+        />
+        <span className="shrink-0 text-bone-faint">:</span>
+        <input
+          ref={verseRef}
+          value={verseDraft ?? compactVerses(verses)}
+          onChange={(event) => {
+            const text = event.target.value.replace(/[^\d,;\-\s]/g, '');
+            setVerseDraft(text);
+            onVerses(parseVerses(text));
+          }}
+          onFocus={() => selectOnFocus(verseRef.current)}
+          onBlur={() => setVerseDraft(null)}
+          onKeyDown={onVerseKey}
+          placeholder="1-6"
+          title={t('bible.wholeChapter')}
+          aria-label={t('bible.verses')}
+          className="num !w-[104px] !flex-none"
+        />
+        <span className="hidden shrink-0 items-center gap-1 text-micro text-bone-faint 2xl:flex">
+          <Kbd>Tab</Kbd>
+          <Kbd>Esc</Kbd>
+          <Kbd>⏎</Kbd>
+        </span>
+      </div>
+
+      {showMatches && (
+        <ul className="rise absolute left-0 top-full z-30 mt-1 w-[280px] overflow-hidden rounded-float border border-ink-600 bg-ink-800 py-1 shadow-lift">
+          {matches.map((index, position) => (
+            <li key={index}>
+              <button
+                type="button"
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                  commitBook(index);
+                }}
+                className={clsx(
+                  'flex w-full items-center gap-2 px-3 py-1.5 text-left text-base transition-colors',
+                  position === highlight ? 'bg-signal-soft text-signal' : 'text-bone-soft hover:bg-ink-700',
+                )}
+              >
+                <span className="truncate">{books[index]}</span>
+                <span className="num ml-auto text-micro text-bone-faint">
+                  {CHAPTER_COUNTS[index]}
+                </span>
+              </button>
+            </li>
+          ))}
+          {matches.length === 0 && (
+            <li>
+              <button
+                type="button"
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                  onTextSearch((bookDraft ?? '').trim());
+                  setBookDraft(null);
+                }}
+                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-base text-bone-soft transition-colors hover:bg-ink-700"
+              >
+                <Search size={12} className="shrink-0 text-bone-faint" />
+                <span className="truncate">{t('bible.searchText')}</span>
+              </button>
+            </li>
+          )}
+          <li className="px-3 pb-0.5 pt-1.5 text-micro text-bone-faint">{t('bible.refHint')}</li>
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// ── Pieces ──────────────────────────────────────────────────────────────────
+
+function VerseRow({
+  number,
+  text,
+  active,
+  onClick,
+  onSend,
+}: {
+  number: number;
+  text: string;
+  active: boolean;
+  onClick(event: React.MouseEvent): void;
+  onSend(): void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (active) ref.current?.scrollIntoView({ block: 'nearest' });
+  }, [active]);
+
+  return (
+    <div
+      ref={ref}
+      className={clsx(
+        'group flex items-start gap-2.5 px-3 py-1.5 transition-colors',
+        active ? 'bg-signal-soft' : 'hover:bg-ink-800',
+      )}
+    >
+      <button
+        type="button"
+        onClick={onClick}
+        onDoubleClick={onSend}
+        className="flex min-w-0 flex-1 gap-2.5 text-left"
+      >
+        <span
+          className={clsx(
+            'num w-7 shrink-0 pt-px text-right text-small',
+            active ? 'font-semibold text-signal' : 'text-bone-faint',
+          )}
+        >
+          {number}
+        </span>
+        <span className={clsx('text-base leading-relaxed', active ? 'text-bone' : 'text-bone-soft')}>
+          {text}
+        </span>
+      </button>
+      <IconButton label={t('common.send')} size="sm" className="reveal mt-px" onClick={onSend}>
+        <Play size={11} />
+      </IconButton>
+    </div>
+  );
 }
 
 function Section({ label }: { label: string }) {
-  return (
-    <p className="px-2.5 pb-1 pt-2.5 text-micro font-semibold text-bone-faint">{label}</p>
-  );
+  return <p className="px-2.5 pb-1 pt-2.5 text-micro font-semibold text-bone-faint">{label}</p>;
 }
 
 function BookRow({
@@ -320,7 +880,7 @@ function BookRow({
       type="button"
       onClick={onSelect}
       className={clsx(
-        'block w-full truncate px-2.5 py-[3px] text-left text-base transition-colors',
+        'block w-full truncate px-2.5 py-1 text-left text-base transition-colors',
         active ? 'bg-signal-soft font-medium text-signal' : 'text-bone-soft hover:bg-ink-800',
       )}
     >
@@ -350,7 +910,7 @@ function VersionPicker() {
               update({ bibleVersions: next.length ? next : [version.id] });
             }}
             className={clsx(
-              'num h-[22px] rounded-control border px-1.5 text-micro font-medium transition-colors',
+              'num h-row rounded-control border px-2 text-small font-medium transition-colors',
               on
                 ? 'border-signal-edge bg-signal-soft text-signal'
                 : 'border-ink-600 text-bone-faint hover:text-bone-dim',
@@ -366,14 +926,22 @@ function VersionPicker() {
 
 function SearchResults({
   hits,
+  searching,
   language,
   onPick,
 }: {
   hits: VerseHit[];
+  searching: boolean;
   language: 'es' | 'en';
   onPick(hit: VerseHit): void;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  if (searching && hits.length === 0) {
+    return (
+      <div className="flex-1">
+        <Empty icon={<Search size={22} />}>{t('bible.searching')}</Empty>
+      </div>
+    );
+  }
 
   if (hits.length === 0) {
     return (
@@ -384,7 +952,7 @@ function SearchResults({
   }
 
   return (
-    <div ref={containerRef} className="min-h-0 flex-1 overflow-y-auto">
+    <div className="min-h-0 flex-1 overflow-y-auto">
       <ul>
         {hits.map((hit) => (
           <li key={`${hit.book}-${hit.chapter}-${hit.verse}`}>
@@ -396,7 +964,9 @@ function SearchResults({
               <span className="text-small font-medium text-signal">
                 {formatRef({ book: hit.book, chapter: hit.chapter, verses: [hit.verse] }, language)}
               </span>
-              <span className="line-clamp-2 text-base leading-relaxed text-bone-soft">{hit.text}</span>
+              <span className="line-clamp-2 text-base leading-relaxed text-bone-soft">
+                {hit.text}
+              </span>
             </button>
           </li>
         ))}

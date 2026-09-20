@@ -72,6 +72,23 @@ export function SettingsPanel() {
         </Field>
       </div>
 
+      {/* Panel size. The volunteer running the screen may be seventy, and the
+          room is dim; this is the first thing they should be able to fix. */}
+      <div className="mt-3.5">
+        <Field label={t('settings.uiScale')} hint={t('settings.uiScaleHelp')}>
+          <Segmented
+            value={settings.uiScale}
+            onChange={(uiScale) => update({ uiScale })}
+            options={[
+              { value: 'compact', label: t('settings.scaleCompact') },
+              { value: 'normal', label: t('settings.scaleNormal') },
+              { value: 'large', label: t('settings.scaleLarge') },
+              { value: 'xlarge', label: t('settings.scaleXLarge') },
+            ]}
+          />
+        </Field>
+      </div>
+
       <div className="mt-3">
         <Toggle
           label={t('settings.previewFirst')}
@@ -217,6 +234,7 @@ export function SettingsPanel() {
           value={settings.hymnTrack}
           onChange={(hymnTrack) => update({ hymnTrack })}
           options={[
+            { value: 'none', label: t('hymnal.lyricsOnly'), title: t('hymnal.lyricsOnlyHint') },
             { value: 'instrumental', label: t('hymnal.instrumental') },
             { value: 'sung', label: t('hymnal.sung') },
           ]}
@@ -227,6 +245,8 @@ export function SettingsPanel() {
         <Toggle
           label={t('settings.hymnAutoplay')}
           checked={settings.hymnAutoplay}
+          disabled={settings.hymnTrack === 'none'}
+          hint={settings.hymnTrack === 'none' ? t('hymnal.lyricsOnlyHint') : undefined}
           onChange={(hymnAutoplay) => update({ hymnAutoplay })}
         />
       </div>

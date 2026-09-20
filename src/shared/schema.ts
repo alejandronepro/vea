@@ -61,6 +61,7 @@ export const DEFAULT_SETTINGS: Settings = {
   bibleVersions: ['rvr'],
   hymnTrack: 'instrumental',
   hymnAutoplay: true,
+  uiScale: 'normal',
   previewFirst: false,
   outputDisplay: 'auto',
   openOutputOnLaunch: true,

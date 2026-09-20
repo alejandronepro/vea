@@ -152,13 +152,21 @@ export const usePlayback = create<PlaybackState>((set, get) => {
     }
 
     const settings = currentSettings();
+    const track = resolved.cue.options?.track ?? settings.hymnTrack;
+
+    // Lyrics only: nothing plays and nothing advances itself. This is the mode
+    // for a live pianist, where the congregation sets the pace and the operator
+    // follows them rather than a recording.
+    if (track === 'none') {
+      stopTrack();
+      return;
+    }
+
     const autoplay = resolved.cue.options?.autoplay ?? settings.hymnAutoplay;
     if (!autoplay) {
       stopTrack();
       return;
     }
-
-    const track = resolved.cue.options?.track ?? settings.hymnTrack;
     void playHymn(hymn.number, track, {
       onEnded: () => {
         // A hymn that plays to its end hands over to the next cue on its own,

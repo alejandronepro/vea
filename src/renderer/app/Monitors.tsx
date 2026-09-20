@@ -5,7 +5,7 @@ import type { OutputState, SlidePayload } from '../../shared/types';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../output/OutputCanvas';
 import { isOnAir, useOutput } from '../state/outputStore';
 import { usePlayback } from '../state/playbackStore';
-import { takeToAir } from '../state/actions';
+import { clearScreen, takeToAir } from '../state/actions';
 import { useSettings } from '../state/settingsStore';
 import { Chip, IconButton, Kbd } from '../ui';
 import { t } from '../lib/i18n';
@@ -24,7 +24,6 @@ export function Monitors() {
   const liveLabel = useOutput((s) => s.liveLabel);
   const takeSignal = useOutput((s) => s.takeSignal);
   const discard = useOutput((s) => s.discard);
-  const clear = useOutput((s) => s.clear);
   const setBackdrop = useOutput((s) => s.setBackdrop);
 
   const upNext = usePlayback((s) => s.upNext);
@@ -36,9 +35,14 @@ export function Monitors() {
   const previewLabel = staged?.label ?? upNext?.label ?? '';
   const onAir = isOnAir(live);
 
+  // Preview only earns its half of the bar when it has something to show. With
+  // nothing staged and nothing up next it was a black rectangle taking room
+  // from the one picture that matters, so Program takes the width back.
+  const showPreview = previewSlide !== null;
 
   return (
-    <div className="rule-b grid shrink-0 grid-cols-2">
+    <div className={clsx('rule-b grid shrink-0', showPreview ? 'grid-cols-2' : 'grid-cols-1')}>
+      {showPreview && (
       <Monitor
         kind="preview"
         heading={staged ? t('common.staged') : t('monitor.preview')}
@@ -76,6 +80,7 @@ export function Monitors() {
         }
         empty={t('monitor.nothingStaged')}
       />
+      )}
 
       <Monitor
         kind="program"
@@ -118,7 +123,7 @@ export function Monitors() {
               size="sm"
               tone="danger"
               disabled={!onAir}
-              onClick={clear}
+              onClick={clearScreen}
             >
               <Trash2 size={13} />
             </IconButton>
@@ -190,11 +195,14 @@ function Monitor({
         <div
           ref={ref}
           className={clsx(
-            'relative w-full overflow-hidden bg-black rounded-none',
+            'relative mx-auto w-full overflow-hidden rounded-none bg-black',
             edge,
             flash && 'take-flash',
           )}
-          style={{ aspectRatio: '16 / 9' }}
+          // A monitor is a picture of a screen, so it keeps 16:9 — but it is
+          // capped by height as well, or a full-width Program on a wide window
+          // would push the library off the bottom.
+          style={{ aspectRatio: '16 / 9', maxHeight: '34vh', maxWidth: 'calc(34vh * 16 / 9)' }}
         >
           {state ? (
             <div

@@ -1,6 +1,12 @@
 import { create } from 'zustand';
 import { DEFAULT_SETTINGS, DEFAULT_THEME } from '../../shared/schema';
-import type { DisplayInfo, OutputTheme, OutputWindowState, Settings } from '../../shared/types';
+import type {
+  DisplayInfo,
+  OutputTheme,
+  OutputWindowState,
+  Settings,
+  UiScale,
+} from '../../shared/types';
 import { setLanguage } from '../lib/i18n';
 import { hydrate, persist } from './persist';
 
@@ -19,9 +25,19 @@ interface SettingsState {
   closeOutput(): Promise<void>;
 }
 
-/** Appearance and language are side effects of settings, applied in one place. */
+/** The multiplier behind every type step and row height in the panel. */
+const SCALE: Record<UiScale, number> = {
+  compact: 0.88,
+  normal: 1,
+  large: 1.14,
+  xlarge: 1.3,
+};
+
+/** Appearance, language and panel size are side effects of settings, applied in one place. */
 function applyChrome(settings: Settings): void {
-  document.documentElement.dataset.appearance = settings.appearance;
+  const root = document.documentElement;
+  root.dataset.appearance = settings.appearance;
+  root.style.setProperty('--ui-scale', String(SCALE[settings.uiScale] ?? 1));
   setLanguage(settings.language);
 }
 

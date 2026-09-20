@@ -169,8 +169,12 @@ export function stopTrack(fade = true): void {
   const from = audio.volume;
   const start = performance.now();
   const step = (now: number) => {
-    const progress = Math.min(1, (now - start) / FADE_MS);
-    audio.volume = Math.max(0, from * (1 - progress));
+    // `now` is the frame's own timestamp, which can predate the call that
+    // scheduled it. Unclamped, that made progress negative, asked for a volume
+    // above 1, and threw — leaving the recording playing under a blank screen,
+    // which is the one failure this fade exists to avoid.
+    const progress = Math.min(1, Math.max(0, (now - start) / FADE_MS));
+    audio.volume = Math.min(1, Math.max(0, from * (1 - progress)));
     if (progress < 1) {
       fadeFrame = requestAnimationFrame(step);
     } else {

@@ -57,7 +57,7 @@ export function App() {
         <TitleRail />
 
         <div className="flex min-h-0 flex-1">
-          <main className="rule-r min-w-0 flex-1">
+          <main className="rule-r min-h-0 min-w-0 flex-1 overflow-hidden">
             {tab === 'hymnal' && <HymnalBrowser />}
             {tab === 'bible' && <BibleBrowser />}
             {tab === 'assets' && <AssetBrowser />}
@@ -66,7 +66,7 @@ export function App() {
             {tab === 'settings' && <SettingsPanel />}
           </main>
 
-          <aside className="flex w-[440px] shrink-0 flex-col bg-ink-850">
+          <aside className="flex w-[calc(440px*var(--ui-scale))] shrink-0 flex-col bg-ink-850">
             <Monitors />
             <ServiceRundown />
           </aside>

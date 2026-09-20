@@ -105,8 +105,12 @@ export interface BibleSlideData {
   total: number;
 }
 
-export type MessageLayout = 'full' | 'lower-third' | 'ticker';
-export type MessageScale = 'sm' | 'md' | 'lg';
+export type MessageLayout = 'full' | 'lower-third' | 'ticker' | 'banner';
+export type MessageScale = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+export type MessageAlign = 'left' | 'center' | 'right';
+export type MessageVAlign = 'top' | 'middle' | 'bottom';
+/** The panel painted behind the words, so text stays legible over any backdrop. */
+export type MessageScrim = 'none' | 'shade' | 'solid' | 'accent';
 
 export interface MessageSlideData {
   text: string;
@@ -115,6 +119,17 @@ export interface MessageSlideData {
   bold: boolean;
   italic: boolean;
   uppercase: boolean;
+  /** Horizontal alignment of the text block. */
+  align: MessageAlign;
+  /** Where the block sits in the frame. Ignored by ticker and lower third. */
+  vAlign: MessageVAlign;
+  /** Text colour. `null` means the theme's own text colour. */
+  color: string | null;
+  scrim: MessageScrim;
+  /** Line spacing multiplier, 1 to 2. */
+  lineHeight: number;
+  /** Seconds for one ticker pass. Ignored by the other layouts. */
+  tickerSeconds: number;
 }
 
 export interface CountdownSlideData {
@@ -213,8 +228,8 @@ export interface CueOptions {
   combineVerses?: boolean;
   /** Hymn: play the backing track and auto-advance with it. */
   autoplay?: boolean;
-  /** Hymn: which recording to play. */
-  track?: 'instrumental' | 'sung';
+  /** Hymn: which recording to play. `none` is lyrics only. */
+  track?: HymnTrack;
   /** Message: layout + emphasis. */
   message?: Partial<MessageSlideData>;
   /** Media: loop / mute. */
@@ -262,6 +277,13 @@ export interface MessagePreset {
   bold: boolean;
   italic: boolean;
   uppercase: boolean;
+  /** Added after 2.0 shipped, so every reader must tolerate their absence. */
+  align?: MessageAlign;
+  vAlign?: MessageVAlign;
+  color?: string | null;
+  scrim?: MessageScrim;
+  lineHeight?: number;
+  tickerSeconds?: number;
 }
 
 // ── Settings ────────────────────────────────────────────────────────────────
@@ -269,13 +291,27 @@ export interface MessagePreset {
 export type Language = 'es' | 'en';
 export type Appearance = 'dark' | 'light';
 
+/**
+ * Which recording plays behind a hymn.
+ *
+ * `none` is lyrics only: nothing plays and nothing auto-advances, which is the
+ * mode for a live pianist — the operator moves the slides by hand, following
+ * the congregation rather than a file.
+ */
+export type HymnTrack = 'none' | 'instrumental' | 'sung';
+
+/** Panel size. The whole instrument scales from this one value. */
+export type UiScale = 'compact' | 'normal' | 'large' | 'xlarge';
+
 export interface Settings {
   language: Language;
   appearance: Appearance;
   /** Bible versions shown by default, in column order. */
   bibleVersions: string[];
   /** Hymn recording used when a cue does not override it. */
-  hymnTrack: 'instrumental' | 'sung';
+  hymnTrack: HymnTrack;
+  /** Size of the control panel's own type and rows. */
+  uiScale: UiScale;
   /** Play the backing track automatically when a hymn goes live. */
   hymnAutoplay: boolean;
   /** Preview-first workflow: content stages to Preview before it can go live. */

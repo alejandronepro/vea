@@ -1,7 +1,15 @@
 import { _electron as electron } from 'playwright-core';
 
 const out = process.argv[2];
-const app = await electron.launch({ args: ['.'] });
+
+// An optional data directory to run against. Electron's single-instance lock is
+// per userData path, so without one of these the tour is killed on launch
+// whenever Vea is already open on this machine.
+const profile = process.argv[3];
+
+const app = await electron.launch({
+  args: profile ? ['.', `--user-data-dir=${profile}`] : ['.'],
+});
 await app.firstWindow();
 await new Promise((r) => setTimeout(r, 2500));
 
