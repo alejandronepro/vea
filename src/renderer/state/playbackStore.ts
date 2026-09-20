@@ -142,6 +142,29 @@ export const usePlayback = create<PlaybackState>((set, get) => {
     set({ upNext: { slide: resolved.slides[0], label: slideLabel(resolved, 0) } });
   }
 
+  /**
+   * Fade the screen out, then empty it.
+   *
+   * Used when a hymn's recording reaches its end with nothing queued behind
+   * it: the last stanza would otherwise sit there through the silence. The
+   * fade is the same Black the operator has under their thumb, held long
+   * enough to read as a dissolve, and it aborts the moment anything else
+   * reaches the screen — an operator who sends the next thing mid-fade wins.
+   */
+  function fadeOutAndClear(): void {
+    const output = useOutput.getState();
+    if (output.live.slide.kind === 'blank' || output.live.black) return;
+
+    output.setBlack(true);
+    const fading = useOutput.getState().live.revision;
+
+    setTimeout(() => {
+      if (useOutput.getState().live.revision !== fading) return;
+      get().stop();
+      useOutput.getState().setBlack(false);
+    }, 520);
+  }
+
   /** Start the backing track and follow it, when the cue asks for that. */
   function beginTrack(resolved: ResolvedCue): void {
     stopFollowing();
@@ -171,7 +194,14 @@ export const usePlayback = create<PlaybackState>((set, get) => {
       onEnded: () => {
         // A hymn that plays to its end hands over to the next cue on its own,
         // which is what an operator expects when the music decides the timing.
-        if (get().live) void get().nextCue();
+        if (get().live) {
+          void get().nextCue();
+          return;
+        }
+        // A hymn picked from the library has nothing to hand over to, so the
+        // screen fades itself out rather than holding the last stanza through
+        // the silence that follows the music.
+        if (currentSettings().clearAfterHymn) fadeOutAndClear();
       },
     });
 

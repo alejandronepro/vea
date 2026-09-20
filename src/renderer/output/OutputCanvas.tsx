@@ -17,7 +17,14 @@ import { ImageSlideView, MediaSlideView } from './slides/MediaSlideView';
 export const CANVAS_WIDTH = 1280;
 export const CANVAS_HEIGHT = 720;
 
-export function OutputCanvas({ state }: { state: OutputState }) {
+export function OutputCanvas({
+  state,
+  media,
+}: {
+  state: OutputState;
+  /** Only the preview monitor passes this; see `MediaSlideView`. */
+  media?: { onElement(element: HTMLMediaElement | null): void };
+}) {
   const { theme, slide, backdrop, backdropKind, clock, black } = state;
 
   // A ticker keeps the screen from being covered, so it sits over the backdrop
@@ -70,7 +77,7 @@ export function OutputCanvas({ state }: { state: OutputState }) {
           display: 'flex',
         }}
       >
-        <Slide state={state} />
+        <Slide state={state} media={media} />
       </div>
 
       {clock.show && slide.kind !== 'blank' && <WallClock state={state} />}
@@ -82,7 +89,7 @@ export function OutputCanvas({ state }: { state: OutputState }) {
           inset: 0,
           background: '#000',
           opacity: black ? 1 : 0,
-          transition: 'opacity 140ms linear',
+          transition: 'opacity 320ms cubic-bezier(0.2, 0, 0, 1)',
           pointerEvents: 'none',
         }}
       />
@@ -90,7 +97,13 @@ export function OutputCanvas({ state }: { state: OutputState }) {
   );
 }
 
-function Slide({ state }: { state: OutputState }) {
+function Slide({
+  state,
+  media,
+}: {
+  state: OutputState;
+  media?: { onElement(element: HTMLMediaElement | null): void };
+}) {
   const { slide, theme } = state;
   switch (slide.kind) {
     case 'hymn':
@@ -102,7 +115,7 @@ function Slide({ state }: { state: OutputState }) {
     case 'countdown':
       return <CountdownSlideView data={slide.data} theme={theme} />;
     case 'media':
-      return <MediaSlideView data={slide.data} />;
+      return <MediaSlideView data={slide.data} control={media} />;
     case 'image':
       return <ImageSlideView data={slide.data} />;
     case 'blank':

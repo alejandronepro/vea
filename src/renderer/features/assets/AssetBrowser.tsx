@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { clsx } from 'clsx';
 import {
   ChevronRight,
+  Eye,
   FileText,
   FolderOpen,
   Image as ImageIcon,
@@ -9,22 +10,26 @@ import {
   Music,
   Play,
   Plus,
+  Search,
   Star,
   Trash2,
   Video,
+  X,
 } from 'lucide-react';
 import type { Asset, DirEntry } from '../../../shared/types';
 import { assetUrl, baseName, kindOf } from '../../lib/assetUrl';
-import { fileSize } from '../../lib/util';
+import { fileSize, matches } from '../../lib/util';
 import { fileCue } from '../../domain/deck';
-import { addCueToService, sendCue } from '../../state/actions';
+import { addCueToService, sendCue, stageCue } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
-import { Button, Empty, IconButton, Segmented } from '../../ui';
+import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
 import { t } from '../../lib/i18n';
 
 type Mode = 'library' | 'browse';
+/** Which kinds the library grid is showing. */
+type Filter = 'all' | 'image' | 'video';
 
 /**
  * Images, video and slides.
@@ -36,10 +41,14 @@ type Mode = 'library' | 'browse';
  */
 export function AssetBrowser() {
   const [mode, setMode] = useState<Mode>('library');
+  const [kind, setKind] = useState<Filter>('all');
+  const [query, setQuery] = useState('');
+  const backdrop = useOutput((s) => s.live.backdrop);
+  const setBackdrop = useOutput((s) => s.setBackdrop);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="rule-b flex h-10 shrink-0 items-center gap-2 px-2.5">
+      <div className="rule-b flex h-bar shrink-0 items-center gap-2 px-2.5">
         <Segmented
           value={mode}
           onChange={setMode}
@@ -48,12 +57,54 @@ export function AssetBrowser() {
             { value: 'browse', label: t('assets.browse') },
           ]}
         />
-        <div className="ml-auto">
-          <AddFilesButton />
-        </div>
+
+        {mode === 'library' && (
+          <>
+            {/* A library of one folder needs no filter; a library of eighty
+                backgrounds and four videos needs one every week. */}
+            <Segmented
+              value={kind}
+              onChange={setKind}
+              options={[
+                { value: 'all', label: t('assets.filterAll') },
+                { value: 'image', label: t('assets.filterImages') },
+                { value: 'video', label: t('assets.filterVideo') },
+              ]}
+            />
+            <div className="searchbar ml-auto w-[220px]">
+              <Search size={13} className="shrink-0 text-bone-faint" />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t('assets.search')}
+                aria-label={t('assets.search')}
+              />
+              {query && (
+                <IconButton label={t('common.close')} size="sm" onClick={() => setQuery('')}>
+                  <X size={12} />
+                </IconButton>
+              )}
+            </div>
+          </>
+        )}
       </div>
 
-      {mode === 'library' ? <LibraryGrid /> : <FileBrowser />}
+      {mode === 'library' ? <LibraryGrid kind={kind} query={query} /> : <FileBrowser />}
+
+      {/* The same bar as every other panel. What is behind the slides is the
+          one piece of state this panel owns, so it is stated here rather than
+          being something the operator has to remember setting. */}
+      <PanelBar actions={<AddFilesButton />}>
+        <span className="label shrink-0">{t('assets.backdropNow')}</span>
+        <span className="min-w-0 truncate text-base text-bone-soft">
+          {backdrop ? backdrop.name : t('assets.noBackdrop')}
+        </span>
+        {backdrop && (
+          <Button size="sm" tone="outline" onClick={() => setBackdrop(null, null)}>
+            {t('assets.clearBackdrop')}
+          </Button>
+        )}
+      </PanelBar>
     </div>
   );
 }
@@ -75,11 +126,21 @@ function AddFilesButton() {
   );
 }
 
-function LibraryGrid() {
+function LibraryGrid({ kind, query }: { kind: Filter; query: string }) {
   const assets = useLibrary((s) => s.assets);
   const removeAsset = useLibrary((s) => s.removeAsset);
   const settings = useSettings((s) => s.settings);
   const updateSettings = useSettings((s) => s.update);
+  const backdrop = useOutput((s) => s.live.backdrop);
+
+  const shown = useMemo(
+    () =>
+      assets.filter(
+        (asset) =>
+          (kind === 'all' || asset.kind === kind) && (!query.trim() || matches(asset.name, query)),
+      ),
+    [assets, kind, query],
+  );
 
   if (assets.length === 0) {
     return (
@@ -89,14 +150,23 @@ function LibraryGrid() {
     );
   }
 
+  if (shown.length === 0) {
+    return (
+      <div className="flex-1">
+        <Empty icon={<Search size={22} />}>{t('assets.noMatches')}</Empty>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-3">
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-2.5">
-        {assets.map((asset) => (
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(208px*var(--ui-scale)),1fr))] gap-3">
+        {shown.map((asset) => (
           <AssetTile
             key={asset.id}
             asset={asset}
             isHouse={settings.houseBackgroundId === asset.id}
+            isBackdrop={backdrop?.src === asset.path}
             onToggleHouse={() =>
               updateSettings({
                 houseBackgroundId: settings.houseBackgroundId === asset.id ? null : asset.id,
@@ -110,38 +180,73 @@ function LibraryGrid() {
   );
 }
 
+/**
+ * One file in the library.
+ *
+ * The thumbnail is the whole tile and the caption sits under it, because an
+ * operator recognises last week's background by looking at it, not by reading
+ * "fondo-culto-final-v2.jpg". What the file *is to this service* — the house
+ * background, the one currently behind the slides — is a badge that stays put,
+ * not something that appears when the mouse happens to be over the tile.
+ */
 function AssetTile({
   asset,
   isHouse,
+  isBackdrop,
   onToggleHouse,
   onRemove,
 }: {
   asset: Asset;
   isHouse: boolean;
+  isBackdrop: boolean;
   onToggleHouse(): void;
   onRemove(): void;
 }) {
   const setBackdrop = useOutput((s) => s.setBackdrop);
 
   return (
-    <figure className="group overflow-hidden rounded-panel border border-ink-600 bg-ink-850">
+    <figure
+      className={clsx(
+        'group overflow-hidden rounded-panel border bg-ink-850 transition-colors',
+        isBackdrop ? 'border-signal-edge' : 'border-ink-600 hover:border-ink-500',
+      )}
+    >
       <div className="relative aspect-video bg-black">
         <Thumbnail path={asset.path} kind={asset.kind} />
 
+        {(isHouse || isBackdrop) && (
+          <div className="pointer-events-none absolute left-1.5 top-1.5 flex gap-1">
+            {isBackdrop && <Chip tone="signal" className="bg-ink-900/80">{t('assets.inUse')}</Chip>}
+            {isHouse && (
+              <Chip tone="stage" className="bg-ink-900/80">
+                {t('assets.houseBackground')}
+              </Chip>
+            )}
+          </div>
+        )}
+
         {/* Actions appear on hover but stay reachable by keyboard. */}
-        <div className="absolute inset-x-0 bottom-0 flex items-center gap-0.5 bg-gradient-to-t from-black/85 to-transparent p-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+        <div className="absolute inset-x-0 bottom-0 flex items-center gap-0.5 bg-gradient-to-t from-black/90 to-transparent px-1 pb-1 pt-5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+          <IconButton
+            label={t('common.stage')}
+            size="sm"
+            className="text-white hover:bg-white/15"
+            onClick={() => void stageCue(fileCue(asset.path, asset.name))}
+          >
+            <Eye size={12} />
+          </IconButton>
           <IconButton
             label={t('common.send')}
             size="sm"
             className="text-white hover:bg-white/15"
             onClick={() => void sendCue(fileCue(asset.path, asset.name))}
           >
-            <Play size={11} />
+            <Play size={12} />
           </IconButton>
           <IconButton
             label={t('assets.asBackdrop')}
             size="sm"
-            className="text-white hover:bg-white/15"
+            className={clsx('hover:bg-white/15', isBackdrop ? 'text-signal' : 'text-white')}
             onClick={() =>
               setBackdrop(
                 asset.kind === 'video'
@@ -160,7 +265,7 @@ function AssetTile({
               )
             }
           >
-            <ImageIcon size={11} />
+            <ImageIcon size={12} />
           </IconButton>
           <IconButton
             label={t('service.addTo')}
@@ -168,7 +273,7 @@ function AssetTile({
             className="text-white hover:bg-white/15"
             onClick={() => addCueToService(fileCue(asset.path, asset.name))}
           >
-            <ListPlus size={11} />
+            <ListPlus size={12} />
           </IconButton>
           <IconButton
             label={isHouse ? t('assets.houseBackground') : t('assets.setHouse')}
@@ -176,7 +281,7 @@ function AssetTile({
             className={clsx('ml-auto hover:bg-white/15', isHouse ? 'text-stage' : 'text-white')}
             onClick={onToggleHouse}
           >
-            <Star size={11} fill={isHouse ? 'currentColor' : 'none'} />
+            <Star size={12} fill={isHouse ? 'currentColor' : 'none'} />
           </IconButton>
           <IconButton
             label={t('assets.remove')}
@@ -184,14 +289,21 @@ function AssetTile({
             className="text-white hover:bg-onair/60"
             onClick={onRemove}
           >
-            <Trash2 size={11} />
+            <Trash2 size={12} />
           </IconButton>
         </div>
       </div>
 
-      <figcaption className="flex items-center gap-1.5 px-2 py-1.5">
+      <figcaption className="flex items-center gap-1.5 px-2.5 py-2">
         <KindIcon kind={asset.kind} />
-        <span className="min-w-0 flex-1 truncate text-small text-bone-soft">{asset.name}</span>
+        <span className="min-w-0 flex-1 truncate text-base text-bone-soft" title={asset.name}>
+          {asset.name}
+        </span>
+        {asset.sizeBytes ? (
+          <span className="num shrink-0 text-micro text-bone-faint">
+            {fileSize(asset.sizeBytes)}
+          </span>
+        ) : null}
       </figcaption>
     </figure>
   );
@@ -287,7 +399,7 @@ function FileBrowser() {
               </div>
             )}
 
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-2.5">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(208px*var(--ui-scale)),1fr))] gap-3">
               {files.map((file) => (
                 <figure
                   key={file.path}
@@ -295,14 +407,22 @@ function FileBrowser() {
                 >
                   <div className="relative aspect-video bg-black">
                     <Thumbnail path={file.path} kind={kindOf(file.path)} />
-                    <div className="absolute inset-x-0 bottom-0 flex items-center gap-0.5 bg-gradient-to-t from-black/85 to-transparent p-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                    <div className="absolute inset-x-0 bottom-0 flex items-center gap-0.5 bg-gradient-to-t from-black/90 to-transparent px-1 pb-1 pt-5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                      <IconButton
+                        label={t('common.stage')}
+                        size="sm"
+                        className="text-white hover:bg-white/15"
+                        onClick={() => void stageCue(fileCue(file.path))}
+                      >
+                        <Eye size={12} />
+                      </IconButton>
                       <IconButton
                         label={t('common.send')}
                         size="sm"
                         className="text-white hover:bg-white/15"
                         onClick={() => void sendCue(fileCue(file.path))}
                       >
-                        <Play size={11} />
+                        <Play size={12} />
                       </IconButton>
                       <IconButton
                         label={t('assets.add')}
@@ -310,13 +430,13 @@ function FileBrowser() {
                         className="ml-auto text-white hover:bg-white/15"
                         onClick={() => addAssets([{ path: file.path }])}
                       >
-                        <Plus size={11} />
+                        <Plus size={12} />
                       </IconButton>
                     </div>
                   </div>
-                  <figcaption className="flex items-center gap-1.5 px-2 py-1.5">
+                  <figcaption className="flex items-center gap-1.5 px-2.5 py-2">
                     <KindIcon kind={kindOf(file.path)} />
-                    <span className="min-w-0 flex-1 truncate text-small text-bone-soft">
+                    <span className="min-w-0 flex-1 truncate text-base text-bone-soft" title={file.name}>
                       {file.name}
                     </span>
                     <span className="num shrink-0 text-micro text-bone-faint">

@@ -1,6 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { CornerUpRight, Image as ImageIcon, MonitorOff, MonitorPlay, Trash2 } from 'lucide-react';
+import {
+  CornerUpRight,
+  Image as ImageIcon,
+  MonitorOff,
+  MonitorPlay,
+  Pause,
+  Play,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react';
 import type { OutputState, SlidePayload } from '../../shared/types';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../output/OutputCanvas';
 import { isOnAir, useOutput } from '../state/outputStore';
@@ -8,6 +17,7 @@ import { usePlayback } from '../state/playbackStore';
 import { clearScreen, takeToAir } from '../state/actions';
 import { useSettings } from '../state/settingsStore';
 import { Chip, IconButton, Kbd } from '../ui';
+import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
 
 /**
@@ -40,23 +50,46 @@ export function Monitors() {
   // from the one picture that matters, so Program takes the width back.
   const showPreview = previewSlide !== null;
 
+  /*
+   * Staging takes the whole bar.
+   *
+   * Two half-width monitors are two small monitors, and the moment an operator
+   * is staging something is the moment they are looking at it closely — so
+   * Program stands down and Preview gets the full width. What is on the screen
+   * is still stated here, by the lamp in Preview's own header, because a hymn
+   * advances itself with the music and the operator must still be able to tell
+   * that something is live. Discarding or taking brings Program straight back.
+   */
+  const soloPreview = !!staged;
+  const split = soloPreview || !showPreview ? 'grid-cols-1' : 'grid-cols-[2fr_3fr]';
+
   return (
-    <div className={clsx('rule-b grid shrink-0', showPreview ? 'grid-cols-2' : 'grid-cols-1')}>
+    <div className={clsx('rule-b grid shrink-0', split)}>
       {showPreview && (
       <Monitor
         kind="preview"
-        heading={staged ? t('common.staged') : t('monitor.preview')}
+        heading={t('monitor.preview')}
         slide={previewSlide}
         base={live}
         label={previewLabel}
         armed={!!staged}
-        className="rule-r"
+        className={clsx(!soloPreview && 'rule-r')}
         badge={
-          staged ? (
-            <Chip tone="stage">{t('common.staged')}</Chip>
-          ) : upNext ? (
-            <Chip>{t('transport.next')}</Chip>
-          ) : null
+          <>
+            {staged ? (
+              <Chip tone="stage">{t('common.staged')}</Chip>
+            ) : upNext ? (
+              <Chip>{t('transport.next')}</Chip>
+            ) : null}
+            {/* Program is not on the bar while this one has it, so the one
+                thing it was carrying that cannot wait is carried here. */}
+            {soloPreview && onAir && (
+              <span className="ml-auto inline-flex items-center gap-1.5 text-micro font-bold tracking-[0.08em] text-onair">
+                <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
+                {t('monitor.onair')}
+              </span>
+            )}
+          </>
         }
         actions={
           staged && (
@@ -82,6 +115,7 @@ export function Monitors() {
       />
       )}
 
+      {!soloPreview && (
       <Monitor
         kind="program"
         heading={t('monitor.program')}
@@ -131,6 +165,7 @@ export function Monitors() {
         }
         empty={outputWindow.open ? t('monitor.empty') : t('monitor.noOutput')}
       />
+      )}
     </div>
   );
 }
@@ -167,6 +202,11 @@ function Monitor({
 }: MonitorProps) {
   const { ref, scale } = useCanvasScale();
   const flash = useTakeFlash(flashKey);
+
+  // Preview drives its own media: a staged clip is there to be watched through
+  // and cued up, which means a scrubber and a pause the screen never sees.
+  const [element, setElement] = useState<HTMLMediaElement | null>(null);
+  const previewingMedia = kind === 'preview' && slide?.kind === 'media';
 
   // Preview borrows the live theme and backdrop but never its black-out: the
   // operator needs to see what is staged even while the screen is blacked.
@@ -214,7 +254,10 @@ function Monitor({
                 pointerEvents: 'none',
               }}
             >
-              <OutputCanvas state={state} />
+              <OutputCanvas
+                state={state}
+                media={previewingMedia ? { onElement: setElement } : undefined}
+              />
             </div>
           ) : (
             <p className="absolute inset-0 flex items-center justify-center px-4 text-center text-small text-white/20">
@@ -227,10 +270,202 @@ function Monitor({
           <p className="min-w-0 flex-1 truncate text-small text-bone-soft">{label}</p>
         </div>
 
+        {previewingMedia && <MediaBar element={element} />}
+
         {footer}
       </div>
     </div>
   );
+}
+
+/**
+ * Transport for whatever is staged in Preview.
+ *
+ * A clip is nearly always previewed before it is sent — to find where it
+ * starts, or to check it is the right one — and none of that should be audible
+ * in the room. The sound is routed through a silenced gain node instead of
+ * being muted at the element, so the meter beside the scrubber shows the real
+ * signal: an operator can see a clip has audio, and that it is not silence,
+ * without the congregation hearing a note of it.
+ */
+function MediaBar({ element }: { element: HTMLMediaElement | null }) {
+  const [playing, setPlaying] = useState(false);
+  const [position, setPosition] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const level = useAudioLevel(element);
+
+  useEffect(() => {
+    if (!element) {
+      setPlaying(false);
+      setPosition(0);
+      setDuration(0);
+      return;
+    }
+
+    const sync = () => {
+      setPlaying(!element.paused);
+      setPosition(element.currentTime);
+      setDuration(Number.isFinite(element.duration) ? element.duration : 0);
+    };
+    sync();
+
+    element.addEventListener('timeupdate', sync);
+    element.addEventListener('durationchange', sync);
+    element.addEventListener('play', sync);
+    element.addEventListener('pause', sync);
+    element.addEventListener('ended', sync);
+    return () => {
+      element.removeEventListener('timeupdate', sync);
+      element.removeEventListener('durationchange', sync);
+      element.removeEventListener('play', sync);
+      element.removeEventListener('pause', sync);
+      element.removeEventListener('ended', sync);
+    };
+  }, [element]);
+
+  const fraction = duration > 0 ? Math.min(1, Math.max(0, position / duration)) : 0;
+
+  return (
+    <div className="mt-1 flex items-center gap-1.5">
+      <IconButton
+        label={playing ? t('transport.pause') : t('transport.play')}
+        size="sm"
+        disabled={!element}
+        onClick={() => {
+          if (!element) return;
+          if (element.paused) void element.play().catch(() => undefined);
+          else element.pause();
+        }}
+      >
+        {playing ? <Pause size={12} /> : <Play size={12} />}
+      </IconButton>
+      <IconButton
+        label={t('transport.restart')}
+        size="sm"
+        disabled={!element}
+        onClick={() => {
+          if (element) element.currentTime = 0;
+        }}
+      >
+        <RotateCcw size={11} />
+      </IconButton>
+
+      <Meter level={level} playing={playing} />
+
+      <input
+        type="range"
+        min={0}
+        max={1000}
+        value={Math.round(fraction * 1000)}
+        disabled={!element || duration === 0}
+        aria-label={t('transport.slide')}
+        onChange={(event) => {
+          if (!element || duration === 0) return;
+          element.currentTime = (Number(event.target.value) / 1000) * duration;
+        }}
+        className="h-1 min-w-0 flex-1 accent-[var(--signal)]"
+      />
+
+      <span className="num shrink-0 text-micro text-bone-faint">
+        {timecode(position)}
+        {duration > 0 && ` / ${timecode(duration)}`}
+      </span>
+    </div>
+  );
+}
+
+/** Two bars that move with the signal. Grey when there is nothing to hear. */
+function Meter({ level, playing }: { level: number; playing: boolean }) {
+  const silent = !playing || level < 0.01;
+
+  return (
+    <span
+      className="flex h-3 shrink-0 items-end gap-[2px]"
+      title={t('monitor.previewMuted')}
+      aria-label={t('monitor.previewMuted')}
+    >
+      {[0.72, 1, 0.86].map((weight, index) => (
+        <span
+          key={index}
+          className="w-[3px] rounded-[1px] transition-[height,background-color] duration-75"
+          style={{
+            height: `${Math.max(12, Math.min(100, Math.sqrt(level) * weight * 100))}%`,
+            background: silent ? 'var(--ink-500)' : 'var(--signal)',
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Peak level of an element's audio, with the audible output silenced.
+ *
+ * Routing through Web Audio is what lets the level be read at all: muting the
+ * element itself would hand the graph silence and draw a flat meter.
+ */
+function useAudioLevel(element: HTMLMediaElement | null): number {
+  const [level, setLevel] = useState(0);
+
+  useEffect(() => {
+    if (!element) {
+      setLevel(0);
+      return;
+    }
+
+    let context: AudioContext | null = null;
+    let frame = 0;
+    // If the graph cannot be built the element stays muted, so a preview can
+    // never be heard in the room even when its level cannot be drawn.
+    element.muted = true;
+
+    try {
+      context = new AudioContext();
+      const source = context.createMediaElementSource(element);
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 256;
+      const silence = context.createGain();
+      silence.gain.value = 0;
+
+      source.connect(analyser);
+      analyser.connect(silence);
+      silence.connect(context.destination);
+      element.muted = false;
+      void context.resume();
+
+      const samples = new Uint8Array(analyser.fftSize);
+      const read = () => {
+        analyser.getByteTimeDomainData(samples);
+        let peak = 0;
+        for (let i = 0; i < samples.length; i++) {
+          const amplitude = Math.abs(samples[i] - 128) / 128;
+          if (amplitude > peak) peak = amplitude;
+        }
+        // Decay, so the bars fall rather than flicker between frames.
+        setLevel((previous) => (peak > previous ? peak : previous * 0.82));
+        frame = requestAnimationFrame(read);
+      };
+      read();
+    } catch {
+      setLevel(0);
+    }
+
+    // Start it here rather than leaving it to the element's own autoplay: the
+    // element is unmuted a moment after it mounts, and an unmuted element that
+    // has not started yet is refused permission to.
+    void element.play().catch(() => {
+      element.muted = true;
+      void element.play().catch(() => undefined);
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      element.muted = true;
+      void context?.close();
+    };
+  }, [element]);
+
+  return level;
 }
 
 /** Scale the 1280x720 canvas to the monitor's measured width. */

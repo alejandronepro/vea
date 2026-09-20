@@ -49,9 +49,11 @@ export function CountdownSlideView({
         </p>
       )}
 
-      {done ? (
+      {done && data.doneMessage ? (
+        // No closing line means none was wanted: the clock simply rests on
+        // zero rather than announcing something the operator did not write.
         <p style={{ margin: 0, fontSize: '3.4rem', fontWeight: 500, color: theme.accentColor }}>
-          {data.doneMessage || 'Comenzamos'}
+          {data.doneMessage}
         </p>
       ) : (
         <p

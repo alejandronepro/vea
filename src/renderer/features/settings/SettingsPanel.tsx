@@ -249,6 +249,13 @@ export function SettingsPanel() {
           hint={settings.hymnTrack === 'none' ? t('hymnal.lyricsOnlyHint') : undefined}
           onChange={(hymnAutoplay) => update({ hymnAutoplay })}
         />
+        <Toggle
+          label={t('settings.clearAfterHymn')}
+          hint={t('settings.clearAfterHymnHelp')}
+          checked={settings.clearAfterHymn}
+          disabled={settings.hymnTrack === 'none' || !settings.hymnAutoplay}
+          onChange={(clearAfterHymn) => update({ clearAfterHymn })}
+        />
       </div>
 
       <Divider>{t('settings.data')}</Divider>

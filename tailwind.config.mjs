@@ -61,6 +61,7 @@ export default {
         row: 'var(--row)',
         rail: 'var(--rail)',
         transport: 'var(--transport)',
+        panelbar: 'var(--panelbar)',
         bar: 'var(--bar)',
       },
     },

@@ -303,6 +303,37 @@ export function Panel({
 }
 
 /**
+ * The bar every library panel ends in.
+ *
+ * One height, one place. Whatever the operator is preparing — a hymn, a
+ * passage, a notice — the controls that act on it are along the bottom of the
+ * panel and the two that commit it are hard right, so "add to the service" and
+ * "send" never move between tabs. The live transport sits below this, across
+ * the whole window, and acts on what is already on the screen.
+ */
+export function PanelBar({
+  children,
+  actions,
+  className,
+}: {
+  children?: ReactNode;
+  actions?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={clsx(
+        'rule-t flex h-panelbar shrink-0 items-center gap-2 bg-ink-850 px-3',
+        className,
+      )}
+    >
+      {children}
+      {actions && <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div>}
+    </div>
+  );
+}
+
+/**
  * An empty state. It says what to do, not that there is nothing — the screen is
  * already visibly empty.
  */

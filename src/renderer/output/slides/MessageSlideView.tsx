@@ -77,8 +77,6 @@ export function MessageSlideView({ data, theme }: { data: MessageSlideData; them
             maxWidth: '84%',
             padding: '1.1rem 2.2rem',
             ...scrimStyle(data.scrim, theme, 'rgba(0,0,0,0.72)'),
-            borderLeft:
-              data.scrim === 'accent' ? undefined : `3px solid ${theme.accentColor}`,
             textAlign: data.align,
             fontSize: `${(banner ? 1.8 : 2.1) * scale}rem`,
             lineHeight: data.lineHeight,

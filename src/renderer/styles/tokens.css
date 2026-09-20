@@ -78,9 +78,12 @@
   --r-screen:  0px;
 
   --row:  calc(32px * var(--ui-scale));   /* the one row height everything snaps to */
-  --rail: calc(42px * var(--ui-scale));  /* title rail */
+  --rail: calc(52px * var(--ui-scale));  /* title rail */
   --transport: calc(62px * var(--ui-scale));
   --bar:  calc(44px * var(--ui-scale));  /* search and reference bars */
+  /* Every library panel ends in a bar of this height, so Send is always in the
+     same place whichever panel the operator happens to be in. */
+  --panelbar: calc(50px * var(--ui-scale));
 
   --lift: 0 12px 34px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
 

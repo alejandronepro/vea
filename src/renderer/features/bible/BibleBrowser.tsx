@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Eye,
   ListPlus,
   PanelLeftClose,
   PanelLeftOpen,
@@ -30,14 +31,22 @@ import {
   type VerseHit,
 } from '../../domain/bible';
 import { bibleCue } from '../../domain/deck';
-import { addCueToService, sendCue } from '../../state/actions';
+import { addCueToService, clearScreen, sendCue, stageCue } from '../../state/actions';
+import { useOutput } from '../../state/outputStore';
 import { usePlayback } from '../../state/playbackStore';
 import { useSettings } from '../../state/settingsStore';
-import { Button, Chip, Empty, IconButton, Kbd, Segmented } from '../../ui';
+import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
 import { t } from '../../lib/i18n';
 
 /** What the pending chapter load should leave selected once it arrives. */
 type Pending = 'none' | 'first' | 'last' | number[];
+
+/** The three fields of the reference bar, in the order a passage is spoken. */
+type RefField = 'book' | 'chapter' | 'verse';
+
+export interface ReferenceBarHandle {
+  focus(field: RefField): void;
+}
 
 /**
  * Scripture.
@@ -67,6 +76,7 @@ export function BibleBrowser() {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const pending = useRef<Pending>('none');
+  const refBar = useRef<ReferenceBarHandle | null>(null);
 
   const primaryVersion = settings.bibleVersions[0] ?? 'rvr';
   const ref = useMemo<BibleRef>(() => ({ book, chapter, verses: selected }), [book, chapter, selected]);
@@ -222,6 +232,27 @@ export function BibleBrowser() {
   }
 
   /**
+   * Picking from the panes is the same action as typing into the bar, so it
+   * leaves the caret one field further along: choose a book and the chapter is
+   * ready to type, choose a chapter and the verse is.
+   */
+  const pickBook = useCallback(
+    (index: number) => {
+      openChapter(index, 1, 'none');
+      refBar.current?.focus('chapter');
+    },
+    [openChapter],
+  );
+
+  const pickChapter = useCallback(
+    (n: number) => {
+      openChapter(book, n, 'none');
+      refBar.current?.focus('verse');
+    },
+    [book, openChapter],
+  );
+
+  /**
    * The panel's own keyboard. Up and down walk the verses, left and right walk
    * the chapters, and while a passage is live every one of those moves the
    * screen with it. These stop here rather than reaching the global transport,
@@ -259,6 +290,21 @@ export function BibleBrowser() {
         event.stopPropagation();
         send(ref);
         break;
+
+      /*
+       * Escape walks back out the way the operator came in. The first press
+       * takes the passage off the screen; the next puts the caret back in the
+       * verse field, and from there the bar's own Escape steps to the chapter
+       * and then to the book. Pressed enough times it always ends somewhere
+       * the operator can start typing a new reference.
+       */
+      case 'Escape':
+        event.preventDefault();
+        event.stopPropagation();
+        if (useOutput.getState().live.slide.kind !== 'blank') clearScreen();
+        else refBar.current?.focus('verse');
+        break;
+
       default:
         break;
     }
@@ -287,6 +333,7 @@ export function BibleBrowser() {
           book={book}
           chapter={chapter}
           verses={selected}
+          handle={refBar}
           onBook={(index) => openChapter(index, 1, 'none')}
           onChapter={(n) => openChapter(book, n, 'none')}
           onVerses={(list) => setSelected(list)}
@@ -297,7 +344,7 @@ export function BibleBrowser() {
           onTextSearch={(text) => setQuery(text)}
         />
 
-        <div className="searchbar w-[190px] shrink-0">
+        <div className="searchbar tall min-w-[180px] flex-1">
           <Search size={13} className="shrink-0 text-bone-faint" />
           <input
             value={query}
@@ -326,6 +373,7 @@ export function BibleBrowser() {
           }}
         />
       ) : (
+        <>
         <div className="flex min-h-0 flex-1">
           {panes && (
             <>
@@ -341,7 +389,7 @@ export function BibleBrowser() {
                     key={index}
                     name={name}
                     active={book === index}
-                    onSelect={() => openChapter(index, 1, 'none')}
+                    onSelect={() => pickBook(index)}
                   />
                 ))}
                 <Section label={t('bible.newTestament')} />
@@ -352,7 +400,7 @@ export function BibleBrowser() {
                       key={index}
                       name={name}
                       active={book === index}
-                      onSelect={() => openChapter(index, 1, 'none')}
+                      onSelect={() => pickBook(index)}
                     />
                   );
                 })}
@@ -366,7 +414,7 @@ export function BibleBrowser() {
                       <button
                         key={n}
                         type="button"
-                        onClick={() => openChapter(book, n, 'none')}
+                        onClick={() => pickChapter(n)}
                         className={clsx(
                           'num flex h-[30px] items-center justify-center rounded-control text-small transition-colors',
                           chapter === n
@@ -396,7 +444,7 @@ export function BibleBrowser() {
               </span>
             </header>
 
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div data-verse-list className="min-h-0 flex-1 overflow-y-auto">
               {verses.length === 0 ? (
                 <Empty icon={<BookOpen size={22} />}>{t('bible.empty')}</Empty>
               ) : (
@@ -411,7 +459,19 @@ export function BibleBrowser() {
                           text={text}
                           active={active}
                           onClick={(event) => toggle(number, event)}
-                          onSend={() => send({ book, chapter, verses: [number] })}
+                          onSend={() => {
+                            setSelected([number]);
+                            send({ book, chapter, verses: [number] });
+                          }}
+                          onStage={() => {
+                            setSelected([number]);
+                            void stageCue(
+                              bibleCue({ book, chapter, verses: [number] }, language, {
+                                versions: settings.bibleVersions,
+                                combineVerses: combine,
+                              }),
+                            );
+                          }}
                         />
                       </li>
                     );
@@ -420,100 +480,114 @@ export function BibleBrowser() {
               )}
             </div>
 
-            {/* Verse controls. The reading itself is driven from here when the
-                operator is on the mouse rather than the keyboard. */}
-            <div className="rule-t flex min-h-transport shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 bg-ink-850 px-3 py-1.5">
-              <div className="flex shrink-0 items-center gap-1">
-                <IconButton
-                  label={t('bible.previousChapter')}
-                  tone="outline"
-                  onClick={() => stepChapter(-1)}
-                  className="h-8 w-9"
-                >
-                  <ChevronLeft size={16} />
-                </IconButton>
-                <IconButton
-                  label={t('bible.previousVerse')}
-                  tone="outline"
-                  onClick={() => stepVerse(-1)}
-                  className="h-8 w-9"
-                >
-                  <ChevronUp size={16} />
-                </IconButton>
-                <IconButton
-                  label={t('bible.nextVerse')}
-                  tone="outline"
-                  onClick={() => stepVerse(1)}
-                  className="h-8 w-9"
-                >
-                  <ChevronDown size={16} />
-                </IconButton>
-                <IconButton
-                  label={t('bible.nextChapter')}
-                  tone="outline"
-                  onClick={() => stepChapter(1)}
-                  className="h-8 w-9"
-                >
-                  <ChevronRight size={16} />
-                </IconButton>
-              </div>
-
-              <Button
-                size="sm"
-                tone="outline"
-                onClick={() =>
-                  setSelected(Array.from({ length: verses.length }, (_, index) => index + 1))
-                }
-              >
-                {t('bible.selectAll')}
-              </Button>
-              {selected.length > 0 && (
-                <Button size="sm" onClick={() => setSelected([])}>
-                  {t('bible.clearSelection')}
-                </Button>
-              )}
-
-              {/* How a multi-verse selection reaches the screen: as a reading
-                  the operator steps through, or whole, on one slide. */}
-              <Segmented
-                size="sm"
-                className={clsx(selected.length > 1 ? 'opacity-100' : 'pointer-events-none opacity-35')}
-                value={combine ? 'together' : 'each'}
-                onChange={(value) => setCombine(value === 'together')}
-                options={[
-                  { value: 'each', label: t('bible.perSlide') },
-                  { value: 'together', label: t('bible.together') },
-                ]}
-              />
-
-              <div className="ml-auto flex shrink-0 items-center gap-1.5">
-                <IconButton
-                  label={t('service.addTo')}
-                  tone="outline"
-                  disabled={!canSend}
-                  onClick={() =>
-                    addCueToService(
-                      bibleCue(ref, language, {
-                        versions: settings.bibleVersions,
-                        combineVerses: combine,
-                      }),
-                    )
-                  }
-                >
-                  <ListPlus size={14} />
-                </IconButton>
-                <Button
-                  tone="solid"
-                  icon={<Play size={12} />}
-                  disabled={!canSend}
-                  onClick={() => send(ref)}
-                >
-                  {t('common.send')}
-                </Button>
-              </div>
-            </div>
           </div>
         </div>
+
+        {/* The same bar every panel ends in: what acts on the selection
+            on the left, what commits it hard right. */}
+        <PanelBar
+          actions={
+            <>
+              <IconButton
+                label={t('service.addTo')}
+                tone="outline"
+                disabled={!canSend}
+                onClick={() =>
+                  addCueToService(
+                    bibleCue(ref, language, {
+                      versions: settings.bibleVersions,
+                      combineVerses: combine,
+                    }),
+                  )
+                }
+              >
+                <ListPlus size={14} />
+              </IconButton>
+              <IconButton
+                label={t('common.stage')}
+                tone="outline"
+                disabled={!canSend}
+                onClick={() =>
+                  void stageCue(
+                    bibleCue(ref, language, {
+                      versions: settings.bibleVersions,
+                      combineVerses: combine,
+                    }),
+                  )
+                }
+              >
+                <Eye size={14} />
+              </IconButton>
+              <Button
+                tone="solid"
+                icon={<Play size={12} />}
+                disabled={!canSend}
+                onClick={() => send(ref)}
+              >
+                {t('common.send')}
+              </Button>
+            </>
+          }
+        >
+          <div className="flex shrink-0 items-center gap-0.5">
+            <IconButton
+              label={t('bible.previousChapter')}
+              tone="outline"
+              onClick={() => stepChapter(-1)}
+            >
+              <ChevronLeft size={15} />
+            </IconButton>
+            <IconButton
+              label={t('bible.previousVerse')}
+              tone="outline"
+              onClick={() => stepVerse(-1)}
+            >
+              <ChevronUp size={15} />
+            </IconButton>
+            <IconButton
+              label={t('bible.nextVerse')}
+              tone="outline"
+              onClick={() => stepVerse(1)}
+            >
+              <ChevronDown size={15} />
+            </IconButton>
+            <IconButton
+              label={t('bible.nextChapter')}
+              tone="outline"
+              onClick={() => stepChapter(1)}
+            >
+              <ChevronRight size={15} />
+            </IconButton>
+          </div>
+
+          <Button
+            size="sm"
+            tone="outline"
+            onClick={() =>
+              selected.length === verses.length
+                ? setSelected([])
+                : setSelected(Array.from({ length: verses.length }, (_, index) => index + 1))
+            }
+          >
+            {selected.length === verses.length && verses.length > 0
+              ? t('bible.clearSelection')
+              : t('bible.selectAll')}
+          </Button>
+
+          {/* How a multi-verse selection reaches the screen: as a reading
+              the operator steps through, or whole, on one slide. */}
+          <Segmented
+            size="sm"
+            className={clsx(selected.length > 1 ? 'opacity-100' : 'pointer-events-none opacity-35')}
+            value={combine ? 'together' : 'each'}
+            onChange={(value) => setCombine(value === 'together')}
+            options={[
+              { value: 'each', label: t('bible.perSlide') },
+              { value: 'together', label: t('bible.together') },
+            ]}
+          />
+        </PanelBar>
+      </>
       )}
     </div>
   );
@@ -534,6 +608,7 @@ function ReferenceBar({
   book,
   chapter,
   verses,
+  handle,
   onBook,
   onChapter,
   onVerses,
@@ -544,6 +619,8 @@ function ReferenceBar({
   book: number;
   chapter: number;
   verses: number[];
+  /** Filled in with a way for the panel to put the caret in one of the fields. */
+  handle: React.MutableRefObject<ReferenceBarHandle | null>;
   onBook(index: number): void;
   onChapter(chapter: number): void;
   onVerses(verses: number[]): void;
@@ -574,6 +651,35 @@ function ReferenceBar({
     }
     requestAnimationFrame(() => node?.select());
   }
+
+  /**
+   * Clicking a book or a chapter in the panes types it into this bar and moves
+   * on to the next field, so the mouse and the keyboard end up in the same
+   * place: pick "Salmos" in the list and the caret is already in Capítulo,
+   * ready for Tab to carry on to the verse.
+   */
+  useEffect(() => {
+    handle.current = {
+      focus(field) {
+        if (field === 'book') {
+          setBookDraft('');
+          bookRef.current?.focus();
+          return;
+        }
+        handedOver.current = true;
+        if (field === 'chapter') {
+          setChapterDraft('');
+          chapterRef.current?.focus();
+        } else {
+          setVerseDraft('');
+          verseRef.current?.focus();
+        }
+      },
+    };
+    return () => {
+      handle.current = null;
+    };
+  }, [handle]);
 
   const maxChapter = CHAPTER_COUNTS[book] ?? 1;
 
@@ -708,59 +814,72 @@ function ReferenceBar({
   const showMatches = bookDraft !== null && bookDraft.trim().length > 0;
 
   return (
-    <div className="relative min-w-0 flex-1">
-      <div className="searchbar">
-        <input
-          ref={bookRef}
-          value={bookDraft ?? books[book]}
-          onChange={(event) => setBookDraft(event.target.value)}
-          onFocus={() => setBookDraft('')}
-          onBlur={() => setTimeout(() => setBookDraft(null), 120)}
-          onKeyDown={onBookKey}
-          placeholder={t('bible.book')}
-          aria-label={t('bible.book')}
-          className="!flex-[2]"
-        />
-        <span className="shrink-0 text-bone-faint">›</span>
-        <input
-          ref={chapterRef}
-          value={chapterDraft ?? String(chapter)}
-          inputMode="numeric"
-          onChange={(event) => {
-            const digits = event.target.value.replace(/\D/g, '').slice(0, 3);
-            setChapterDraft(digits);
-            const n = parseInt(digits, 10);
-            if (Number.isInteger(n) && n >= 1 && n <= maxChapter) onChapter(n);
-          }}
-          onFocus={() => selectOnFocus(chapterRef.current)}
-          onBlur={() => setChapterDraft(null)}
-          onKeyDown={onChapterKey}
-          placeholder={t('bible.chapter')}
-          aria-label={t('bible.chapter')}
-          className="num !w-[52px] !flex-none text-center"
-        />
-        <span className="shrink-0 text-bone-faint">:</span>
-        <input
-          ref={verseRef}
-          value={verseDraft ?? compactVerses(verses)}
-          onChange={(event) => {
-            const text = event.target.value.replace(/[^\d,;\-\s]/g, '');
-            setVerseDraft(text);
-            onVerses(parseVerses(text));
-          }}
-          onFocus={() => selectOnFocus(verseRef.current)}
-          onBlur={() => setVerseDraft(null)}
-          onKeyDown={onVerseKey}
-          placeholder="1-6"
-          title={t('bible.wholeChapter')}
-          aria-label={t('bible.verses')}
-          className="num !w-[104px] !flex-none"
-        />
-        <span className="hidden shrink-0 items-center gap-1 text-micro text-bone-faint 2xl:flex">
-          <Kbd>Tab</Kbd>
-          <Kbd>Esc</Kbd>
-          <Kbd>⏎</Kbd>
-        </span>
+    <div className="relative w-[calc(352px*var(--ui-scale))] shrink-0">
+      {/*
+       * Three fields in one well, each with its own name above it and a hairline
+       * between them. The single wide box it replaced gave no clue that the
+       * chapter and the verse were separate places to type — an operator who
+       * had never been shown the Tab sequence could not discover it.
+       */}
+      <div className="refbar">
+        <label className="refbar-cell flex-1">
+          <span className="refbar-label">{t('bible.book')}</span>
+          <input
+            ref={bookRef}
+            value={bookDraft ?? books[book]}
+            onChange={(event) => setBookDraft(event.target.value)}
+            onFocus={() => setBookDraft('')}
+            onBlur={() => setTimeout(() => setBookDraft(null), 120)}
+            onKeyDown={onBookKey}
+            placeholder={t('bible.book')}
+            aria-label={t('bible.book')}
+          />
+        </label>
+
+        <span className="refbar-rule" />
+
+        <label className="refbar-cell w-[calc(58px*var(--ui-scale))]">
+          <span className="refbar-label">{t('bible.chapterShort')}</span>
+          <input
+            ref={chapterRef}
+            value={chapterDraft ?? String(chapter)}
+            inputMode="numeric"
+            onChange={(event) => {
+              const digits = event.target.value.replace(/\D/g, '').slice(0, 3);
+              setChapterDraft(digits);
+              const n = parseInt(digits, 10);
+              if (Number.isInteger(n) && n >= 1 && n <= maxChapter) onChapter(n);
+            }}
+            onFocus={() => selectOnFocus(chapterRef.current)}
+            onBlur={() => setChapterDraft(null)}
+            onKeyDown={onChapterKey}
+            placeholder="1"
+            aria-label={t('bible.chapter')}
+            className="num"
+          />
+        </label>
+
+        <span className="refbar-rule" />
+
+        <label className="refbar-cell w-[calc(104px*var(--ui-scale))]">
+          <span className="refbar-label">{t('bible.versesShort')}</span>
+          <input
+            ref={verseRef}
+            value={verseDraft ?? compactVerses(verses)}
+            onChange={(event) => {
+              const text = event.target.value.replace(/[^\d,;\-\s]/g, '');
+              setVerseDraft(text);
+              onVerses(parseVerses(text));
+            }}
+            onFocus={() => selectOnFocus(verseRef.current)}
+            onBlur={() => setVerseDraft(null)}
+            onKeyDown={onVerseKey}
+            placeholder="1-6"
+            title={t('bible.wholeChapter')}
+            aria-label={t('bible.verses')}
+            className="num"
+          />
+        </label>
       </div>
 
       {showMatches && (
@@ -816,24 +935,49 @@ function VerseRow({
   active,
   onClick,
   onSend,
+  onStage,
 }: {
   number: number;
   text: string;
   active: boolean;
   onClick(event: React.MouseEvent): void;
   onSend(): void;
+  onStage(): void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
+  /*
+   * Keep a couple of verses either side of the selected one in view.
+   * Scrolling only as far as "just visible" put the verse being read hard
+   * against the top or bottom edge, which is exactly when an operator wants to
+   * see what is coming: they are following a reading, not looking one up.
+   */
   useEffect(() => {
-    if (active) ref.current?.scrollIntoView({ block: 'nearest' });
+    const node = ref.current;
+    if (!active || !node) return;
+
+    const list = node.closest('[data-verse-list]') as HTMLElement | null;
+    if (!list) {
+      node.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+
+    const listBox = list.getBoundingClientRect();
+    const box = node.getBoundingClientRect();
+    const margin = box.height * 2.5;
+
+    if (box.top - margin < listBox.top || box.bottom + margin > listBox.bottom) {
+      list.scrollTop += box.top - listBox.top - (listBox.height - box.height) / 2;
+    }
   }, [active]);
 
   return (
     <div
       ref={ref}
       className={clsx(
-        'group flex items-start gap-2.5 px-3 py-1.5 transition-colors',
+        // Verses are picked, not copied: a drag across two of them was
+        // selecting their text instead of extending the selection.
+        'group flex select-none items-start gap-2.5 px-3 py-1.5 transition-colors',
         active ? 'bg-signal-soft' : 'hover:bg-ink-800',
       )}
     >
@@ -841,7 +985,9 @@ function VerseRow({
         type="button"
         onClick={onClick}
         onDoubleClick={onSend}
-        className="flex min-w-0 flex-1 gap-2.5 text-left"
+        // Shift-clicking to extend a selection left a ring around the last
+        // verse touched, on top of the tint that already says it is selected.
+        className="flex min-w-0 flex-1 gap-2.5 text-left focus:outline-none"
       >
         <span
           className={clsx(
@@ -855,6 +1001,9 @@ function VerseRow({
           {text}
         </span>
       </button>
+      <IconButton label={t('common.stage')} size="sm" className="reveal mt-px" onClick={onStage}>
+        <Eye size={11} />
+      </IconButton>
       <IconButton label={t('common.send')} size="sm" className="reveal mt-px" onClick={onSend}>
         <Play size={11} />
       </IconButton>

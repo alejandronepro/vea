@@ -232,6 +232,9 @@ export interface CueOptions {
   track?: HymnTrack;
   /** Message: layout + emphasis. */
   message?: Partial<MessageSlideData>;
+  /** Countdown: the lines under and after the clock. Absent means no text. */
+  countdownMessage?: string;
+  countdownDone?: string;
   /** Media: loop / mute. */
   loop?: boolean;
   muted?: boolean;
@@ -314,6 +317,14 @@ export interface Settings {
   uiScale: UiScale;
   /** Play the backing track automatically when a hymn goes live. */
   hymnAutoplay: boolean;
+  /**
+   * Fade the screen out when a hymn's recording reaches its end.
+   *
+   * Without it the last stanza stays projected into the silence after the
+   * music stops, which is the moment the operator is least likely to be
+   * looking at the panel.
+   */
+  clearAfterHymn: boolean;
   /** Preview-first workflow: content stages to Preview before it can go live. */
   previewFirst: boolean;
   /** Display id for the output window, or 'auto' for the first non-primary. */

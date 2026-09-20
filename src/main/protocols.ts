@@ -102,6 +102,11 @@ function serveFile(file: string, request: Request): Response {
     'Content-Type': type,
     'Accept-Ranges': 'bytes',
     'Cache-Control': 'no-cache',
+    // The preview monitor reads a video's audio through Web Audio to draw its
+    // levels, which needs the element to be loaded as a CORS request. The
+    // scheme is only reachable from this app's own windows — it is not exposed
+    // to the web — and the path allowlist above is what actually guards it.
+    'Access-Control-Allow-Origin': '*',
   };
 
   // An empty file has no byte range to serve; hand back an empty 200 rather

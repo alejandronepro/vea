@@ -226,8 +226,11 @@ function buildCountdown(cue: Cue): SlidePayload {
     data: {
       endsAt: Date.now() + seconds * 1000,
       frozenMs: null,
-      message: cue.title ?? '',
-      doneMessage: '',
+      // What the operator typed under the clock, not the rundown's own label —
+      // "Cuenta regresiva 5 min" is how the cue is listed, never what the
+      // congregation should read.
+      message: cue.options?.countdownMessage ?? '',
+      doneMessage: cue.options?.countdownDone ?? '',
     },
   };
 }
@@ -285,9 +288,9 @@ export function messageCue(text: string, message?: Partial<MessageSlideData>): C
   return cue('message', text, label, { options: message ? { message } : undefined });
 }
 
-export function countdownCue(seconds: number, label?: string): Cue {
+export function countdownCue(seconds: number, label?: string, options?: CueOptions): Cue {
   const minutes = Math.round(seconds / 60);
-  return cue('countdown', String(seconds), label ?? `Cuenta regresiva ${minutes} min`);
+  return cue('countdown', String(seconds), label ?? `Cuenta regresiva ${minutes} min`, { options });
 }
 
 /** Pick `media` or `image` from the file's own extension. */
