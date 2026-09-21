@@ -37,11 +37,28 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* The output window is a projector, not a document: no scrollbars, no
-     selection highlight, no accidental drag of an image onto the screen. */
+  /*
+   * Neither surface is a document.
+   *
+   * The control panel is an instrument: dragging across a list of stanzas or
+   * past a row of tiles should move the pointer, not paint a blue smear over
+   * the words. Only the places text is actually typed or copied opt back in.
+   */
+  body {
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  [contenteditable='true'],
+  .selectable {
+    user-select: text;
+  }
+
+  /* The output window is a projector: no scrollbars, no cursor, no accidental
+     drag of an image onto the screen. */
   body[data-surface='output'] {
     background: #000;
-    user-select: none;
     cursor: none;
   }
 
@@ -270,6 +287,32 @@
   50%      { opacity: 0; }
 }
 
+/*
+ * Thumbnails arrive over a file protocol, one decode at a time. Without this a
+ * folder of eighty backgrounds pops in as a stuttering grid of black holes, so
+ * every tile holds a breathing placeholder and the picture fades over it.
+ */
+@keyframes vea-shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+.shimmer {
+  background-image: linear-gradient(
+    100deg,
+    var(--ink-850) 20%,
+    var(--ink-750) 42%,
+    var(--ink-850) 64%
+  );
+  background-size: 200% 100%;
+  animation: vea-shimmer 1.5s linear infinite;
+}
+
+@keyframes vea-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.fade-in { animation: vea-fade 220ms var(--ease); }
+
 @keyframes vea-marquee {
   from { transform: translateX(100%); }
   to   { transform: translateX(-100%); }
@@ -284,4 +327,5 @@
     transition-duration: 0.001ms !important;
   }
   .lamp { animation: none; opacity: 1; }
+  .shimmer { animation: none; }
 }

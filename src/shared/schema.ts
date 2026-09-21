@@ -9,6 +9,7 @@
 import type {
   Asset,
   MessagePreset,
+  MessageSlideData,
   OutputTheme,
   Service,
   Settings,
@@ -25,6 +26,7 @@ export const STORE_KEYS = [
   'message-presets',
   'recents',
   'session',
+  'ui',
 ] as const;
 
 export type StoreKey = (typeof STORE_KEYS)[number];
@@ -89,6 +91,71 @@ export interface SessionState {
   savedAt: number;
 }
 
+/**
+ * How an announcement looks before the operator touches anything.
+ *
+ * It lives here rather than beside the composer because the panel state below
+ * persists a whole style object, and a stored style written by an older build
+ * has to be merged over something.
+ */
+export const DEFAULT_MESSAGE_STYLE: Omit<MessageSlideData, 'text'> = {
+  layout: 'full',
+  scale: 'md',
+  bold: false,
+  italic: false,
+  uppercase: false,
+  align: 'center',
+  vAlign: 'middle',
+  color: null,
+  scrim: 'none',
+  lineHeight: 1.34,
+  tickerSeconds: 18,
+};
+
+/**
+ * Where the operator had got to in each library panel.
+ *
+ * A volunteer sets up the announcement, goes to find the hymn number, and comes
+ * back — and in 2.0 the announcement was gone, because each panel held its
+ * state in component state that unmounted with the tab. This is that state,
+ * lifted out and written to disk, so switching tabs and relaunching the app
+ * both land back where the work was left.
+ *
+ * It is deliberately separate from `session`: that one restores a *service*
+ * mid-crash and is offered rather than applied. This one never touches the
+ * screen.
+ */
+export interface PanelState {
+  tab: 'hymnal' | 'bible' | 'assets' | 'messages' | 'timer' | 'settings';
+  hymnal: { query: string; selected: number | null };
+  bible: {
+    book: number;
+    chapter: number;
+    selected: number[];
+    combine: boolean;
+    panes: boolean;
+  };
+  assets: { mode: 'library' | 'browse'; filter: 'all' | 'image' | 'video'; query: string };
+  messages: { text: string; style: Omit<MessageSlideData, 'text'> };
+  timer: {
+    mode: 'duration' | 'until';
+    minutes: string;
+    seconds: string;
+    message: string;
+    doneMessage: string;
+  };
+}
+
+export const DEFAULT_PANELS: PanelState = {
+  tab: 'hymnal',
+  hymnal: { query: '', selected: null },
+  // Psalms 23 — where most readings start.
+  bible: { book: 18, chapter: 23, selected: [], combine: false, panes: true },
+  assets: { mode: 'library', filter: 'all', query: '' },
+  messages: { text: '', style: DEFAULT_MESSAGE_STYLE },
+  timer: { mode: 'duration', minutes: '05', seconds: '00', message: '', doneMessage: '' },
+};
+
 export const DEFAULT_SESSION: SessionState = {
   serviceId: null,
   cueIndex: -1,
@@ -103,6 +170,7 @@ export const DEFAULTS: { [K in StoreKey]: unknown } = {
   'message-presets': [] as MessagePreset[],
   recents: DEFAULT_RECENTS,
   session: DEFAULT_SESSION,
+  ui: DEFAULT_PANELS,
 };
 
 // ── Migrations ──────────────────────────────────────────────────────────────

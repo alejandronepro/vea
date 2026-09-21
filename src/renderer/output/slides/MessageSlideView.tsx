@@ -4,6 +4,18 @@ import { AutoFit } from '../AutoFit';
 const SCALE = { xs: 0.5, sm: 0.7, md: 1, lg: 1.35, xl: 1.75 } as const;
 
 /**
+ * How much of the frame a full-screen message may fill, per size step.
+ *
+ * Size used to be a starting font size and nothing else, and a full-screen
+ * message is shrunk to fit the frame — so anything longer than a line hit the
+ * frame at every step and came out identical: XS and XL drew the same slide,
+ * and the control looked broken. The step now also sets the box the words are
+ * fitted into, which is what "smaller" has to mean once the text is the thing
+ * deciding the size.
+ */
+const BOX = { xs: 0.44, sm: 0.6, md: 0.78, lg: 0.9, xl: 1 } as const;
+
+/**
  * An announcement.
  *
  * Four layouts, each with a different job: full screen for something the
@@ -20,6 +32,7 @@ export function MessageSlideView({ data, theme }: { data: MessageSlideData; them
   const text = data.uppercase ? data.text.toUpperCase() : data.text;
   const shadow = theme.textShadow ? '0 2px 14px rgba(0,0,0,0.62)' : undefined;
   const scale = SCALE[data.scale] ?? 1;
+  const box = BOX[data.scale] ?? 1;
 
   const type: React.CSSProperties = {
     fontWeight: data.bold ? 600 : 400,
@@ -108,8 +121,10 @@ export function MessageSlideView({ data, theme }: { data: MessageSlideData; them
           // words, not to the frame, or an empty box dominates the screen.
           alignSelf:
             data.align === 'left' ? 'flex-start' : data.align === 'right' ? 'flex-end' : 'center',
-          maxWidth: '100%',
-          maxHeight: '100%',
+          // The size step is a share of the frame, not only a font size, so a
+          // long announcement still visibly changes when the step does.
+          width: `${box * 100}%`,
+          height: `${box * 100}%`,
           padding: data.scrim === 'none' ? 0 : '1.4rem 2.4rem',
           ...(data.scrim === 'none' ? {} : scrimStyle(data.scrim, theme, 'rgba(0,0,0,0.6)')),
         }}
@@ -117,10 +132,13 @@ export function MessageSlideView({ data, theme }: { data: MessageSlideData; them
         <AutoFit
           text={text}
           size={3.3 * scale}
-          min={1}
+          // The floor moves with the step too. A fixed one meant every long
+          // message bottomed out at the same size whatever was chosen.
+          min={Math.max(0.6, 1.1 * scale)}
           mode="wrap"
           align={data.align}
           lineHeight={data.lineHeight}
+          deps={`${box}|${data.align}|${data.scrim}|${data.lineHeight}|${data.bold}|${data.italic}`}
           style={{ width: '100%', height: '100%', ...type }}
         />
       </div>

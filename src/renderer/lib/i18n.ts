@@ -39,6 +39,8 @@ const dict = {
   'monitor.closeOutput': ['Cerrar pantalla', 'Close output'],
   'monitor.noOutput':    ['La pantalla de salida está cerrada', 'The output window is closed'],
   'monitor.floating':    ['Ventana flotante', 'Floating window'],
+  'monitor.frozen':      ['CONGELADO', 'FROZEN'],
+  'monitor.frozenHint':  ['La pantalla mantiene la imagen anterior. Toca para descongelar.', 'The screen is holding the previous picture. Click to thaw.'],
   'monitor.previewMuted':['El audio no se oye en la sala mientras lo revisas', 'Sound is not heard in the room while you review it'],
 
   // ── Transport ─────────────────────────────────────────────────────────────
@@ -54,6 +56,8 @@ const dict = {
   'transport.goLive':    ['Comenzar programa', 'Start service'],
   'transport.elapsed':   ['Transcurrido', 'Elapsed'],
   'transport.slide':     ['Diapositiva', 'Slide'],
+  'transport.freezeHint':['Mantiene la imagen en pantalla mientras preparas lo siguiente', 'Holds the picture on screen while you set up what comes next'],
+  'transport.blackHint': ['Deja la pantalla en negro sin perder la diapositiva', 'Blacks the screen without losing the slide'],
 
   // ── Hymnal ────────────────────────────────────────────────────────────────
   'hymnal.search':       ['Número, título o letra', 'Number, title or lyrics'],
@@ -77,6 +81,10 @@ const dict = {
   'hymnal.sendSection':  ['Enviar desde aquí', 'Send from here'],
   'hymnal.slidesIn':     ['diapositivas', 'slides'],
   'hymnal.allCategories':['Todas', 'All'],
+  'hymnal.openHymn':     ['Abrir el himno', 'Open the hymn'],
+  'hymnal.recentEmpty':  ['Los himnos que uses irán apareciendo aquí.', 'The hymns you use will collect here.'],
+  'hymnal.browseAll':    ['Ver el himnario completo', 'Browse the whole hymnal'],
+  'hymnal.stanzaCount':  ['estrofas', 'stanzas'],
 
   // ── Bible ─────────────────────────────────────────────────────────────────
   'bible.search':        ['Referencia o texto — "Juan 3:16"', 'Reference or text — "John 3:16"'],
@@ -130,6 +138,7 @@ const dict = {
   'assets.inUse':        ['De fondo', 'Backdrop'],
   'assets.loop':         ['Repetir', 'Loop'],
   'assets.mute':         ['Silenciar', 'Mute'],
+  'assets.addToService': ['Añadir al programa', 'Add to service'],
   'assets.missing':      ['El archivo ya no está en esa ubicación.', 'That file is no longer at that location.'],
 
   // ── Messages ──────────────────────────────────────────────────────────────
@@ -168,6 +177,11 @@ const dict = {
   'messages.reset':      ['Restablecer', 'Reset'],
   'messages.options':    ['Opciones', 'Options'],
   'messages.update':     ['Actualizar el guardado', 'Update the saved one'],
+  'messages.bold':       ['Negrita', 'Bold'],
+  'messages.italic':     ['Cursiva', 'Italic'],
+  'messages.caps':       ['Mayúsculas', 'Capitals'],
+  'messages.more':       ['Más opciones', 'More options'],
+  'messages.fewer':      ['Menos opciones', 'Fewer options'],
 
   // ── Countdown ─────────────────────────────────────────────────────────────
   'timer.minutes':       ['Minutos', 'Minutes'],
@@ -185,10 +199,14 @@ const dict = {
   'timer.extend':        ['Un minuto más', 'One minute more'],
   'timer.shorten':       ['Un minuto menos', 'One minute less'],
   'timer.setTime':       ['Escribe los minutos y los segundos', 'Type the minutes and seconds'],
-  'timer.hint':          ['Escribe los minutos y sigue con los segundos, o toca cualquiera de los dos.', 'Type the minutes and carry on into the seconds, or click either of them.'],
+  'timer.hint':          ['Toca cualquier cifra y escríbela, o escribe de corrido de izquierda a derecha.', 'Click any digit and type over it, or type straight through from the left.'],
   'timer.suggestStart':  ['El culto comienza en', 'The service begins in'],
   'timer.suggestReturn': ['Regresamos en', 'We are back in'],
   'timer.suggestEnds':   ['Terminamos en', 'We finish in'],
+  'timer.minutesLabel':  ['min', 'min'],
+  'timer.secondsLabel':  ['seg', 'sec'],
+  'timer.presets':       ['Duraciones habituales', 'Usual durations'],
+  'timer.onScreen':      ['Esto es lo que se verá', 'This is what will be seen'],
 
   // ── Services ──────────────────────────────────────────────────────────────
   'service.new':         ['Nuevo programa', 'New service'],

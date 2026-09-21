@@ -68,6 +68,26 @@ export function clearScreen(): void {
   useOutput.getState().clear();
 }
 
+/**
+ * Go to one slide of a cue, reusing the deck when that cue is already running.
+ *
+ * Clicking a line of the hymn on screen used to go through `sendCue`, which
+ * rebuilt the deck from scratch: the recording stopped and restarted from zero,
+ * and the follower — reading a track that was now at 0:00 — immediately dragged
+ * the screen back to the first slide. The line the operator asked for flashed
+ * up and vanished. When the cue is the one already playing this is a seek, not
+ * a send, so the music keeps its place and moves to meet the slide.
+ */
+export async function sendCueSlide(cue: Cue, slideIndex: number): Promise<void> {
+  const playback = usePlayback.getState();
+  const running = playback.current?.cue;
+  if (running && running.kind === cue.kind && running.ref === cue.ref) {
+    await playback.goToSlide(slideIndex);
+    return;
+  }
+  await sendCue(cue, slideIndex);
+}
+
 /** Stage explicitly, whatever the mode — used by "prepare" affordances. */
 export async function stageCue(cue: Cue, slideIndex = 0): Promise<void> {
   const prepared = await usePlayback.getState().prepare(cue, slideIndex);

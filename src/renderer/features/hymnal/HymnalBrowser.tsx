@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { clsx } from 'clsx';
-import { Eye, History, ListMusic, ListPlus, Music2, Play, Search } from 'lucide-react';
+import { History, ListMusic, ListPlus, MonitorUp, Play, Search } from 'lucide-react';
 import { getHymn, hymnal, hymnSlides, searchHymns, type Hymn, type HymnSlide } from '../../domain/hymnal';
 import { hymnCue } from '../../domain/deck';
-import { addCueToService, sendCue, stageCue } from '../../state/actions';
+import { addCueToService, sendCue, sendCueSlide, stageCue } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
 import { usePlayback } from '../../state/playbackStore';
 import { useSettings } from '../../state/settingsStore';
+import { useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
 import { t } from '../../lib/i18n';
 
@@ -19,15 +20,18 @@ import { t } from '../../lib/i18n';
  * digits is the fastest possible path to a hymn.
  */
 export function HymnalBrowser() {
-  const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<number | null>(null);
+  // The search and the open hymn live in the persisted panel state, so walking
+  // off to the Bible tab and back returns to the hymn being worked on rather
+  // than to an empty field.
+  const { query, selected } = useUi((s) => s.panels.hymnal);
+  const setPanel = useUi((s) => s.setPanel);
+  const setQuery = (value: string) => setPanel('hymnal', { query: value });
+  const setSelected = (value: number | null) => setPanel('hymnal', { selected: value });
+
   const inputRef = useRef<HTMLInputElement>(null);
 
   const results = useMemo(() => searchHymns(query), [query]);
-  const picked = useMemo(
-    () => results.find((hit) => hit.hymn.number === selected)?.hymn ?? null,
-    [results, selected],
-  );
+  const picked = useMemo(() => (selected !== null ? getHymn(selected) : null), [selected]);
 
   // With nothing picked, the pane falls back to whatever hymn is on the screen.
   // Coming back to this tab in the middle of a hymn should show that hymn, not
@@ -40,6 +44,7 @@ export function HymnalBrowser() {
   useEffect(() => {
     const exact = /^\d+$/.test(query.trim()) ? parseInt(query.trim(), 10) : null;
     if (exact !== null && results[0]?.hymn.number === exact) setSelected(exact);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, results]);
 
   useEffect(() => {
@@ -113,11 +118,11 @@ export function HymnalBrowser() {
 /**
  * What fills the pane before a hymn is chosen.
  *
- * An instruction alone left most of the window empty, and the thing an
- * operator most often wants is a hymn they used recently — last week's opening
- * hymn, or the one they were just rehearsing. So the recents live here, at a
- * size worth clicking, instead of as a row of bare numbers squeezed above the
- * list.
+ * It used to be a short row of recents floating in the top-left of an otherwise
+ * empty window, with an instruction underneath. Now the recents keep their
+ * place at the top and the whole hymnal follows them as a dense grid, so the
+ * pane is full at any window height and the operator can browse their way to a
+ * hymn they only half remember instead of being told to search for it.
  */
 function HymnalStart({ onPick }: { onPick(number: number): void }) {
   const recentHymns = useLibrary((s) => s.recents.hymns);
@@ -126,67 +131,93 @@ function HymnalStart({ onPick }: { onPick(number: number): void }) {
       recentHymns
         .map((number) => hymnal.find((item) => item.number === number))
         .filter((item): item is Hymn => !!item)
-        .slice(0, 12),
+        .slice(0, 8),
     [recentHymns],
   );
 
-  if (recent.length === 0) {
-    return (
-      <div className="flex-1">
-        <Empty icon={<Music2 size={26} />}>{t('hymnal.empty')}</Empty>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-[760px] p-5">
-        <header className="mb-3 flex items-center gap-2">
-          <History size={13} className="text-bone-faint" />
-          <h2 className="label">{t('hymnal.recent')}</h2>
-        </header>
+      <div className="flex flex-col gap-5 p-4">
+        <section>
+          <header className="mb-2 flex items-center gap-2">
+            <History size={13} className="text-bone-faint" />
+            <h2 className="label">{t('hymnal.recent')}</h2>
+          </header>
 
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(216px,1fr))] gap-2">
-          {recent.map((item) => (
-            <div
-              key={item.number}
-              className="group flex items-center gap-3 rounded-panel border border-ink-600 bg-ink-850 px-3 py-2.5 transition-colors hover:border-signal-edge"
-            >
+          {recent.length === 0 ? (
+            <p className="rounded-panel border border-dashed border-ink-600 px-3.5 py-4 text-small text-bone-faint">
+              {t('hymnal.recentEmpty')}
+            </p>
+          ) : (
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(210px*var(--ui-scale)),1fr))] gap-2">
+              {recent.map((item) => (
+                <div
+                  key={item.number}
+                  className="group flex items-center gap-3 rounded-panel border border-ink-600 bg-ink-850 px-3 py-2.5 transition-colors hover:border-signal-edge"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onPick(item.number)}
+                    onDoubleClick={() => void sendCue(hymnCue(item.number))}
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                  >
+                    <span className="num shrink-0 text-head font-medium leading-none text-signal">
+                      {item.number}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-base text-bone">{item.title}</span>
+                      <span className="block truncate text-small text-bone-faint">
+                        {item.category}
+                      </span>
+                    </span>
+                  </button>
+                  <IconButton
+                    label={t('common.stage')}
+                    size="sm"
+                    className="reveal"
+                    onClick={() => void stageCue(hymnCue(item.number))}
+                  >
+                    <MonitorUp size={12} />
+                  </IconButton>
+                  <IconButton
+                    label={t('common.send')}
+                    size="sm"
+                    className="reveal"
+                    onClick={() => void sendCue(hymnCue(item.number))}
+                  >
+                    <Play size={11} />
+                  </IconButton>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section>
+          <header className="mb-2 flex items-center gap-2">
+            <ListMusic size={13} className="text-bone-faint" />
+            <h2 className="label">{t('hymnal.browseAll')}</h2>
+            <span className="num text-micro text-bone-faint">{hymnal.length}</span>
+          </header>
+
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(230px*var(--ui-scale)),1fr))] gap-x-3">
+            {hymnal.map((item) => (
               <button
+                key={item.number}
                 type="button"
                 onClick={() => onPick(item.number)}
                 onDoubleClick={() => void sendCue(hymnCue(item.number))}
-                className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                title={item.title}
+                className="flex items-baseline gap-2.5 rounded-control px-1.5 py-1 text-left transition-colors hover:bg-ink-800"
               >
-                <span className="num shrink-0 text-head font-medium leading-none text-signal">
+                <span className="num w-[34px] shrink-0 text-right text-small text-bone-faint">
                   {item.number}
                 </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-base text-bone">{item.title}</span>
-                  <span className="block truncate text-small text-bone-faint">{item.category}</span>
-                </span>
+                <span className="min-w-0 truncate text-base text-bone-soft">{item.title}</span>
               </button>
-              <IconButton
-                label={t('common.stage')}
-                size="sm"
-                className="reveal"
-                onClick={() => void stageCue(hymnCue(item.number))}
-              >
-                <Eye size={11} />
-              </IconButton>
-              <IconButton
-                label={t('common.send')}
-                size="sm"
-                className="reveal"
-                onClick={() => void sendCue(hymnCue(item.number))}
-              >
-                <Play size={11} />
-              </IconButton>
-            </div>
-          ))}
-        </div>
-
-        <p className="mt-4 text-small text-bone-faint">{t('hymnal.empty')}</p>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );
@@ -258,7 +289,7 @@ function HymnRow({
             onStage();
           }}
         >
-          <Eye size={11} />
+          <MonitorUp size={12} />
         </IconButton>
         <IconButton label={t('common.send')} size="sm" className="reveal" onClick={(event) => {
           event.stopPropagation();
@@ -308,24 +339,39 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
   const slideIndex = usePlayback((s) => s.slideIndex);
 
   const liveHere = current?.hymn?.number === hymn.number;
+  const follows = !!hymn.timing?.length && settings.hymnTrack !== 'none';
+
+  /**
+   * The scroller, so the live line can be brought into view against a known
+   * box. `scrollIntoView` was reaching past it and moving the whole panel, and
+   * an element already partly visible was left where it was — which read as the
+   * hymn simply not following the music.
+   */
+  const scrollerRef = useRef<HTMLDivElement>(null);
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <header className="rule-b flex shrink-0 items-start gap-3.5 px-4 py-3">
-        <span className="num text-[42px] font-medium leading-none tracking-tight text-signal">
+      {/*
+       * The hymn says its own name at a size worth reading across a desk. The
+       * number carries the weight — it is what the platform calls out — and the
+       * title sits beside it rather than under it, so the header stays one line
+       * tall and the lyrics keep the pane.
+       */}
+      <header className="rule-b flex shrink-0 items-center gap-4 px-5 py-3.5">
+        <span className="num shrink-0 text-[52px] font-medium leading-[0.85] tracking-tight text-signal">
           {hymn.number}
         </span>
 
-        <div className="min-w-0 flex-1 pt-0.5">
-          <h1 className="truncate text-lead font-semibold text-bone">{hymn.title}</h1>
-          <p className="mt-0.5 flex items-center gap-2 text-small text-bone-dim">
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-head font-semibold leading-tight text-bone">{hymn.title}</h1>
+          <p className="mt-1 flex items-center gap-2 text-small text-bone-dim">
             <span className="truncate">{hymn.category}</span>
             {hymn.bibleReference && (
-              <span className="truncate italic text-bone-faint">{hymn.bibleReference}</span>
+              <>
+                <span className="text-bone-faint">·</span>
+                <span className="truncate italic text-bone-faint">{hymn.bibleReference}</span>
+              </>
             )}
-            {hymn.timing?.length && settings.hymnTrack !== 'none' ? (
-              <Chip tone="signal">{t('hymnal.autoplay')}</Chip>
-            ) : null}
           </p>
         </div>
       </header>
@@ -333,10 +379,10 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
       {/*
        * The hymn as it is printed — stanzas in order, line by line. There is no
        * separate strip of slide thumbnails any more: the lines *are* the
-       * slides, the line on the screen is red, and clicking any line sends the
-       * slide it belongs to. One thing to read, one thing to click.
+       * slides, and clicking any line sends the slide it belongs to. One thing
+       * to read, one thing to click.
        */}
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex max-w-[760px] flex-col gap-4 px-5 py-4">
           {sections.map((section, sectionIndex) => (
             <SectionBlock
@@ -345,6 +391,7 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
               section={section}
               liveHere={liveHere}
               liveSlide={slideIndex}
+              scrollerRef={scrollerRef}
             />
           ))}
         </div>
@@ -365,7 +412,7 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
               tone="outline"
               onClick={() => void stageCue(hymnCue(hymn.number))}
             >
-              <Eye size={14} />
+              <MonitorUp size={14} />
             </IconButton>
             <Button
               tone="solid"
@@ -377,9 +424,13 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
           </>
         }
       >
-        {/* Three ways to run a hymn, not two. "Solo letra" is the one a pianist
-            needs: nothing plays, nothing advances itself. */}
-        <span className="label shrink-0">{t('hymnal.track')}</span>
+        {/*
+         * Three ways to run a hymn, not two. "Solo letra" is the one a pianist
+         * needs: nothing plays, nothing advances itself — which is exactly what
+         * "Avanzar con la música" is the absence of, so the two belong side by
+         * side. The word "Pista" is gone: the three choices say what they are,
+         * and a label in front of them only cost width.
+         */}
         <Segmented
           value={settings.hymnTrack}
           onChange={(value) => updateSettings({ hymnTrack: value })}
@@ -389,6 +440,7 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
             { value: 'sung', label: t('hymnal.sung') },
           ]}
         />
+        {follows && <Chip tone="signal">{t('hymnal.autoplay')}</Chip>}
       </PanelBar>
     </div>
   );
@@ -399,11 +451,13 @@ function SectionBlock({
   section,
   liveHere,
   liveSlide,
+  scrollerRef,
 }: {
   hymn: Hymn;
   section: Section;
   liveHere: boolean;
   liveSlide: number;
+  scrollerRef: React.RefObject<HTMLDivElement>;
 }) {
   const first = section.slides[0].index;
   const last = section.slides[section.slides.length - 1].index;
@@ -428,7 +482,7 @@ function SectionBlock({
           label={t('hymnal.sendSection')}
           size="sm"
           className="reveal"
-          onClick={() => void sendCue(hymnCue(hymn.number), first)}
+          onClick={() => void sendCueSlide(hymnCue(hymn.number), first)}
         >
           <Play size={11} />
         </IconButton>
@@ -440,7 +494,8 @@ function SectionBlock({
             key={index}
             text={slide.variant === 'title' ? hymn.title : slide.content.replace(/\*/g, '')}
             live={liveHere && liveSlide === index}
-            onSend={() => void sendCue(hymnCue(hymn.number), index)}
+            scrollerRef={scrollerRef}
+            onSend={() => void sendCueSlide(hymnCue(hymn.number), index)}
           />
         ))}
       </div>
@@ -452,25 +507,45 @@ function SectionBlock({
  * One slide's worth of lyric, as the lines it is made of.
  *
  * Nearly every slide in the hymnal is a single line, so this usually renders as
- * exactly one clickable line — which is what makes "the red line is the line
- * they are singing" true rather than approximate. While a hymn is running the
- * live line scrolls itself into view, so an operator following a recording
- * never has to chase it with the mouse.
+ * exactly one clickable line — which is what makes "the coloured line is the
+ * line they are singing" true rather than approximate.
+ *
+ * The line on screen used to be filled red as well as coloured, which turned a
+ * page of lyrics into a page with a red bar stamped across it: the eye went to
+ * the block, not to the words. Now the marker is a red rule in the margin and
+ * the words themselves change colour and weight, so the live line reads as the
+ * *same text*, lit — and the page stays a page.
  */
 function SlideLines({
   text,
   live,
+  scrollerRef,
   onSend,
 }: {
   text: string;
   live: boolean;
+  scrollerRef: React.RefObject<HTMLDivElement>;
   onSend(): void;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (live) ref.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, [live]);
+    if (!live) return;
+    const node = ref.current;
+    const scroller = scrollerRef.current;
+    if (!node || !scroller) return;
+
+    // Centre it in the scroller by hand, measured rather than read off
+    // `offsetTop` — the scroller is not a positioned ancestor, so that offset
+    // belongs to some box further up the tree. Following a recording means this
+    // fires every few seconds, and the line has to land in the same place each
+    // time whether it was off-screen, half-visible, or already in view.
+    const line = node.getBoundingClientRect();
+    const box = scroller.getBoundingClientRect();
+    const top =
+      scroller.scrollTop + (line.top - box.top) - scroller.clientHeight / 2 + line.height / 2;
+    scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }, [live, scrollerRef]);
 
   return (
     <button
@@ -479,9 +554,9 @@ function SlideLines({
       title={t('hymnal.sendSlide')}
       onClick={onSend}
       className={clsx(
-        'w-full border-l-2 py-0.5 pl-3 pr-2 text-left text-mid leading-[1.55] transition-colors',
+        'w-full border-l-2 py-1 pl-3 pr-2 text-left text-mid leading-[1.55] transition-colors',
         live
-          ? 'border-onair bg-onair-soft font-medium text-onair'
+          ? 'border-onair font-semibold text-onair'
           : 'border-transparent text-bone-soft hover:border-signal-edge hover:bg-ink-800 hover:text-bone',
       )}
     >

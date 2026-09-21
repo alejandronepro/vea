@@ -35,7 +35,11 @@ export function App() {
   // mid-life and crashes the tree the moment settings finish loading.
   const settingsReady = useSettings((s) => s.ready);
   const libraryReady = useLibrary((s) => s.ready);
-  const ready = settingsReady && libraryReady;
+  // Panels are waited on too: they carry the open tab and every field the
+  // operator had typed, and mounting before they arrive shows one frame of an
+  // empty hymnal before snapping to wherever the work actually was.
+  const panelsReady = useUi((s) => s.panelsReady);
+  const ready = settingsReady && libraryReady && panelsReady;
   const tab = useUi((s) => s.tab);
 
   // Re-renders the whole tree when the operator switches language, which is

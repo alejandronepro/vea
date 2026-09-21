@@ -1,4 +1,7 @@
 import { create } from 'zustand';
+import type { PanelState } from '../../shared/schema';
+import { DEFAULT_MESSAGE_STYLE, DEFAULT_PANELS } from '../../shared/schema';
+import { hydrate, persist } from './persist';
 import { uid } from '../lib/util';
 
 export type LibraryTab =
@@ -24,7 +27,23 @@ interface UiState {
   shortcutsOpen: boolean;
   toasts: Toast[];
 
+  /**
+   * Where the operator had got to in each library panel.
+   *
+   * Panels read and write this instead of holding their own `useState`, so
+   * leaving a tab and coming back no longer throws the work away — and because
+   * it is persisted, neither does closing the app.
+   */
+  panels: PanelState;
+  /** False until the stored panel state has been read, so the shell can wait. */
+  panelsReady: boolean;
+
   setTab(tab: LibraryTab): void;
+  /** Merge a patch into one panel's remembered state. */
+  setPanel<K extends keyof PanelState>(key: K, patch: Partial<PanelState[K]>): void;
+  /** Read the stored panel state. Call once, at startup. */
+  initPanels(): Promise<void>;
+
   openPalette(): void;
   closePalette(): void;
   togglePalette(): void;
@@ -36,13 +55,62 @@ interface UiState {
 
 const TOAST_MS = 5000;
 
+/**
+ * Merge stored panel state over the defaults, one level deep.
+ *
+ * A stored file written before a panel gained a field is missing that field,
+ * and a panel handed `undefined` where it expects a string turns an input
+ * uncontrolled mid-life. Everything is filled in here instead.
+ */
+function mergePanels(stored: Partial<PanelState> | null | undefined): PanelState {
+  const s = stored ?? {};
+  return {
+    tab: s.tab ?? DEFAULT_PANELS.tab,
+    hymnal: { ...DEFAULT_PANELS.hymnal, ...(s.hymnal ?? {}) },
+    bible: { ...DEFAULT_PANELS.bible, ...(s.bible ?? {}) },
+    assets: { ...DEFAULT_PANELS.assets, ...(s.assets ?? {}) },
+    messages: {
+      ...DEFAULT_PANELS.messages,
+      ...(s.messages ?? {}),
+      style: { ...DEFAULT_MESSAGE_STYLE, ...(s.messages?.style ?? {}) },
+    },
+    timer: { ...DEFAULT_PANELS.timer, ...(s.timer ?? {}) },
+  };
+}
+
 export const useUi = create<UiState>((set, get) => ({
-  tab: 'hymnal',
+  tab: DEFAULT_PANELS.tab,
   paletteOpen: false,
   shortcutsOpen: false,
   toasts: [],
+  panels: DEFAULT_PANELS,
+  panelsReady: false,
 
-  setTab: (tab) => set({ tab }),
+  setTab: (tab) => {
+    set({ tab });
+    // Settings is chrome rather than a library panel, but reopening onto it is
+    // still where the operator was, so it is remembered like the rest.
+    const panels = { ...get().panels, tab: tab === 'services' ? get().panels.tab : tab };
+    set({ panels });
+    persist('ui', panels);
+  },
+
+  setPanel(key, patch) {
+    // `tab` is the one scalar in the shape, and it is set through `setTab`;
+    // everything else is an object this merges a patch into.
+    const panels: PanelState = {
+      ...get().panels,
+      [key]: { ...(get().panels[key] as object), ...(patch as object) },
+    };
+    set({ panels });
+    persist('ui', panels);
+  },
+
+  async initPanels() {
+    const panels = mergePanels(await hydrate<Partial<PanelState>>('ui', DEFAULT_PANELS));
+    set({ panels, tab: panels.tab, panelsReady: true });
+  },
+
   openPalette: () => set({ paletteOpen: true }),
   closePalette: () => set({ paletteOpen: false }),
   togglePalette: () => set({ paletteOpen: !get().paletteOpen }),

@@ -21,6 +21,17 @@ interface AutoFitProps {
   onFit?(size: number): void;
   /** Overrides the measured size — used to sync Bible columns. */
   forced?: number;
+  /**
+   * Anything else that changes the box the text is fitted into.
+   *
+   * The measurement reads the box's own width and height, which React cannot
+   * see changing: a message that switches size step, alignment or panel keeps
+   * the same text and the same starting size while the box under it resizes,
+   * and without this the old measurement stands. A ResizeObserver would catch
+   * it too, but measuring can itself resize a flexible box, and a projector is
+   * the last place to risk a feedback loop.
+   */
+  deps?: unknown;
 }
 
 /**
@@ -41,6 +52,7 @@ export function AutoFit({
   style,
   onFit,
   forced,
+  deps,
 }: AutoFitProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
@@ -110,7 +122,7 @@ export function AutoFit({
     // `onFit` is intentionally excluded: callers pass inline closures, and
     // re-measuring on every render would loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, size, min, mode, forced]);
+  }, [text, size, min, mode, forced, deps]);
 
   const resolved = forced ?? fitted;
 

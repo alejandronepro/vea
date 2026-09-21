@@ -8,6 +8,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Snowflake,
   Trash2,
 } from 'lucide-react';
 import type { OutputState, SlidePayload } from '../../shared/types';
@@ -16,17 +17,26 @@ import { isOnAir, useOutput } from '../state/outputStore';
 import { usePlayback } from '../state/playbackStore';
 import { clearScreen, takeToAir } from '../state/actions';
 import { useSettings } from '../state/settingsStore';
-import { Chip, IconButton, Kbd } from '../ui';
+import { IconButton, Kbd, refusePointerFocus } from '../ui';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
 
+type View = 'preview' | 'program';
+
 /**
- * Preview and Program, side by side.
+ * Preview and Program, as two tabs over one picture.
  *
- * Left to right is the path content takes: staged on the left, live on the
- * right, and the Take control sits between them pointing the way. Frame colour
- * is the whole status display — amber means staged, red means on air — so the
- * operator can read the state from across a desk without finding a badge.
+ * They used to sit side by side, which meant two half-width monitors — and the
+ * rail is 440px, so neither was big enough to read a stanza in. Since only one
+ * of them is ever being *looked at* (you are either checking what is staged or
+ * watching what is live), they share the full width and take turns. Nothing is
+ * hidden by that: the tab that is not showing carries its own lamp, so "there
+ * is something staged" and "we are on air" are both readable at a glance from
+ * the header alone.
+ *
+ * The tab follows the work rather than waiting to be clicked: staging something
+ * brings Preview forward, taking or discarding it hands the picture back to
+ * Program.
  */
 export function Monitors() {
   const staged = useOutput((s) => s.staged);
@@ -35,75 +45,113 @@ export function Monitors() {
   const takeSignal = useOutput((s) => s.takeSignal);
   const discard = useOutput((s) => s.discard);
   const setBackdrop = useOutput((s) => s.setBackdrop);
+  const setFreeze = useOutput((s) => s.setFreeze);
 
   const upNext = usePlayback((s) => s.upNext);
   const outputWindow = useSettings((s) => s.outputWindow);
   const openOutput = useSettings((s) => s.openOutput);
   const closeOutput = useSettings((s) => s.closeOutput);
 
+  const [view, setView] = useState<View>('program');
+
   const previewSlide = staged?.slide ?? upNext?.slide ?? null;
-  const previewLabel = staged?.label ?? upNext?.label ?? '';
   const onAir = isOnAir(live);
+  const frozen = live.freeze;
 
-  // Preview only earns its half of the bar when it has something to show. With
-  // nothing staged and nothing up next it was a black rectangle taking room
-  // from the one picture that matters, so Program takes the width back.
-  const showPreview = previewSlide !== null;
+  // Staging pulls the picture over to Preview; clearing the stage — by taking
+  // it or by dropping it — hands the picture straight back.
+  useEffect(() => {
+    setView(staged ? 'preview' : 'program');
+  }, [staged]);
 
-  /*
-   * Staging takes the whole bar.
-   *
-   * Two half-width monitors are two small monitors, and the moment an operator
-   * is staging something is the moment they are looking at it closely — so
-   * Program stands down and Preview gets the full width. What is on the screen
-   * is still stated here, by the lamp in Preview's own header, because a hymn
-   * advances itself with the music and the operator must still be able to tell
-   * that something is live. Discarding or taking brings Program straight back.
-   */
-  const soloPreview = !!staged;
-  const split = soloPreview || !showPreview ? 'grid-cols-1' : 'grid-cols-[2fr_3fr]';
+  const showingPreview = view === 'preview';
+  const slide = showingPreview ? previewSlide : live.slide;
+  const label = showingPreview ? (staged?.label ?? upNext?.label ?? '') : liveLabel;
 
   return (
-    <div className={clsx('rule-b grid shrink-0', split)}>
-      {showPreview && (
-      <Monitor
-        kind="preview"
-        heading={t('monitor.preview')}
-        slide={previewSlide}
-        base={live}
-        label={previewLabel}
-        armed={!!staged}
-        className={clsx(!soloPreview && 'rule-r')}
-        badge={
-          <>
-            {staged ? (
-              <Chip tone="stage">{t('common.staged')}</Chip>
-            ) : upNext ? (
-              <Chip>{t('transport.next')}</Chip>
-            ) : null}
-            {/* Program is not on the bar while this one has it, so the one
-                thing it was carrying that cannot wait is carried here. */}
-            {soloPreview && onAir && (
-              <span className="ml-auto inline-flex items-center gap-1.5 text-micro font-bold tracking-[0.08em] text-onair">
-                <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
-                {t('monitor.onair')}
-              </span>
+    <div className="rule-b flex shrink-0 flex-col">
+      <header className="flex h-9 shrink-0 items-center gap-1 px-2 pt-1">
+        <Tab
+          active={showingPreview}
+          onSelect={() => setView('preview')}
+          label={t('monitor.preview')}
+          lamp={staged ? 'stage' : null}
+        />
+        <Tab
+          active={!showingPreview}
+          onSelect={() => setView('program')}
+          label={t('monitor.program')}
+          lamp={onAir ? 'onair' : null}
+          // Only while Program is the tab you are *not* looking at: when it is
+          // showing, the badge on the picture itself already says so, and two
+          // labels for one state read as two states.
+          note={frozen && showingPreview ? t('monitor.frozen') : null}
+        />
+
+        <div className="ml-auto flex items-center gap-0.5">
+          {showingPreview
+            ? staged && (
+                <IconButton label={t('monitor.discard')} size="sm" tone="danger" onClick={discard}>
+                  <Trash2 size={13} />
+                </IconButton>
+              )
+            : (
+              <>
+                {live.backdrop && (
+                  <IconButton
+                    label={t('assets.clearBackdrop')}
+                    size="sm"
+                    active
+                    onClick={() => setBackdrop(null, null)}
+                  >
+                    <ImageIcon size={13} />
+                  </IconButton>
+                )}
+                <IconButton
+                  label={outputWindow.open ? t('monitor.closeOutput') : t('monitor.openOutput')}
+                  size="sm"
+                  active={outputWindow.open}
+                  onClick={() => void (outputWindow.open ? closeOutput() : openOutput())}
+                >
+                  {outputWindow.open ? <MonitorPlay size={13} /> : <MonitorOff size={13} />}
+                </IconButton>
+                <IconButton
+                  label={t('monitor.clear')}
+                  size="sm"
+                  tone="danger"
+                  disabled={!onAir}
+                  onClick={clearScreen}
+                >
+                  <Trash2 size={13} />
+                </IconButton>
+              </>
             )}
-          </>
-        }
-        actions={
-          staged && (
-            <IconButton label={t('monitor.discard')} size="sm" tone="danger" onClick={discard}>
-              <Trash2 size={13} />
-            </IconButton>
-          )
+        </div>
+      </header>
+
+      <Monitor
+        kind={view}
+        slide={slide}
+        base={live}
+        label={label}
+        armed={showingPreview ? !!staged : onAir}
+        frozen={!showingPreview && frozen}
+        flashKey={showingPreview ? undefined : takeSignal}
+        onThaw={() => setFreeze(false)}
+        empty={
+          showingPreview
+            ? t('monitor.nothingStaged')
+            : outputWindow.open
+              ? t('monitor.empty')
+              : t('monitor.noOutput')
         }
         footer={
+          showingPreview &&
           staged && (
             <button
               type="button"
               onClick={() => void takeToAir()}
-              className="flex h-[26px] w-full items-center justify-center gap-1.5 rounded-control bg-stage text-small font-semibold text-ink-900 transition-[filter] hover:brightness-110"
+              className="mt-1.5 flex h-[30px] w-full items-center justify-center gap-1.5 rounded-control bg-stage text-small font-semibold text-ink-900 transition-[filter] hover:brightness-110"
             >
               <CornerUpRight size={13} />
               {t('monitor.take')}
@@ -111,93 +159,83 @@ export function Monitors() {
             </button>
           )
         }
-        empty={t('monitor.nothingStaged')}
       />
-      )}
-
-      {!soloPreview && (
-      <Monitor
-        kind="program"
-        heading={t('monitor.program')}
-        slide={live.slide}
-        base={live}
-        label={liveLabel}
-        armed={onAir}
-        flashKey={takeSignal}
-        badge={
-          onAir ? (
-            <span className="inline-flex items-center gap-1.5 text-micro font-bold tracking-[0.08em] text-onair">
-              <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
-              {t('monitor.onair')}
-            </span>
-          ) : null
-        }
-        actions={
-          <>
-            {live.backdrop && (
-              <IconButton
-                label={t('assets.clearBackdrop')}
-                size="sm"
-                active
-                onClick={() => setBackdrop(null, null)}
-              >
-                <ImageIcon size={13} />
-              </IconButton>
-            )}
-            <IconButton
-              label={outputWindow.open ? t('monitor.closeOutput') : t('monitor.openOutput')}
-              size="sm"
-              active={outputWindow.open}
-              onClick={() => void (outputWindow.open ? closeOutput() : openOutput())}
-            >
-              {outputWindow.open ? <MonitorPlay size={13} /> : <MonitorOff size={13} />}
-            </IconButton>
-            <IconButton
-              label={t('monitor.clear')}
-              size="sm"
-              tone="danger"
-              disabled={!onAir}
-              onClick={clearScreen}
-            >
-              <Trash2 size={13} />
-            </IconButton>
-          </>
-        }
-        empty={outputWindow.open ? t('monitor.empty') : t('monitor.noOutput')}
-      />
-      )}
     </div>
   );
 }
 
+/**
+ * One of the two tabs.
+ *
+ * The lamp is the point of it: the tab that is not showing still has to be able
+ * to say "there is something waiting here" or "this is what the congregation is
+ * looking at", or the operator would have to click to find out.
+ */
+function Tab({
+  active,
+  onSelect,
+  label,
+  lamp,
+  note,
+}: {
+  active: boolean;
+  onSelect(): void;
+  label: string;
+  lamp: 'stage' | 'onair' | null;
+  note?: string | null;
+}) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      onMouseDown={refusePointerFocus}
+      onClick={onSelect}
+      className={clsx(
+        'flex h-7 items-center gap-1.5 rounded-control px-2.5 text-small transition-colors duration-100',
+        active ? 'bg-ink-750 font-semibold text-bone' : 'text-bone-dim hover:bg-ink-800',
+      )}
+    >
+      {lamp && (
+        <span
+          className={clsx(
+            'h-1.5 w-1.5 shrink-0 rounded-full',
+            lamp === 'onair' ? 'lamp bg-onair' : 'bg-stage',
+          )}
+        />
+      )}
+      {label}
+      {note && (
+        <span className="text-micro font-bold uppercase tracking-[0.06em] text-stage">{note}</span>
+      )}
+    </button>
+  );
+}
+
 interface MonitorProps {
-  kind: 'preview' | 'program';
-  heading: string;
+  kind: View;
   slide: SlidePayload | null;
   /** Theme, backdrop and clock come from live state, so preview matches exactly. */
   base: OutputState;
   label: string;
   armed: boolean;
-  badge?: ReactNode;
-  actions?: ReactNode;
+  frozen: boolean;
+  onThaw(): void;
   footer?: ReactNode;
   empty: string;
-  className?: string;
   flashKey?: number;
 }
 
 function Monitor({
   kind,
-  heading,
   slide,
   base,
   label,
   armed,
-  badge,
-  actions,
+  frozen,
+  onThaw,
   footer,
   empty,
-  className,
   flashKey,
 }: MonitorProps) {
   const { ref, scale } = useCanvasScale();
@@ -214,8 +252,12 @@ function Monitor({
     ? { ...base, slide, black: kind === 'preview' ? false : base.black }
     : null;
 
-  const edge =
-    kind === 'program'
+  // Frozen outranks on-air in the frame, because it is the state an operator
+  // forgets they left on: what they are looking at here is not what the room is
+  // looking at, and the amber says so before they wonder why nothing changed.
+  const edge = frozen
+    ? 'shadow-[inset_0_0_0_2px_var(--stage)]'
+    : kind === 'program'
       ? armed
         ? 'shadow-[inset_0_0_0_2px_var(--onair-edge)]'
         : 'shadow-[inset_0_0_0_1px_var(--ink-600)]'
@@ -224,56 +266,62 @@ function Monitor({
         : 'shadow-[inset_0_0_0_1px_var(--ink-600)]';
 
   return (
-    <div className={clsx('flex min-w-0 flex-col', className)}>
-      <header className="flex h-8 shrink-0 items-center gap-2 px-2.5">
-        <h2 className="label">{heading}</h2>
-        {badge}
-        {actions && <div className="ml-auto flex items-center gap-0.5">{actions}</div>}
-      </header>
+    <div className="flex min-w-0 flex-col px-2.5 pb-2.5">
+      <div
+        ref={ref}
+        className={clsx(
+          'relative mx-auto w-full overflow-hidden rounded-none bg-black',
+          edge,
+          flash && 'take-flash',
+        )}
+        // A monitor is a picture of a screen, so it keeps 16:9 — but it is
+        // capped by height as well, or a full-width monitor on a wide window
+        // would push the rundown off the bottom.
+        style={{ aspectRatio: '16 / 9', maxHeight: '38vh', maxWidth: 'calc(38vh * 16 / 9)' }}
+      >
+        {state ? (
+          <div
+            style={{
+              width: CANVAS_WIDTH,
+              height: CANVAS_HEIGHT,
+              transform: `scale(${scale})`,
+              transformOrigin: 'top left',
+              pointerEvents: 'none',
+            }}
+          >
+            <OutputCanvas
+              state={state}
+              media={previewingMedia ? { onElement: setElement } : undefined}
+            />
+          </div>
+        ) : (
+          <p className="absolute inset-0 flex items-center justify-center px-4 text-center text-small text-white/20">
+            {empty}
+          </p>
+        )}
 
-      <div className="px-2.5 pb-2.5">
-        <div
-          ref={ref}
-          className={clsx(
-            'relative mx-auto w-full overflow-hidden rounded-none bg-black',
-            edge,
-            flash && 'take-flash',
-          )}
-          // A monitor is a picture of a screen, so it keeps 16:9 — but it is
-          // capped by height as well, or a full-width Program on a wide window
-          // would push the library off the bottom.
-          style={{ aspectRatio: '16 / 9', maxHeight: '34vh', maxWidth: 'calc(34vh * 16 / 9)' }}
-        >
-          {state ? (
-            <div
-              style={{
-                width: CANVAS_WIDTH,
-                height: CANVAS_HEIGHT,
-                transform: `scale(${scale})`,
-                transformOrigin: 'top left',
-                pointerEvents: 'none',
-              }}
-            >
-              <OutputCanvas
-                state={state}
-                media={previewingMedia ? { onElement: setElement } : undefined}
-              />
-            </div>
-          ) : (
-            <p className="absolute inset-0 flex items-center justify-center px-4 text-center text-small text-white/20">
-              {empty}
-            </p>
-          )}
-        </div>
-
-        <div className="mt-1.5 flex h-[18px] items-center gap-1.5">
-          <p className="min-w-0 flex-1 truncate text-small text-bone-soft">{label}</p>
-        </div>
-
-        {previewingMedia && <MediaBar element={element} />}
-
-        {footer}
+        {/* Clicking the badge lifts the hold, so getting out of it never means
+            hunting for the button that put you in it. */}
+        {frozen && (
+          <button
+            type="button"
+            onClick={onThaw}
+            title={t('monitor.frozenHint')}
+            className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-control bg-stage px-1.5 py-0.5 text-micro font-bold tracking-[0.06em] text-ink-900"
+          >
+            <Snowflake size={10} />
+            {t('monitor.frozen')}
+          </button>
+        )}
       </div>
+
+      <div className="mt-1.5 flex h-[18px] items-center gap-1.5">
+        <p className="min-w-0 flex-1 truncate text-small text-bone-soft">{label}</p>
+      </div>
+
+      {previewingMedia && <MediaBar element={element} />}
+
+      {footer}
     </div>
   );
 }

@@ -4,10 +4,13 @@ import {
   AlignCenter,
   AlignLeft,
   AlignRight,
+  AlignVerticalJustifyCenter,
+  AlignVerticalJustifyEnd,
+  AlignVerticalJustifyStart,
   Bookmark,
-  Eye,
   ListPlus,
   Megaphone,
+  MonitorUp,
   Play,
   RotateCcw,
   Trash2,
@@ -25,8 +28,18 @@ import { MESSAGE_DEFAULTS, messageCue } from '../../domain/deck';
 import { addCueToService, sendCue, stageCue } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
+import { useUi } from '../../state/uiStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
-import { Button, Empty, IconButton, Input, PanelBar, Segmented, Textarea } from '../../ui';
+import {
+  Button,
+  Empty,
+  IconButton,
+  Input,
+  PanelBar,
+  refusePointerFocus,
+  Segmented,
+  Textarea,
+} from '../../ui';
 import { t } from '../../lib/i18n';
 
 type Style = Omit<MessageSlideData, 'text'>;
@@ -44,25 +57,35 @@ const COLOURS: { value: string | null; label: string; swatch: string }[] = [
 /**
  * Announcements.
  *
- * Two things matter and they are the two biggest things in the panel: the words
- * being typed, and the slide those words make. Everything else is settings, so
- * the settings are grouped into one strip under the preview rather than laid
- * out as a column of labelled fields that pushed the slide off the screen.
+ * The panel is laid out the way a document editor is, because that is the shape
+ * everyone who will ever use it already knows: the tools run along the top, the
+ * thing being made fills the middle, and the words are typed underneath it.
+ *
+ * It replaces a column of labelled setting rows that pushed the slide — the
+ * only thing here that tells you whether the announcement is any good — down to
+ * a strip. Options that cannot affect the chosen layout are not greyed out but
+ * absent: "Posición" means nothing to a ticker crawling along the bottom edge,
+ * and a disabled control still costs the operator a look to rule out.
  */
 export function MessageComposer() {
   const presets = useLibrary((s) => s.presets);
   const savePreset = useLibrary((s) => s.savePreset);
   const removePreset = useLibrary((s) => s.removePreset);
 
-  const [text, setText] = useState('');
-  const [style, setStyle] = useState<Style>(MESSAGE_DEFAULTS);
+  // The draft survives leaving the tab, and the app closing. Retyping an
+  // announcement because you went to look up a hymn number is the single most
+  // annoying thing this panel used to do.
+  const { text, style } = useUi((s) => s.panels.messages);
+  const setPanel = useUi((s) => s.setPanel);
+  const setText = (value: string) => setPanel('messages', { text: value });
+  const setStyle = (value: Style) => setPanel('messages', { style: value });
+
   const [name, setName] = useState('');
 
   const set = <K extends keyof Style>(key: K, value: Style[K]) =>
-    setStyle((previous) => ({ ...previous, [key]: value }));
+    setStyle({ ...style, [key]: value });
 
   const ready = text.trim().length > 0;
-  const positioned = style.layout === 'full';
 
   return (
     <div className="flex h-full min-h-0">
@@ -103,8 +126,7 @@ export function MessageComposer() {
                     type="button"
                     className="min-w-0 flex-1 text-left"
                     onClick={() => {
-                      setText(preset.text);
-                      setStyle(saved);
+                      setPanel('messages', { text: preset.text, style: saved });
                     }}
                   >
                     <p className="truncate text-base text-bone">{preset.name}</p>
@@ -118,7 +140,7 @@ export function MessageComposer() {
                     className="reveal"
                     onClick={() => void stageCue(messageCue(preset.text, saved))}
                   >
-                    <Eye size={11} />
+                    <MonitorUp size={12} />
                   </IconButton>
                   <IconButton
                     label={t('common.send')}
@@ -145,189 +167,22 @@ export function MessageComposer() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto flex max-w-[620px] flex-col gap-4 p-4">
-            {/* The message is typed at something close to the weight it will
-                have on the screen, not in the same small field as a filename. */}
-            <Textarea
-              rows={3}
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              placeholder={t('messages.placeholder')}
-              aria-label={t('messages.text')}
-              className="!text-head min-h-[calc(var(--row)*3)] leading-[1.4]"
-            />
+        <Ribbon style={style} set={set} onReset={() => setStyle(MESSAGE_DEFAULTS)} />
 
-            <MessagePreview text={text} style={style} />
+        {/* The slide is the largest thing in the panel, and the words are typed
+            directly beneath it, so the eye travels the shortest possible
+            distance between what was written and what it looks like. */}
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+          <MessagePreview text={text} style={style} />
 
-            {/*
-             * One option per line, each line named, each line ruled off from
-             * the next. The version this replaced wrapped its controls into
-             * whatever space was left, which left the alignment buttons sitting
-             * under "Layout" with nothing saying what they were.
-             */}
-            <section className="rounded-panel border border-ink-600 bg-ink-850">
-              <header className="rule-b flex h-row items-center gap-2 px-3">
-                <h2 className="label">{t('messages.options')}</h2>
-                <Button
-                  size="sm"
-                  icon={<RotateCcw size={11} />}
-                  className="ml-auto"
-                  onClick={() => setStyle(MESSAGE_DEFAULTS)}
-                >
-                  {t('messages.reset')}
-                </Button>
-              </header>
-
-              <div className="px-3">
-                <Row label={t('messages.layout')}>
-                  <Segmented
-                    value={style.layout}
-                    onChange={(value: MessageLayout) => set('layout', value)}
-                    options={[
-                      { value: 'full', label: t('messages.full') },
-                      { value: 'banner', label: t('messages.banner') },
-                      { value: 'lower-third', label: t('messages.lowerThird') },
-                      { value: 'ticker', label: t('messages.ticker') },
-                    ]}
-                  />
-                </Row>
-
-                {/* Only a full-screen message has anywhere to sit. */}
-                <Row label={t('messages.position')}>
-                  <Segmented
-                    className={clsx(!positioned && 'pointer-events-none opacity-30')}
-                    value={style.vAlign}
-                    onChange={(value: MessageVAlign) => set('vAlign', value)}
-                    options={[
-                      { value: 'top', label: t('messages.top') },
-                      { value: 'middle', label: t('messages.middle') },
-                      { value: 'bottom', label: t('messages.bottom') },
-                    ]}
-                  />
-                </Row>
-
-                <Row label={t('messages.align')}>
-                  <div className="flex gap-1">
-                    {(
-                      [
-                        ['left', AlignLeft, t('messages.alignLeft')],
-                        ['center', AlignCenter, t('messages.alignCenter')],
-                        ['right', AlignRight, t('messages.alignRight')],
-                      ] as const
-                    ).map(([value, Icon, label]) => (
-                      <Toggle
-                        key={value}
-                        active={style.align === value}
-                        onClick={() => set('align', value as MessageAlign)}
-                        label={label}
-                      >
-                        <Icon size={14} />
-                      </Toggle>
-                    ))}
-                  </div>
-                </Row>
-
-                <Row label={t('messages.size')}>
-                  <Segmented
-                    value={style.scale}
-                    onChange={(value: MessageScale) => set('scale', value)}
-                    options={[
-                      { value: 'xs', label: 'XS' },
-                      { value: 'sm', label: 'S' },
-                      { value: 'md', label: 'M' },
-                      { value: 'lg', label: 'L' },
-                      { value: 'xl', label: 'XL' },
-                    ]}
-                  />
-                  <div className="flex gap-1">
-                    <Toggle active={style.bold} onClick={() => set('bold', !style.bold)} label="Negrita">
-                      <span className="font-bold">B</span>
-                    </Toggle>
-                    <Toggle
-                      active={style.italic}
-                      onClick={() => set('italic', !style.italic)}
-                      label="Cursiva"
-                    >
-                      <span className="italic">I</span>
-                    </Toggle>
-                    <Toggle
-                      active={style.uppercase}
-                      onClick={() => set('uppercase', !style.uppercase)}
-                      label="Mayúsculas"
-                    >
-                      <span className="text-micro tracking-wider">AA</span>
-                    </Toggle>
-                  </div>
-                </Row>
-
-                <Row label={t('messages.colour')}>
-                  <div className="flex gap-1">
-                    {COLOURS.map((colour) => (
-                      <button
-                        key={colour.label}
-                        type="button"
-                        title={colour.value === null ? t('messages.colourTheme') : colour.label}
-                        aria-label={colour.value === null ? t('messages.colourTheme') : colour.label}
-                        aria-pressed={style.color === colour.value}
-                        onClick={() => set('color', colour.value)}
-                        className={clsx(
-                          'h-row w-row rounded-control border-2 transition-colors',
-                          style.color === colour.value ? 'border-signal' : 'border-ink-600',
-                        )}
-                      >
-                        <span
-                          className="mx-auto block h-3.5 w-3.5 rounded-full border border-ink-500"
-                          style={{ background: colour.swatch }}
-                        />
-                      </button>
-                    ))}
-                  </div>
-                </Row>
-
-                <Row label={t('messages.lineHeight')}>
-                  <Slider
-                    value={style.lineHeight}
-                    min={1}
-                    max={2}
-                    step={0.05}
-                    label={t('messages.lineHeight')}
-                    format={(value) => value.toFixed(2)}
-                    onChange={(value) => set('lineHeight', value)}
-                  />
-                </Row>
-
-                <Row label={t('messages.scrimGroup')} last={style.layout !== 'ticker'}>
-                  <Segmented
-                    value={style.scrim}
-                    onChange={(value: MessageScrim) => set('scrim', value)}
-                    options={[
-                      { value: 'none', label: t('messages.scrimNone') },
-                      { value: 'shade', label: t('messages.scrimShade') },
-                      { value: 'solid', label: t('messages.scrimSolid') },
-                      { value: 'accent', label: t('messages.scrimAccent') },
-                    ]}
-                  />
-                </Row>
-
-                {/* The ticker's speed is meaningless for every other layout, so
-                    it is absent rather than greyed. */}
-                {style.layout === 'ticker' && (
-                  <Row label={t('messages.tickerSpeed')} last>
-                    <Slider
-                      value={style.tickerSeconds}
-                      min={6}
-                      max={40}
-                      step={1}
-                      label={t('messages.tickerSpeed')}
-                      format={(value) => `${value}s`}
-                      onChange={(value) => set('tickerSeconds', value)}
-                    />
-                  </Row>
-                )}
-              </div>
-            </section>
-          </div>
+          <Textarea
+            rows={3}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder={t('messages.placeholder')}
+            aria-label={t('messages.text')}
+            className="!text-lead min-h-[calc(var(--row)*2.5)] flex-1 leading-[1.45]"
+          />
         </div>
 
         <PanelBar
@@ -347,7 +202,7 @@ export function MessageComposer() {
                 disabled={!ready}
                 onClick={() => void stageCue(messageCue(text.trim(), style))}
               >
-                <Eye size={14} />
+                <MonitorUp size={14} />
               </IconButton>
               <Button
                 tone="solid"
@@ -388,21 +243,241 @@ export function MessageComposer() {
   );
 }
 
-/** One option: its name on the left, its controls after it, ruled off below. */
-function Row({
+/**
+ * The toolbar.
+ *
+ * Grouped and named the way a word processor's ribbon is — a strip of small
+ * controls with the group's name under it — because that is a layout the
+ * operator has read a thousand times before they ever opened this app. It wraps
+ * onto a second row rather than scrolling: a tool that has slid out of sight is
+ * a tool nobody knows exists.
+ */
+function Ribbon({
+  style,
+  set,
+  onReset,
+}: {
+  style: Style;
+  set<K extends keyof Style>(key: K, value: Style[K]): void;
+  onReset(): void;
+}) {
+  // What each layout can actually be told to do. A full-screen block is the
+  // only one with room to sit high or low; a ticker is a single line crawling
+  // across the foot of the screen, so it has neither a position nor an
+  // alignment nor line spacing to set.
+  const ticker = style.layout === 'ticker';
+  const positioned = style.layout === 'full';
+
+  return (
+    <div className="rule-b flex shrink-0 flex-wrap items-stretch gap-x-1 gap-y-1 bg-ink-850 px-2 py-1.5">
+      <Group label={t('messages.layout')}>
+        <Segmented
+          size="sm"
+          value={style.layout}
+          onChange={(value: MessageLayout) => set('layout', value)}
+          options={[
+            { value: 'full', label: t('messages.full') },
+            { value: 'banner', label: t('messages.banner') },
+            { value: 'lower-third', label: t('messages.lowerThird') },
+            { value: 'ticker', label: t('messages.ticker') },
+          ]}
+        />
+      </Group>
+
+      {!ticker && (
+        <Group label={t('messages.align')}>
+          {(
+            [
+              ['left', AlignLeft, t('messages.alignLeft')],
+              ['center', AlignCenter, t('messages.alignCenter')],
+              ['right', AlignRight, t('messages.alignRight')],
+            ] as const
+          ).map(([value, Icon, label]) => (
+            <Tool
+              key={value}
+              active={style.align === value}
+              onClick={() => set('align', value as MessageAlign)}
+              label={label}
+            >
+              <Icon size={14} />
+            </Tool>
+          ))}
+        </Group>
+      )}
+
+      {positioned && (
+        <Group label={t('messages.position')}>
+          {(
+            [
+              ['top', AlignVerticalJustifyStart, t('messages.top')],
+              ['middle', AlignVerticalJustifyCenter, t('messages.middle')],
+              ['bottom', AlignVerticalJustifyEnd, t('messages.bottom')],
+            ] as const
+          ).map(([value, Icon, label]) => (
+            <Tool
+              key={value}
+              active={style.vAlign === value}
+              onClick={() => set('vAlign', value as MessageVAlign)}
+              label={label}
+            >
+              <Icon size={14} />
+            </Tool>
+          ))}
+        </Group>
+      )}
+
+      <Group label={t('messages.size')}>
+        <Segmented
+          size="sm"
+          value={style.scale}
+          onChange={(value: MessageScale) => set('scale', value)}
+          options={[
+            { value: 'xs', label: 'XS' },
+            { value: 'sm', label: 'S' },
+            { value: 'md', label: 'M' },
+            { value: 'lg', label: 'L' },
+            { value: 'xl', label: 'XL' },
+          ]}
+        />
+        <Tool active={style.bold} onClick={() => set('bold', !style.bold)} label={t('messages.bold')}>
+          <span className="font-bold">B</span>
+        </Tool>
+        <Tool
+          active={style.italic}
+          onClick={() => set('italic', !style.italic)}
+          label={t('messages.italic')}
+        >
+          <span className="italic">I</span>
+        </Tool>
+        <Tool
+          active={style.uppercase}
+          onClick={() => set('uppercase', !style.uppercase)}
+          label={t('messages.caps')}
+        >
+          <span className="text-micro tracking-wider">AA</span>
+        </Tool>
+      </Group>
+
+      <Group label={t('messages.colour')}>
+        {COLOURS.map((colour) => (
+          <button
+            key={colour.label}
+            type="button"
+            title={colour.value === null ? t('messages.colourTheme') : colour.label}
+            aria-label={colour.value === null ? t('messages.colourTheme') : colour.label}
+            aria-pressed={style.color === colour.value}
+            onMouseDown={refusePointerFocus}
+            onClick={() => set('color', colour.value)}
+            className={clsx(
+              'flex h-7 w-6 items-center justify-center rounded-control border-2 transition-colors',
+              style.color === colour.value ? 'border-signal' : 'border-transparent',
+            )}
+          >
+            <span
+              className="block h-3.5 w-3.5 rounded-full border border-ink-500"
+              style={{ background: colour.swatch }}
+            />
+          </button>
+        ))}
+      </Group>
+
+      <Group label={t('messages.scrimGroup')}>
+        <Segmented
+          size="sm"
+          value={style.scrim}
+          onChange={(value: MessageScrim) => set('scrim', value)}
+          options={[
+            { value: 'none', label: t('messages.scrimNone') },
+            { value: 'shade', label: t('messages.scrimShade') },
+            { value: 'solid', label: t('messages.scrimSolid') },
+            { value: 'accent', label: t('messages.scrimAccent') },
+          ]}
+        />
+      </Group>
+
+      {/* Line spacing is meaningless on a ticker, which is one line that never
+          wraps; the crawl speed is meaningless on everything else. Each shows
+          up only where it does something. */}
+      {ticker ? (
+        <Group label={t('messages.tickerSpeed')}>
+          <Slider
+            value={style.tickerSeconds}
+            min={6}
+            max={40}
+            step={1}
+            label={t('messages.tickerSpeed')}
+            format={(value) => `${value}s`}
+            onChange={(value) => set('tickerSeconds', value)}
+          />
+        </Group>
+      ) : (
+        <Group label={t('messages.lineHeight')}>
+          <Slider
+            value={style.lineHeight}
+            min={1}
+            max={2}
+            step={0.05}
+            label={t('messages.lineHeight')}
+            format={(value) => value.toFixed(2)}
+            onChange={(value) => set('lineHeight', value)}
+          />
+        </Group>
+      )}
+
+      <div className="ml-auto flex items-center pl-1">
+        <IconButton label={t('messages.reset')} size="sm" onClick={onReset}>
+          <RotateCcw size={12} />
+        </IconButton>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * One named cluster of the ribbon.
+ *
+ * Each group is a shape of its own rather than a slice between two rules: the
+ * strip wraps onto a second row on a narrow window, and a divider at the end of
+ * a wrapped row points at nothing.
+ */
+function Group({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-start gap-0.5 rounded-panel bg-ink-800 px-2 py-1">
+      <div className="flex h-7 items-center gap-1">{children}</div>
+      <span className="text-micro leading-none text-bone-faint">{label}</span>
+    </div>
+  );
+}
+
+/** A square ribbon control that latches on. */
+function Tool({
+  active,
+  onClick,
   label,
-  last,
   children,
 }: {
+  active: boolean;
+  onClick(): void;
   label: string;
-  last?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div className={clsx('flex flex-wrap items-center gap-2 py-2', !last && 'rule-b')}>
-      <span className="label w-[calc(104px*var(--ui-scale))] shrink-0">{label}</span>
+    <button
+      type="button"
+      onMouseDown={refusePointerFocus}
+      onClick={onClick}
+      aria-pressed={active}
+      aria-label={label}
+      title={label}
+      className={clsx(
+        'flex h-7 w-7 items-center justify-center rounded-control border transition-colors',
+        active
+          ? 'border-signal-edge bg-signal-soft text-signal'
+          : 'border-transparent text-bone-dim hover:bg-ink-700 hover:text-bone',
+      )}
+    >
       {children}
-    </div>
+    </button>
   );
 }
 
@@ -433,8 +508,8 @@ function MessagePreview({ text, style }: { text: string; style: Style }) {
   return (
     <div
       ref={ref}
-      className="relative w-full overflow-hidden bg-black shadow-[inset_0_0_0_1px_var(--ink-600)]"
-      style={{ aspectRatio: '16 / 9' }}
+      className="relative mx-auto w-full shrink-0 overflow-hidden bg-black shadow-[inset_0_0_0_1px_var(--ink-600)]"
+      style={{ aspectRatio: '16 / 9', maxWidth: 'calc(52vh * 16 / 9)' }}
     >
       <div
         style={{
@@ -451,7 +526,7 @@ function MessagePreview({ text, style }: { text: string; style: Style }) {
   );
 }
 
-/** A bare slider. Its name is the row's label, so it carries only its value. */
+/** A bare slider. Its name is the group's label, so it carries only its value. */
 function Slider({
   value,
   min,
@@ -470,7 +545,7 @@ function Slider({
   onChange(value: number): void;
 }) {
   return (
-    <div className="flex h-row items-center gap-2.5">
+    <div className="flex h-7 items-center gap-2">
       <input
         type="range"
         aria-label={label}
@@ -479,39 +554,9 @@ function Slider({
         step={step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="h-1 w-[168px] accent-[var(--signal)]"
+        className="h-1 w-[92px] accent-[var(--signal)]"
       />
-      <span className="num w-[36px] shrink-0 text-small text-bone-dim">{format(value)}</span>
+      <span className="num w-[32px] shrink-0 text-micro text-bone-dim">{format(value)}</span>
     </div>
-  );
-}
-
-function Toggle({
-  active,
-  onClick,
-  label,
-  children,
-}: {
-  active: boolean;
-  onClick(): void;
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      aria-label={label}
-      title={label}
-      className={clsx(
-        'flex h-row w-row items-center justify-center rounded-control border transition-colors',
-        active
-          ? 'border-signal-edge bg-signal-soft text-signal'
-          : 'border-ink-600 text-bone-dim hover:text-bone',
-      )}
-    >
-      {children}
-    </button>
   );
 }

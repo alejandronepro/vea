@@ -15,7 +15,7 @@ import { usePlayback } from '../state/playbackStore';
 import { cueTitle, type ResolvedCue } from '../domain/deck';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
-import { Chip, IconButton } from '../ui';
+import { Chip, IconButton, refusePointerFocus } from '../ui';
 
 /**
  * The live control bar.
@@ -40,33 +40,51 @@ export function Transport() {
   const atStart = cueIndex <= firstPlayable(deck) && slideIndex === 0;
   const atEnd = cueIndex >= lastPlayable(deck) && slideIndex >= slides - 1;
 
+  const onAir = hasDeck && !black;
+
   return (
-    <footer className="rule-t flex h-transport shrink-0 items-center gap-2.5 bg-ink-850 px-3">
-      {/* Navigation. The two controls used more than everything else combined,
-          so they are the largest targets on the bar and always in the same place. */}
-      <div className="flex shrink-0 items-center gap-1">
+    <footer className="rule-t flex h-transport shrink-0 items-center gap-3 bg-ink-850 px-3">
+      {/*
+       * Navigation, as one joined control rather than two buttons with a gap.
+       * These two are pressed more than everything else on the bar combined, so
+       * they are the largest target on it and the pair reads as a single object
+       * the thumb can find without looking.
+       */}
+      <div className="flex h-10 shrink-0 overflow-hidden rounded-control border border-ink-600">
         <IconButton
           label={t('transport.previous')}
-          tone="outline"
           disabled={!hasDeck || atStart}
           onClick={() => void playback.previous()}
-          className="h-9 w-10"
+          className="h-full w-11 rounded-none hover:bg-ink-700"
         >
-          <ChevronLeft size={17} />
+          <ChevronLeft size={18} />
         </IconButton>
+        <span className="w-px bg-ink-600" />
         <IconButton
           label={t('transport.next')}
-          tone="outline"
           disabled={!hasDeck || atEnd}
           onClick={() => void playback.next()}
-          className="h-9 w-10"
+          className="h-full w-11 rounded-none hover:bg-ink-700"
         >
-          <ChevronRight size={17} />
+          <ChevronRight size={18} />
         </IconButton>
       </div>
 
-      {/* Identity */}
+      {/*
+       * What is on the screen, stated once.
+       *
+       * The stripe down its left edge is the bar's own status lamp — red while
+       * something is live, grey while the screen is black or empty — so the
+       * operator reads the state of the room from the same place they read its
+       * name, rather than from a badge somewhere else on the bar.
+       */}
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
+        <span
+          className={clsx(
+            'h-9 w-[3px] shrink-0 rounded-full transition-colors',
+            onAir ? 'bg-onair' : 'bg-ink-600',
+          )}
+        />
         {hasDeck && current ? (
           <>
             {current.hymn && (
@@ -152,34 +170,82 @@ export function Transport() {
 
       {live && startedAt && <Elapsed since={startedAt} />}
 
-      {/* Kill switches, held apart from navigation so they are never hit by
-          accident while stepping through slides. */}
-      <div className="ml-auto flex shrink-0 items-center gap-1 border-l border-ink-600 pl-2.5">
-        <IconButton
+      {/*
+       * The two holds and the stop, kept away from the navigation so they are
+       * never caught while stepping through slides.
+       *
+       * Black and Freeze are named as well as drawn, because both change what
+       * the room sees without changing anything the operator can see — and an
+       * unlabelled snowflake left switched on is the bug that reads as "the app
+       * stopped working". While either is on the control wears its state
+       * colour, so the bar itself says the screen is being held.
+       */}
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 border-l border-ink-600 pl-3">
+        <Hold
           label={t('transport.black')}
-          active={black}
+          title={t('transport.blackHint')}
+          on={black}
+          tone="onair"
           onClick={() => setBlack(!black)}
-          className={clsx(black && 'bg-onair-soft text-onair')}
-        >
-          <CircleSlash size={15} />
-        </IconButton>
-        <IconButton
+          icon={<CircleSlash size={14} />}
+        />
+        <Hold
           label={t('transport.freeze')}
-          active={freeze}
+          title={t('transport.freezeHint')}
+          on={freeze}
+          tone="stage"
           onClick={() => setFreeze(!freeze)}
-        >
-          <Snowflake size={15} />
-        </IconButton>
+          icon={<Snowflake size={14} />}
+        />
         <IconButton
           label={t('transport.stop')}
           tone="danger"
           disabled={!hasDeck}
           onClick={playback.stop}
+          className="h-9 w-9"
         >
           <Square size={14} />
         </IconButton>
       </div>
     </footer>
+  );
+}
+
+/** A latch that holds the screen: named, and lit in its own state colour. */
+function Hold({
+  label,
+  title,
+  on,
+  tone,
+  icon,
+  onClick,
+}: {
+  label: string;
+  title: string;
+  on: boolean;
+  tone: 'onair' | 'stage';
+  icon: React.ReactNode;
+  onClick(): void;
+}) {
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-pressed={on}
+      onMouseDown={refusePointerFocus}
+      onClick={onClick}
+      className={clsx(
+        'flex h-9 items-center gap-1.5 rounded-control border px-2.5 text-small transition-colors duration-100',
+        on
+          ? tone === 'onair'
+            ? 'border-onair-edge bg-onair-soft font-semibold text-onair'
+            : 'border-stage-edge bg-stage-soft font-semibold text-stage'
+          : 'border-ink-600 text-bone-dim hover:border-ink-500 hover:text-bone',
+      )}
+    >
+      {icon}
+      {label}
+    </button>
   );
 }
 

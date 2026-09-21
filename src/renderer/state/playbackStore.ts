@@ -245,6 +245,9 @@ export const usePlayback = create<PlaybackState>((set, get) => {
       stopFollowing();
       stopTrack(false);
       useOutput.getState().discard();
+      // A hold left on from setting up would swallow the opening slide and look
+      // exactly like the app failing to start, so going live lifts it.
+      if (useOutput.getState().live.freeze) useOutput.getState().setFreeze(false);
 
       set({
         deck,

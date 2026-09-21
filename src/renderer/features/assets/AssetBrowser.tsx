@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { clsx } from 'clsx';
 import {
   ChevronRight,
-  Eye,
   FileText,
   FolderOpen,
   Image as ImageIcon,
   ListPlus,
+  MonitorUp,
   Music,
   Play,
   Plus,
@@ -24,6 +24,7 @@ import { addCueToService, sendCue, stageCue } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
+import { useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
 import { t } from '../../lib/i18n';
 
@@ -40,9 +41,14 @@ type Filter = 'all' | 'image' | 'video';
  * them import it first.
  */
 export function AssetBrowser() {
-  const [mode, setMode] = useState<Mode>('library');
-  const [kind, setKind] = useState<Filter>('all');
-  const [query, setQuery] = useState('');
+  // Which half of the panel is open, what it is filtered to and what was typed
+  // are remembered: coming back from the hymnal to a reset search and a folder
+  // you had navigated three levels into is the same work done twice.
+  const { mode, filter: kind, query } = useUi((s) => s.panels.assets);
+  const setPanel = useUi((s) => s.setPanel);
+  const setMode = (value: Mode) => setPanel('assets', { mode: value });
+  const setKind = (value: Filter) => setPanel('assets', { filter: value });
+  const setQuery = (value: string) => setPanel('assets', { query: value });
   const backdrop = useOutput((s) => s.live.backdrop);
   const setBackdrop = useOutput((s) => s.setBackdrop);
 
@@ -230,15 +236,15 @@ function AssetTile({
           <IconButton
             label={t('common.stage')}
             size="sm"
-            className="text-white hover:bg-white/15"
+            tone="overlay"
             onClick={() => void stageCue(fileCue(asset.path, asset.name))}
           >
-            <Eye size={12} />
+            <MonitorUp size={12} />
           </IconButton>
           <IconButton
             label={t('common.send')}
             size="sm"
-            className="text-white hover:bg-white/15"
+            tone="overlay"
             onClick={() => void sendCue(fileCue(asset.path, asset.name))}
           >
             <Play size={12} />
@@ -246,7 +252,8 @@ function AssetTile({
           <IconButton
             label={t('assets.asBackdrop')}
             size="sm"
-            className={clsx('hover:bg-white/15', isBackdrop ? 'text-signal' : 'text-white')}
+            tone="overlay"
+            className={clsx(isBackdrop && 'text-signal hover:text-signal')}
             onClick={() =>
               setBackdrop(
                 asset.kind === 'video'
@@ -270,7 +277,7 @@ function AssetTile({
           <IconButton
             label={t('service.addTo')}
             size="sm"
-            className="text-white hover:bg-white/15"
+            tone="overlay"
             onClick={() => addCueToService(fileCue(asset.path, asset.name))}
           >
             <ListPlus size={12} />
@@ -278,7 +285,8 @@ function AssetTile({
           <IconButton
             label={isHouse ? t('assets.houseBackground') : t('assets.setHouse')}
             size="sm"
-            className={clsx('ml-auto hover:bg-white/15', isHouse ? 'text-stage' : 'text-white')}
+            tone="overlay"
+            className={clsx('ml-auto', isHouse && 'text-stage hover:text-stage')}
             onClick={onToggleHouse}
           >
             <Star size={12} fill={isHouse ? 'currentColor' : 'none'} />
@@ -286,7 +294,8 @@ function AssetTile({
           <IconButton
             label={t('assets.remove')}
             size="sm"
-            className="text-white hover:bg-onair/60"
+            tone="overlay"
+            className="hover:bg-onair/70"
             onClick={onRemove}
           >
             <Trash2 size={12} />
@@ -407,27 +416,41 @@ function FileBrowser() {
                 >
                   <div className="relative aspect-video bg-black">
                     <Thumbnail path={file.path} kind={kindOf(file.path)} />
+                    {/* The same four verbs as a library tile, in the same
+                        order. A file someone emailed this morning is just as
+                        likely to belong in the rundown as one already
+                        imported, and having to add it to the library first was
+                        a step with no reason behind it. */}
                     <div className="absolute inset-x-0 bottom-0 flex items-center gap-0.5 bg-gradient-to-t from-black/90 to-transparent px-1 pb-1 pt-5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                       <IconButton
                         label={t('common.stage')}
                         size="sm"
-                        className="text-white hover:bg-white/15"
+                        tone="overlay"
                         onClick={() => void stageCue(fileCue(file.path))}
                       >
-                        <Eye size={12} />
+                        <MonitorUp size={12} />
                       </IconButton>
                       <IconButton
                         label={t('common.send')}
                         size="sm"
-                        className="text-white hover:bg-white/15"
+                        tone="overlay"
                         onClick={() => void sendCue(fileCue(file.path))}
                       >
                         <Play size={12} />
                       </IconButton>
                       <IconButton
+                        label={t('service.addTo')}
+                        size="sm"
+                        tone="overlay"
+                        onClick={() => addCueToService(fileCue(file.path))}
+                      >
+                        <ListPlus size={12} />
+                      </IconButton>
+                      <IconButton
                         label={t('assets.add')}
                         size="sm"
-                        className="ml-auto text-white hover:bg-white/15"
+                        tone="overlay"
+                        className="ml-auto"
                         onClick={() => addAssets([{ path: file.path }])}
                       >
                         <Plus size={12} />
@@ -453,41 +476,65 @@ function FileBrowser() {
   );
 }
 
+/**
+ * One tile's picture.
+ *
+ * Thumbnails come off disk over the file protocol, decoded one at a time, so a
+ * folder of eighty photos used to fill in as a stuttering grid of black holes
+ * punching into view in whatever order they happened to finish. Each tile now
+ * holds a breathing placeholder from the moment it mounts and cross-fades the
+ * picture over it, which turns the same wait into something that looks like
+ * loading rather than like the app misfiring.
+ */
 function Thumbnail({ path, kind }: { path: string; kind: Asset['kind'] }) {
-  const [failed, setFailed] = useState(false);
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const url = assetUrl(path);
 
-  if (failed || kind === 'audio' || kind === 'document') {
+  // A new path in the same tile — a folder change reuses these nodes — has to
+  // go back to the placeholder rather than show the last folder's picture.
+  useEffect(() => setState('loading'), [url]);
+
+  if (state === 'failed' || kind === 'audio' || kind === 'document') {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-bone-faint">
         <KindIcon kind={kind} size={18} />
-        {failed && <span className="px-2 text-center text-micro">{t('assets.missing')}</span>}
+        {state === 'failed' && (
+          <span className="px-2 text-center text-micro">{t('assets.missing')}</span>
+        )}
       </div>
     );
   }
 
-  if (kind === 'video') {
-    return (
-      <video
-        src={url}
-        muted
-        playsInline
-        preload="metadata"
-        onError={() => setFailed(true)}
-        className="h-full w-full object-cover"
-      />
-    );
-  }
+  const picture = clsx(
+    'h-full w-full object-cover',
+    state === 'ready' ? 'fade-in' : 'opacity-0',
+  );
 
   return (
-    <img
-      src={url}
-      alt=""
-      loading="lazy"
-      draggable={false}
-      onError={() => setFailed(true)}
-      className="h-full w-full object-cover"
-    />
+    <>
+      {state === 'loading' && <div className="shimmer absolute inset-0" aria-hidden />}
+      {kind === 'video' ? (
+        <video
+          src={url}
+          muted
+          playsInline
+          preload="metadata"
+          onLoadedData={() => setState('ready')}
+          onError={() => setState('failed')}
+          className={picture}
+        />
+      ) : (
+        <img
+          src={url}
+          alt=""
+          loading="lazy"
+          draggable={false}
+          onLoad={() => setState('ready')}
+          onError={() => setState('failed')}
+          className={picture}
+        />
+      )}
+    </>
   );
 }
 

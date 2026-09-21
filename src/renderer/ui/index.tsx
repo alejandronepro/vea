@@ -17,6 +17,7 @@ import {
   useRef,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
+  type MouseEvent,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
@@ -24,7 +25,15 @@ import {
 
 // ── Button ──────────────────────────────────────────────────────────────────
 
-type ButtonTone = 'quiet' | 'solid' | 'outline' | 'live' | 'stage' | 'danger';
+type ButtonTone =
+  | 'quiet'
+  | 'solid'
+  | 'outline'
+  | 'live'
+  | 'stage'
+  | 'danger'
+  /** For controls that sit over a picture rather than over chrome. */
+  | 'overlay';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   tone?: ButtonTone;
@@ -41,7 +50,34 @@ const TONE: Record<ButtonTone, string> = {
   live: 'bg-onair text-white font-semibold hover:brightness-110',
   stage: 'bg-stage text-ink-900 font-semibold hover:brightness-110',
   danger: 'text-bone-dim hover:bg-onair-soft hover:text-onair',
+  // A tile's controls sit on the thumbnail itself, so they are lit rather than
+  // tinted: the quiet tone's hover colour is chrome-grey, which on a photo —
+  // and on a light appearance, where it is nearly black — disappeared into the
+  // picture at the exact moment the operator was reaching for it.
+  overlay: 'text-white/85 hover:bg-white/20 hover:text-white',
 };
+
+/**
+ * Clicking a control must not leave a focus ring behind.
+ *
+ * A mouse click focuses the button silently, and Chrome then promotes that
+ * focus to `:focus-visible` the moment the *next* key is pressed — so staging a
+ * hymn with the mouse and pressing Escape to drop it lit a ring around the
+ * stage button that had nothing to do with where the operator was. Suppressing
+ * the default on mousedown means the pointer never takes focus at all, while
+ * Tab still focuses and still rings.
+ *
+ * Whatever *had* focus is dropped as well. Without that, clicking a button
+ * while the caret sits in a search field leaves it there, and the global
+ * shortcuts — which stand aside for anything being typed into — stop reaching
+ * the app: press Escape after staging a hymn you found by typing its number
+ * and nothing happens at all.
+ */
+export function refusePointerFocus(event: MouseEvent<HTMLElement>): void {
+  event.preventDefault();
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active !== document.body) active.blur();
+}
 
 export function Button({
   tone = 'quiet',
@@ -50,11 +86,13 @@ export function Button({
   block,
   className,
   children,
+  onMouseDown,
   ...rest
 }: ButtonProps) {
   return (
     <button
       type="button"
+      onMouseDown={onMouseDown ?? refusePointerFocus}
       {...rest}
       className={clsx(
         'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-control transition-colors duration-100',
@@ -87,6 +125,7 @@ export function IconButton({
   active,
   className,
   children,
+  onMouseDown,
   ...rest
 }: IconButtonProps) {
   return (
@@ -95,6 +134,7 @@ export function IconButton({
       title={label}
       aria-label={label}
       aria-pressed={active}
+      onMouseDown={onMouseDown ?? refusePointerFocus}
       {...rest}
       className={clsx(
         'inline-flex shrink-0 items-center justify-center rounded-control transition-colors duration-100',

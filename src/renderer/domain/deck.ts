@@ -26,6 +26,7 @@ import {
   type BibleRef,
 } from './bible';
 import { getHymn, hymnSections, hymnSlides, type Hymn, type HymnSection } from './hymnal';
+import { DEFAULT_MESSAGE_STYLE } from '../../shared/schema';
 import { baseName, kindOf } from '../lib/assetUrl';
 import { uid } from '../lib/util';
 
@@ -198,19 +199,9 @@ function renderVerses(numbers: number[], verses: string[]): string {
  * Exported because the composer previews against the same defaults, and a cue
  * saved before an option existed must still paint the way it used to.
  */
-export const MESSAGE_DEFAULTS: Omit<MessageSlideData, 'text'> = {
-  layout: 'full',
-  scale: 'md',
-  bold: false,
-  italic: false,
-  uppercase: false,
-  align: 'center',
-  vAlign: 'middle',
-  color: null,
-  scrim: 'none',
-  lineHeight: 1.34,
-  tickerSeconds: 18,
-};
+/** Re-exported: the shape is owned by the persisted schema, which has to be
+ *  able to merge a stored style written by an older build over something. */
+export const MESSAGE_DEFAULTS = DEFAULT_MESSAGE_STYLE;
 
 function buildMessage(text: string, options?: CueOptions): SlidePayload {
   return {

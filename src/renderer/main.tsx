@@ -5,6 +5,7 @@ import { OutputScreen } from './output/OutputScreen';
 import { ErrorBoundary } from './app/ErrorBoundary';
 import { useLibrary } from './state/libraryStore';
 import { useSettings } from './state/settingsStore';
+import { useUi } from './state/uiStore';
 import './styles/base.css';
 
 /**
@@ -30,7 +31,7 @@ if (isOutput) {
   void useSettings
     .getState()
     .init()
-    .then(() => useLibrary.getState().init())
+    .then(() => Promise.all([useLibrary.getState().init(), useUi.getState().initPanels()]))
     .catch((error) => {
       console.error('[vea] startup failed', error);
       window.vea?.reportError('startup failed', String(error));

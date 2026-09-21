@@ -6,8 +6,8 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  Eye,
   ListPlus,
+  MonitorUp,
   PanelLeftClose,
   PanelLeftOpen,
   Play,
@@ -35,6 +35,7 @@ import { addCueToService, clearScreen, sendCue, stageCue } from '../../state/act
 import { useOutput } from '../../state/outputStore';
 import { usePlayback } from '../../state/playbackStore';
 import { useSettings } from '../../state/settingsStore';
+import { useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
 import { t } from '../../lib/i18n';
 
@@ -63,19 +64,34 @@ export function BibleBrowser() {
   const language = settings.language;
   const books = language === 'en' ? BOOKS_EN : BOOKS_ES;
 
-  const [book, setBook] = useState(18); // Psalms — where most readings start
-  const [chapter, setChapter] = useState(23);
-  const [selected, setSelected] = useState<number[]>([]);
+  // Where the reading was left — book, chapter, the verses picked out of it,
+  // and how the panel was arranged — is remembered rather than snapping back to
+  // Psalm 23 every time the operator looks something up in the hymnal.
+  const { book, chapter, selected, combine, panes } = useUi((s) => s.panels.bible);
+  const setPanel = useUi((s) => s.setPanel);
+  const setBook = (value: number) => setPanel('bible', { book: value });
+  const setChapter = (value: number) => setPanel('bible', { chapter: value });
+  const setCombine = (value: boolean) => setPanel('bible', { combine: value });
+  const setPanes = (value: boolean) => setPanel('bible', { panes: value });
+  const setSelected = (value: number[] | ((previous: number[]) => number[])) =>
+    setPanel('bible', {
+      selected:
+        typeof value === 'function'
+          ? value(useUi.getState().panels.bible.selected)
+          : value,
+    });
+
   const [verses, setVerses] = useState<string[]>([]);
-  const [combine, setCombine] = useState(false);
-  const [panes, setPanes] = useState(true);
 
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<VerseHit[] | null>(null);
   const [searching, setSearching] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const pending = useRef<Pending>('none');
+  // Seeded with the restored selection: the chapter load below decides what
+  // ends up selected once the text arrives, and without this it would clear the
+  // very selection that was just restored from disk.
+  const pending = useRef<Pending>(selected.length > 0 ? selected : 'none');
   const refBar = useRef<ReferenceBarHandle | null>(null);
 
   const primaryVersion = settings.bibleVersions[0] ?? 'rvr';
@@ -516,7 +532,7 @@ export function BibleBrowser() {
                   )
                 }
               >
-                <Eye size={14} />
+                <MonitorUp size={14} />
               </IconButton>
               <Button
                 tone="solid"
@@ -1002,7 +1018,7 @@ function VerseRow({
         </span>
       </button>
       <IconButton label={t('common.stage')} size="sm" className="reveal mt-px" onClick={onStage}>
-        <Eye size={11} />
+        <MonitorUp size={12} />
       </IconButton>
       <IconButton label={t('common.send')} size="sm" className="reveal mt-px" onClick={onSend}>
         <Play size={11} />

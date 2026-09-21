@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { ListPlus, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
-import type { CountdownSlideData } from '../../../shared/types';
+import type { CountdownSlideData, OutputState } from '../../../shared/types';
 import { countdownCue } from '../../domain/deck';
 import { addCueToService } from '../../state/actions';
 import { useOutput } from '../../state/outputStore';
-import { Button, IconButton, Input, PanelBar, Segmented } from '../../ui';
+import { useUi } from '../../state/uiStore';
+import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
+import { Button, IconButton, Input, PanelBar, refusePointerFocus, Segmented } from '../../ui';
 import { t } from '../../lib/i18n';
 import { countdownDigits } from '../../lib/util';
 
@@ -15,8 +17,6 @@ const PRESETS = [1, 3, 5, 10, 15, 30];
 const SUGGESTIONS = ['timer.suggestStart', 'timer.suggestReturn', 'timer.suggestEnds'] as const;
 
 type Mode = 'duration' | 'until';
-/** Which half of the clock the caret is in. */
-type TimeField = 'minutes' | 'seconds';
 
 /**
  * The countdown.
@@ -27,64 +27,63 @@ type TimeField = 'minutes' | 'seconds';
  *
  * The clock is typed, not chosen from a list: a countdown is as often "seven
  * and a half minutes until the offering" as it is a round five. Presets are
- * still there for when it is a round five.
+ * still there for when it is a round five. What is set here is drawn beside it
+ * as the slide the congregation will actually be looking at, because a
+ * countdown is mostly the words underneath the numbers, and those used to be
+ * typed into two unlabelled boxes with nothing showing what they did.
  */
 export function TimerPanel() {
   const live = useOutput((s) => s.live);
   const send = useOutput((s) => s.send);
 
-  const [mode, setMode] = useState<Mode>('duration');
-  const [minutes, setMinutes] = useState('05');
-  const [secs, setSecs] = useState('00');
-  const [field, setField] = useState<TimeField>('minutes');
-  const [until, setUntil] = useState(() => clockValue(Date.now() + 15 * 60_000));
-  const [message, setMessage] = useState('');
-  const [doneMessage, setDoneMessage] = useState('');
+  const stored = useUi((s) => s.panels.timer);
+  const setPanel = useUi((s) => s.setPanel);
 
-  /**
-   * True until the first digit lands in a field the caret has just moved to,
-   * so clicking the seconds and typing 4 gives four seconds rather than
-   * appending a 4 to whatever was already there.
-   */
-  const fresh = useRef(true);
+  const { mode, message, doneMessage } = stored;
+  const setMode = (value: Mode) => setPanel('timer', { mode: value });
+  const setMessage = (value: string) => setPanel('timer', { message: value });
+  const setDoneMessage = (value: string) => setPanel('timer', { doneMessage: value });
+
+  // The four digits of the clock, as one string: "MMSS". Holding it this way is
+  // what lets the caret sit on any one of them.
+  const digits = (stored.minutes.padStart(2, '0') + stored.seconds.padStart(2, '0')).slice(0, 4);
+  const setDigits = (next: string) =>
+    setPanel('timer', { minutes: next.slice(0, 2), seconds: next.slice(2, 4) });
+
+  const [caret, setCaret] = useState(0);
+  const [until, setUntil] = useState(() => clockValue(Date.now() + 15 * 60_000));
 
   const running = live.slide.kind === 'countdown' ? live.slide.data : null;
   const paused = running !== null && running.frozenMs !== null;
 
-  const typed = (parseInt(minutes, 10) || 0) * 60 + (parseInt(secs, 10) || 0);
+  const typed = parseInt(digits.slice(0, 2), 10) * 60 + parseInt(digits.slice(2), 10);
   const seconds = mode === 'until' ? secondsUntil(until) : typed;
 
-  const goTo = (next: TimeField) => {
-    fresh.current = true;
-    setField(next);
-  };
-
-  /** Write a whole duration back into the two fields. */
+  /** Write a whole duration back into the four digits. */
   const setClock = (total: number) => {
     const clamped = Math.max(0, Math.min(99 * 60 + 59, Math.round(total)));
-    setMinutes(String(Math.floor(clamped / 60)).padStart(2, '0'));
-    setSecs(String(clamped % 60).padStart(2, '0'));
+    setDigits(
+      String(Math.floor(clamped / 60)).padStart(2, '0') + String(clamped % 60).padStart(2, '0'),
+    );
   };
 
+  /**
+   * Type one digit into wherever the caret is, then step right.
+   *
+   * The tens-of-seconds place is clamped to 5, so a stray 7 there gives 59
+   * seconds rather than a clock reading 0:79 that means nothing.
+   */
   const typeDigit = (digit: string) => {
-    if (field === 'minutes') {
-      const next = fresh.current ? digit : (minutes + digit).slice(-2);
-      fresh.current = false;
-      setMinutes(next);
-      // Two digits fill the field, so the caret moves on by itself and
-      // "1 0 3 0" types ten minutes thirty without touching Tab.
-      if (next.length >= 2) goTo('seconds');
-      return;
-    }
-    const next = fresh.current ? digit : (secs + digit).slice(-2);
-    fresh.current = false;
-    setSecs(next);
+    const value = caret === 2 && Number(digit) > 5 ? '5' : digit;
+    setDigits(digits.slice(0, caret) + value + digits.slice(caret + 1));
+    setCaret(Math.min(caret + 1, 3));
   };
 
+  /** Clear the digit to the left and step back, as a text field would. */
   const backspace = () => {
-    fresh.current = false;
-    if (field === 'minutes') setMinutes((value) => value.slice(0, -1) || '0');
-    else setSecs((value) => value.slice(0, -1) || '0');
+    const at = Math.max(0, caret - 1);
+    setDigits(digits.slice(0, at) + '0' + digits.slice(at + 1));
+    setCaret(at);
   };
 
   const start = () => {
@@ -133,56 +132,17 @@ export function TimerPanel() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex max-w-[560px] flex-col items-center gap-5 px-6 py-7">
-          {/* The clock itself, in the same numerals as the screen — and, when
-              nothing is running, typed straight into. */}
-          {running ? (
-            <RunningClock data={running} paused={paused} />
-          ) : (
-            <DigitField
-              minutes={minutes}
-              seconds={secs}
-              field={field}
-              onField={goTo}
-              onDigit={typeDigit}
-              onBackspace={backspace}
-              disabled={mode === 'until'}
-              preview={mode === 'until' ? countdownDigits(seconds * 1000) : null}
-              onFocusMode={() => setMode('duration')}
-            />
-          )}
-
-          <div className="flex items-center gap-1.5">
-            <IconButton label={t('timer.shorten')} tone="outline" onClick={() => nudge(-1)}>
-              <Minus size={14} />
-            </IconButton>
-            <IconButton label={t('timer.extend')} tone="outline" onClick={() => nudge(1)}>
-              <Plus size={14} />
-            </IconButton>
-            <span className="mx-1 h-5 w-px bg-ink-600" />
-            {PRESETS.map((value) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => {
-                  setMode('duration');
-                  setClock(value * 60);
-                  goTo('minutes');
-                  if (running) update({ endsAt: Date.now() + value * 60_000, frozenMs: null });
-                }}
-                className="num h-row w-[42px] rounded-control border border-ink-600 text-base text-bone-soft transition-colors hover:border-signal-edge hover:text-signal"
-              >
-                {value}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex w-full flex-col gap-3">
-            {/* A countdown is either "ten more minutes" or "until eleven
-                o'clock", and an operator setting up before a service usually
-                means the second one. */}
-            <Row label={t('timer.counts')}>
+        <div className="mx-auto flex max-w-[620px] flex-col gap-4 px-6 py-6">
+          {/*
+           * The clock and everything that sets it, in one panel. It used to be
+           * a bare run of numerals floating over the page with its controls
+           * scattered below; giving it an edge makes it the object the panel is
+           * about rather than a heading.
+           */}
+          <section className="rounded-panel border border-ink-600 bg-ink-850 px-5 py-4">
+            <div className="mb-3 flex items-center justify-center gap-2">
               <Segmented
+                size="sm"
                 value={mode}
                 onChange={setMode}
                 options={[
@@ -196,11 +156,68 @@ export function TimerPanel() {
                   value={until}
                   onChange={(event) => setUntil(event.target.value)}
                   aria-label={t('timer.untilTime')}
-                  className="num w-[124px]"
+                  className="num h-6 w-[110px] px-1.5 text-small"
                 />
               )}
-            </Row>
+            </div>
 
+            <div className="flex justify-center">
+              {running ? (
+                <RunningClock data={running} paused={paused} />
+              ) : (
+                <DigitField
+                  digits={digits}
+                  caret={caret}
+                  onCaret={setCaret}
+                  onDigit={typeDigit}
+                  onBackspace={backspace}
+                  disabled={mode === 'until'}
+                  preview={mode === 'until' ? countdownDigits(seconds * 1000) : null}
+                  onFocusMode={() => setMode('duration')}
+                />
+              )}
+            </div>
+
+            <p className="mt-2 text-center text-small text-bone-faint">
+              {running ? (paused ? t('transport.pause') : t('timer.running')) : t('timer.hint')}
+            </p>
+
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
+              <IconButton label={t('timer.shorten')} tone="outline" onClick={() => nudge(-1)}>
+                <Minus size={14} />
+              </IconButton>
+              <IconButton label={t('timer.extend')} tone="outline" onClick={() => nudge(1)}>
+                <Plus size={14} />
+              </IconButton>
+              <span className="mx-1 h-5 w-px bg-ink-600" />
+              {PRESETS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  title={`${value} ${t('timer.minutesLabel')}`}
+                  onMouseDown={refusePointerFocus}
+                  onClick={() => {
+                    setMode('duration');
+                    setClock(value * 60);
+                    setCaret(0);
+                    if (running) update({ endsAt: Date.now() + value * 60_000, frozenMs: null });
+                  }}
+                  className="num h-row w-[44px] rounded-control border border-ink-600 text-base text-bone-soft transition-colors hover:border-signal-edge hover:text-signal"
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* What the room will see. A countdown is mostly its caption, and the
+              caption had no picture attached to it until now. */}
+          <section>
+            <h2 className="label mb-1.5">{t('timer.onScreen')}</h2>
+            <CountdownPreview seconds={seconds} message={message} doneMessage={doneMessage} />
+          </section>
+
+          <section className="flex flex-col gap-3">
             {/* Nothing is written under the clock unless the operator puts it
                 there: a countdown before the service and a countdown before the
                 offering do not say the same thing. */}
@@ -223,6 +240,7 @@ export function TimerPanel() {
                   <button
                     key={key}
                     type="button"
+                    onMouseDown={refusePointerFocus}
                     onClick={() => {
                       setMessage(value);
                       if (running) update({ message: value });
@@ -262,7 +280,7 @@ export function TimerPanel() {
                 aria-label={t('timer.done')}
               />
             </Row>
-          </div>
+          </section>
         </div>
       </div>
 
@@ -290,7 +308,7 @@ export function TimerPanel() {
           </>
         }
       >
-        {running ? (
+        {running && (
           <>
             <Button
               tone="outline"
@@ -306,12 +324,7 @@ export function TimerPanel() {
             >
               <RotateCcw size={14} />
             </IconButton>
-            <span className="text-small text-bone-dim">
-              {paused ? t('transport.pause') : t('timer.running')}
-            </span>
           </>
-        ) : (
-          <span className="text-small text-bone-faint">{t('timer.hint')}</span>
         )}
       </PanelBar>
     </div>
@@ -329,30 +342,30 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 /**
- * The clock, typed.
+ * The clock, typed — four digits, each one its own place.
  *
- * Minutes and seconds are two fields, not one four-digit run: clicking the
- * seconds puts the caret in the seconds, which is what anyone who has set a
- * microwave or an alarm expects. Each field takes two digits and hands over to
- * the next, so 7 · 3 · 0 still reads as seven minutes thirty typed straight
- * through. There is no box drawn around any of it — the caret says where you
- * are, and the clock stays a clock.
+ * It used to be two halves: clicking put you in "the minutes" or "the seconds"
+ * and a digit was appended to whichever half you were in, so correcting the
+ * first digit of 15:00 meant retyping all of it. Now the caret sits on one of
+ * the four digits, exactly where it was clicked, and typing overwrites that
+ * digit and steps right — so 7 · 3 · 0 still types straight through, arrows
+ * walk along, and a single wrong digit is a single keystroke to fix. There is
+ * still no box drawn around any of it: the caret says where you are, and the
+ * clock stays a clock.
  */
 function DigitField({
-  minutes,
-  seconds,
-  field,
-  onField,
+  digits,
+  caret,
+  onCaret,
   onDigit,
   onBackspace,
   disabled,
   preview,
   onFocusMode,
 }: {
-  minutes: string;
-  seconds: string;
-  field: TimeField;
-  onField(next: TimeField): void;
+  digits: string;
+  caret: number;
+  onCaret(next: number): void;
   onDigit(digit: string): void;
   onBackspace(): void;
   disabled: boolean;
@@ -371,6 +384,12 @@ function DigitField({
   }
 
   const showCaret = focused && !disabled;
+
+  const pick = (index: number) => {
+    if (disabled) onFocusMode();
+    onCaret(index);
+    ref.current?.focus();
+  };
 
   return (
     <div
@@ -393,48 +412,45 @@ function DigitField({
           onBackspace();
           return;
         }
-        if (event.key === ':' || event.key === 'ArrowRight' || event.key === 'Tab') {
-          if (field === 'seconds' && event.key === 'Tab') return;
+        if (event.key === 'ArrowRight' || event.key === ':') {
           event.preventDefault();
           event.stopPropagation();
-          onField('seconds');
+          onCaret(Math.min(caret + 1, 3));
           return;
         }
         if (event.key === 'ArrowLeft') {
           event.preventDefault();
           event.stopPropagation();
-          onField('minutes');
+          onCaret(Math.max(caret - 1, 0));
+          return;
+        }
+        // Tab out of the last digit rather than trapping the operator in the
+        // clock; anywhere else it steps to the next place.
+        if (event.key === 'Tab' && !event.shiftKey && caret < 3) {
+          event.preventDefault();
+          onCaret(caret + 1);
         }
       }}
-      className="num flex cursor-text select-none items-baseline px-4 py-1 text-[84px] font-medium leading-none tracking-tight focus:outline-none"
+      className="num flex cursor-text select-none items-baseline py-1 text-[84px] font-medium leading-none tracking-tight focus:outline-none"
     >
-      <Digits
-        value={minutes}
-        active={field === 'minutes'}
-        caret={showCaret && field === 'minutes'}
-        onPick={() => {
-          if (disabled) onFocusMode();
-          onField('minutes');
-          ref.current?.focus();
-        }}
-      />
+      <Digit value={digits[0]} active={caret === 0} caret={showCaret && caret === 0} onPick={() => pick(0)} />
+      <Digit value={digits[1]} active={caret === 1} caret={showCaret && caret === 1} onPick={() => pick(1)} />
       <span className="px-1 text-bone-faint">:</span>
-      <Digits
-        value={seconds}
-        active={field === 'seconds'}
-        caret={showCaret && field === 'seconds'}
-        onPick={() => {
-          if (disabled) onFocusMode();
-          onField('seconds');
-          ref.current?.focus();
-        }}
-      />
+      <Digit value={digits[2]} active={caret === 2} caret={showCaret && caret === 2} onPick={() => pick(2)} />
+      <Digit value={digits[3]} active={caret === 3} caret={showCaret && caret === 3} onPick={() => pick(3)} />
     </div>
   );
 }
 
-/** One half of the clock. The half being typed into is the brighter one. */
-function Digits({
+/**
+ * One place of the clock.
+ *
+ * The place being typed into is underlined rather than being the only bright
+ * one: dimming the other three broke the clock into pieces — "05:00" with a lit
+ * 0 and a dull 5 does not read as five minutes at a glance, which is the one
+ * thing this display has to do.
+ */
+function Digit({
   value,
   active,
   caret,
@@ -449,13 +465,15 @@ function Digits({
     <span
       role="presentation"
       onMouseDown={(event) => {
-        event.preventDefault();
+        refusePointerFocus(event);
         onPick();
       }}
-      className={clsx('transition-colors', active ? 'text-bone' : 'text-bone-dim')}
+      className={clsx(
+        'cursor-text border-b-[3px] px-[1px] text-bone transition-colors',
+        caret ? 'border-signal' : active ? 'border-ink-600' : 'border-transparent',
+      )}
     >
-      {value.padStart(2, '0')}
-      {caret && <span className="caret" aria-hidden />}
+      {value ?? '0'}
     </span>
   );
 }
@@ -472,13 +490,76 @@ function RunningClock({ data, paused }: { data: CountdownSlideData; paused: bool
   const remaining = data.frozenMs ?? data.endsAt - Date.now();
 
   return (
-    <div className="px-4 py-1 text-center">
-      <p
-        className="num text-[84px] font-medium leading-none tracking-tight"
-        style={{ color: 'var(--onair)', opacity: paused ? 0.5 : 1 }}
+    <p
+      className="num py-1 text-[84px] font-medium leading-none tracking-tight"
+      style={{ color: 'var(--onair)', opacity: paused ? 0.5 : 1 }}
+    >
+      {countdownDigits(remaining)}
+    </p>
+  );
+}
+
+/** The countdown slide itself, at the size it will be read. */
+function CountdownPreview({
+  seconds,
+  message,
+  doneMessage,
+}: {
+  seconds: number;
+  message: string;
+  doneMessage: string;
+}) {
+  const live = useOutput((s) => s.live);
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.3);
+
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) =>
+      setScale(entry.contentRect.width / CANVAS_WIDTH),
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  // A still of what the slide would look like: the clock drawn at the duration
+  // being set, rather than a second one counting down beside the real one.
+  const state: OutputState = {
+    ...live,
+    black: false,
+    freeze: false,
+    slide: {
+      kind: 'countdown',
+      data: {
+        // Frozen, so the preview is a still: `endsAt` is never read while
+        // `frozenMs` is set, and leaving it at zero keeps this object stable
+        // across renders instead of moving with the clock.
+        endsAt: 0,
+        frozenMs: Math.max(0, seconds) * 1000,
+        message: message.trim(),
+        doneMessage: doneMessage.trim(),
+      },
+    },
+  };
+
+  return (
+    <div
+      ref={ref}
+      className="relative w-full overflow-hidden bg-black shadow-[inset_0_0_0_1px_var(--ink-600)]"
+      style={{ aspectRatio: '16 / 9' }}
+    >
+      <div
+        style={{
+          width: CANVAS_WIDTH,
+          height: CANVAS_HEIGHT,
+          transform: `scale(${scale})`,
+          transformOrigin: 'top left',
+          pointerEvents: 'none',
+        }}
       >
-        {countdownDigits(remaining)}
-      </p>
+        <OutputCanvas state={state} />
+      </div>
     </div>
   );
 }
