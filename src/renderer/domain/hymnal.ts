@@ -250,7 +250,14 @@ export interface HymnHit {
   on: 'number' | 'title' | 'lyrics';
 }
 
-export function searchHymns(query: string, limit = 400): HymnHit[] {
+/**
+ * `limit` defaults to the whole hymnal.
+ *
+ * It used to stop at 400, which is not a number anybody would guess: the list
+ * simply ended at hymn 400 and the last 213 hymns did not exist as far as the
+ * panel was concerned. 613 rows is a list, not a performance problem.
+ */
+export function searchHymns(query: string, limit = hymnal.length): HymnHit[] {
   const q = strip(query.trim());
   if (!q) return hymnal.slice(0, limit).map((hymn) => ({ hymn, on: 'number' as const }));
 

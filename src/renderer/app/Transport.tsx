@@ -50,24 +50,29 @@ export function Transport() {
        * they are the largest target on it and the pair reads as a single object
        * the thumb can find without looking.
        */}
-      <div className="flex h-10 shrink-0 overflow-hidden rounded-control border border-ink-600">
-        <IconButton
+      {/*
+       * These are plain buttons rather than the shared IconButton: that one
+       * carries its own `h-row` and the override here was `h-full`, two height
+       * utilities whose winner is decided by the order Tailwind happens to emit
+       * them in — so the chevrons were sitting in a 32px box inside a 40px
+       * frame, pinned to its top edge and reading as badly-set type.
+       */}
+      <div className="flex h-10 shrink-0 items-stretch overflow-hidden rounded-control border border-ink-600">
+        <NavButton
           label={t('transport.previous')}
           disabled={!hasDeck || atStart}
           onClick={() => void playback.previous()}
-          className="h-full w-11 rounded-none hover:bg-ink-700"
         >
           <ChevronLeft size={18} />
-        </IconButton>
-        <span className="w-px bg-ink-600" />
-        <IconButton
+        </NavButton>
+        <span className="w-px shrink-0 bg-ink-600" />
+        <NavButton
           label={t('transport.next')}
           disabled={!hasDeck || atEnd}
           onClick={() => void playback.next()}
-          className="h-full w-11 rounded-none hover:bg-ink-700"
         >
           <ChevronRight size={18} />
-        </IconButton>
+        </NavButton>
       </div>
 
       {/*
@@ -87,11 +92,9 @@ export function Transport() {
         />
         {hasDeck && current ? (
           <>
-            {current.hymn && (
-              <span className="num shrink-0 text-head font-medium leading-none text-signal">
-                {current.hymn.number}
-              </span>
-            )}
+            {/* The hymn number is not repeated here: a hymn cue is labelled
+                "246 · Cuán grande es Él", so printing the number beside that
+                title said the same thing twice in the same breath. */}
             <div className="min-w-0">
               <p className="truncate text-mid font-medium leading-tight text-bone">
                 {cueTitle(current.cue)}
@@ -161,7 +164,9 @@ export function Transport() {
             duration={audio.duration}
             onSeek={playback.seekTrackMs}
           />
-          <span className="num w-[74px] shrink-0 text-small text-bone-dim">
+          {/* One line. In a 74px box "3:41 / 4:58" wrapped onto two, which put
+              a two-storey block in a bar where everything else is one. */}
+          <span className="num shrink-0 whitespace-nowrap text-small text-bone-dim">
             {timecode(audio.position / 1000)}
             <span className="text-bone-faint"> / {timecode(audio.duration / 1000)}</span>
           </span>
@@ -197,17 +202,55 @@ export function Transport() {
           onClick={() => setFreeze(!freeze)}
           icon={<Snowflake size={14} />}
         />
-        <IconButton
-          label={t('transport.stop')}
-          tone="danger"
+        {/*
+         * Stop says Stop.
+         *
+         * It was a bare square in the same grey as its neighbours — the one
+         * control on the bar that ends what the room is watching, drawn as the
+         * quietest thing on it. Now it is named like the two holds beside it
+         * and wears the on-air red outright, so the control that takes the
+         * screen away is the one the eye lands on first.
+         */}
+        <button
+          type="button"
           disabled={!hasDeck}
+          title={t('transport.stopHint')}
+          onMouseDown={refusePointerFocus}
           onClick={playback.stop}
-          className="h-9 w-9"
+          className="flex h-9 items-center gap-1.5 rounded-control border border-onair-edge bg-onair-soft px-2.5 text-small font-semibold text-onair transition-colors duration-100 hover:bg-onair hover:text-white disabled:pointer-events-none disabled:border-ink-600 disabled:bg-transparent disabled:text-bone-faint"
         >
-          <Square size={14} />
-        </IconButton>
+          <Square size={13} fill="currentColor" />
+          {t('transport.stop')}
+        </button>
       </div>
     </footer>
+  );
+}
+
+/** One half of the joined previous/next control. */
+function NavButton({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string;
+  disabled: boolean;
+  onClick(): void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      disabled={disabled}
+      onMouseDown={refusePointerFocus}
+      onClick={onClick}
+      className="flex w-11 shrink-0 items-center justify-center text-bone-soft transition-colors duration-100 hover:bg-ink-700 hover:text-bone disabled:pointer-events-none disabled:opacity-30"
+    >
+      {children}
+    </button>
   );
 }
 

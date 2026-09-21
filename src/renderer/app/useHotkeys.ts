@@ -51,9 +51,21 @@ export function useHotkeys(): void {
 
       switch (event.key) {
         case ' ':
-        case 'Enter':
           event.preventDefault();
           // Space means "go": take what is staged, or advance what is live.
+          if (output.staged) {
+            void takeToAir();
+            break;
+          }
+          // With a recording loaded, the music is what advances the slides, so
+          // the thing an operator reaches for mid-hymn is the pause — not a
+          // Next that would only fight the follower. Enter still steps.
+          if (playback.audio.hasTrack) playback.toggleTrack();
+          else void playback.next();
+          break;
+
+        case 'Enter':
+          event.preventDefault();
           if (output.staged) void takeToAir();
           else void playback.next();
           break;
@@ -115,7 +127,11 @@ export function useHotkeys(): void {
 }
 
 export const SHORTCUTS: { keys: string[]; description: string }[] = [
-  { keys: ['Espacio'], description: 'Enviar lo preparado, o pasar a la siguiente diapositiva' },
+  {
+    keys: ['Espacio'],
+    description: 'Enviar lo preparado, pausar la pista del himno, o pasar a la siguiente',
+  },
+  { keys: ['Intro'], description: 'Pasar a la siguiente diapositiva' },
   { keys: ['←', '→'], description: 'Diapositiva anterior y siguiente' },
   { keys: ['↑', '↓'], description: 'Elemento anterior y siguiente del programa' },
   { keys: ['B'], description: 'Poner la pantalla en negro' },

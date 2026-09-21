@@ -7,7 +7,7 @@
  */
 
 import type { Cue } from '../../shared/types';
-import { cueTitle } from '../domain/deck';
+import { cueTitle, expandCues } from '../domain/deck';
 import { t } from '../lib/i18n';
 import { stopTrack } from './hymnAudio';
 import { useLibrary } from './libraryStore';
@@ -116,15 +116,25 @@ export function addCueToService(cue: Cue): boolean {
   return true;
 }
 
-/** Start the open service from the top, or from a given cue. */
+/**
+ * Start the open service from the top, or from a given cue.
+ *
+ * `from` counts rows of the rundown, and a row can be a whole nested service,
+ * so it is translated into the flat deck the engine runs: the position the
+ * chosen row's first cue ends up at once everything is expanded.
+ */
 export async function startService(serviceId: string, from = 0): Promise<void> {
   const library = useLibrary.getState();
   const service = library.services.find((s) => s.id === serviceId);
   if (!service || service.cues.length === 0) return;
 
+  const deck = expandCues(service.cues, library.services);
+  if (deck.length === 0) return;
+  const start = expandCues(service.cues.slice(0, from), library.services).length;
+
   library.noteService(serviceId);
   applyHouseBackground();
-  await usePlayback.getState().start(service.cues, { kind: 'service', serviceId }, from);
+  await usePlayback.getState().start(deck, { kind: 'service', serviceId }, start);
 }
 
 /**

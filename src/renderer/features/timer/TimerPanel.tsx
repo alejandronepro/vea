@@ -1,20 +1,60 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { ListPlus, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
-import type { CountdownSlideData, OutputState } from '../../../shared/types';
+import { ListPlus, Minus, Pause, Play, Plus, RotateCcw, X } from 'lucide-react';
+import type {
+  CountdownSlideData,
+  CountdownStyle,
+  MessageAlign,
+  MessageScrim,
+  MessageVAlign,
+  OutputState,
+} from '../../../shared/types';
+import { DEFAULT_COUNTDOWN_STYLE } from '../../../shared/schema';
 import { countdownCue } from '../../domain/deck';
 import { addCueToService } from '../../state/actions';
 import { useOutput } from '../../state/outputStore';
 import { useUi } from '../../state/uiStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { Button, IconButton, Input, PanelBar, refusePointerFocus, Segmented } from '../../ui';
-import { t } from '../../lib/i18n';
+import { t, type MessageKey } from '../../lib/i18n';
 import { countdownDigits } from '../../lib/util';
 
 const PRESETS = [1, 3, 5, 10, 15, 30];
 
-/** Ready-made lines, because the same three notices cover almost every week. */
-const SUGGESTIONS = ['timer.suggestStart', 'timer.suggestReturn', 'timer.suggestEnds'] as const;
+/**
+ * Ready-made lines.
+ *
+ * Almost every countdown a church runs is one of these, and typing "El culto
+ * comienza en" on a Saturday morning with the room filling up is work nobody
+ * should have to do twice. Both fields get a set: what stands under the clock
+ * while it runs, and what replaces it when it reaches zero.
+ */
+const SUGGESTIONS = [
+  'timer.suggestStart',
+  'timer.suggestReturn',
+  'timer.suggestEnds',
+  'timer.suggestOffering',
+  'timer.suggestPrayer',
+  'timer.suggestClass',
+  'timer.suggestMusic',
+] as const;
+
+const DONE_SUGGESTIONS = [
+  'timer.doneSuggestBegin',
+  'timer.doneSuggestWelcome',
+  'timer.doneSuggestReturn',
+  'timer.doneSuggestSilence',
+] as const;
+
+/** Colours worth one click. `null` follows the slide theme. */
+const COLOURS: { value: string | null; label: string; swatch: string }[] = [
+  { value: null, label: 'Del tema', swatch: 'var(--bone)' },
+  { value: '#FFFFFF', label: 'Blanco', swatch: '#FFFFFF' },
+  { value: '#F5A623', label: 'Ámbar', swatch: '#F5A623' },
+  { value: '#35C6C0', label: 'Turquesa', swatch: '#35C6C0' },
+  { value: '#FF4A35', label: 'Rojo', swatch: '#FF4A35' },
+  { value: '#111111', label: 'Negro', swatch: '#111111' },
+];
 
 type Mode = 'duration' | 'until';
 
@@ -40,6 +80,7 @@ export function TimerPanel() {
   const setPanel = useUi((s) => s.setPanel);
 
   const { mode, message, doneMessage } = stored;
+  const style = { ...DEFAULT_COUNTDOWN_STYLE, ...(stored.style ?? {}) };
   const setMode = (value: Mode) => setPanel('timer', { mode: value });
   const setMessage = (value: string) => setPanel('timer', { message: value });
   const setDoneMessage = (value: string) => setPanel('timer', { doneMessage: value });
@@ -92,6 +133,7 @@ export function TimerPanel() {
       {
         kind: 'countdown',
         data: {
+          ...style,
           endsAt: Date.now() + seconds * 1000,
           frozenMs: null,
           message: message.trim(),
@@ -105,6 +147,12 @@ export function TimerPanel() {
   const update = (patch: Partial<CountdownSlideData>) => {
     if (!running) return;
     send({ kind: 'countdown', data: { ...running, ...patch } }, t('nav.timer'));
+  };
+
+  /** A look change lands on the clock already running, not just on the next one. */
+  const setStyle = <K extends keyof CountdownStyle>(key: K, value: CountdownStyle[K]) => {
+    setPanel('timer', { style: { ...style, [key]: value } });
+    update({ [key]: value } as Partial<CountdownSlideData>);
   };
 
   const togglePause = () => {
@@ -214,70 +262,166 @@ export function TimerPanel() {
               caption had no picture attached to it until now. */}
           <section>
             <h2 className="label mb-1.5">{t('timer.onScreen')}</h2>
-            <CountdownPreview seconds={seconds} message={message} doneMessage={doneMessage} />
+            <CountdownPreview
+              seconds={seconds}
+              message={message}
+              doneMessage={doneMessage}
+              style={style}
+            />
           </section>
 
+          {/*
+           * The two lines, each with its own set of ready-made wordings and its
+           * own way out.
+           *
+           * Removing the text used to be a button that appeared at the end of a
+           * row of suggestions — in the place the eye reads last, and only for
+           * one of the two fields. It is now an × inside the field it clears,
+           * which is where every other field in the app puts it.
+           */}
           <section className="flex flex-col gap-3">
-            {/* Nothing is written under the clock unless the operator puts it
-                there: a countdown before the service and a countdown before the
-                offering do not say the same thing. */}
             <Row label={t('timer.label')}>
-              <Input
+              <ClearableInput
                 value={message}
-                onChange={(event) => {
-                  setMessage(event.target.value);
-                  if (running) update({ message: event.target.value });
+                label={t('timer.label')}
+                onChange={(value) => {
+                  setMessage(value);
+                  if (running) update({ message: value });
                 }}
-                placeholder={t('timer.optional')}
-                aria-label={t('timer.label')}
               />
             </Row>
 
             <Row label="">
-              {SUGGESTIONS.map((key) => {
-                const value = t(key);
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onMouseDown={refusePointerFocus}
-                    onClick={() => {
-                      setMessage(value);
-                      if (running) update({ message: value });
-                    }}
-                    className={clsx(
-                      'h-6 rounded-control border px-2 text-small transition-colors',
-                      message === value
-                        ? 'border-signal-edge bg-signal-soft text-signal'
-                        : 'border-ink-600 text-bone-dim hover:text-bone',
-                    )}
-                  >
-                    {value}
-                  </button>
-                );
-              })}
-              {message && (
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    setMessage('');
-                    if (running) update({ message: '' });
-                  }}
-                >
-                  {t('timer.clearText')}
-                </Button>
-              )}
+              <Templates
+                keys={SUGGESTIONS}
+                value={message}
+                onPick={(value) => {
+                  setMessage(value);
+                  if (running) update({ message: value });
+                }}
+              />
             </Row>
 
             <Row label={t('timer.done')}>
-              <Input
+              <ClearableInput
                 value={doneMessage}
-                onChange={(event) => {
-                  setDoneMessage(event.target.value);
-                  if (running) update({ doneMessage: event.target.value });
+                label={t('timer.done')}
+                onChange={(value) => {
+                  setDoneMessage(value);
+                  if (running) update({ doneMessage: value });
                 }}
-                placeholder={t('timer.optional')}
-                aria-label={t('timer.done')}
+              />
+            </Row>
+
+            <Row label="">
+              <Templates
+                keys={DONE_SUGGESTIONS}
+                value={doneMessage}
+                onPick={(value) => {
+                  setDoneMessage(value);
+                  if (running) update({ doneMessage: value });
+                }}
+              />
+            </Row>
+          </section>
+
+          {/*
+           * How the clock looks.
+           *
+           * A countdown is the one slide that holds the screen for twenty
+           * minutes before anybody has sung a note, so it is the slide most
+           * worth letting a church make its own — where it sits over their
+           * photograph, what colour it is against it, how large.
+           */}
+          <section className="flex flex-col gap-3">
+            <div className="flex items-center gap-2.5">
+              <h2 className="label">{t('timer.look')}</h2>
+              <div className="h-px flex-1 bg-ink-600" />
+              <IconButton
+                label={t('timer.resetLook')}
+                size="sm"
+                onClick={() => {
+                  setPanel('timer', { style: DEFAULT_COUNTDOWN_STYLE });
+                  update(DEFAULT_COUNTDOWN_STYLE);
+                }}
+              >
+                <RotateCcw size={12} />
+              </IconButton>
+            </div>
+
+            <Row label={t('timer.position')}>
+              <Segmented
+                size="sm"
+                value={style.vAlign}
+                onChange={(value: MessageVAlign) => setStyle('vAlign', value)}
+                options={[
+                  { value: 'top', label: t('messages.top') },
+                  { value: 'middle', label: t('messages.middle') },
+                  { value: 'bottom', label: t('messages.bottom') },
+                ]}
+              />
+              <Segmented
+                size="sm"
+                value={style.align}
+                onChange={(value: MessageAlign) => setStyle('align', value)}
+                options={[
+                  { value: 'left', label: t('messages.alignLeft') },
+                  { value: 'center', label: t('messages.alignCenter') },
+                  { value: 'right', label: t('messages.alignRight') },
+                ]}
+              />
+            </Row>
+
+            <Row label={t('timer.colour')}>
+              <Swatches value={style.color ?? null} onPick={(value) => setStyle('color', value)} />
+            </Row>
+
+            <Row label={t('timer.warnColour')}>
+              <Swatches
+                value={style.warnColor ?? null}
+                onPick={(value) => setStyle('warnColor', value)}
+              />
+            </Row>
+
+            <Row label={t('timer.size')}>
+              <input
+                type="range"
+                min={0.5}
+                max={1.5}
+                step={0.05}
+                value={style.scale}
+                aria-label={t('timer.size')}
+                onChange={(event) => setStyle('scale', Number(event.target.value))}
+                className="h-1 w-[160px] cursor-pointer accent-[var(--signal)]"
+              />
+              <span className="num w-[44px] text-small text-bone-dim">
+                {Math.round(style.scale * 100)}%
+              </span>
+            </Row>
+
+            <Row label={t('timer.caption')}>
+              <Segmented
+                size="sm"
+                value={style.messagePlacement}
+                onChange={(value: 'above' | 'below') => setStyle('messagePlacement', value)}
+                options={[
+                  { value: 'above', label: t('timer.captionAbove') },
+                  { value: 'below', label: t('timer.captionBelow') },
+                ]}
+              />
+            </Row>
+
+            <Row label={t('timer.scrim')}>
+              <Segmented
+                size="sm"
+                value={style.scrim}
+                onChange={(value: MessageScrim) => setStyle('scrim', value)}
+                options={[
+                  { value: 'none', label: t('messages.scrimNone') },
+                  { value: 'shade', label: t('messages.scrimShade') },
+                  { value: 'solid', label: t('messages.scrimSolid') },
+                  { value: 'accent', label: t('messages.scrimAccent') },
+                ]}
               />
             </Row>
           </section>
@@ -296,6 +440,7 @@ export function TimerPanel() {
                   countdownCue(seconds, undefined, {
                     countdownMessage: message.trim() || undefined,
                     countdownDone: doneMessage.trim() || undefined,
+                    countdownStyle: style,
                   }),
                 )
               }
@@ -328,6 +473,108 @@ export function TimerPanel() {
         )}
       </PanelBar>
     </div>
+  );
+}
+
+/** A text field with the way out built into it. */
+function ClearableInput({
+  value,
+  label,
+  onChange,
+}: {
+  value: string;
+  label: string;
+  onChange(value: string): void;
+}) {
+  return (
+    <div className="relative min-w-0 flex-1">
+      <Input
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={t('timer.optional')}
+        aria-label={label}
+        className={value ? 'pr-8' : undefined}
+      />
+      {value && (
+        <IconButton
+          label={t('timer.removeText')}
+          size="sm"
+          className="absolute right-1 top-1/2 -translate-y-1/2"
+          onClick={() => onChange('')}
+        >
+          <X size={12} />
+        </IconButton>
+      )}
+    </div>
+  );
+}
+
+/** Ready-made wordings. Picking one twice is not a toggle — it is a choice. */
+function Templates({
+  keys,
+  value,
+  onPick,
+}: {
+  keys: readonly MessageKey[];
+  value: string;
+  onPick(value: string): void;
+}) {
+  return (
+    <>
+      {keys.map((key) => {
+        const text = t(key);
+        return (
+          <button
+            key={key}
+            type="button"
+            onMouseDown={refusePointerFocus}
+            onClick={() => onPick(text)}
+            className={clsx(
+              'h-6 rounded-control border px-2 text-small transition-colors',
+              value === text
+                ? 'border-signal-edge bg-signal-soft text-signal'
+                : 'border-ink-600 text-bone-dim hover:text-bone',
+            )}
+          >
+            {text}
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
+/** A row of colours. The first one means "whatever the theme says". */
+function Swatches({
+  value,
+  onPick,
+}: {
+  value: string | null;
+  onPick(value: string | null): void;
+}) {
+  return (
+    <>
+      {COLOURS.map((colour) => (
+        <button
+          key={colour.label}
+          type="button"
+          title={colour.label}
+          aria-label={colour.label}
+          aria-pressed={value === colour.value}
+          onMouseDown={refusePointerFocus}
+          onClick={() => onPick(colour.value)}
+          className={clsx(
+            'flex h-7 w-6 items-center justify-center rounded-control border-2 transition-colors',
+            value === colour.value ? 'border-signal' : 'border-transparent',
+          )}
+        >
+          <span
+            className="block h-3.5 w-3.5 rounded-full border border-ink-500"
+            style={{ background: colour.swatch }}
+          />
+        </button>
+      ))}
+    </>
   );
 }
 
@@ -504,10 +751,12 @@ function CountdownPreview({
   seconds,
   message,
   doneMessage,
+  style,
 }: {
   seconds: number;
   message: string;
   doneMessage: string;
+  style: CountdownStyle;
 }) {
   const live = useOutput((s) => s.live);
   const ref = useRef<HTMLDivElement>(null);
@@ -532,6 +781,7 @@ function CountdownPreview({
     slide: {
       kind: 'countdown',
       data: {
+        ...style,
         // Frozen, so the preview is a still: `endsAt` is never read while
         // `frozenMs` is set, and leaving it at zero keeps this object stable
         // across renders instead of moving with the clock.

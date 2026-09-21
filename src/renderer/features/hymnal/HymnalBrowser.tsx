@@ -383,7 +383,7 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
        * to read, one thing to click.
        */}
       <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex max-w-[760px] flex-col gap-4 px-5 py-4">
+        <div className="mx-auto flex max-w-[760px] flex-col gap-3.5 px-5 py-4">
           {sections.map((section, sectionIndex) => (
             <SectionBlock
               key={`${section.variant}-${section.marker}-${sectionIndex}`}
@@ -554,7 +554,7 @@ function SlideLines({
       title={t('hymnal.sendSlide')}
       onClick={onSend}
       className={clsx(
-        'w-full border-l-2 py-1 pl-3 pr-2 text-left text-mid leading-[1.55] transition-colors',
+        'w-full border-l-2 py-[2px] pl-3 pr-2 text-left text-mid leading-[1.3] transition-colors',
         live
           ? 'border-onair font-semibold text-onair'
           : 'border-transparent text-bone-soft hover:border-signal-edge hover:bg-ink-800 hover:text-bone',

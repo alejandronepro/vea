@@ -14,6 +14,7 @@ import type {
   CueOptions,
   Language,
   MessageSlideData,
+  Service,
   SlidePayload,
 } from '../../shared/types';
 import {
@@ -26,7 +27,7 @@ import {
   type BibleRef,
 } from './bible';
 import { getHymn, hymnSections, hymnSlides, type Hymn, type HymnSection } from './hymnal';
-import { DEFAULT_MESSAGE_STYLE } from '../../shared/schema';
+import { DEFAULT_COUNTDOWN_STYLE, DEFAULT_MESSAGE_STYLE } from '../../shared/schema';
 import { baseName, kindOf } from '../lib/assetUrl';
 import { uid } from '../lib/util';
 
@@ -58,6 +59,7 @@ function cacheKey(cue: Cue, language: Language): string {
     (o.versions ?? []).join('+'),
     o.combineVerses ? 'combined' : 'split',
     o.message ? JSON.stringify(o.message) : '',
+    o.countdownStyle ? JSON.stringify(o.countdownStyle) : '',
     o.loop ? 'loop' : '',
     o.muted ? 'muted' : '',
   ].join('|');
@@ -215,6 +217,8 @@ function buildCountdown(cue: Cue): SlidePayload {
   return {
     kind: 'countdown',
     data: {
+      ...DEFAULT_COUNTDOWN_STYLE,
+      ...(cue.options?.countdownStyle ?? {}),
       endsAt: Date.now() + seconds * 1000,
       frozenMs: null,
       // What the operator typed under the clock, not the rundown's own label —
@@ -284,12 +288,51 @@ export function countdownCue(seconds: number, label?: string, options?: CueOptio
   return cue('countdown', String(seconds), label ?? `Cuenta regresiva ${minutes} min`, { options });
 }
 
+/**
+ * A whole service, run where this cue sits.
+ *
+ * The label is a snapshot of the name at the moment it was added, so a rundown
+ * still reads if the nested service is later renamed or deleted; the live deck
+ * always goes back to the real service for its cues.
+ */
+export function serviceCue(service: Service): Cue {
+  return cue('service', service.id, service.name);
+}
+
 /** Pick `media` or `image` from the file's own extension. */
 export function fileCue(path: string, name?: string, options?: CueOptions): Cue {
   const kind = kindOf(path);
   const label = name ?? baseName(path);
   if (kind === 'image' || kind === 'document') return cue('image', path, label, { options });
   return cue('media', path, label, { options: { loop: kind === 'video', ...options } });
+}
+
+/**
+ * Replace every nested-service cue with the cues of the service it names.
+ *
+ * Playback knows nothing about folders or nesting: a deck is a flat list, which
+ * is what keeps one engine able to run everything. Expansion happens once, on
+ * the way in, and a service that reaches itself — directly or round a longer
+ * loop — contributes nothing rather than hanging the app.
+ */
+export function expandCues(
+  cues: Cue[],
+  services: Service[],
+  seen: ReadonlySet<string> = new Set(),
+): Cue[] {
+  return cues.flatMap((item) => {
+    if (item.kind !== 'service') return [item];
+    if (seen.has(item.ref)) return [];
+    const nested = services.find((service) => service.id === item.ref);
+    if (!nested) return [];
+    return expandCues(nested.cues, services, new Set([...seen, item.ref]));
+  });
+}
+
+/** How many cues a rundown row stands for, following one level of nesting. */
+export function cueCount(item: Cue, services: Service[]): number {
+  if (item.kind !== 'service') return 1;
+  return expandCues([item], services).length;
 }
 
 /** The label shown in the rundown: the operator's own title wins. */

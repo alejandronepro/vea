@@ -1,10 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import {
   CalendarDays,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Copy,
+  CornerDownRight,
+  Folder,
+  FolderPlus,
   GripVertical,
   ListChecks,
   Pencil,
@@ -13,8 +18,8 @@ import {
   SkipForward,
   Trash2,
 } from 'lucide-react';
-import type { Cue, Service } from '../../../shared/types';
-import { cueTitle, estimateSlideCount } from '../../domain/deck';
+import type { Cue, Service, ServiceFolder } from '../../../shared/types';
+import { cueCount, cueTitle, estimateSlideCount, serviceCue } from '../../domain/deck';
 import { sendCue, startService } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
 import { usePlayback } from '../../state/playbackStore';
@@ -58,12 +63,10 @@ export function ServiceRundown() {
 }
 
 function ServicePicker({ service }: { service: Service | null }) {
-  const services = useLibrary((s) => s.services);
-  const setActive = useLibrary((s) => s.setActiveService);
-  const createService = useLibrary((s) => s.createService);
   const updateService = useLibrary((s) => s.updateService);
   const duplicateService = useLibrary((s) => s.duplicateService);
   const deleteService = useLibrary((s) => s.deleteService);
+  const folders = useLibrary((s) => s.folders);
 
   const [open, setOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
@@ -79,7 +82,11 @@ function ServicePicker({ service }: { service: Service | null }) {
     return () => document.removeEventListener('mousedown', close);
   }, [open]);
 
-  const visible = services.filter((item) => !item.archived);
+  // Where the open service is filed, said once beside its name. Without it a
+  // rundown gives no clue which of three folders called "Culto" it came from.
+  const where = service?.folderId
+    ? (folders.find((folder) => folder.id === service.folderId)?.name ?? null)
+    : null;
 
   return (
     <header className="rule-b relative flex h-9 shrink-0 items-center gap-1 px-2.5" ref={menuRef}>
@@ -100,9 +107,17 @@ function ServicePicker({ service }: { service: Service | null }) {
       ) : (
         <button
           type="button"
+          title={t('service.browse')}
           onClick={() => setOpen(!open)}
           className="flex min-w-0 flex-1 items-center gap-1.5 rounded-control px-1 py-0.5 text-left transition-colors hover:bg-ink-700"
         >
+          {where && (
+            <span className="flex shrink-0 items-center gap-1 text-small text-bone-faint">
+              <Folder size={11} />
+              <span className="max-w-[90px] truncate">{where}</span>
+              <span>/</span>
+            </span>
+          )}
           <span className="truncate text-base font-medium text-bone">
             {service?.name ?? t('nav.services')}
           </span>
@@ -145,46 +160,273 @@ function ServicePicker({ service }: { service: Service | null }) {
         />
       )}
 
-      {open && (
-        <div className="rise absolute left-2 right-2 top-8 z-30 overflow-hidden rounded-panel border border-ink-600 bg-ink-800 py-1 shadow-lift">
-          <ul className="max-h-[280px] overflow-y-auto">
-            {visible.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActive(item.id);
-                    setOpen(false);
-                  }}
-                  className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left transition-colors hover:bg-ink-700"
-                >
-                  <span className="min-w-0 flex-1 truncate text-base text-bone-soft">{item.name}</span>
-                  <span className="num shrink-0 text-micro text-bone-faint">{item.cues.length}</span>
-                  {item.id === service?.id && <Check size={12} className="shrink-0 text-signal" />}
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className="rule-t mt-1 pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                createService();
-                setOpen(false);
-              }}
-              className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-base text-signal transition-colors hover:bg-ink-700"
-            >
-              <Plus size={12} />
-              {t('service.new')}
-            </button>
-          </div>
-        </div>
-      )}
+      {open && <ServiceBrowser open={service} onClose={() => setOpen(false)} />}
     </header>
   );
 }
 
+/**
+ * The shelf the services are kept on.
+ *
+ * A church plans in drawers — a year, a month, "Semana santa" — and 2.0 offered
+ * one flat list with no way to make a second one. This is that list turned into
+ * a place you walk through: one folder at a time, with the trail back along the
+ * top, so there is always a way out of wherever you have gone. Folders and
+ * services are made here rather than in a dialog, because the moment you want a
+ * new one is the moment you are already looking at where it belongs.
+ */
+function ServiceBrowser({ open, onClose }: { open: Service | null; onClose(): void }) {
+  const services = useLibrary((s) => s.services);
+  const folders = useLibrary((s) => s.folders);
+  const setActive = useLibrary((s) => s.setActiveService);
+  const createService = useLibrary((s) => s.createService);
+  const createFolder = useLibrary((s) => s.createFolder);
+  const renameFolder = useLibrary((s) => s.renameFolder);
+  const deleteFolder = useLibrary((s) => s.deleteFolder);
+  const moveService = useLibrary((s) => s.moveService);
+  const addCues = useLibrary((s) => s.addCues);
+
+  // Start in the folder the open service lives in: browsing almost always
+  // begins next to whatever is already being worked on.
+  const [here, setHere] = useState<string | null>(open?.folderId ?? null);
+  const [naming, setNaming] = useState(false);
+
+  const trail = useMemo(() => pathOf(here, folders), [here, folders]);
+  const childFolders = folders
+    .filter((folder) => (folder.parentId ?? null) === here)
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  const childServices = services
+    .filter((service) => !service.archived && (service.folderId ?? null) === here)
+    .sort(byUpdatedDesc);
+
+  const empty = childFolders.length === 0 && childServices.length === 0;
+
+  return (
+    <div className="rise absolute left-2 right-2 top-8 z-30 overflow-hidden rounded-panel border border-ink-600 bg-ink-800 shadow-lift">
+      {/* The trail. Every level is a click back, and the arrow at the left is
+          the one control that always means "up one". */}
+      <div className="rule-b flex h-8 items-center gap-0.5 px-1.5">
+        <IconButton
+          label={t('common.back')}
+          size="sm"
+          disabled={here === null}
+          onClick={() => setHere(trail.length > 1 ? trail[trail.length - 2].id : null)}
+        >
+          <ChevronLeft size={13} />
+        </IconButton>
+        <button
+          type="button"
+          onClick={() => setHere(null)}
+          className={clsx(
+            'shrink-0 rounded-control px-1 text-small transition-colors hover:text-bone',
+            here === null ? 'font-medium text-bone' : 'text-bone-dim',
+          )}
+        >
+          {t('service.allServices')}
+        </button>
+        {trail.map((folder, index) => (
+          <span key={folder.id} className="flex min-w-0 items-center gap-0.5">
+            <ChevronRight size={11} className="shrink-0 text-bone-faint" />
+            <button
+              type="button"
+              onClick={() => setHere(folder.id)}
+              className={clsx(
+                'truncate rounded-control px-1 text-small transition-colors hover:text-bone',
+                index === trail.length - 1 ? 'font-medium text-bone' : 'text-bone-dim',
+              )}
+            >
+              {folder.name}
+            </button>
+          </span>
+        ))}
+      </div>
+
+      <div className="max-h-[300px] overflow-y-auto py-1">
+        {empty && (
+          <p className="px-3 py-4 text-small leading-relaxed text-bone-faint">
+            {t('service.emptyFolder')}
+          </p>
+        )}
+
+        {childFolders.map((folder) => (
+          <FolderRow
+            key={folder.id}
+            folder={folder}
+            count={countIn(folder.id, folders, services)}
+            onOpen={() => setHere(folder.id)}
+            onRename={(name) => renameFolder(folder.id, name)}
+            onDelete={() => deleteFolder(folder.id)}
+            onDropHere={open ? () => moveService(open.id, folder.id) : undefined}
+          />
+        ))}
+
+        {childServices.map((item) => (
+          <div key={item.id} className="group flex items-center gap-1 px-1.5 hover:bg-ink-700">
+            <button
+              type="button"
+              onClick={() => {
+                setActive(item.id);
+                onClose();
+              }}
+              className="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-left"
+            >
+              <span className="w-[13px] shrink-0" />
+              <span className="min-w-0 flex-1 truncate text-base text-bone-soft">{item.name}</span>
+              <span className="num shrink-0 text-micro text-bone-faint">{item.cues.length}</span>
+              {item.id === open?.id && <Check size={12} className="shrink-0 text-signal" />}
+            </button>
+            {/* Nesting, where the service to nest is: pick the one you want
+                inside the open rundown from the same list you browse with. */}
+            {open && item.id !== open.id && (
+              <IconButton
+                label={t('service.nest')}
+                size="sm"
+                className="reveal"
+                onClick={() => {
+                  addCues(open.id, [serviceCue(item)]);
+                  onClose();
+                }}
+              >
+                <CornerDownRight size={12} />
+              </IconButton>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div className="rule-t flex items-center gap-1 p-1.5">
+        {naming ? (
+          <input
+            autoFocus
+            placeholder={t('service.folderName')}
+            onBlur={(event) => {
+              const name = event.target.value.trim();
+              if (name) createFolder(name, here);
+              setNaming(false);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') event.currentTarget.blur();
+              if (event.key === 'Escape') {
+                event.currentTarget.value = '';
+                event.currentTarget.blur();
+              }
+            }}
+            className="h-6 min-w-0 flex-1 rounded-control border border-signal bg-ink-850 px-1.5 text-base text-bone focus:outline-none"
+          />
+        ) : (
+          <>
+            <Button size="sm" icon={<FolderPlus size={12} />} onClick={() => setNaming(true)}>
+              {t('service.newFolder')}
+            </Button>
+            <Button
+              size="sm"
+              className="text-signal"
+              icon={<Plus size={12} />}
+              onClick={() => {
+                createService(undefined, here);
+                onClose();
+              }}
+            >
+              {t('service.new')}
+            </Button>
+            {open && (open.folderId ?? null) !== here && (
+              <Button
+                size="sm"
+                className="ml-auto"
+                onClick={() => {
+                  moveService(open.id, here);
+                  onClose();
+                }}
+              >
+                {t('service.moveHere')}
+              </Button>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FolderRow({
+  folder,
+  count,
+  onOpen,
+  onRename,
+  onDelete,
+  onDropHere,
+}: {
+  folder: ServiceFolder;
+  count: number;
+  onOpen(): void;
+  onRename(name: string): void;
+  onDelete(): void;
+  onDropHere?(): void;
+}) {
+  const [renaming, setRenaming] = useState(false);
+
+  if (renaming) {
+    return (
+      <div className="px-1.5 py-1">
+        <input
+          autoFocus
+          defaultValue={folder.name}
+          onBlur={(event) => {
+            onRename(event.target.value);
+            setRenaming(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') event.currentTarget.blur();
+            if (event.key === 'Escape') setRenaming(false);
+          }}
+          className="h-6 w-full rounded-control border border-signal bg-ink-850 px-1.5 text-base text-bone focus:outline-none"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="group flex items-center gap-1 px-1.5 hover:bg-ink-700">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-left"
+      >
+        <Folder size={13} className="shrink-0 text-bone-faint" />
+        <span className="min-w-0 flex-1 truncate text-base text-bone">{folder.name}</span>
+        <span className="num shrink-0 text-micro text-bone-faint">{count}</span>
+        <ChevronRight size={12} className="shrink-0 text-bone-faint" />
+      </button>
+      {onDropHere && (
+        <IconButton label={t('service.moveTo')} size="sm" className="reveal" onClick={onDropHere}>
+          <CornerDownRight size={12} />
+        </IconButton>
+      )}
+      <IconButton
+        label={t('service.renameFolder')}
+        size="sm"
+        className="reveal"
+        onClick={() => setRenaming(true)}
+      >
+        <Pencil size={11} />
+      </IconButton>
+      <IconButton
+        label={t('service.deleteFolder')}
+        title={t('service.deleteFolderHint')}
+        size="sm"
+        tone="danger"
+        className="reveal"
+        onClick={onDelete}
+      >
+        <Trash2 size={11} />
+      </IconButton>
+    </div>
+  );
+}
+
 function CueList({ service }: { service: Service }) {
+  const services = useLibrary((s) => s.services);
+  const setActive = useLibrary((s) => s.setActiveService);
   const removeCue = useLibrary((s) => s.removeCue);
   const updateCue = useLibrary((s) => s.updateCue);
   const moveCue = useLibrary((s) => s.moveCue);
@@ -193,9 +435,26 @@ function CueList({ service }: { service: Service }) {
   const runningHere =
     playback.live && playback.source.kind === 'service' && playback.source.serviceId === service.id;
 
-  const [dragging, setDragging] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dropTarget, setDropTarget] = useState<number | null>(null);
   const [editing, setEditing] = useState<Cue | null>(null);
+
+  /**
+   * Where each row starts in the deck the engine is actually running.
+   *
+   * A row can be a whole nested service, so row 3 is not deck position 3. Every
+   * row knows the span of the deck it stands for, and live / done are read off
+   * that span — which keeps one flat engine and a rundown that can nest.
+   */
+  const spans = useMemo(() => {
+    let at = 0;
+    return service.cues.map((cue) => {
+      const start = at;
+      at += cueCount(cue, services);
+      return { start, end: at };
+    });
+  }, [service.cues, services]);
 
   if (service.cues.length === 0) {
     return (
@@ -209,15 +468,20 @@ function CueList({ service }: { service: Service }) {
     <>
       <ol className="min-h-0 flex-1 overflow-y-auto py-1">
         {service.cues.map((cue, index) => {
-          const isLive = runningHere && playback.cueIndex === index;
-          const isDone = runningHere && index < playback.cueIndex;
+          const span = spans[index];
+          const isLive =
+            runningHere && playback.cueIndex >= span.start && playback.cueIndex < span.end;
+          const isDone = runningHere && playback.cueIndex >= span.end;
+          const nested = cue.kind === 'service';
+          const inside = nested ? cueCount(cue, services) : 0;
 
           return (
             <li
               key={cue.id}
               draggable
               onDragStart={(event) => {
-                setDragging(index);
+                setDragging(true);
+                setDragIndex(index);
                 event.dataTransfer.effectAllowed = 'move';
               }}
               onDragOver={(event) => {
@@ -225,21 +489,23 @@ function CueList({ service }: { service: Service }) {
                 setDropTarget(index);
               }}
               onDragEnd={() => {
-                setDragging(null);
+                setDragging(false);
+                setDragIndex(null);
                 setDropTarget(null);
               }}
               onDrop={(event) => {
                 event.preventDefault();
-                if (dragging !== null && dragging !== index) moveCue(service.id, dragging, index);
-                setDragging(null);
+                if (dragIndex !== null && dragIndex !== index) moveCue(service.id, dragIndex, index);
+                setDragging(false);
+                setDragIndex(null);
                 setDropTarget(null);
               }}
               className={clsx(
                 'group relative flex items-center gap-2 px-2 py-[5px] transition-colors',
                 isLive && 'bg-onair-soft',
                 !isLive && 'hover:bg-ink-800',
-                dragging === index && 'opacity-35',
-                dropTarget === index && dragging !== null && dragging !== index &&
+                dragIndex === index && 'opacity-35',
+                dropTarget === index && dragging && dragIndex !== index &&
                   'before:absolute before:inset-x-2 before:top-0 before:h-[2px] before:bg-signal',
                 cue.skipped && 'opacity-45',
               )}
@@ -265,26 +531,36 @@ function CueList({ service }: { service: Service }) {
                 type="button"
                 // While the service is running this moves the live position;
                 // otherwise it behaves like picking the item from the library,
-                // so a cue row is never a dead click.
-                onClick={() =>
-                  runningHere ? void playback.go(index, 0) : void sendCue(cue)
-                }
+                // so a cue row is never a dead click. A nested service opens
+                // rather than being sent: it is a rundown, not a slide.
+                onClick={() => {
+                  if (runningHere) void playback.go(span.start, 0);
+                  else if (nested) setActive(cue.ref);
+                  else void sendCue(cue);
+                }}
                 onDoubleClick={() => void startService(service.id, index)}
                 className="min-w-0 flex-1 text-left"
               >
                 <p
                   className={clsx(
-                    'truncate text-base',
+                    'flex items-center gap-1.5 truncate text-base',
                     isLive ? 'font-medium text-bone' : 'text-bone-soft',
                     cue.skipped && 'line-through',
                   )}
                 >
+                  {nested && <CornerDownRight size={11} className="shrink-0 text-signal" />}
                   {cueTitle(cue)}
                 </p>
                 {cue.note && <p className="truncate text-small text-bone-faint">{cue.note}</p>}
               </button>
 
-              {slideBadge(cue, isLive ? playback.slideIndex : null)}
+              {nested ? (
+                <Chip tone={isLive ? 'live' : 'quiet'}>
+                  <span className="num">{inside}</span>
+                </Chip>
+              ) : (
+                slideBadge(cue, isLive ? playback.slideIndex : null)
+              )}
 
               <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                 <IconButton label={t('service.rename')} size="sm" onClick={() => setEditing(cue)}>
@@ -354,6 +630,33 @@ function slideBadge(cue: Cue, slideIndex: number | null) {
   );
 }
 
+/** The folders from the top down to `id`, so the trail can be walked back. */
+function pathOf(id: string | null, folders: ServiceFolder[]): ServiceFolder[] {
+  const out: ServiceFolder[] = [];
+  const seen = new Set<string>();
+  let walk = id;
+  while (walk && !seen.has(walk)) {
+    seen.add(walk);
+    const folder = folders.find((item) => item.id === walk);
+    if (!folder) break;
+    out.unshift(folder);
+    walk = folder.parentId;
+  }
+  return out;
+}
+
+/** Everything filed under a folder, at any depth. */
+function countIn(id: string, folders: ServiceFolder[], services: Service[]): number {
+  const children = folders.filter((folder) => (folder.parentId ?? null) === id);
+  return (
+    services.filter((service) => !service.archived && (service.folderId ?? null) === id).length +
+    children.reduce((sum, folder) => sum + countIn(folder.id, folders, services), 0)
+  );
+}
+
+function byUpdatedDesc(a: Service, b: Service): number {
+  return b.updatedAt.localeCompare(a.updatedAt);
+}
 
 /**
  * Rename a cue and leave a note for whoever runs the service.

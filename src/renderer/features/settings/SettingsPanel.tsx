@@ -1,11 +1,27 @@
-import { useEffect, useState } from 'react';
-import { FolderOpen, RotateCcw } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { clsx } from 'clsx';
+import {
+  BookOpen,
+  Database,
+  FolderOpen,
+  Keyboard,
+  ListMusic,
+  MonitorPlay,
+  Palette,
+  RotateCcw,
+  Sliders,
+  Type,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { AppInfo } from '../../../shared/ipc';
-import type { ClockPosition } from '../../../shared/types';
+import type { ClockPosition, OutputState } from '../../../shared/types';
+import { DEFAULT_THEME } from '../../../shared/schema';
 import { VERSIONS } from '../../domain/bible';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
-import { Button, Divider, Field, Segmented, Select, Toggle } from '../../ui';
+import { useUi } from '../../state/uiStore';
+import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
+import { Button, Field, IconButton, Segmented, Select, Toggle } from '../../ui';
 import { t } from '../../lib/i18n';
 
 const CLOCK_POSITIONS: { value: ClockPosition; label: string }[] = [
@@ -16,28 +32,58 @@ const CLOCK_POSITIONS: { value: ClockPosition; label: string }[] = [
   { value: 'bottom-right', label: 'Abajo der.' },
 ];
 
+/** The handful of stacks worth offering. Each names a real family plus fallbacks. */
+const FONTS: { label: string; value: string }[] = [
+  { label: 'IBM Plex Sans', value: DEFAULT_THEME.fontFamily },
+  {
+    label: 'Helvetica / Arial',
+    value: "'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif",
+  },
+  { label: 'Del sistema', value: "system-ui, -apple-system, 'Segoe UI', sans-serif" },
+  { label: 'Georgia', value: "Georgia, 'Times New Roman', Times, serif" },
+];
+
+/** Colours the slide type is worth being. */
+const TEXT_COLOURS = ['#F6F3EE', '#FFFFFF', '#F5E6C8', '#111111'];
+const ACCENT_COLOURS = ['#35C6C0', '#F5A623', '#FF4A35', '#8FD46A', '#FFFFFF'];
+const BACKDROPS = ['#080706', '#000000', '#101A2B', '#1B1030', '#2A1410', '#F6F3EE'];
+
+type SectionId =
+  | 'general'
+  | 'output'
+  | 'type'
+  | 'colours'
+  | 'bible'
+  | 'hymnal'
+  | 'data';
+
+const SECTIONS: { id: SectionId; icon: LucideIcon; label(): string }[] = [
+  { id: 'general', icon: Sliders, label: () => t('settings.general') },
+  { id: 'output', icon: MonitorPlay, label: () => t('settings.output') },
+  // The rail says the short name; the heading inside says the long one.
+  { id: 'type', icon: Type, label: () => t('settings.navType') },
+  { id: 'colours', icon: Palette, label: () => t('settings.navColours') },
+  { id: 'bible', icon: BookOpen, label: () => t('settings.navBible') },
+  { id: 'hymnal', icon: ListMusic, label: () => t('settings.hymnal') },
+  { id: 'data', icon: Database, label: () => t('settings.data') },
+];
+
 /**
  * Settings.
  *
- * Grouped by what the operator is trying to change, not by where the value is
- * stored: how the app behaves, which screen it projects to, and how the slides
- * are set. Typography changes push to the live screen as they are made, so the
- * result is visible while the slider is still moving.
+ * One page of seven headings scrolled badly and asked the operator to read all
+ * of it to change one thing — and, because the scrolling box was the page
+ * itself rather than a panel with a height, everything past the Bible versions
+ * was simply unreachable. It is a rail and a pane now: the rail names the seven
+ * places a setting can live, the pane holds one of them at a time and scrolls
+ * on its own, and the two groups that change how the screen looks are drawn
+ * against a real slide, so a size or a colour is judged by looking at it rather
+ * than by reading a number.
  */
 export function SettingsPanel() {
-  const settings = useSettings((s) => s.settings);
-  const update = useSettings((s) => s.update);
-  const updateTheme = useSettings((s) => s.updateTheme);
-  const resetTheme = useSettings((s) => s.resetTheme);
-  const displays = useSettings((s) => s.displays);
-  const setOutputDisplay = useSettings((s) => s.setOutputDisplay);
+  const [section, setSection] = useState<SectionId>('general');
   const refreshTheme = useOutput((s) => s.refreshTheme);
-
-  const [info, setInfo] = useState<AppInfo | null>(null);
-
-  useEffect(() => {
-    void window.vea.appInfo().then(setInfo);
-  }, []);
+  const settings = useSettings((s) => s.settings);
 
   // A typography change is only believable when the screen follows it.
   useEffect(() => {
@@ -45,9 +91,79 @@ export function SettingsPanel() {
   }, [settings.theme, settings.clock, refreshTheme]);
 
   return (
-    <div className="mx-auto min-h-0 w-full max-w-[640px] overflow-y-auto px-5 py-4">
-      <Divider>{t('settings.general')}</Divider>
+    <div className="flex h-full min-h-0">
+      <nav className="rule-r flex w-[calc(210px*var(--ui-scale))] shrink-0 flex-col gap-0.5 overflow-y-auto p-2">
+        {SECTIONS.map(({ id, icon: Icon, label }) => {
+          const active = section === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSection(id)}
+              aria-current={active ? 'page' : undefined}
+              className={clsx(
+                'flex h-row shrink-0 items-center gap-2.5 rounded-control px-2.5 text-left text-base transition-colors',
+                active
+                  ? 'bg-signal-soft font-medium text-signal'
+                  : 'text-bone-dim hover:bg-ink-800 hover:text-bone',
+              )}
+            >
+              <Icon size={14} className="shrink-0" />
+              <span className="truncate">{label()}</span>
+            </button>
+          );
+        })}
+      </nav>
 
+      {/* The pane. `min-h-0` is the whole reason this scrolls at all: without
+          it a flex child grows to its content and the overflow never engages. */}
+      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+        <div className="w-full max-w-[660px] px-6 py-5">
+          {section === 'general' && <GeneralSection />}
+          {section === 'output' && <OutputSection />}
+          {section === 'type' && <TypeSection />}
+          {section === 'colours' && <ColourSection />}
+          {section === 'bible' && <BibleSection />}
+          {section === 'hymnal' && <HymnalSection />}
+          {section === 'data' && <DataSection />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A heading and its controls. Every section opens with one. */
+function Section({
+  title,
+  hint,
+  actions,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3.5">
+      <header className="flex items-baseline gap-2.5">
+        <h2 className="text-lead font-semibold text-bone">{title}</h2>
+        <div className="h-px flex-1 bg-ink-600" />
+        {actions}
+      </header>
+      {hint && <p className="-mt-2 text-small leading-relaxed text-bone-faint">{hint}</p>}
+      {children}
+    </section>
+  );
+}
+
+function GeneralSection() {
+  const settings = useSettings((s) => s.settings);
+  const update = useSettings((s) => s.update);
+  const setShortcutsOpen = useUi((s) => s.setShortcutsOpen);
+
+  return (
+    <Section title={t('settings.general')}>
       <div className="grid grid-cols-2 gap-3.5">
         <Field label={t('settings.language')}>
           <Segmented
@@ -74,32 +190,47 @@ export function SettingsPanel() {
 
       {/* Panel size. The volunteer running the screen may be seventy, and the
           room is dim; this is the first thing they should be able to fix. */}
-      <div className="mt-3.5">
-        <Field label={t('settings.uiScale')} hint={t('settings.uiScaleHelp')}>
-          <Segmented
-            value={settings.uiScale}
-            onChange={(uiScale) => update({ uiScale })}
-            options={[
-              { value: 'compact', label: t('settings.scaleCompact') },
-              { value: 'normal', label: t('settings.scaleNormal') },
-              { value: 'large', label: t('settings.scaleLarge') },
-              { value: 'xlarge', label: t('settings.scaleXLarge') },
-            ]}
-          />
-        </Field>
-      </div>
-
-      <div className="mt-3">
-        <Toggle
-          label={t('settings.previewFirst')}
-          hint={t('settings.previewFirstHelp')}
-          checked={settings.previewFirst}
-          onChange={(previewFirst) => update({ previewFirst })}
+      <Field label={t('settings.uiScale')} hint={t('settings.uiScaleHelp')}>
+        <Segmented
+          value={settings.uiScale}
+          onChange={(uiScale) => update({ uiScale })}
+          options={[
+            { value: 'compact', label: t('settings.scaleCompact') },
+            { value: 'normal', label: t('settings.scaleNormal') },
+            { value: 'large', label: t('settings.scaleLarge') },
+            { value: 'xlarge', label: t('settings.scaleXLarge') },
+          ]}
         />
+      </Field>
+
+      <Toggle
+        label={t('settings.previewFirst')}
+        hint={t('settings.previewFirstHelp')}
+        checked={settings.previewFirst}
+        onChange={(previewFirst) => update({ previewFirst })}
+      />
+
+      <div className="rule-t flex items-center gap-2.5 pt-3.5">
+        <Keyboard size={14} className="shrink-0 text-bone-faint" />
+        <span className="min-w-0 flex-1 text-small text-bone-faint">
+          {t('settings.keyboardHint')}
+        </span>
+        <Button tone="outline" onClick={() => setShortcutsOpen(true)}>
+          {t('common.keyboard')}
+        </Button>
       </div>
+    </Section>
+  );
+}
 
-      <Divider>{t('settings.output')}</Divider>
+function OutputSection() {
+  const settings = useSettings((s) => s.settings);
+  const update = useSettings((s) => s.update);
+  const displays = useSettings((s) => s.displays);
+  const setOutputDisplay = useSettings((s) => s.setOutputDisplay);
 
+  return (
+    <Section title={t('settings.output')}>
       <Field label={t('settings.display')}>
         <Select
           value={String(settings.outputDisplay)}
@@ -118,7 +249,7 @@ export function SettingsPanel() {
         </Select>
       </Field>
 
-      <div className="mt-2">
+      <div>
         <Toggle
           label={t('settings.openOnLaunch')}
           checked={settings.openOutputOnLaunch}
@@ -132,7 +263,7 @@ export function SettingsPanel() {
       </div>
 
       {settings.clock.show && (
-        <Field label={t('settings.clockPosition')} className="mt-2">
+        <Field label={t('settings.clockPosition')}>
           <Select
             value={settings.clock.position}
             onChange={(event) =>
@@ -147,8 +278,42 @@ export function SettingsPanel() {
           </Select>
         </Field>
       )}
+    </Section>
+  );
+}
 
-      <Divider>{t('settings.type')}</Divider>
+function TypeSection() {
+  const settings = useSettings((s) => s.settings);
+  const updateTheme = useSettings((s) => s.updateTheme);
+  const resetTheme = useSettings((s) => s.resetTheme);
+
+  return (
+    <Section
+      title={t('settings.type')}
+      actions={
+        <IconButton label={t('settings.resetTheme')} size="sm" onClick={resetTheme}>
+          <RotateCcw size={12} />
+        </IconButton>
+      }
+    >
+      <SlidePreview />
+
+      <Field label={t('settings.font')}>
+        <Select
+          value={settings.theme.fontFamily}
+          onChange={(event) => updateTheme({ fontFamily: event.target.value })}
+        >
+          {FONTS.map((font) => (
+            <option key={font.label} value={font.value}>
+              {font.label}
+            </option>
+          ))}
+          {/* A family imported from 1.x need not be one of ours. */}
+          {!FONTS.some((font) => font.value === settings.theme.fontFamily) && (
+            <option value={settings.theme.fontFamily}>{settings.theme.fontFamily}</option>
+          )}
+        </Select>
+      </Field>
 
       <Slider
         label={t('settings.lyricSize')}
@@ -178,7 +343,12 @@ export function SettingsPanel() {
         onChange={(safeArea) => updateTheme({ safeArea })}
       />
 
-      <div className="mt-2">
+      <div>
+        <Toggle
+          label={t('settings.uppercase')}
+          checked={settings.theme.uppercase}
+          onChange={(uppercase) => updateTheme({ uppercase })}
+        />
         <Toggle
           label={t('settings.textShadow')}
           checked={settings.theme.textShadow}
@@ -195,13 +365,64 @@ export function SettingsPanel() {
           onChange={(showReference) => updateTheme({ showReference })}
         />
       </div>
+    </Section>
+  );
+}
 
-      <Button tone="outline" icon={<RotateCcw size={12} />} className="mt-3" onClick={resetTheme}>
-        {t('settings.resetTheme')}
-      </Button>
+function ColourSection() {
+  const settings = useSettings((s) => s.settings);
+  const updateTheme = useSettings((s) => s.updateTheme);
 
-      <Divider>{t('settings.bibleVersions')}</Divider>
+  return (
+    <Section
+      title={t('settings.colours')}
+      actions={
+        <IconButton
+          label={t('settings.resetColours')}
+          size="sm"
+          onClick={() =>
+            updateTheme({
+              textColor: DEFAULT_THEME.textColor,
+              accentColor: DEFAULT_THEME.accentColor,
+              backdrop: DEFAULT_THEME.backdrop,
+            })
+          }
+        >
+          <RotateCcw size={12} />
+        </IconButton>
+      }
+    >
+      <SlidePreview />
 
+      <ColourRow
+        label={t('settings.textColour')}
+        choices={TEXT_COLOURS}
+        value={settings.theme.textColor}
+        onChange={(textColor) => updateTheme({ textColor })}
+      />
+      <ColourRow
+        label={t('settings.accentColour')}
+        choices={ACCENT_COLOURS}
+        value={settings.theme.accentColor}
+        onChange={(accentColor) => updateTheme({ accentColor })}
+      />
+      <ColourRow
+        label={t('settings.backdropColour')}
+        hint={t('settings.backdropHint')}
+        choices={BACKDROPS}
+        value={settings.theme.backdrop}
+        onChange={(backdrop) => updateTheme({ backdrop })}
+      />
+    </Section>
+  );
+}
+
+function BibleSection() {
+  const settings = useSettings((s) => s.settings);
+  const update = useSettings((s) => s.update);
+
+  return (
+    <Section title={t('settings.bibleVersions')}>
       <div className="flex flex-wrap gap-1.5">
         {VERSIONS.map((version) => {
           const on = settings.bibleVersions.includes(version.id);
@@ -226,9 +447,16 @@ export function SettingsPanel() {
           );
         })}
       </div>
+    </Section>
+  );
+}
 
-      <Divider>{t('settings.hymnTrack')}</Divider>
+function HymnalSection() {
+  const settings = useSettings((s) => s.settings);
+  const update = useSettings((s) => s.update);
 
+  return (
+    <Section title={t('settings.hymnal')}>
       <Field label={t('settings.hymnTrack')}>
         <Segmented
           value={settings.hymnTrack}
@@ -241,7 +469,7 @@ export function SettingsPanel() {
         />
       </Field>
 
-      <div className="mt-2">
+      <div>
         <Toggle
           label={t('settings.hymnAutoplay')}
           checked={settings.hymnAutoplay}
@@ -257,29 +485,160 @@ export function SettingsPanel() {
           onChange={(clearAfterHymn) => update({ clearAfterHymn })}
         />
       </div>
+    </Section>
+  );
+}
 
-      <Divider>{t('settings.data')}</Divider>
+function DataSection() {
+  const [info, setInfo] = useState<AppInfo | null>(null);
 
-      <div className="flex items-center gap-2.5">
-        <code className="min-w-0 flex-1 truncate rounded-control border border-ink-600 bg-ink-850 px-2 py-1.5 text-small text-bone-dim">
-          {info?.dataDir ?? '…'}
-        </code>
-        <Button
-          tone="outline"
-          icon={<FolderOpen size={12} />}
-          onClick={() => void window.vea.revealDataDir()}
-        >
-          {t('settings.revealData')}
-        </Button>
-      </div>
+  useEffect(() => {
+    void window.vea.appInfo().then(setInfo);
+  }, []);
+
+  return (
+    <Section title={t('settings.data')}>
+      <Field label={t('settings.dataFolder')}>
+        <div className="flex items-center gap-2.5">
+          <code className="selectable min-w-0 flex-1 truncate rounded-control border border-ink-600 bg-ink-850 px-2 py-1.5 text-small text-bone-dim">
+            {info?.dataDir ?? '…'}
+          </code>
+          <Button
+            tone="outline"
+            icon={<FolderOpen size={12} />}
+            onClick={() => void window.vea.revealDataDir()}
+          >
+            {t('settings.revealData')}
+          </Button>
+        </div>
+      </Field>
 
       {info && (
-        <p className="num mt-4 pb-6 text-small text-bone-faint">
+        <p className="num text-small text-bone-faint">
           Vea {info.version} · Electron {info.electron}
           {info.migratedFromLegacy && ' · datos importados de la versión anterior'}
         </p>
       )}
+    </Section>
+  );
+}
+
+/**
+ * A real slide, at the settings being edited.
+ *
+ * Every number on this page describes something the operator cannot see from
+ * here — the projector is in another room, or showing something else. This is
+ * the same `OutputCanvas` the output window mounts, so a lyric size is judged
+ * the way it will be read.
+ */
+function SlidePreview() {
+  const live = useOutput((s) => s.live);
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.3);
+
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) =>
+      setScale(entry.contentRect.width / CANVAS_WIDTH),
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const state: OutputState = {
+    ...live,
+    black: false,
+    freeze: false,
+    backdrop: null,
+    backdropKind: null,
+    slide: {
+      kind: 'hymn',
+      data: {
+        number: 246,
+        title: 'Cuán grande es Él',
+        reference: 'Salmos 8:1',
+        content: 'Señor, mi Dios, al contemplar los cielos,\nel firmamento y las estrellas mil',
+        variant: 'stanza',
+        marker: '1',
+        index: 1,
+        total: 9,
+      },
+    },
+  };
+
+  return (
+    <div
+      ref={ref}
+      className="relative w-full overflow-hidden bg-black shadow-[inset_0_0_0_1px_var(--ink-600)]"
+      style={{ aspectRatio: '16 / 9' }}
+    >
+      <div
+        style={{
+          width: CANVAS_WIDTH,
+          height: CANVAS_HEIGHT,
+          transform: `scale(${scale})`,
+          transformOrigin: 'top left',
+          pointerEvents: 'none',
+        }}
+      >
+        <OutputCanvas state={state} />
+      </div>
     </div>
+  );
+}
+
+/** Named colours to click, plus a picker for anything else. */
+function ColourRow({
+  label,
+  hint,
+  choices,
+  value,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  choices: string[];
+  value: string;
+  onChange(value: string): void;
+}) {
+  const options = choices.includes(value.toUpperCase()) ? choices : [...choices, value];
+
+  return (
+    <Field label={label} hint={hint}>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {options.map((colour) => (
+          <button
+            key={colour}
+            type="button"
+            title={colour}
+            aria-label={colour}
+            aria-pressed={colour.toLowerCase() === value.toLowerCase()}
+            onClick={() => onChange(colour)}
+            className={clsx(
+              'h-7 w-7 rounded-control border-2 transition-colors',
+              colour.toLowerCase() === value.toLowerCase()
+                ? 'border-signal'
+                : 'border-transparent hover:border-ink-500',
+            )}
+          >
+            <span
+              className="block h-full w-full rounded-[2px] border border-ink-500"
+              style={{ background: colour }}
+            />
+          </button>
+        ))}
+        <span className="mx-1 h-5 w-px bg-ink-600" />
+        <input
+          type="color"
+          value={value}
+          aria-label={label}
+          onChange={(event) => onChange(event.target.value)}
+          className="h-7 w-9 cursor-pointer rounded-control border border-ink-600 bg-ink-850 p-0.5"
+        />
+        <span className="num text-small uppercase text-bone-faint">{value}</span>
+      </div>
+    </Field>
   );
 }
 
@@ -301,7 +660,7 @@ function Slider({
   onChange(value: number): void;
 }) {
   return (
-    <div className="mb-3 flex items-center gap-3">
+    <div className="flex items-center gap-3">
       <label className="label w-[150px] shrink-0">{label}</label>
       <input
         type="range"

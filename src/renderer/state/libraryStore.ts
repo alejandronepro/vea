@@ -8,8 +8,9 @@
  */
 
 import { create } from 'zustand';
-import type { Asset, Cue, MessagePreset, Service } from '../../shared/types';
+import type { Asset, Cue, MessagePreset, Service, ServiceFolder } from '../../shared/types';
 import { DEFAULT_RECENTS, type Recents } from '../../shared/schema';
+import { expandCues } from '../domain/deck';
 import { kindOf } from '../lib/assetUrl';
 import { reorder, uid } from '../lib/util';
 import { hydrate, persist } from './persist';
@@ -22,6 +23,8 @@ export interface UndoEntry {
 
 interface LibraryState {
   services: Service[];
+  /** Drawers services are filed in. They nest; a folder holds nothing else. */
+  folders: ServiceFolder[];
   assets: Asset[];
   presets: MessagePreset[];
   recents: Recents;
@@ -34,11 +37,19 @@ interface LibraryState {
   init(): Promise<void>;
 
   // Services
-  createService(name?: string): string;
+  createService(name?: string, folderId?: string | null): string;
   updateService(id: string, patch: Partial<Service>): void;
   deleteService(id: string): void;
   duplicateService(id: string): void;
   setActiveService(id: string | null): void;
+
+  // Folders
+  createFolder(name: string, parentId: string | null): string;
+  renameFolder(id: string, name: string): void;
+  /** Removes the folder; what was inside it moves up to its parent. */
+  deleteFolder(id: string): void;
+  moveService(id: string, folderId: string | null): void;
+  moveFolder(id: string, parentId: string | null): void;
 
   // Cues
   addCues(serviceId: string, cues: Cue[], at?: number): void;
@@ -81,9 +92,23 @@ export const useLibrary = create<LibraryState>((set, get) => {
     );
     set({ services });
     persist('services', services);
+    resyncLiveDeck(services);
+  }
 
-    const updated = services.find((service) => service.id === id);
-    if (updated) usePlayback.getState().syncDeck(updated.cues, id);
+  /**
+   * Rebuild the running deck from whatever the services now say.
+   *
+   * It is not enough to hand the edited service's own cues over: a service can
+   * be nested inside the one that is live, so editing a service nobody is
+   * looking at can still change what comes next on the screen. Re-expanding
+   * from the running service covers both cases with one rule.
+   */
+  function resyncLiveDeck(services: Service[]): void {
+    const playback = usePlayback.getState();
+    const source = playback.source;
+    if (!playback.live || source.kind !== 'service') return;
+    const running = services.find((service) => service.id === source.serviceId);
+    if (running) playback.syncDeck(expandCues(running.cues, services), running.id);
   }
 
   function remember(message: string, undo: () => void): void {
@@ -92,6 +117,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
 
   return {
     services: [],
+    folders: [],
     assets: [],
     presets: [],
     recents: DEFAULT_RECENTS,
@@ -100,8 +126,9 @@ export const useLibrary = create<LibraryState>((set, get) => {
     lastUndo: null,
 
     async init() {
-      const [services, assets, presets, recents] = await Promise.all([
+      const [services, folders, assets, presets, recents] = await Promise.all([
         hydrate<Service[]>('services', []),
+        hydrate<ServiceFolder[]>('service-folders', []),
         hydrate<Asset[]>('assets', []),
         hydrate<MessagePreset[]>('message-presets', []),
         hydrate<Recents>('recents', DEFAULT_RECENTS),
@@ -117,6 +144,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
 
       set({
         services,
+        folders,
         assets,
         presets,
         recents: { ...DEFAULT_RECENTS, ...recents },
@@ -126,12 +154,13 @@ export const useLibrary = create<LibraryState>((set, get) => {
     },
 
     // ── Services ────────────────────────────────────────────────────────────
-    createService(name) {
+    createService(name, folderId = null) {
       const now = new Date().toISOString();
       const service: Service = {
         id: uid('svc'),
         name: name?.trim() || defaultServiceName(),
         cues: [],
+        folderId,
         date: now.slice(0, 10),
         createdAt: now,
         updatedAt: now,
@@ -188,6 +217,81 @@ export const useLibrary = create<LibraryState>((set, get) => {
     setActiveService(id) {
       set({ activeServiceId: id });
       if (id) get().noteService(id);
+    },
+
+    // ── Folders ─────────────────────────────────────────────────────────────
+    createFolder(name, parentId) {
+      const folder: ServiceFolder = {
+        id: uid('fld'),
+        name: name.trim() || 'Carpeta',
+        parentId,
+        createdAt: new Date().toISOString(),
+      };
+      const folders = [...get().folders, folder];
+      set({ folders });
+      persist('service-folders', folders);
+      return folder.id;
+    },
+
+    renameFolder(id, name) {
+      const folders = get().folders.map((folder) =>
+        folder.id === id ? { ...folder, name: name.trim() || folder.name } : folder,
+      );
+      set({ folders });
+      persist('service-folders', folders);
+    },
+
+    /**
+     * Deleting a drawer must not delete what is in it.
+     *
+     * Everything the folder held moves up to its parent instead, so a
+     * mis-click on a folder icon can never take a service — the one thing in
+     * this app that took real work to build — with it.
+     */
+    deleteFolder(id) {
+      const removed = get().folders.find((folder) => folder.id === id);
+      if (!removed) return;
+      const parentId = removed.parentId;
+
+      const folders = get()
+        .folders.filter((folder) => folder.id !== id)
+        .map((folder) => (folder.parentId === id ? { ...folder, parentId } : folder));
+      const services = get().services.map((service) =>
+        service.folderId === id ? { ...service, folderId: parentId } : service,
+      );
+
+      set({ folders, services });
+      persist('service-folders', folders);
+      persist('services', services);
+
+      remember(`Se eliminó la carpeta "${removed.name}"`, () => {
+        const back = [...get().folders, removed];
+        set({ folders: back, lastUndo: null });
+        persist('service-folders', back);
+      });
+    },
+
+    moveService(id, folderId) {
+      const services = get().services.map((service) =>
+        service.id === id ? stamp({ ...service, folderId }) : service,
+      );
+      set({ services });
+      persist('services', services);
+    },
+
+    moveFolder(id, parentId) {
+      // A folder cannot be filed inside itself or inside its own descendants.
+      if (id === parentId) return;
+      const folders = get().folders;
+      let walk = parentId;
+      while (walk) {
+        if (walk === id) return;
+        walk = folders.find((folder) => folder.id === walk)?.parentId ?? null;
+      }
+
+      const next = folders.map((folder) => (folder.id === id ? { ...folder, parentId } : folder));
+      set({ folders: next });
+      persist('service-folders', next);
     },
 
     // ── Cues ────────────────────────────────────────────────────────────────

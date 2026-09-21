@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import {
   ChevronRight,
@@ -490,9 +490,32 @@ function Thumbnail({ path, kind }: { path: string; kind: Asset['kind'] }) {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const url = assetUrl(path);
 
-  // A new path in the same tile — a folder change reuses these nodes — has to
-  // go back to the placeholder rather than show the last folder's picture.
-  useEffect(() => setState('loading'), [url]);
+  const nodeRef = useRef<HTMLImageElement | HTMLVideoElement | null>(null);
+
+  /**
+   * Reset to the placeholder for a new picture — and ask the element whether it
+   * is in fact already showing one.
+   *
+   * Leaving the tab and coming back remounts the whole grid against a warm
+   * cache, and a cached picture can be decoded before React's `load` handler
+   * ever runs. The event then never arrives, and the library returns as a page
+   * of shimmering grey boxes that resolve into nothing. Reading `complete` —
+   * before paint, so the placeholder never flashes over a picture that is
+   * already there — closes that window whichever way the race falls.
+   */
+  useLayoutEffect(() => {
+    const node = nodeRef.current;
+    if (node instanceof HTMLImageElement && node.complete) {
+      setState(node.naturalWidth > 0 ? 'ready' : 'failed');
+      return;
+    }
+    // HAVE_CURRENT_DATA: there is a frame to show.
+    if (node instanceof HTMLVideoElement && node.readyState >= 2) {
+      setState('ready');
+      return;
+    }
+    setState('loading');
+  }, [url]);
 
   if (state === 'failed' || kind === 'audio' || kind === 'document') {
     return (
@@ -515,6 +538,7 @@ function Thumbnail({ path, kind }: { path: string; kind: Asset['kind'] }) {
       {state === 'loading' && <div className="shimmer absolute inset-0" aria-hidden />}
       {kind === 'video' ? (
         <video
+          ref={nodeRef as React.RefObject<HTMLVideoElement>}
           src={url}
           muted
           playsInline
@@ -525,6 +549,7 @@ function Thumbnail({ path, kind }: { path: string; kind: Asset['kind'] }) {
         />
       ) : (
         <img
+          ref={nodeRef as React.RefObject<HTMLImageElement>}
           src={url}
           alt=""
           loading="lazy"

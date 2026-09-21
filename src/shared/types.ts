@@ -132,7 +132,30 @@ export interface MessageSlideData {
   tickerSeconds: number;
 }
 
-export interface CountdownSlideData {
+/**
+ * How a countdown is painted.
+ *
+ * Every field is optional: a countdown cue saved before these existed, and a
+ * frame replayed from an older output state, must still land on the screen
+ * looking the way it did. `countdownDefaults()` fills the gaps.
+ */
+export interface CountdownStyle {
+  /** Where the clock sits in the frame. */
+  vAlign?: MessageVAlign;
+  align?: MessageAlign;
+  /** Clock colour. `null` means the theme's own text colour. */
+  color?: string | null;
+  /** Colour the clock turns in its last minute. `null` means the theme accent. */
+  warnColor?: string | null;
+  /** Clock size as a multiple of the default. 0.5 to 1.5. */
+  scale?: number;
+  /** Whether the caption reads above the clock or under it. */
+  messagePlacement?: 'above' | 'below';
+  /** The panel painted behind the clock, so it reads over any backdrop. */
+  scrim?: MessageScrim;
+}
+
+export interface CountdownSlideData extends CountdownStyle {
   /** Absolute epoch ms the countdown ends at. Survives window reloads. */
   endsAt: number;
   /** Frozen remaining ms while paused; null when running. */
@@ -194,7 +217,15 @@ export interface OutputState {
 
 // ── Library / rundown ───────────────────────────────────────────────────────
 
-export type CueKind = 'hymn' | 'bible' | 'message' | 'countdown' | 'media' | 'image';
+export type CueKind =
+  | 'hymn'
+  | 'bible'
+  | 'message'
+  | 'countdown'
+  | 'media'
+  | 'image'
+  /** Another service, run inline where this cue sits. */
+  | 'service';
 
 /**
  * One entry in a service rundown. `ref` is interpreted per kind:
@@ -204,6 +235,7 @@ export type CueKind = 'hymn' | 'bible' | 'message' | 'countdown' | 'media' | 'im
  *   countdown → duration in seconds
  *   media     → absolute file path or URL
  *   image     → absolute file path
+ *   service   → the id of another service, run inline here
  */
 export interface Cue {
   id: string;
@@ -235,15 +267,34 @@ export interface CueOptions {
   /** Countdown: the lines under and after the clock. Absent means no text. */
   countdownMessage?: string;
   countdownDone?: string;
+  /** Countdown: where it sits and how it is coloured. */
+  countdownStyle?: CountdownStyle;
   /** Media: loop / mute. */
   loop?: boolean;
   muted?: boolean;
+}
+
+/**
+ * A drawer services are filed in.
+ *
+ * Folders nest — "2026 / Marzo / Semana santa" is a shape a church plans in —
+ * and a folder holds nothing but other folders and services: there is no
+ * separate "group" object to keep in step with the services inside it.
+ */
+export interface ServiceFolder {
+  id: string;
+  name: string;
+  /** Parent folder, or null at the top level. */
+  parentId: string | null;
+  createdAt: string;
 }
 
 export interface Service {
   id: string;
   name: string;
   cues: Cue[];
+  /** Folder the service is filed in, or null at the top level. */
+  folderId?: string | null;
   /** ISO date the service is planned for, e.g. "2026-09-26". */
   date?: string;
   /** "HH:MM" local start time. */

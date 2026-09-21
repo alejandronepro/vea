@@ -8,10 +8,12 @@
 
 import type {
   Asset,
+  CountdownStyle,
   MessagePreset,
   MessageSlideData,
   OutputTheme,
   Service,
+  ServiceFolder,
   Settings,
 } from './types';
 
@@ -22,6 +24,7 @@ export const SCHEMA_VERSION = 2;
 export const STORE_KEYS = [
   'settings',
   'services',
+  'service-folders',
   'assets',
   'message-presets',
   'recents',
@@ -113,6 +116,23 @@ export const DEFAULT_MESSAGE_STYLE: Omit<MessageSlideData, 'text'> = {
 };
 
 /**
+ * How a countdown is painted before the operator touches anything.
+ *
+ * Kept here for the same reason the message style is: a countdown cue saved by
+ * an older build carries none of these fields, and what it is missing has to be
+ * merged over something.
+ */
+export const DEFAULT_COUNTDOWN_STYLE: Required<CountdownStyle> = {
+  vAlign: 'middle',
+  align: 'center',
+  color: null,
+  warnColor: null,
+  scale: 1,
+  messagePlacement: 'above',
+  scrim: 'none',
+};
+
+/**
  * Where the operator had got to in each library panel.
  *
  * A volunteer sets up the announcement, goes to find the hymn number, and comes
@@ -143,6 +163,7 @@ export interface PanelState {
     seconds: string;
     message: string;
     doneMessage: string;
+    style: CountdownStyle;
   };
 }
 
@@ -153,7 +174,14 @@ export const DEFAULT_PANELS: PanelState = {
   bible: { book: 18, chapter: 23, selected: [], combine: false, panes: true },
   assets: { mode: 'library', filter: 'all', query: '' },
   messages: { text: '', style: DEFAULT_MESSAGE_STYLE },
-  timer: { mode: 'duration', minutes: '05', seconds: '00', message: '', doneMessage: '' },
+  timer: {
+    mode: 'duration',
+    minutes: '05',
+    seconds: '00',
+    message: '',
+    doneMessage: '',
+    style: DEFAULT_COUNTDOWN_STYLE,
+  },
 };
 
 export const DEFAULT_SESSION: SessionState = {
@@ -166,6 +194,7 @@ export const DEFAULT_SESSION: SessionState = {
 export const DEFAULTS: { [K in StoreKey]: unknown } = {
   settings: DEFAULT_SETTINGS,
   services: [] as Service[],
+  'service-folders': [] as ServiceFolder[],
   assets: [] as Asset[],
   'message-presets': [] as MessagePreset[],
   recents: DEFAULT_RECENTS,
