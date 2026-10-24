@@ -19,13 +19,13 @@
       "idx": 2,
       "text": "Cuatro imperios han pasado ya,",
       "start": 23.26,
-      "end": 28.02
+      "end": 27.3
     },
     {
       "idx": 3,
       "text": "y desde ahora mira el porvenir.",
-      "start": 28.22,
-      "end": 32.25
+      "start": 27.68,
+      "end": 32.32
     },
     {
       "idx": 4,
@@ -139,13 +139,13 @@
       "idx": 22,
       "text": "Mira los hitos, proféticas señales,",
       "start": 129.92,
-      "end": 136.82
+      "end": 135.34
     },
     {
       "idx": 23,
       "text": "de aquel profeta fiel.",
-      "start": 137.44,
-      "end": 142.4
+      "start": 135.36,
+      "end": 140.98
     }
   ]
 }

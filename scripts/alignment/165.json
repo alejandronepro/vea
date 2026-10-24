@@ -7,7 +7,7 @@
       "idx": 0,
       "text": "¡Vendrá el Señor!",
       "start": 24.59,
-      "end": 29.0
+      "end": 29
     },
     {
       "idx": 1,
@@ -61,12 +61,12 @@
       "idx": 9,
       "text": "pues él vendrá!",
       "start": 64.7,
-      "end": 68.0
+      "end": 68
     },
     {
       "idx": 10,
       "text": "¡Aleluya! ¡Aleluya!;",
-      "start": 68.0,
+      "start": 68,
       "end": 72.56
     },
     {
@@ -132,8 +132,8 @@
     {
       "idx": 21,
       "text": "¡Él vendrá!",
-      "start": 123.74,
-      "end": 123.74
+      "start": 119.42,
+      "end": 122.48
     },
     {
       "idx": 22,
@@ -174,8 +174,8 @@
     {
       "idx": 28,
       "text": "Velad y orad",
-      "start": 150.8,
-      "end": 153.88
+      "start": 150.14,
+      "end": 152.9
     },
     {
       "idx": 29,
@@ -187,13 +187,13 @@
       "idx": 30,
       "text": "salid y luchad",
       "start": 159.36,
-      "end": 162.2
+      "end": 161
     },
     {
       "idx": 31,
       "text": "con la santa espada;",
-      "start": 162.2,
-      "end": 166.94
+      "start": 161,
+      "end": 165.62
     },
     {
       "idx": 32,

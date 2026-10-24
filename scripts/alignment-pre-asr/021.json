@@ -1,0 +1,49 @@
+{
+  "number": 21,
+  "audioDuration": 51.34,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Gloria sea al Padre",
+      "start": 12.58,
+      "end": 15.72
+    },
+    {
+      "idx": 1,
+      "text": "y al Hijo Dios",
+      "start": 15.72,
+      "end": 20.1
+    },
+    {
+      "idx": 2,
+      "text": "y al Santo Espíritu.",
+      "start": 20.1,
+      "end": 27.04
+    },
+    {
+      "idx": 3,
+      "text": "Como eran al principio,",
+      "start": 27.8,
+      "end": 31.98
+    },
+    {
+      "idx": 4,
+      "text": "son hoy y serán por siempre.",
+      "start": 31.98,
+      "end": 38.44
+    },
+    {
+      "idx": 5,
+      "text": "¡Gloria sin fin!",
+      "start": 38.44,
+      "end": 42.84
+    },
+    {
+      "idx": 6,
+      "text": "Amén, amén.",
+      "start": 49.22,
+      "end": 51.34
+    }
+  ]
+}

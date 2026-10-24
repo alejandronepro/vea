@@ -1,0 +1,79 @@
+{
+  "number": 64,
+  "audioDuration": 136.06,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Yo canto el poder de Dios, del Creador, Jesús;",
+      "start": 14.3,
+      "end": 23.4
+    },
+    {
+      "idx": 1,
+      "text": "habló con su potente voz y apareció la luz.",
+      "start": 23.4,
+      "end": 31.48
+    },
+    {
+      "idx": 2,
+      "text": "Yo canto el poder de Aquel que en alto puso el sol,",
+      "start": 31.66,
+      "end": 40.44
+    },
+    {
+      "idx": 3,
+      "text": "en la pradera el clavel, en playa el caracol.",
+      "start": 40.46,
+      "end": 53.61
+    },
+    {
+      "idx": 4,
+      "text": "Yo canto la bondad de quien los árboles plantó,",
+      "start": 54.91,
+      "end": 62.83
+    },
+    {
+      "idx": 5,
+      "text": "el mar mantiene en su nivel, los pájaros creó.",
+      "start": 63.17,
+      "end": 71.99
+    },
+    {
+      "idx": 6,
+      "text": "La maravilla de su amor la observo por doquier,",
+      "start": 72.31,
+      "end": 80.81
+    },
+    {
+      "idx": 7,
+      "text": "ya mire al cielo en su esplendor o al oscurecer.",
+      "start": 81.05,
+      "end": 94.04
+    },
+    {
+      "idx": 8,
+      "text": "Tus glorias proclamadas son por cuanto aquí se ve:",
+      "start": 95.42,
+      "end": 103.66
+    },
+    {
+      "idx": 9,
+      "text": "la flor, el viento y el gorrión, la risa del bebé.",
+      "start": 104.28,
+      "end": 112.5
+    },
+    {
+      "idx": 10,
+      "text": "Bien sé que en tu presencia estoy, que tú conmigo vas,",
+      "start": 112.88,
+      "end": 121.5
+    },
+    {
+      "idx": 11,
+      "text": "y si al confín del mundo voy, tú, Dios, allí estás.",
+      "start": 121.62,
+      "end": 136.06
+    }
+  ]
+}

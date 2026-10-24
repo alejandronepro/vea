@@ -6,7 +6,7 @@
     {
       "idx": 0,
       "text": "A veces oigo un himno cual yo jamás oí:",
-      "start": 27.0,
+      "start": 27,
       "end": 36.02
     },
     {
@@ -102,8 +102,8 @@
     {
       "idx": 16,
       "text": "El cántico sublime cual sueño llega a mí;",
-      "start": 133.74,
-      "end": 142.48
+      "start": 133.04,
+      "end": 140.8
     },
     {
       "idx": 17,
@@ -114,7 +114,7 @@
     {
       "idx": 18,
       "text": "¡Dichoso pensamiento!: Salvado yo seré,",
-      "start": 151.0,
+      "start": 151,
       "end": 158.78
     },
     {

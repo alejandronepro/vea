@@ -1,0 +1,79 @@
+{
+  "number": 386,
+  "audioDuration": 114.94,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Hay un lugar de paz,",
+      "start": 29.62,
+      "end": 33.64
+    },
+    {
+      "idx": 1,
+      "text": "de sin igual solaz,",
+      "start": 33.64,
+      "end": 38.88
+    },
+    {
+      "idx": 2,
+      "text": "do Cristo alivio a mi alma da.",
+      "start": 39.44,
+      "end": 50.12
+    },
+    {
+      "idx": 3,
+      "text": "Sólo con él allí,",
+      "start": 50.66,
+      "end": 57.46
+    },
+    {
+      "idx": 4,
+      "text": "lejos del arduo frenesí,",
+      "start": 57.64,
+      "end": 63.88
+    },
+    {
+      "idx": 5,
+      "text": "le entrego mi ansiedad.",
+      "start": 63.88,
+      "end": 72.3
+    },
+    {
+      "idx": 6,
+      "text": "Voy al jardín a orar,",
+      "start": 74.54,
+      "end": 78.66
+    },
+    {
+      "idx": 7,
+      "text": "al monte a meditar",
+      "start": 79.92,
+      "end": 83.08
+    },
+    {
+      "idx": 8,
+      "text": "y nuevas fuerzas recibir.",
+      "start": 83.08,
+      "end": 95.32
+    },
+    {
+      "idx": 9,
+      "text": "De allí saldré por fe",
+      "start": 95.94,
+      "end": 100.62
+    },
+    {
+      "idx": 10,
+      "text": "para servir donde él me lleve,",
+      "start": 100.62,
+      "end": 108.52
+    },
+    {
+      "idx": 11,
+      "text": "brindando su amor.",
+      "start": 108.52,
+      "end": 114.94
+    }
+  ]
+}

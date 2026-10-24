@@ -54,14 +54,14 @@
     {
       "idx": 8,
       "text": "y siempre con él viviré.",
-      "start": 57.0,
+      "start": 57,
       "end": 63.4
     },
     {
       "idx": 9,
       "text": "Veré a los amados a quienes dejé;",
-      "start": 64.5,
-      "end": 70.1
+      "start": 63.64,
+      "end": 69.28
     },
     {
       "idx": 10,
@@ -103,7 +103,7 @@
       "idx": 16,
       "text": "y en él siempre yo confiaré,",
       "start": 103.64,
-      "end": 107.0
+      "end": 107
     },
     {
       "idx": 17,
@@ -198,7 +198,7 @@
     {
       "idx": 32,
       "text": "y allí nada ya temeré;",
-      "start": 195.0,
+      "start": 195,
       "end": 200.33
     },
     {

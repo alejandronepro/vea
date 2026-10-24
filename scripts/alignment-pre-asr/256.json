@@ -1,0 +1,103 @@
+{
+  "number": 256,
+  "audioDuration": 213.3,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Jesús, yo he prometido servirte con amor;",
+      "start": 15.02,
+      "end": 27.02
+    },
+    {
+      "idx": 1,
+      "text": "concédeme tu gracia, mi amigo y Salvador.",
+      "start": 27.46,
+      "end": 38.14
+    },
+    {
+      "idx": 2,
+      "text": "No temeré la lucha si tú a mi lado estás,",
+      "start": 39.04,
+      "end": 50.42
+    },
+    {
+      "idx": 3,
+      "text": "ni perderé el camino si tú alumbrando vas.",
+      "start": 51.32,
+      "end": 62.74
+    },
+    {
+      "idx": 4,
+      "text": "El mundo está acechando y abunda en tentación,",
+      "start": 63.92,
+      "end": 75.12
+    },
+    {
+      "idx": 5,
+      "text": "sutil es el engaño y loca la pasión;",
+      "start": 75.12,
+      "end": 88.7
+    },
+    {
+      "idx": 6,
+      "text": "acércate, Maestro, revela tu piedad",
+      "start": 88.7,
+      "end": 99.84
+    },
+    {
+      "idx": 7,
+      "text": "y escuda, fiel, mi alma de toda iniquidad.",
+      "start": 99.84,
+      "end": 112.6
+    },
+    {
+      "idx": 8,
+      "text": "Si ves mi mente errando del necio mal en pos,",
+      "start": 113.36,
+      "end": 124.68
+    },
+    {
+      "idx": 9,
+      "text": "concédeme que escuche, Señor, tu clara voz.",
+      "start": 126.5,
+      "end": 138.12
+    },
+    {
+      "idx": 10,
+      "text": "Aliéntame en la lucha, mi espíritu sostén,",
+      "start": 138.84,
+      "end": 150.62
+    },
+    {
+      "idx": 11,
+      "text": "confórtame si temo, impúlsame en el bien.",
+      "start": 151.02,
+      "end": 162.7
+    },
+    {
+      "idx": 12,
+      "text": "Jesús, tú has prometido a todo aquel que va",
+      "start": 164.5,
+      "end": 174.4
+    },
+    {
+      "idx": 13,
+      "text": "siguiendo tus pisadas, que al cielo llegará.",
+      "start": 174.4,
+      "end": 187.0
+    },
+    {
+      "idx": 14,
+      "text": "Sostenme en el camino, y al fin, con dulce amor,",
+      "start": 187.36,
+      "end": 199.26
+    },
+    {
+      "idx": 15,
+      "text": "trasládame a tu gloria, mi amigo y Salvador.",
+      "start": 200.12,
+      "end": 213.3
+    }
+  ]
+}

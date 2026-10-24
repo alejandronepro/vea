@@ -84,7 +84,7 @@
     {
       "idx": 13,
       "text": "No tardes, mas di: \"Ya voy\".",
-      "start": 76.0,
+      "start": 76,
       "end": 80.02
     },
     {
@@ -97,13 +97,13 @@
       "idx": 15,
       "text": "¡Oh, ve y ayúdale hoy!",
       "start": 86.7,
-      "end": 90.78
+      "end": 90
     },
     {
       "idx": 16,
       "text": "¿Otro confronta una cruel tentación?",
-      "start": 91.12,
-      "end": 95.56
+      "start": 90.3,
+      "end": 94.8
     },
     {
       "idx": 17,

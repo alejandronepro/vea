@@ -1,0 +1,79 @@
+{
+  "number": 365,
+  "audioDuration": 146.18,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Elevemos al Señor nuestros himnos de loor,",
+      "start": 15.94,
+      "end": 25.66
+    },
+    {
+      "idx": 1,
+      "text": "pues los campos visitó con su rica bendición.",
+      "start": 26.42,
+      "end": 36.06
+    },
+    {
+      "idx": 2,
+      "text": "Ya la siega terminó, la cosecha se guardó;",
+      "start": 36.12,
+      "end": 46.62
+    },
+    {
+      "idx": 3,
+      "text": "el invierno llegará, pero nada faltará.",
+      "start": 46.62,
+      "end": 60.3
+    },
+    {
+      "idx": 4,
+      "text": "Este mundo es de Dios, el eterno Sembrador;",
+      "start": 60.3,
+      "end": 70.28
+    },
+    {
+      "idx": 5,
+      "text": "y en su mies han de crecer hasta el fin el mal y el bien.",
+      "start": 70.28,
+      "end": 80.7
+    },
+    {
+      "idx": 6,
+      "text": "Todo grano brotará, flor y espiga crecerá;",
+      "start": 81.82,
+      "end": 92.3
+    },
+    {
+      "idx": 7,
+      "text": "Oh, Señor, queremos ser, el buen trigo en tu mies.",
+      "start": 92.3,
+      "end": 104.36
+    },
+    {
+      "idx": 8,
+      "text": "Ven, Señor, a recoger la cosecha de tu haber;",
+      "start": 105.24,
+      "end": 115.16
+    },
+    {
+      "idx": 9,
+      "text": "junta al pueblo en tu alfolí, tenlo siempre unido a ti.",
+      "start": 115.16,
+      "end": 126.04
+    },
+    {
+      "idx": 10,
+      "text": "Libre ya de su pecar y sin penas que pasar;",
+      "start": 126.04,
+      "end": 136.46
+    },
+    {
+      "idx": 11,
+      "text": "ven, levanta, oh Señor, la cosecha de tu amor.",
+      "start": 136.46,
+      "end": 146.18
+    }
+  ]
+}

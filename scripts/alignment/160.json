@@ -25,12 +25,12 @@
       "idx": 3,
       "text": "y en busca del Esposo va. ¡Oh, si ya fuera hoy!",
       "start": 45.96,
-      "end": 55.0
+      "end": 55
     },
     {
       "idx": 4,
       "text": "¡Gloria!, ¡gloria! Gozo sin fin traerá.",
-      "start": 55.0,
+      "start": 55,
       "end": 63.23
     },
     {
@@ -96,8 +96,8 @@
     {
       "idx": 15,
       "text": "¡Gloria!, ¡gloria! Cristo viene otra vez.",
-      "start": 155.98,
-      "end": 163.96
+      "start": 155,
+      "end": 163.42
     },
     {
       "idx": 16,
@@ -138,8 +138,8 @@
     {
       "idx": 22,
       "text": "¡Gloria!, ¡gloria! La senda preparad.",
-      "start": 222.5,
-      "end": 227.5
+      "start": 218.96,
+      "end": 226.44
     },
     {
       "idx": 23,

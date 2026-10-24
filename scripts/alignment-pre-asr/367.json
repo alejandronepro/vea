@@ -1,0 +1,31 @@
+{
+  "number": 367,
+  "audioDuration": 36.74,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Gracias, Dios, por la salvación;",
+      "start": 9.58,
+      "end": 14.84
+    },
+    {
+      "idx": 1,
+      "text": "gracias, Dios, por tu gran perdón.",
+      "start": 14.84,
+      "end": 21.22
+    },
+    {
+      "idx": 2,
+      "text": "Gracias, Dios, por darme a mí",
+      "start": 22.84,
+      "end": 28.24
+    },
+    {
+      "idx": 3,
+      "text": "la vida eterna, oh ¡gloria a ti!",
+      "start": 28.24,
+      "end": 36.74
+    }
+  ]
+}

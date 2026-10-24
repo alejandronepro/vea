@@ -1,0 +1,55 @@
+{
+  "number": 611,
+  "audioDuration": 67.73,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Oh, juventud del Rey,",
+      "start": 23.52,
+      "end": 28.42
+    },
+    {
+      "idx": 1,
+      "text": "Jesús nos llama hoy.",
+      "start": 29.3,
+      "end": 33.15
+    },
+    {
+      "idx": 2,
+      "text": "Digámosle de corazón:",
+      "start": 34.55,
+      "end": 39.03
+    },
+    {
+      "idx": 3,
+      "text": "mi vida yo te doy.",
+      "start": 39.77,
+      "end": 44.4
+    },
+    {
+      "idx": 4,
+      "text": "Cumplamos la misión,",
+      "start": 45.73,
+      "end": 50.57
+    },
+    {
+      "idx": 5,
+      "text": "que Cristo nos dejó,",
+      "start": 50.57,
+      "end": 55.71
+    },
+    {
+      "idx": 6,
+      "text": "de predicar su amor",
+      "start": 56.39,
+      "end": 59.97
+    },
+    {
+      "idx": 7,
+      "text": "a quien Satán aprisionó.",
+      "start": 59.97,
+      "end": 67.73
+    }
+  ]
+}

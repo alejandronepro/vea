@@ -1,13 +1,13 @@
 {
   "number": 511,
-  "audioDuration": 182.0,
+  "audioDuration": 182,
   "model": "medium",
   "lines": [
     {
       "idx": 0,
       "text": "Marcharé en la divina luz,",
-      "start": 11.88,
-      "end": 16.14
+      "start": 10.96,
+      "end": 15.24
     },
     {
       "idx": 1,
@@ -60,8 +60,8 @@
     {
       "idx": 9,
       "text": "marcharé, siempre marcharé;",
-      "start": 59.86,
-      "end": 64.38
+      "start": 58.84,
+      "end": 63.14
     },
     {
       "idx": 10,
@@ -193,7 +193,7 @@
       "idx": 31,
       "text": "en el Edén sin par.",
       "start": 177.04,
-      "end": 182.0
+      "end": 182
     }
   ]
 }

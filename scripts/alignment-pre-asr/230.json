@@ -1,0 +1,43 @@
+{
+  "number": 230,
+  "audioDuration": 75.83,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Abre tu corazón, abre tu corazón.",
+      "start": 16.34,
+      "end": 31.41
+    },
+    {
+      "idx": 1,
+      "text": "Jesús entrará, y él te salvará",
+      "start": 31.41,
+      "end": 36.87
+    },
+    {
+      "idx": 2,
+      "text": "si abres tu corazón.",
+      "start": 36.87,
+      "end": 45.48
+    },
+    {
+      "idx": 3,
+      "text": "Abro mi corazón, abro mi corazón.",
+      "start": 47.01,
+      "end": 60.17
+    },
+    {
+      "idx": 4,
+      "text": "Ven, entra, Jesús; dame gozo y luz,",
+      "start": 60.61,
+      "end": 67.41
+    },
+    {
+      "idx": 5,
+      "text": "te abro mi corazón.",
+      "start": 67.53,
+      "end": 75.83
+    }
+  ]
+}

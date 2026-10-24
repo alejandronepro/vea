@@ -1,0 +1,49 @@
+{
+  "number": 9,
+  "audioDuration": 55.96,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Alabemos al Señor;",
+      "start": 12.94,
+      "end": 17.66
+    },
+    {
+      "idx": 1,
+      "text": "demos gloria al Señor.",
+      "start": 17.66,
+      "end": 22.92
+    },
+    {
+      "idx": 2,
+      "text": "Aleluya, amén, aleluya, amén.",
+      "start": 23.6,
+      "end": 32.94
+    },
+    {
+      "idx": 3,
+      "text": "Prediquemos de su amor;",
+      "start": 34.4,
+      "end": 39.6
+    },
+    {
+      "idx": 4,
+      "text": "anunciemos su perdón.",
+      "start": 39.6,
+      "end": 44.52
+    },
+    {
+      "idx": 5,
+      "text": "Aleluya, amén,",
+      "start": 45.46,
+      "end": 49.98
+    },
+    {
+      "idx": 6,
+      "text": "aleluya, amén.",
+      "start": 50.1,
+      "end": 55.96
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+"""
+Verify each hymn's line timing against the sung recording and correct the
+lines the slide shows late.
+
+Two independent signals must agree before a line moves:
+  1. speech recognition (scripts/asr*/NNN.json, faster-whisper word timestamps)
+     finds the line's words at an earlier time than scripts/alignment says, and
+  2. a vocal-onset curve (sung track minus instrumental track) shows the voices
+     starting there, more sharply than at the old time.
+A move must also keep the line in order with its neighbours.
+
+  .venv-align/bin/python -I scripts/asr-verify/fix.py [numbers...]   # writes corrections.json
+  node scripts/asr-verify/apply.mjs [--dry-run]                         # rewrites alignment + timing
+Originals of every touched alignment file are kept in scripts/alignment-pre-asr/.
+"""
+import json, sys, os, glob
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from compare import H, norm, sim, align, ROOT
+from vocal import vocal_curve
+import numpy as np
+
+def asr_file(n):
+    a=f'{ROOT}/scripts/asr-words/{n:03d}.json'; b=f'{ROOT}/scripts/asr/{n:03d}.json'
+    for f in (b,a):
+        if os.path.exists(f):
+            d=json.load(open(f))
+            if d.get('words'): return d
+    return None
+
+def line_evidence(n, asr):
+    lines=H[n]['slideTexts']; L=[]; owner=[]
+    for li,t in enumerate(lines):
+        for w in t.replace('*','').split():
+            nw=norm(w)
+            if nw: L.append(nw); owner.append(li)
+    W=asr['words']; A=[norm(w['word']) for w in W]
+    M=align(L,A)
+    matched=set(M.values())
+    ev=[]
+    for li in range(len(lines)):
+        idx=[k for k in range(len(L)) if owner[k]==li]
+        head=[k for k in idx[:3] if k in M and sim(L[k],A[M[k]])>=0.6]
+        tail=[k for k in idx[-3:] if k in M and sim(L[k],A[M[k]])>=0.6]
+        start=end=None
+        if len(head)>=2 or (len(idx)==1 and head):
+            k=head[0]; pos=idx.index(k); start=W[M[k]]['start']-0.35*pos
+            # the line's first words were misheard ("Te" for "Me"): take the
+            # recognised words just before the anchor, if nothing else owns them
+            j=M[k]-pos
+            if pos and j>=0 and j not in matched and W[j]['start']>start-3:
+                start=W[j]['start']
+        if len(tail)>=2 or (len(idx)==1 and tail):
+            k=tail[-1]; end=W[M[k]]['end']+0.35*(len(idx)-1-idx.index(k))
+        ev.append((start,end,len(head)))
+    return ev
+
+EARLY=0.8   # ASR says the line starts this much before the alignment -> slide is late
+
+def correct(n):
+    asr=asr_file(n)
+    if not asr: return None
+    al=json.load(open(f'{ROOT}/scripts/alignment/{n:03d}.json'))
+    lines=al['lines']
+    if len(lines)!=len(H[n]['timing']): return None
+    ev=line_evidence(n,asr)
+    cf=os.path.join(os.path.dirname(os.path.abspath(__file__)),'vcache',f'{n:03d}.npz')
+    os.makedirs(os.path.dirname(cf), exist_ok=True)
+    if os.path.exists(cf):
+        z=np.load(cf); r=z['r']; corr=float(z['corr'])
+    else:
+        r,off,corr=vocal_curve(n); np.savez(cf,r=r,corr=corr)
+    def win(a,b):
+        seg=r[max(0,int(a*50)):max(0,int(b*50))]
+        return float(seg.mean()) if len(seg) else 0.0
+    def score(a):
+        # how sharply vocals begin at `a`: singing just after minus just before
+        return win(a,a+0.8)-win(a-1.0,a-0.2)
+    def snap(a):
+        lo=max(1,int((a-0.4)*50)); hi=min(len(r)-1,int((a+0.4)*50))
+        if hi<=lo: return a
+        d=r[lo+5:hi+5]-r[lo-1:hi-1] if hi+5<len(r) else None
+        if d is None or not len(d): return a
+        return (lo+int(np.argmax(d))+2)/50
+    S=[l['start'] for l in lines]; E=[l['end'] for l in lines]
+    newS=S[:]; newE=E[:]; changed=[]; rejected=[]
+    for i,(a,e,_) in enumerate(ev):
+        if a is None or S[i] is None: continue
+        d=a-S[i]
+        # Only ever bring a slide earlier. A "later" move is where a repeated
+        # line or a spoken intro can fool the recogniser, and a slide shown a
+        # little early costs far less than one shown late.
+        if not d < -EARLY: continue
+        # must stay in order with neighbours as currently timed (rejects matches on intros/repeats)
+        lo = newS[i-1] + 0.5 if i>0 and newS[i-1] is not None else 0
+        hi = S[i+1] - 0.5 if i+1<len(S) and S[i+1] is not None else 1e9
+        # a neighbour that ASR also moved can widen the window
+        if i+1<len(ev) and ev[i+1][0] is not None: hi=max(hi, ev[i+1][0]-0.5)
+        if not (lo <= a <= hi): continue
+        if corr < 0.3 or win(a,a+0.8) < 0.35 or score(a) < 0.15 or score(a) < score(S[i]) + 0.05: rejected.append(i); continue
+        a=snap(a)
+        newS[i]=round(a,2); changed.append(i)
+        if e is not None and e>a: newE[i]=round(e,2)
+        elif E[i] is not None and E[i] <= a: newE[i]=None
+        if i>0 and newE[i-1] is not None and newE[i-1] > a:
+            pe=ev[i-1][1]
+            newE[i-1]=round(pe,2) if pe is not None and pe<=a else round(a,2)
+    return dict(n=n, S=S, E=E, newS=newS, newE=newE, changed=changed, rejected=rejected, corr=corr, cov=sum(x[0] is not None for x in ev), total=len(ev))
+
+if __name__=='__main__':
+    nums=[int(x) for x in sys.argv[1:]] or range(1,614)
+    out={}
+    for n in nums:
+        r=correct(n)
+        if r is None: continue
+        out[n]=r
+        if r['changed']:
+            print(n, f"cov {r['cov']}/{r['total']} corr {r['corr']:.2f}", [(i, r['S'][i], round(r['newS'][i],2)) for i in r['changed']], 'rej', r['rejected'])
+    json.dump(out, open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'corrections.json'),'w'))

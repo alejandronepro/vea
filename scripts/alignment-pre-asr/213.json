@@ -1,0 +1,133 @@
+{
+  "number": 213,
+  "audioDuration": 199.56,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Tierno y amante, Jesús nos invita.",
+      "start": 15.42,
+      "end": 23.76
+    },
+    {
+      "idx": 1,
+      "text": "Llámate a ti, y a mí.",
+      "start": 24.2,
+      "end": 30.56
+    },
+    {
+      "idx": 2,
+      "text": "Mírale allá en la puerta esperando;",
+      "start": 31.08,
+      "end": 38.51
+    },
+    {
+      "idx": 3,
+      "text": "aguarda a ti y a mí.",
+      "start": 38.51,
+      "end": 46.43
+    },
+    {
+      "idx": 4,
+      "text": "¡Venid, venid, tristes, cansados, venid!",
+      "start": 50.15,
+      "end": 59.61
+    },
+    {
+      "idx": 5,
+      "text": "Tierno y amante, Jesús nos invita:",
+      "start": 59.61,
+      "end": 66.87
+    },
+    {
+      "idx": 6,
+      "text": "¡Oh, pecadores, venid!",
+      "start": 66.87,
+      "end": 75.55
+    },
+    {
+      "idx": 7,
+      "text": "Sigue llamando; ¿por qué dilatamos?",
+      "start": 75.79,
+      "end": 83.17
+    },
+    {
+      "idx": 8,
+      "text": "Llámate a ti, y a mí.",
+      "start": 83.17,
+      "end": 89.8
+    },
+    {
+      "idx": 9,
+      "text": "¿Tantas mercedes en poco tendremos?",
+      "start": 90.63,
+      "end": 97.23
+    },
+    {
+      "idx": 10,
+      "text": "Ámate a ti y a mí.",
+      "start": 97.23,
+      "end": 110.52
+    },
+    {
+      "idx": 11,
+      "text": "¡Venid, venid, tristes, cansados, venid!",
+      "start": 110.52,
+      "end": 118.84
+    },
+    {
+      "idx": 12,
+      "text": "Tierno y amante, Jesús nos invita:",
+      "start": 119.26,
+      "end": 126.22
+    },
+    {
+      "idx": 13,
+      "text": "¡Oh, pecadores, venid!",
+      "start": 126.22,
+      "end": 134.62
+    },
+    {
+      "idx": 14,
+      "text": "¡Oh, maravilla de amor prometido",
+      "start": 136.04,
+      "end": 141.82
+    },
+    {
+      "idx": 15,
+      "text": "tanto a ti como a mí!",
+      "start": 141.82,
+      "end": 149.62
+    },
+    {
+      "idx": 16,
+      "text": "Ven y recibe el perdón ofrecido,",
+      "start": 150.58,
+      "end": 156.42
+    },
+    {
+      "idx": 17,
+      "text": "dado de gracia a ti.",
+      "start": 156.68,
+      "end": 163.48
+    },
+    {
+      "idx": 18,
+      "text": "¡Venid, venid, tristes, cansados, venid!",
+      "start": 164.74,
+      "end": 178.38
+    },
+    {
+      "idx": 19,
+      "text": "Tierno y amante, Jesús nos invita:",
+      "start": 178.38,
+      "end": 185.78
+    },
+    {
+      "idx": 20,
+      "text": "¡Oh, pecadores, venid!",
+      "start": 185.78,
+      "end": 199.56
+    }
+  ]
+}

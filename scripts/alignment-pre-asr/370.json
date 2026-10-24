@@ -1,0 +1,79 @@
+{
+  "number": 370,
+  "audioDuration": 138.03,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Por la excelsa majestad de los cielos, tierra y mar;",
+      "start": 12.38,
+      "end": 21.84
+    },
+    {
+      "idx": 1,
+      "text": "por las alas de tu amor que nos cubren sin cesar;",
+      "start": 21.84,
+      "end": 32.64
+    },
+    {
+      "idx": 2,
+      "text": "te ofrecemos, oh Señor, alabanzas con fervor.",
+      "start": 32.64,
+      "end": 43.4
+    },
+    {
+      "idx": 3,
+      "text": "Por la calma nocturnal, por la tibia luz del sol,",
+      "start": 43.96,
+      "end": 53.48
+    },
+    {
+      "idx": 4,
+      "text": "por el amplio cielo azul, por el árbol, por la flor;",
+      "start": 54.02,
+      "end": 63.66
+    },
+    {
+      "idx": 5,
+      "text": "te ofrecemos, oh Señor, alabanzas con fervor.",
+      "start": 63.66,
+      "end": 74.38
+    },
+    {
+      "idx": 6,
+      "text": "Por los lazos del amor que en familia y amistad",
+      "start": 75.74,
+      "end": 84.9
+    },
+    {
+      "idx": 7,
+      "text": "nos acercan hacia ti, nuestro Amigo siempre fiel;",
+      "start": 84.9,
+      "end": 95.88
+    },
+    {
+      "idx": 8,
+      "text": "te ofrecemos, oh Señor, alabanzas con fervor.",
+      "start": 95.88,
+      "end": 106.58
+    },
+    {
+      "idx": 9,
+      "text": "Por las dádivas sin par que en Cristo tú nos das:",
+      "start": 107.12,
+      "end": 116.52
+    },
+    {
+      "idx": 10,
+      "text": "en los cielos, gozo y luz, en la tierra, vida y paz;",
+      "start": 116.52,
+      "end": 127.38
+    },
+    {
+      "idx": 11,
+      "text": "te ofrecemos, oh Señor, alabanzas con fervor.",
+      "start": 127.38,
+      "end": 138.03
+    }
+  ]
+}

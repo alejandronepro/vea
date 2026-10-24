@@ -1,0 +1,79 @@
+{
+  "number": 383,
+  "audioDuration": 73.52,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Habla a tu Dios de mañana,",
+      "start": 11.76,
+      "end": 15.8
+    },
+    {
+      "idx": 1,
+      "text": "háblale al mediodía;",
+      "start": 15.8,
+      "end": 22.18
+    },
+    {
+      "idx": 2,
+      "text": "habla a tu Dios en la noche,",
+      "start": 22.18,
+      "end": 26.52
+    },
+    {
+      "idx": 3,
+      "text": "y dale tu corazón.",
+      "start": 26.78,
+      "end": 32.84
+    },
+    {
+      "idx": 4,
+      "text": "Oye a tu Dios de mañana,",
+      "start": 32.84,
+      "end": 36.98
+    },
+    {
+      "idx": 5,
+      "text": "óyele al mediodía;",
+      "start": 36.98,
+      "end": 43.08
+    },
+    {
+      "idx": 6,
+      "text": "oye a tu Dios en la noche,",
+      "start": 43.08,
+      "end": 47.42
+    },
+    {
+      "idx": 7,
+      "text": "y dale tu corazón.",
+      "start": 47.42,
+      "end": 52.84
+    },
+    {
+      "idx": 8,
+      "text": "Venga el Señor de mañana,",
+      "start": 53.52,
+      "end": 58.46
+    },
+    {
+      "idx": 9,
+      "text": "venga en el mediodía;",
+      "start": 58.46,
+      "end": 64.06
+    },
+    {
+      "idx": 10,
+      "text": "venga el Señor en la noche,",
+      "start": 64.06,
+      "end": 68.23
+    },
+    {
+      "idx": 11,
+      "text": "prepara tu corazón.",
+      "start": 68.52,
+      "end": 73.52
+    }
+  ]
+}

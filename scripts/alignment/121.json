@@ -7,12 +7,12 @@
       "idx": 0,
       "text": "Es Jesucristo la vida, la luz;",
       "start": 20.2,
-      "end": 26.0
+      "end": 26
     },
     {
       "idx": 1,
       "text": "trae del cielo la eterna verdad;",
-      "start": 26.0,
+      "start": 26,
       "end": 32.96
     },
     {
@@ -84,8 +84,8 @@
     {
       "idx": 13,
       "text": "divino Emanuel.",
-      "start": 109.86,
-      "end": 109.86
+      "start": 102.66,
+      "end": 106.04
     },
     {
       "idx": 14,
@@ -132,8 +132,8 @@
     {
       "idx": 21,
       "text": "divino Emanuel.",
-      "start": 166.37,
-      "end": 169.47
+      "start": 163.44,
+      "end": 167.02
     },
     {
       "idx": 22,

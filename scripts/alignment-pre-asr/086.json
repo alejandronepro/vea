@@ -1,0 +1,79 @@
+{
+  "number": 86,
+  "audioDuration": 132.35,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "A medianoche en Belén un canto sin igual",
+      "start": 11.48,
+      "end": 20.06
+    },
+    {
+      "idx": 1,
+      "text": "de dulces notas se oyó sublime y celestial:",
+      "start": 20.06,
+      "end": 30.32
+    },
+    {
+      "idx": 2,
+      "text": "\"En las alturas gloria a Dios y al mundo salvación;",
+      "start": 30.32,
+      "end": 40.78
+    },
+    {
+      "idx": 3,
+      "text": "al hombre buena voluntad y paz al corazón\".",
+      "start": 40.78,
+      "end": 50.48
+    },
+    {
+      "idx": 4,
+      "text": "El canto de los ángeles aún se oye sonar;",
+      "start": 51.42,
+      "end": 61.04
+    },
+    {
+      "idx": 5,
+      "text": "su eco dulce, arrobador, alivia mi pesar.",
+      "start": 61.04,
+      "end": 70.5
+    },
+    {
+      "idx": 6,
+      "text": "Por sobre el mundo de maldad y el ruido terrenal,",
+      "start": 70.9,
+      "end": 79.29
+    },
+    {
+      "idx": 7,
+      "text": "se escucha hoy la tierna voz del canto angelical.",
+      "start": 80.24,
+      "end": 91.02
+    },
+    {
+      "idx": 8,
+      "text": "Viajero que por la vida vas cansado y con temor,",
+      "start": 91.84,
+      "end": 100.45
+    },
+    {
+      "idx": 9,
+      "text": "que asciendes con dificultad la senda del dolor;",
+      "start": 101.66,
+      "end": 111.2
+    },
+    {
+      "idx": 10,
+      "text": "detente y contempla ya la angélica visión;",
+      "start": 111.2,
+      "end": 121.1
+    },
+    {
+      "idx": 11,
+      "text": "si prestas atención, oirás la celestial canción.",
+      "start": 121.1,
+      "end": 132.35
+    }
+  ]
+}

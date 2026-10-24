@@ -24,7 +24,7 @@
     {
       "idx": 3,
       "text": "su dulce paz me da.",
-      "start": 27.0,
+      "start": 27,
       "end": 31.54
     },
     {
@@ -42,7 +42,7 @@
     {
       "idx": 6,
       "text": "Su faz sonriente al contemplar,",
-      "start": 42.0,
+      "start": 42,
       "end": 46.42
     },
     {
@@ -55,13 +55,13 @@
       "idx": 8,
       "text": "En mi alma hay melodías hoy,",
       "start": 52.96,
-      "end": 57.93
+      "end": 56.4
     },
     {
       "idx": 9,
       "text": "canciones a mi Rey.",
-      "start": 58.12,
-      "end": 63.0
+      "start": 56.4,
+      "end": 62.26
     },
     {
       "idx": 10,

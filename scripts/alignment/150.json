@@ -19,12 +19,12 @@
       "idx": 2,
       "text": "me libra del quebranto",
       "start": 27.3,
-      "end": 31.0
+      "end": 31
     },
     {
       "idx": 3,
       "text": "y con amor me guía.",
-      "start": 31.0,
+      "start": 31,
       "end": 35.7
     },
     {
@@ -102,7 +102,7 @@
     {
       "idx": 16,
       "text": "Su amor me ha bendecido",
-      "start": 90.0,
+      "start": 90,
       "end": 93.68
     },
     {
@@ -151,13 +151,13 @@
       "idx": 24,
       "text": "Me gozo en alabarle;",
       "start": 127.9,
-      "end": 131.52
+      "end": 129.42
     },
     {
       "idx": 25,
       "text": "y cuando deje el suelo,",
-      "start": 131.52,
-      "end": 135.88
+      "start": 129.42,
+      "end": 135.04
     },
     {
       "idx": 26,

@@ -1,0 +1,55 @@
+{
+  "number": 275,
+  "audioDuration": 59.76,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "En humilde oración",
+      "start": 13.9,
+      "end": 18.76
+    },
+    {
+      "idx": 1,
+      "text": "quiero dedicar, Señor,",
+      "start": 18.76,
+      "end": 25.84
+    },
+    {
+      "idx": 2,
+      "text": "mi indigno corazón",
+      "start": 25.84,
+      "end": 29.98
+    },
+    {
+      "idx": 3,
+      "text": "por completo a ti.",
+      "start": 32.04,
+      "end": 37.8
+    },
+    {
+      "idx": 4,
+      "text": "Hazme puro, santo y fiel,",
+      "start": 38.32,
+      "end": 43.78
+    },
+    {
+      "idx": 5,
+      "text": "quiero obedecer tu Ley.",
+      "start": 43.96,
+      "end": 49.62
+    },
+    {
+      "idx": 6,
+      "text": "Dame amor, bondad y fe,",
+      "start": 50.14,
+      "end": 55.08
+    },
+    {
+      "idx": 7,
+      "text": "dame tu poder.",
+      "start": 56.0,
+      "end": 59.76
+    }
+  ]
+}

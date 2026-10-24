@@ -1,0 +1,79 @@
+{
+  "number": 527,
+  "audioDuration": 134.78,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Señor Jehová, omnipotente Dios,",
+      "start": 12.76,
+      "end": 21.26
+    },
+    {
+      "idx": 1,
+      "text": "tú que los astros riges con poder,",
+      "start": 22.7,
+      "end": 30.47
+    },
+    {
+      "idx": 2,
+      "text": "oye clemente nuestra humilde voz,",
+      "start": 32.72,
+      "end": 41.38
+    },
+    {
+      "idx": 3,
+      "text": "nuestra oración hoy puedas responder.",
+      "start": 43.0,
+      "end": 53.04
+    },
+    {
+      "idx": 4,
+      "text": "A nuestra patria da tu bendición;",
+      "start": 53.04,
+      "end": 64.45
+    },
+    {
+      "idx": 5,
+      "text": "enséñanos tus leyes a guardar;",
+      "start": 64.45,
+      "end": 73.51
+    },
+    {
+      "idx": 6,
+      "text": "alumbra la conciencia y la razón,",
+      "start": 73.51,
+      "end": 82.37
+    },
+    {
+      "idx": 7,
+      "text": "y reina siempre tú en todo hogar.",
+      "start": 82.37,
+      "end": 92.86
+    },
+    {
+      "idx": 8,
+      "text": "Danos valor al enfrentar el mal;",
+      "start": 94.23,
+      "end": 105.41
+    },
+    {
+      "idx": 9,
+      "text": "condúcenos por sendas de virtud.",
+      "start": 105.41,
+      "end": 113.14
+    },
+    {
+      "idx": 10,
+      "text": "Protégenos con mano paternal,",
+      "start": 114.72,
+      "end": 123.34
+    },
+    {
+      "idx": 11,
+      "text": "concédenos tu paz, consuelo y luz.",
+      "start": 124.88,
+      "end": 134.78
+    }
+  ]
+}
