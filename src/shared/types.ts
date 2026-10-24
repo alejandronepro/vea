@@ -376,6 +376,11 @@ export interface Settings {
    * looking at the panel.
    */
   clearAfterHymn: boolean;
+  /**
+   * Extra read-ahead, in ms, on top of the lead already built into each
+   * hymn's `timing`. Positive shows every line sooner; negative, later.
+   */
+  hymnLeadMs: number;
   /** Preview-first workflow: content stages to Preview before it can go live. */
   previewFirst: boolean;
   /** Display id for the output window, or 'auto' for the first non-primary. */

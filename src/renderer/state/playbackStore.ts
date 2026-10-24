@@ -99,6 +99,11 @@ function slideLabel(resolved: ResolvedCue, slideIndex: number): string {
   return title;
 }
 
+/** Read fresh each tick, so changing the setting mid-hymn takes effect at once. */
+function leadMs(): number {
+  return currentSettings().hymnLeadMs ?? 0;
+}
+
 async function resolve(cue: Cue): Promise<ResolvedCue> {
   const settings = currentSettings();
   return resolveCue(cue, settings.language, settings.bibleVersions);
@@ -215,7 +220,7 @@ export const usePlayback = create<PlaybackState>((set, get) => {
       const state = get();
       if (!state.current?.hymn || state.current.hymn.number !== hymn.number) return;
 
-      const target = slideAtTime(hymn, snapshot.position, state.current.slides.length);
+      const target = slideAtTime(hymn, snapshot.position, state.current.slides.length, leadMs());
       if (target !== state.slideIndex) {
         set({ slideIndex: target });
         paint(state.current, target);
@@ -317,7 +322,7 @@ export const usePlayback = create<PlaybackState>((set, get) => {
       else if (resolved.hymn && audioSnapshot().hasTrack) {
         // Staying on the same hymn: move the recording with the slide, or the
         // follower drags the slide back to wherever the music is.
-        seekTrack(timeOfSlide(resolved.hymn, index));
+        seekTrack(timeOfSlide(resolved.hymn, index, leadMs()));
       }
       void computeUpNext();
 
@@ -343,7 +348,7 @@ export const usePlayback = create<PlaybackState>((set, get) => {
         // Skipping ahead by hand moves the music too, so the track and the
         // slides do not end up describing different verses.
         if (current.hymn && audioSnapshot().hasTrack) {
-          seekTrack(timeOfSlide(current.hymn, index));
+          seekTrack(timeOfSlide(current.hymn, index, leadMs()));
         }
         void computeUpNext();
         return;
@@ -360,7 +365,7 @@ export const usePlayback = create<PlaybackState>((set, get) => {
         set({ slideIndex: index });
         paint(current, index);
         if (current.hymn && audioSnapshot().hasTrack) {
-          seekTrack(timeOfSlide(current.hymn, index));
+          seekTrack(timeOfSlide(current.hymn, index, leadMs()));
         }
         void computeUpNext();
         return;
@@ -392,7 +397,7 @@ export const usePlayback = create<PlaybackState>((set, get) => {
       set({ slideIndex: index });
       paint(current, index);
       if (current.hymn && audioSnapshot().hasTrack) {
-        seekTrack(timeOfSlide(current.hymn, index));
+        seekTrack(timeOfSlide(current.hymn, index, leadMs()));
       }
       void computeUpNext();
     },
@@ -426,7 +431,7 @@ export const usePlayback = create<PlaybackState>((set, get) => {
       if (!current?.hymn) return;
       // Dragging the scrubber should move the slide with it, not wait for the
       // follower's next tick.
-      const target = slideAtTime(current.hymn, ms, current.slides.length);
+      const target = slideAtTime(current.hymn, ms, current.slides.length, leadMs());
       if (target !== get().slideIndex) {
         set({ slideIndex: target });
         paint(current, target);

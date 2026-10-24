@@ -209,11 +209,13 @@ export function hymnSections(slides: HymnSlide[]): HymnSection[] {
 
 /**
  * Which slide the music is on at `ms`. Slide `i + 1` starts at `timing[i]`, so
- * the title slide holds until the first mark.
+ * the title slide holds until the first mark. `leadMs` moves every mark earlier
+ * by that much (later, when negative), for a congregation that reads slowly.
  */
-export function slideAtTime(hymn: Hymn, ms: number, slideCount: number): number {
+export function slideAtTime(hymn: Hymn, ms: number, slideCount: number, leadMs = 0): number {
   const timing = hymn.timing;
   if (!timing?.length) return 0;
+  ms += leadMs;
   let target = 0;
   for (let i = 0; i < timing.length; i++) {
     if (ms >= timing[i]) target = i + 1;
@@ -222,10 +224,14 @@ export function slideAtTime(hymn: Hymn, ms: number, slideCount: number): number 
   return Math.min(target, slideCount - 1);
 }
 
-/** Where a slide starts in the recording, for seeking when the operator skips. */
-export function timeOfSlide(hymn: Hymn, slideIndex: number): number {
+/**
+ * Where a slide starts in the recording, for seeking when the operator skips.
+ * Takes the same `leadMs` as `slideAtTime`, so the follower lands on the slide
+ * that was asked for rather than the one before it.
+ */
+export function timeOfSlide(hymn: Hymn, slideIndex: number, leadMs = 0): number {
   if (slideIndex <= 0 || !hymn.timing?.length) return 0;
-  return hymn.timing[slideIndex - 1] ?? 0;
+  return Math.max(0, (hymn.timing[slideIndex - 1] ?? 0) - leadMs);
 }
 
 // ── Search ──────────────────────────────────────────────────────────────────

@@ -485,6 +485,19 @@ function HymnalSection() {
           onChange={(clearAfterHymn) => update({ clearAfterHymn })}
         />
       </div>
+
+      <Field label={t('settings.hymnLead')} hint={t('settings.hymnLeadHelp')}>
+        <Segmented
+          value={String(settings.hymnLeadMs)}
+          onChange={(value) => update({ hymnLeadMs: Number(value) })}
+          options={[
+            { value: '-1000', label: '−1 s' },
+            { value: '0', label: t('settings.hymnLeadNormal') },
+            { value: '1000', label: '+1 s' },
+            { value: '2000', label: '+2 s' },
+          ]}
+        />
+      </Field>
     </Section>
   );
 }

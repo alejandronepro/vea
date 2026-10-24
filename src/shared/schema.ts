@@ -67,6 +67,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hymnTrack: 'instrumental',
   hymnAutoplay: true,
   clearAfterHymn: true,
+  hymnLeadMs: 0,
   uiScale: 'normal',
   previewFirst: false,
   outputDisplay: 'auto',
