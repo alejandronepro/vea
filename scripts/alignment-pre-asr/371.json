@@ -1,0 +1,79 @@
+{
+  "number": 371,
+  "audioDuration": 121.17,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Gracias te doy por darme esperanza",
+      "start": 15.66,
+      "end": 20.7
+    },
+    {
+      "idx": 1,
+      "text": "que muy pronto volverás.",
+      "start": 20.7,
+      "end": 27.6
+    },
+    {
+      "idx": 2,
+      "text": "Gracias te doy por tu sacrificio",
+      "start": 29.17,
+      "end": 34.31
+    },
+    {
+      "idx": 3,
+      "text": "que me dio la salvación.",
+      "start": 34.31,
+      "end": 40.83
+    },
+    {
+      "idx": 4,
+      "text": "Jesús te ama, Jesús en la cruz lo demostró.",
+      "start": 42.65,
+      "end": 54.81
+    },
+    {
+      "idx": 5,
+      "text": "Jesús hoy te invita: Dame tu corazón.",
+      "start": 54.81,
+      "end": 69.83
+    },
+    {
+      "idx": 6,
+      "text": "Gracias te doy por darte alabanza",
+      "start": 69.89,
+      "end": 74.85
+    },
+    {
+      "idx": 7,
+      "text": "y feliz poder cantar.",
+      "start": 74.85,
+      "end": 81.71
+    },
+    {
+      "idx": 8,
+      "text": "Gracias te doy por la vida eterna",
+      "start": 83.23,
+      "end": 88.17
+    },
+    {
+      "idx": 9,
+      "text": "que en breve he de gozar.",
+      "start": 88.17,
+      "end": 94.81
+    },
+    {
+      "idx": 10,
+      "text": "Jesús te ama, Jesús en la cruz lo demostró.",
+      "start": 96.47,
+      "end": 106.55
+    },
+    {
+      "idx": 11,
+      "text": "Jesús hoy te invita: Dame tu corazón.",
+      "start": 109.31,
+      "end": 121.17
+    }
+  ]
+}

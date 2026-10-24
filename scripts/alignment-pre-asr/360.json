@@ -1,0 +1,152 @@
+{
+  "number": 360,
+  "audioDuration": 175.46,
+  "model": "medium",
+  "repaired": true,
+  "lines": [
+    {
+      "idx": 0,
+      "text": "En Jesucristo, mártir de paz,",
+      "start": 19.26,
+      "end": 21.48
+    },
+    {
+      "idx": 1,
+      "text": "en horas negras y de tempestad,",
+      "start": 22,
+      "end": 29.24
+    },
+    {
+      "idx": 2,
+      "text": "hallan las almas dulce solaz,",
+      "start": 29.24,
+      "end": 34.8
+    },
+    {
+      "idx": 3,
+      "text": "grato consuelo, felicidad.",
+      "start": 34.8,
+      "end": 41.16
+    },
+    {
+      "idx": 4,
+      "text": "Gloria cantemos al Redentor,",
+      "start": 41.16,
+      "end": 47.7
+    },
+    {
+      "idx": 5,
+      "text": "que por nosotros quiso morir;",
+      "start": 47.7,
+      "end": 54.36
+    },
+    {
+      "idx": 6,
+      "text": "y que la gracia del Salvador",
+      "start": 54.36,
+      "end": 60.8
+    },
+    {
+      "idx": 7,
+      "text": "siempre dirija nuestro vivir.",
+      "start": 60.8,
+      "end": 67.6
+    },
+    {
+      "idx": 8,
+      "text": "En nuestras luchas, en el dolor,",
+      "start": 68.16,
+      "end": 75.28
+    },
+    {
+      "idx": 9,
+      "text": "en tristes horas de gran tentación,",
+      "start": 75.92,
+      "end": 81.96
+    },
+    {
+      "idx": 10,
+      "text": "calma le infunde, santo vigor,",
+      "start": 81.96,
+      "end": 88.58
+    },
+    {
+      "idx": 11,
+      "text": "nuevos alientos al corazón.",
+      "start": 89.3,
+      "end": 95.12
+    },
+    {
+      "idx": 12,
+      "text": "Gloria cantemos al Redentor,",
+      "start": 95.78,
+      "end": 101.76
+    },
+    {
+      "idx": 13,
+      "text": "que por nosotros quiso morir;",
+      "start": 102.2,
+      "end": 108.3
+    },
+    {
+      "idx": 14,
+      "text": "y que la gracia del Salvador",
+      "start": 108.3,
+      "end": 114.56
+    },
+    {
+      "idx": 15,
+      "text": "siempre dirija nuestro vivir.",
+      "start": 114.56,
+      "end": 122.24
+    },
+    {
+      "idx": 16,
+      "text": "Cuando en la lucha falte la fe",
+      "start": 122.94,
+      "end": 129.28
+    },
+    {
+      "idx": 17,
+      "text": "y esté el alma por desfallecer,",
+      "start": 129.28,
+      "end": 135.3
+    },
+    {
+      "idx": 18,
+      "text": "Cristo nos dice: \"Siempre os daré",
+      "start": 135.3,
+      "end": 142.3
+    },
+    {
+      "idx": 19,
+      "text": "gracia divina, santo poder\".",
+      "start": 142.84,
+      "end": 148.98
+    },
+    {
+      "idx": 20,
+      "text": "Gloria cantemos al Redentor,",
+      "start": 149.58,
+      "end": 155.5
+    },
+    {
+      "idx": 21,
+      "text": "que por nosotros quiso morir;",
+      "start": 155.5,
+      "end": 162.26
+    },
+    {
+      "idx": 22,
+      "text": "y que la gracia del Salvador",
+      "start": 162.26,
+      "end": 167.9
+    },
+    {
+      "idx": 23,
+      "text": "siempre dirija nuestro vivir.",
+      "start": 167.9,
+      "end": 175.46
+    }
+  ]
+}

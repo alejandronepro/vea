@@ -1,0 +1,103 @@
+{
+  "number": 47,
+  "audioDuration": 100.37,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Por la mañana, ¡oh Señor!,",
+      "start": 12.27,
+      "end": 17.91
+    },
+    {
+      "idx": 1,
+      "text": "elevo a ti mi voz;",
+      "start": 17.91,
+      "end": 23.11
+    },
+    {
+      "idx": 2,
+      "text": "a tu buen nombre doy loor",
+      "start": 23.11,
+      "end": 28.85
+    },
+    {
+      "idx": 3,
+      "text": "con gratitud, mi Dios.",
+      "start": 28.85,
+      "end": 34.55
+    },
+    {
+      "idx": 4,
+      "text": "El sol brillante ya salió,",
+      "start": 34.81,
+      "end": 40.41
+    },
+    {
+      "idx": 5,
+      "text": "camino en su luz;",
+      "start": 40.43,
+      "end": 46.51
+    },
+    {
+      "idx": 6,
+      "text": "del Salvador es símbolo,",
+      "start": 46.51,
+      "end": 51.89
+    },
+    {
+      "idx": 7,
+      "text": "del magno Rey, Jesús.",
+      "start": 51.89,
+      "end": 57.71
+    },
+    {
+      "idx": 8,
+      "text": "Los cielos cuentan al que cree",
+      "start": 58.25,
+      "end": 63.33
+    },
+    {
+      "idx": 9,
+      "text": "la gloria del Señor;",
+      "start": 63.33,
+      "end": 69.01
+    },
+    {
+      "idx": 10,
+      "text": "la llama avivan de la fe",
+      "start": 69.01,
+      "end": 74.65
+    },
+    {
+      "idx": 11,
+      "text": "y alientan el amor.",
+      "start": 74.65,
+      "end": 79.95
+    },
+    {
+      "idx": 12,
+      "text": "En la mañana eterna, pues,",
+      "start": 81.25,
+      "end": 86.91
+    },
+    {
+      "idx": 13,
+      "text": "contigo cuando esté,",
+      "start": 87.29,
+      "end": 91.99
+    },
+    {
+      "idx": 14,
+      "text": "yo del Cordero y de Moisés",
+      "start": 92.51,
+      "end": 97.65
+    },
+    {
+      "idx": 15,
+      "text": "el himno entonaré.",
+      "start": 97.65,
+      "end": 100.37
+    }
+  ]
+}

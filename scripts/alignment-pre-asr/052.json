@@ -1,0 +1,103 @@
+{
+  "number": 52,
+  "audioDuration": 171.84,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Señor Jesús, el día ya se fue;",
+      "start": 12.98,
+      "end": 21.58
+    },
+    {
+      "idx": 1,
+      "text": "la noche cierra, oh, conmigo sé;",
+      "start": 21.58,
+      "end": 30.94
+    },
+    {
+      "idx": 2,
+      "text": "al desvalido, por tu compasión",
+      "start": 30.94,
+      "end": 40.4
+    },
+    {
+      "idx": 3,
+      "text": "dale tu amparo y consolación.",
+      "start": 40.4,
+      "end": 51.82
+    },
+    {
+      "idx": 4,
+      "text": "Veloz el día nuestro huyendo va,",
+      "start": 51.82,
+      "end": 61.08
+    },
+    {
+      "idx": 5,
+      "text": "su gloria, sus ensueños pasan ya;",
+      "start": 61.08,
+      "end": 71.26
+    },
+    {
+      "idx": 6,
+      "text": "mudanza y muerte veo en redor;",
+      "start": 71.26,
+      "end": 81.32
+    },
+    {
+      "idx": 7,
+      "text": "no mudas tú: conmigo sé, Señor.",
+      "start": 81.32,
+      "end": 90.72
+    },
+    {
+      "idx": 8,
+      "text": "Tu gracia en todo el día he menester.",
+      "start": 92.76,
+      "end": 101.54
+    },
+    {
+      "idx": 9,
+      "text": "¿Quién otro puede al tentador vencer?",
+      "start": 101.54,
+      "end": 110.76
+    },
+    {
+      "idx": 10,
+      "text": "¿Qué otro amante guía encontraré?",
+      "start": 111.06,
+      "end": 120.29
+    },
+    {
+      "idx": 11,
+      "text": "En sombra o sol, Señor, conmigo sé.",
+      "start": 122.16,
+      "end": 130.43
+    },
+    {
+      "idx": 12,
+      "text": "Que vea al fin en mi postrer visión",
+      "start": 132.42,
+      "end": 140.9
+    },
+    {
+      "idx": 13,
+      "text": "de luz la senda que me lleve a Sion,",
+      "start": 140.9,
+      "end": 150.59
+    },
+    {
+      "idx": 14,
+      "text": "do alegre cantaré al triunfar la fe:",
+      "start": 150.8,
+      "end": 160.52
+    },
+    {
+      "idx": 15,
+      "text": "\"Jesús conmigo en vida y muerte fue\".",
+      "start": 160.52,
+      "end": 171.84
+    }
+  ]
+}

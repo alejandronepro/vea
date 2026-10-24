@@ -1,0 +1,103 @@
+{
+  "number": 143,
+  "audioDuration": 136.27,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Eres la Perla de valor;",
+      "start": 15.98,
+      "end": 20.4
+    },
+    {
+      "idx": 1,
+      "text": "eres la Rosa de Sarón;",
+      "start": 20.4,
+      "end": 24.18
+    },
+    {
+      "idx": 2,
+      "text": "eres mi Salvador.",
+      "start": 24.18,
+      "end": 30.3
+    },
+    {
+      "idx": 3,
+      "text": "Eres la Roca de poder,",
+      "start": 31.9,
+      "end": 35.26
+    },
+    {
+      "idx": 4,
+      "text": "el Manantial para mi sed;",
+      "start": 35.26,
+      "end": 39.18
+    },
+    {
+      "idx": 5,
+      "text": "contigo venceré.",
+      "start": 42.43,
+      "end": 46.79
+    },
+    {
+      "idx": 6,
+      "text": "Cristo, mi Señor, digno eres tú.",
+      "start": 48.27,
+      "end": 61.65
+    },
+    {
+      "idx": 7,
+      "text": "Cristo, mi Señor, digno eres tú.",
+      "start": 64.19,
+      "end": 76.37
+    },
+    {
+      "idx": 8,
+      "text": "Cuando tropiezo, cerca estás;",
+      "start": 77.61,
+      "end": 81.01
+    },
+    {
+      "idx": 9,
+      "text": "tu fuerte brazo es mi sostén;",
+      "start": 81.01,
+      "end": 85.15
+    },
+    {
+      "idx": 10,
+      "text": "eres mi Salvador.",
+      "start": 85.15,
+      "end": 92.26
+    },
+    {
+      "idx": 11,
+      "text": "Cuando regreses triunfador",
+      "start": 92.98,
+      "end": 96.18
+    },
+    {
+      "idx": 12,
+      "text": "llévame salvo a tu mansión;",
+      "start": 96.18,
+      "end": 100.48
+    },
+    {
+      "idx": 13,
+      "text": "contigo venceré.",
+      "start": 103.28,
+      "end": 106.54
+    },
+    {
+      "idx": 14,
+      "text": "Cristo, mi Señor, digno eres tú.",
+      "start": 108.92,
+      "end": 121.87
+    },
+    {
+      "idx": 15,
+      "text": "Cristo, mi Señor, digno eres tú.",
+      "start": 123.92,
+      "end": 136.27
+    }
+  ]
+}

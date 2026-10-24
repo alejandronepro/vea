@@ -6,7 +6,7 @@
     {
       "idx": 0,
       "text": "Dime la antigua historia del celestial favor;",
-      "start": 13.0,
+      "start": 13,
       "end": 22.96
     },
     {
@@ -79,19 +79,19 @@
       "idx": 12,
       "text": "Dime la antigua historia,",
       "start": 124.39,
-      "end": 129.65
+      "end": 127.98
     },
     {
       "idx": 13,
       "text": "cántame la victoria,",
-      "start": 130.15,
-      "end": 135.59
+      "start": 129.16,
+      "end": 133.64
     },
     {
       "idx": 14,
       "text": "háblame de la gloria",
-      "start": 135.75,
-      "end": 139.47
+      "start": 134.86,
+      "end": 139.12
     },
     {
       "idx": 15,

@@ -30,7 +30,7 @@
     {
       "idx": 4,
       "text": "Quiero en tu humilde grey",
-      "start": 52.0,
+      "start": 52,
       "end": 55.48
     },
     {
@@ -103,12 +103,12 @@
       "idx": 16,
       "text": "gloria, aleluya, oh Dios.",
       "start": 138.57,
-      "end": 143.63
+      "end": 142.96
     },
     {
       "idx": 17,
       "text": "Loor a ti, loor sin fin.",
-      "start": 144.77,
+      "start": 143.5,
       "end": 154.48
     }
   ]

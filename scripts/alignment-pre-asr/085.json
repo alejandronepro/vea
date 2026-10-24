@@ -1,0 +1,79 @@
+{
+  "number": 85,
+  "audioDuration": 118.41,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Allá en el pesebre, sin cuna especial,",
+      "start": 11.56,
+      "end": 19.49
+    },
+    {
+      "idx": 1,
+      "text": "Jesús tiernamente reposa en paz.",
+      "start": 19.68,
+      "end": 27.56
+    },
+    {
+      "idx": 2,
+      "text": "Los astros nocturnos derraman su luz",
+      "start": 27.7,
+      "end": 35.78
+    },
+    {
+      "idx": 3,
+      "text": "al rostro divino del niño Jesús.",
+      "start": 35.78,
+      "end": 46.86
+    },
+    {
+      "idx": 4,
+      "text": "La vaca mugiendo despierta al bebé,",
+      "start": 47.42,
+      "end": 54.88
+    },
+    {
+      "idx": 5,
+      "text": "mas este, tranquilo, sonríe en solaz.",
+      "start": 54.88,
+      "end": 63.82
+    },
+    {
+      "idx": 6,
+      "text": "Humildes pastores con gran emoción",
+      "start": 64.36,
+      "end": 71.72
+    },
+    {
+      "idx": 7,
+      "text": "adoran al Niño que trae salvación.",
+      "start": 73.5,
+      "end": 83.16
+    },
+    {
+      "idx": 8,
+      "text": "Jesús, yo te amo; anhelo, Señor,",
+      "start": 84.06,
+      "end": 91.46
+    },
+    {
+      "idx": 9,
+      "text": "andar en tus sendas, brindarte mi amor.",
+      "start": 91.86,
+      "end": 99.66
+    },
+    {
+      "idx": 10,
+      "text": "El día se acerca en que te veré,",
+      "start": 99.72,
+      "end": 108.0
+    },
+    {
+      "idx": 11,
+      "text": "y en tus mansiones feliz viviré.",
+      "start": 108.02,
+      "end": 118.41
+    }
+  ]
+}

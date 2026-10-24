@@ -1,0 +1,79 @@
+{
+  "number": 26,
+  "audioDuration": 108.84,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Aquí reunidos en tu santo nombre",
+      "start": 10.46,
+      "end": 17.24
+    },
+    {
+      "idx": 1,
+      "text": "rogamos nos des tu divino perdón.",
+      "start": 17.24,
+      "end": 25.48
+    },
+    {
+      "idx": 2,
+      "text": "Perdido, afligido se siente el hombre,",
+      "start": 25.68,
+      "end": 33.46
+    },
+    {
+      "idx": 3,
+      "text": "mas gracias, oh Jesús, por la salvación.",
+      "start": 33.46,
+      "end": 42.64
+    },
+    {
+      "idx": 4,
+      "text": "Es Cristo Jesús nuestro eterno amparo.",
+      "start": 43.32,
+      "end": 50.46
+    },
+    {
+      "idx": 5,
+      "text": "Ordena y mantiene su reino de amor.",
+      "start": 51.42,
+      "end": 58.16
+    },
+    {
+      "idx": 6,
+      "text": "Nos muestra el camino con célico faro,",
+      "start": 58.74,
+      "end": 66.08
+    },
+    {
+      "idx": 7,
+      "text": "nos guarda y nos protege. ¡Gloria al Señor!",
+      "start": 66.2,
+      "end": 74.88
+    },
+    {
+      "idx": 8,
+      "text": "Con voces alegres te glorificamos.",
+      "start": 75.18,
+      "end": 82.94
+    },
+    {
+      "idx": 9,
+      "text": "¡Oh, Cristo, sé tú nuestro gran Protector!",
+      "start": 83.0,
+      "end": 91.2
+    },
+    {
+      "idx": 10,
+      "text": "Contigo en las luchas victorias ganamos.",
+      "start": 91.2,
+      "end": 98.44
+    },
+    {
+      "idx": 11,
+      "text": "¡Tu nombre sea honrado, oh Salvador!",
+      "start": 98.44,
+      "end": 108.84
+    }
+  ]
+}

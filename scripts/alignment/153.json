@@ -18,7 +18,7 @@
     {
       "idx": 2,
       "text": "De la guerra vuelve invicto;",
-      "start": 26.0,
+      "start": 26,
       "end": 31.26
     },
     {
@@ -162,8 +162,8 @@
     {
       "idx": 26,
       "text": "Victorioso reina Cristo:",
-      "start": 146.01,
-      "end": 149.93
+      "start": 145.1,
+      "end": 149
     },
     {
       "idx": 27,

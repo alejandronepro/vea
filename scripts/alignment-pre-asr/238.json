@@ -1,0 +1,79 @@
+{
+  "number": 238,
+  "audioDuration": 149.69,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Yo escucho, buen Jesús, tu dulce voz de amor,",
+      "start": 18.2,
+      "end": 28.38
+    },
+    {
+      "idx": 1,
+      "text": "que, desde el árbol de la cruz, invita al pecador.",
+      "start": 28.56,
+      "end": 39.52
+    },
+    {
+      "idx": 2,
+      "text": "Yo soy pecador, nada hay bueno en mí;",
+      "start": 39.9,
+      "end": 50.82
+    },
+    {
+      "idx": 3,
+      "text": "ser objeto de tu amor deseo y vengo a ti.",
+      "start": 50.82,
+      "end": 60.97
+    },
+    {
+      "idx": 4,
+      "text": "Tú ofreces el perdón de toda iniquidad,",
+      "start": 62.96,
+      "end": 72.26
+    },
+    {
+      "idx": 5,
+      "text": "si el llanto inunda el corazón que acude a tu piedad.",
+      "start": 72.26,
+      "end": 83.21
+    },
+    {
+      "idx": 6,
+      "text": "Yo soy pecador, ten de mí piedad;",
+      "start": 85.18,
+      "end": 94.68
+    },
+    {
+      "idx": 7,
+      "text": "ve mi llanto de dolor y borra mi maldad.",
+      "start": 94.68,
+      "end": 104.55
+    },
+    {
+      "idx": 8,
+      "text": "Prometes aumentar la fe del que creyó,",
+      "start": 105.86,
+      "end": 115.88
+    },
+    {
+      "idx": 9,
+      "text": "y gracia sobre gracia dar a quien en ti confió.",
+      "start": 116.84,
+      "end": 127.04
+    },
+    {
+      "idx": 10,
+      "text": "Creo en ti, Señor, solo fío en ti;",
+      "start": 127.11,
+      "end": 138.22
+    },
+    {
+      "idx": 11,
+      "text": "dame tu infinito amor, y basta para mí.",
+      "start": 138.22,
+      "end": 149.69
+    }
+  ]
+}

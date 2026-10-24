@@ -1,0 +1,79 @@
+{
+  "number": 3,
+  "audioDuration": 113.58,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Unidos en espíritu al coro celestial,",
+      "start": 11.7,
+      "end": 17.94
+    },
+    {
+      "idx": 1,
+      "text": "cantemos con los ángeles un cántico triunfal.",
+      "start": 17.94,
+      "end": 26.24
+    },
+    {
+      "idx": 2,
+      "text": "Y si vertimos lágrimas al frente de la cruz,",
+      "start": 26.38,
+      "end": 34.48
+    },
+    {
+      "idx": 3,
+      "text": "rebose hoy el júbilo, pues vive el buen Jesús.",
+      "start": 34.48,
+      "end": 41.91
+    },
+    {
+      "idx": 4,
+      "text": "Lo que en el triste Gólgota derrota pareció,",
+      "start": 43.28,
+      "end": 50.51
+    },
+    {
+      "idx": 5,
+      "text": "desde el sellado túmulo en triunfo se cambió.",
+      "start": 51.66,
+      "end": 59.06
+    },
+    {
+      "idx": 6,
+      "text": "Vencido el enemigo está, menguado su poder;",
+      "start": 60.04,
+      "end": 67.52
+    },
+    {
+      "idx": 7,
+      "text": "y el mortal su súbdito ya no habrá de ser.",
+      "start": 67.52,
+      "end": 75.96
+    },
+    {
+      "idx": 8,
+      "text": "Jesús, de gloria Príncipe, autor de nuestra paz,",
+      "start": 77.0,
+      "end": 84.1
+    },
+    {
+      "idx": 9,
+      "text": "ven, muéstranos benévolo tu esplendorosa faz.",
+      "start": 84.46,
+      "end": 92.26
+    },
+    {
+      "idx": 10,
+      "text": "Y acepta el dulce cántico de nuestra gratitud,",
+      "start": 92.5,
+      "end": 99.52
+    },
+    {
+      "idx": 11,
+      "text": "por tu valiosa dádiva de la eternal salud.",
+      "start": 99.9,
+      "end": 113.58
+    }
+  ]
+}

@@ -42,7 +42,7 @@
     {
       "idx": 6,
       "text": "Hay vestido más precioso, blanco, puro y eternal;",
-      "start": 79.0,
+      "start": 79,
       "end": 89.94
     },
     {
@@ -67,13 +67,13 @@
       "idx": 10,
       "text": "En Jesús hay pronto auxilio, hay hartura y bienestar;",
       "start": 123.52,
-      "end": 134.48
+      "end": 132.16
     },
     {
       "idx": 11,
       "text": "hay salud y fortaleza cual ninguno puede dar.",
-      "start": 134.48,
-      "end": 145.54
+      "start": 132.16,
+      "end": 143.9
     },
     {
       "idx": 12,

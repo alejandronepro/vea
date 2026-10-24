@@ -1,6 +1,6 @@
 {
   "number": 286,
-  "audioDuration": 184.0,
+  "audioDuration": 184,
   "model": "medium",
   "lines": [
     {
@@ -36,8 +36,8 @@
     {
       "idx": 5,
       "text": "al ver la sangre que vertió sin culpa el buen Jesús,",
-      "start": 65.36,
-      "end": 74.77
+      "start": 64.44,
+      "end": 73.28
     },
     {
       "idx": 6,
@@ -54,8 +54,8 @@
     {
       "idx": 8,
       "text": "Y yo también, cuan malo soy, lavarme allí podré;",
-      "start": 97.62,
-      "end": 107.8
+      "start": 96.94,
+      "end": 105.46
     },
     {
       "idx": 9,
@@ -97,7 +97,7 @@
       "idx": 15,
       "text": "canción más nombre y dulce allá en gloria entonaré.",
       "start": 174.23,
-      "end": 184.0
+      "end": 184
     }
   ]
 }

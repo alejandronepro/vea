@@ -1,0 +1,104 @@
+{
+  "number": 462,
+  "audioDuration": 148.1,
+  "model": "medium",
+  "repaired": true,
+  "lines": [
+    {
+      "idx": 0,
+      "text": "De mañana al despertar,",
+      "start": 32.1,
+      "end": 39.26
+    },
+    {
+      "idx": 1,
+      "text": "de mañana al despertar,",
+      "start": 39.26,
+      "end": 46.28
+    },
+    {
+      "idx": 2,
+      "text": "de mañana al despertar,",
+      "start": 46.58,
+      "end": 53.68
+    },
+    {
+      "idx": 3,
+      "text": "dame a Cristo.",
+      "start": 54.18,
+      "end": 62.66
+    },
+    {
+      "idx": 4,
+      "text": "Dame a Cristo,",
+      "start": 62.66,
+      "end": 70.04
+    },
+    {
+      "idx": 5,
+      "text": "dame a Cristo.",
+      "start": 70.04,
+      "end": 75.46
+    },
+    {
+      "idx": 6,
+      "text": "Nada más quiero yo,",
+      "start": 76.02,
+      "end": 84.54
+    },
+    {
+      "idx": 7,
+      "text": "dame a Cristo.",
+      "start": 84.54,
+      "end": 89.08
+    },
+    {
+      "idx": 8,
+      "text": "En la noche al descansar,",
+      "start": 91.3,
+      "end": 98.4
+    },
+    {
+      "idx": 9,
+      "text": "en la noche al descansar,",
+      "start": 98.4,
+      "end": 105.46
+    },
+    {
+      "idx": 10,
+      "text": "en la noche al descansar,",
+      "start": 106.12,
+      "end": 112.92
+    },
+    {
+      "idx": 11,
+      "text": "dame a Cristo.",
+      "start": 113.52,
+      "end": 121.88
+    },
+    {
+      "idx": 12,
+      "text": "Dame a Cristo,",
+      "start": 121.88,
+      "end": 129.34
+    },
+    {
+      "idx": 13,
+      "text": "dame a Cristo.",
+      "start": 129.34,
+      "end": 134.52
+    },
+    {
+      "idx": 14,
+      "text": "Nada más quiero yo,",
+      "start": 136.62,
+      "end": 143.9
+    },
+    {
+      "idx": 15,
+      "text": "dame a Cristo.",
+      "start": 143.9,
+      "end": 148.1
+    }
+  ]
+}

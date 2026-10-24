@@ -1,0 +1,79 @@
+{
+  "number": 375,
+  "audioDuration": 130.03,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Sed puros y santos, mirad al Señor,",
+      "start": 9.26,
+      "end": 20.26
+    },
+    {
+      "idx": 1,
+      "text": "permaneced fieles, orad sin cesar;",
+      "start": 21.44,
+      "end": 30.1
+    },
+    {
+      "idx": 2,
+      "text": "y que la Palabra del buen Salvador",
+      "start": 30.1,
+      "end": 41.28
+    },
+    {
+      "idx": 3,
+      "text": "os lleve en la vida a servir y amar.",
+      "start": 41.28,
+      "end": 48.93
+    },
+    {
+      "idx": 4,
+      "text": "Sed puros y santos, Dios nos juzgará;",
+      "start": 51.54,
+      "end": 60.09
+    },
+    {
+      "idx": 5,
+      "text": "orad en secreto: respuesta vendrá.",
+      "start": 60.09,
+      "end": 69.83
+    },
+    {
+      "idx": 6,
+      "text": "Su Espíritu Santo revela a Jesús,",
+      "start": 70.97,
+      "end": 80.27
+    },
+    {
+      "idx": 7,
+      "text": "y su semejanza en nos él pondrá.",
+      "start": 80.27,
+      "end": 89.49
+    },
+    {
+      "idx": 8,
+      "text": "Sed puros y santos, Cristo nos guiará;",
+      "start": 91.37,
+      "end": 99.61
+    },
+    {
+      "idx": 9,
+      "text": "seguid su camino, en él confiad;",
+      "start": 99.61,
+      "end": 109.53
+    },
+    {
+      "idx": 10,
+      "text": "en paz o en zozobra, la calma dará",
+      "start": 109.53,
+      "end": 119.11
+    },
+    {
+      "idx": 11,
+      "text": "quien nos ha salvado de nuestra maldad.",
+      "start": 119.11,
+      "end": 130.03
+    }
+  ]
+}

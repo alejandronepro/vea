@@ -1,0 +1,79 @@
+{
+  "number": 563,
+  "audioDuration": 144.8,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Escuchad, Jesús nos dice: \"¿Quiénes van a trabajar?",
+      "start": 13.18,
+      "end": 22.4
+    },
+    {
+      "idx": 1,
+      "text": "Campos blancos hoy aguardan que los vayan a segar\".",
+      "start": 22.52,
+      "end": 33.2
+    },
+    {
+      "idx": 2,
+      "text": "Él nos llama, cariñoso, nos constriñe con su amor.",
+      "start": 33.8,
+      "end": 43.75
+    },
+    {
+      "idx": 3,
+      "text": "¿Quién responde a su llamada: \"Heme aquí, voy yo, Señor\"?",
+      "start": 44.48,
+      "end": 55.18
+    },
+    {
+      "idx": 4,
+      "text": "Si por tierras o por mares no pudieres transitar,",
+      "start": 55.88,
+      "end": 66.31
+    },
+    {
+      "idx": 5,
+      "text": "puedes encontrar hambrientos en tu puerta que auxiliar.",
+      "start": 67.86,
+      "end": 77.42
+    },
+    {
+      "idx": 6,
+      "text": "Si careces de riquezas, lo que dio la viuda da;",
+      "start": 78.0,
+      "end": 88.04
+    },
+    {
+      "idx": 7,
+      "text": "pues si por Jesús lo dieres, él te recompensará.",
+      "start": 88.04,
+      "end": 98.86
+    },
+    {
+      "idx": 8,
+      "text": "Si como elocuente apóstol no pudieres predicar,",
+      "start": 100.54,
+      "end": 110.4
+    },
+    {
+      "idx": 9,
+      "text": "puedes de Jesús decirles cuánto al hombre supo amar.",
+      "start": 110.4,
+      "end": 121.34
+    },
+    {
+      "idx": 10,
+      "text": "Si no logras que sus culpas reconozca el pecador,",
+      "start": 122.06,
+      "end": 131.38
+    },
+    {
+      "idx": 11,
+      "text": "conducir los niños puedes al benigno Salvador.",
+      "start": 132.3,
+      "end": 144.8
+    }
+  ]
+}

@@ -7,12 +7,12 @@
       "idx": 0,
       "text": "De esclavitud, de noche y pesar, vengo, Jesús, vengo, Jesús;",
       "start": 12.48,
-      "end": 23.0
+      "end": 23
     },
     {
       "idx": 1,
       "text": "tu libertad, tu luz a gozar, vengo, Jesús, a ti.",
-      "start": 23.0,
+      "start": 23,
       "end": 33.28
     },
     {
@@ -85,13 +85,13 @@
       "idx": 13,
       "text": "a la alegría y luz del vivir, vengo, Jesús, a ti.",
       "start": 154.38,
-      "end": 164.58
+      "end": 162.34
     },
     {
       "idx": 14,
       "text": "Tú de la ruina me llevarás a tu redil, tu abrigo de paz;",
-      "start": 165.28,
-      "end": 175.7
+      "start": 162.34,
+      "end": 174.86
     },
     {
       "idx": 15,

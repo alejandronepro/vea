@@ -1,0 +1,79 @@
+{
+  "number": 303,
+  "audioDuration": 128.83,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Sublime gracia del Señor,",
+      "start": 19.16,
+      "end": 27.1
+    },
+    {
+      "idx": 1,
+      "text": "de muerte me libró.",
+      "start": 27.1,
+      "end": 36.34
+    },
+    {
+      "idx": 2,
+      "text": "Perdido fui, me rescató;",
+      "start": 37.28,
+      "end": 45.66
+    },
+    {
+      "idx": 3,
+      "text": "fui ciego, me hizo ver.",
+      "start": 45.66,
+      "end": 53.48
+    },
+    {
+      "idx": 4,
+      "text": "Mi corazón enterneció,",
+      "start": 60.22,
+      "end": 64.26
+    },
+    {
+      "idx": 5,
+      "text": "mis dudas disipó.",
+      "start": 64.26,
+      "end": 72.98
+    },
+    {
+      "idx": 6,
+      "text": "Preciosa fue la hora en que",
+      "start": 73.78,
+      "end": 82.36
+    },
+    {
+      "idx": 7,
+      "text": "rendí mi vida a él.",
+      "start": 82.36,
+      "end": 91.98
+    },
+    {
+      "idx": 8,
+      "text": "Jesús promete darme el bien;",
+      "start": 94.02,
+      "end": 101.68
+    },
+    {
+      "idx": 9,
+      "text": "confío siempre en él.",
+      "start": 101.68,
+      "end": 109.7
+    },
+    {
+      "idx": 10,
+      "text": "Mi protector y guía fiel",
+      "start": 110.46,
+      "end": 118.62
+    },
+    {
+      "idx": 11,
+      "text": "me llevará al hogar.",
+      "start": 118.62,
+      "end": 128.83
+    }
+  ]
+}

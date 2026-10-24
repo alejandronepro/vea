@@ -30,7 +30,7 @@
     {
       "idx": 4,
       "text": "Amanece ya la mañana de oro",
-      "start": 33.0,
+      "start": 33,
       "end": 38.52
     },
     {
@@ -42,7 +42,7 @@
     {
       "idx": 6,
       "text": "cuando surgirá del sepulcro abierto",
-      "start": 44.0,
+      "start": 44,
       "end": 50.36
     },
     {
@@ -192,8 +192,8 @@
     {
       "idx": 31,
       "text": "vida inmortal.",
-      "start": 186.59,
-      "end": 189.82
+      "start": 184.04,
+      "end": 186.9
     }
   ]
 }
