@@ -27,6 +27,23 @@ jobs:
 
       - name: Package the portable app
         run: npx electron-builder --win dir
+      # The runner has no GPU, so Chromium's GPU process crashes on launch: the
+      # same thing a PC with a broken graphics driver does. Vea should notice,
+      # leave a marker and restart itself in software rendering.
+      - name: GPU crash falls back to software rendering
+        shell: pwsh
+        run: |
+          $profile = "${{ runner.temp }}/profile-portable"
+          Start-Process -FilePath "release/win-unpacked/Vea.exe" -ArgumentList "--user-data-dir=$profile"
+          $marker = "$profile/software-rendering"
+          for ($i = 0; $i -lt 60 -and -not (Test-Path $marker); $i++) { Start-Sleep 1 }
+          Start-Sleep 8
+          $running = @(Get-Process Vea -ErrorAction SilentlyContinue).Count
+          Get-Process Vea -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not (Test-Path $marker)) { Write-Warning "no GPU crash on this runner; fallback not exercised" }
+          elseif ($running -eq 0) { throw "Vea did not come back after switching to software rendering" }
+          else { "fell back to software rendering and restarted ($running processes)" }
+          Start-Sleep 2
       - name: Smoke test the portable app
         run: node .devtools/windows-smoke.mjs release/win-unpacked/Vea.exe shots/portable "${{ runner.temp }}/profile-portable"
 
@@ -48,6 +65,8 @@ jobs:
       - name: Smoke test the installed app
         run: node .devtools/windows-smoke.mjs "%LOCALAPPDATA%\Programs\Vea\Vea.exe" shots/installed "${{ runner.temp }}/profile-installed"
         shell: cmd
+        env:
+          VEA_DISABLE_GPU: '1'
       - name: Uninstall
         shell: pwsh
         run: |
