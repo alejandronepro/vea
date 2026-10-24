@@ -3,6 +3,7 @@ import { useOutput } from '../state/outputStore';
 import { usePlayback } from '../state/playbackStore';
 import { useUi, type LibraryTab } from '../state/uiStore';
 import { clearScreen, takeToAir } from '../state/actions';
+import { MOD_KEY } from '../lib/util';
 
 const TAB_ORDER: LibraryTab[] = ['hymnal', 'bible', 'assets', 'messages', 'timer'];
 
@@ -137,7 +138,7 @@ export const SHORTCUTS: { keys: string[]; description: string }[] = [
   { keys: ['B'], description: 'Poner la pantalla en negro' },
   { keys: ['F'], description: 'Congelar la imagen' },
   { keys: ['Esc'], description: 'Descartar lo preparado, luego vaciar la pantalla' },
-  { keys: ['⌘', 'K'], description: 'Buscar en todo' },
-  { keys: ['⌘', '1'], description: 'Ir a una pestaña de la biblioteca' },
+  { keys: [MOD_KEY, 'K'], description: 'Buscar en todo' },
+  { keys: [MOD_KEY, '1'], description: 'Ir a una pestaña de la biblioteca' },
   { keys: ['?'], description: 'Ver estos atajos' },
 ];

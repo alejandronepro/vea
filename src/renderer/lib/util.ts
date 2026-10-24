@@ -93,3 +93,7 @@ export function debounce<A extends unknown[]>(fn: (...args: A) => void, ms: numb
 
   return wrapped;
 }
+
+/** The modifier key as the operator's keyboard labels it: ⌘ on a Mac, Ctrl elsewhere. */
+export const MOD_KEY =
+  typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform) ? '⌘' : 'Ctrl';

@@ -12,6 +12,7 @@ import type { LucideIcon } from 'lucide-react';
 import { useUi, type LibraryTab } from '../state/uiStore';
 import { Kbd } from '../ui';
 import { t } from '../lib/i18n';
+import { MOD_KEY } from '../lib/util';
 
 const TABS: { id: LibraryTab; icon: LucideIcon; key: keyof typeof LABELS }[] = [
   { id: 'hymnal', icon: ListMusic, key: 'hymnal' },
@@ -88,7 +89,7 @@ export function TitleRail() {
       >
         <Search size={13} />
         <span className="hidden sm:inline">{t('nav.search')}</span>
-        <Kbd>⌘K</Kbd>
+        <Kbd>{MOD_KEY === '⌘' ? '⌘K' : 'Ctrl K'}</Kbd>
       </button>
 
       <button
