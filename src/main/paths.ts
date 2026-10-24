@@ -64,8 +64,23 @@ export function allowedRoots(): string[] {
     '/Volumes',
     '/media',
     '/mnt',
+    ...windowsDrives(),
   ];
   return roots.filter((r, i) => r && roots.indexOf(r) === i && fs.existsSync(r));
+}
+
+/**
+ * Drives other than the system one — the USB stick a sermon arrives on. The
+ * Windows counterpart of `/Volumes`.
+ */
+function windowsDrives(): string[] {
+  if (process.platform !== 'win32') return [];
+  const system = (process.env.SystemDrive ?? 'C:').toUpperCase();
+  return 'DEFGHIJKLMNOPQRSTUVWXYZ'
+    .split('')
+    .map((letter) => `${letter}:`)
+    .filter((drive) => drive !== system)
+    .map((drive) => `${drive}\\`);
 }
 
 export function isAllowedPath(target: string): boolean {

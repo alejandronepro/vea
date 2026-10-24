@@ -1,0 +1,66 @@
+# Builds Vea for Windows on a real Windows machine and drives the packaged app.
+# The real recordings are not in git, so the build uses a 30-second test tone
+# for hymn 246 (.devtools/fixtures) to prove the audio path end to end.
+name: Windows build
+
+on:
+  push:
+    branches: [windows-build]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Use the test recordings
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force assets | Out-Null
+          Copy-Item -Recurse .devtools/fixtures/hymnal-audio assets/hymnal-audio
+      - run: npm run build
+
+      - name: Package the portable app
+        run: npx electron-builder --win dir
+      - name: Smoke test the portable app
+        run: node .devtools/windows-smoke.mjs release/win-unpacked/Vea.exe shots/portable "${{ runner.temp }}/profile-portable"
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force release
+          npx electron-builder --win -c electron-builder.installer.cjs
+      - name: Install silently, with hymnal-audio beside the installer
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse .devtools/fixtures/hymnal-audio release/hymnal-audio
+          Start-Process -Wait -FilePath "release/Vea-Setup-0.1.0.exe" -ArgumentList "/S"
+          $exe = "$env:LOCALAPPDATA\Programs\Vea\Vea.exe"
+          if (-not (Test-Path $exe)) { throw "Vea.exe not installed at $exe" }
+          if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Vea\resources\hymnal-audio\instrumental\246.mp3")) { throw "recordings were not copied" }
+          Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter "Vea*"
+          Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter "Vea*"
+      - name: Smoke test the installed app
+        run: node .devtools/windows-smoke.mjs "%LOCALAPPDATA%\Programs\Vea\Vea.exe" shots/installed "${{ runner.temp }}/profile-installed"
+        shell: cmd
+      - name: Uninstall
+        shell: pwsh
+        run: |
+          Start-Process -Wait -FilePath "$env:LOCALAPPDATA\Programs\Vea\Uninstall Vea.exe" -ArgumentList "/S"
+          Start-Sleep 3
+          if (Test-Path "$env:LOCALAPPDATA\Programs\Vea\Vea.exe") { throw "uninstall left Vea.exe behind" }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-screenshots
+          path: shots/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vea-Setup
+          path: release/Vea-Setup-*.exe
