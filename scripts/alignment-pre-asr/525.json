@@ -1,0 +1,79 @@
+{
+  "number": 525,
+  "audioDuration": 76.14,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Con gratitud, llegamos",
+      "start": 10.2,
+      "end": 14.62
+    },
+    {
+      "idx": 1,
+      "text": "a tu altar, Señor;",
+      "start": 14.62,
+      "end": 20.38
+    },
+    {
+      "idx": 2,
+      "text": "gozosos te adoramos,",
+      "start": 20.38,
+      "end": 25.92
+    },
+    {
+      "idx": 3,
+      "text": "cantamos con fervor.",
+      "start": 26.72,
+      "end": 30.94
+    },
+    {
+      "idx": 4,
+      "text": "Queremos devolverte",
+      "start": 31.72,
+      "end": 36.82
+    },
+    {
+      "idx": 5,
+      "text": "el diezmo sin tardar;",
+      "start": 36.82,
+      "end": 42.08
+    },
+    {
+      "idx": 6,
+      "text": "por eso hoy, fielmente,",
+      "start": 42.08,
+      "end": 47.52
+    },
+    {
+      "idx": 7,
+      "text": "lo vamos a entregar.",
+      "start": 47.62,
+      "end": 52.58
+    },
+    {
+      "idx": 8,
+      "text": "Con gozo, nuestra ofrenda",
+      "start": 53.86,
+      "end": 58.54
+    },
+    {
+      "idx": 9,
+      "text": "te damos, oh Señor;",
+      "start": 58.54,
+      "end": 64.22
+    },
+    {
+      "idx": 10,
+      "text": "acéptala cual prenda",
+      "start": 64.22,
+      "end": 69.36
+    },
+    {
+      "idx": 11,
+      "text": "de todo nuestro amor.",
+      "start": 69.36,
+      "end": 76.14
+    }
+  ]
+}

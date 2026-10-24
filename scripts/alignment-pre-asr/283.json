@@ -1,0 +1,31 @@
+{
+  "number": 283,
+  "audioDuration": 57.85,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Ven, Señor Jesús, dirige mi pensar;",
+      "start": 13.14,
+      "end": 24.28
+    },
+    {
+      "idx": 1,
+      "text": "ven, Señor Jesús, protege mi mirar;",
+      "start": 24.28,
+      "end": 34.73
+    },
+    {
+      "idx": 2,
+      "text": "ven, Señor Jesús, modela mi hablar;",
+      "start": 34.73,
+      "end": 45.57
+    },
+    {
+      "idx": 3,
+      "text": "oh, ven, Señor Jesús, mi corazón te entrego.",
+      "start": 45.57,
+      "end": 57.85
+    }
+  ]
+}

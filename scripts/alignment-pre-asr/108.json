@@ -1,0 +1,103 @@
+{
+  "number": 108,
+  "audioDuration": 172.17,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Amigo fiel es Cristo, alivio él me da;",
+      "start": 20.88,
+      "end": 29.36
+    },
+    {
+      "idx": 1,
+      "text": "me ama con un tierno amor que siempre durará.",
+      "start": 29.36,
+      "end": 37.63
+    },
+    {
+      "idx": 2,
+      "text": "Sin él vivir no puedo ya; cercano siempre está.",
+      "start": 39.06,
+      "end": 47.74
+    },
+    {
+      "idx": 3,
+      "text": "Así moramos juntos Jesús y yo.",
+      "start": 48.14,
+      "end": 58.16
+    },
+    {
+      "idx": 4,
+      "text": "Mis faltas no ignora. Mis males puede ver.",
+      "start": 58.62,
+      "end": 67.5
+    },
+    {
+      "idx": 5,
+      "text": "Anhela que me apoye en él: me puede sostener.",
+      "start": 67.84,
+      "end": 75.39
+    },
+    {
+      "idx": 6,
+      "text": "El guía mi alma a la luz, me indica mi deber.",
+      "start": 76.56,
+      "end": 85.22
+    },
+    {
+      "idx": 7,
+      "text": "Así andamos juntos Jesús y yo.",
+      "start": 86.98,
+      "end": 96.14
+    },
+    {
+      "idx": 8,
+      "text": "Confíole mis penas, le digo mi gozar.",
+      "start": 96.56,
+      "end": 105.26
+    },
+    {
+      "idx": 9,
+      "text": "Con él no siento ya temor, y alegre puedo andar.",
+      "start": 105.78,
+      "end": 114.57
+    },
+    {
+      "idx": 10,
+      "text": "Me dice lo que debo hacer, me impulsa a progresar.",
+      "start": 115.34,
+      "end": 124.0
+    },
+    {
+      "idx": 11,
+      "text": "Así hablamos juntos Jesús y yo.",
+      "start": 124.46,
+      "end": 133.66
+    },
+    {
+      "idx": 12,
+      "text": "Él sabe cuánto anhelo salvar a un pecador;",
+      "start": 134.26,
+      "end": 143.62
+    },
+    {
+      "idx": 13,
+      "text": "me ruega ir a pregonar cuán grande es su amor,",
+      "start": 143.62,
+      "end": 152.56
+    },
+    {
+      "idx": 14,
+      "text": "que anuncie eterna redención con fe y con fervor.",
+      "start": 153.26,
+      "end": 161.84
+    },
+    {
+      "idx": 15,
+      "text": "Así obramos juntos Jesús y yo.",
+      "start": 163.16,
+      "end": 172.17
+    }
+  ]
+}

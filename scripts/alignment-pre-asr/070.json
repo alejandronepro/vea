@@ -1,0 +1,43 @@
+{
+  "number": 70,
+  "audioDuration": 72.19,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Cuán bellos son los pies del que anuncia",
+      "start": 18.46,
+      "end": 25.8
+    },
+    {
+      "idx": 1,
+      "text": "las nuevas de salvación;",
+      "start": 25.8,
+      "end": 35.17
+    },
+    {
+      "idx": 2,
+      "text": "que trae paz y un mensaje animador:",
+      "start": 35.17,
+      "end": 43.87
+    },
+    {
+      "idx": 3,
+      "text": "¡Nuestro Dios reina hoy!",
+      "start": 43.87,
+      "end": 52.07
+    },
+    {
+      "idx": 4,
+      "text": "¡Nuestro Dios reina hoy!",
+      "start": 52.07,
+      "end": 60.49
+    },
+    {
+      "idx": 5,
+      "text": "¡Nuestro Dios reina hoy!",
+      "start": 60.49,
+      "end": 72.19
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "number": 587,
+  "audioDuration": 86.44,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Te dedicamos, oh Señor,",
+      "start": 14.38,
+      "end": 19.9
+    },
+    {
+      "idx": 1,
+      "text": "hoy esta casa de oración.",
+      "start": 19.98,
+      "end": 24.76
+    },
+    {
+      "idx": 2,
+      "text": "Con gratitud y devoción",
+      "start": 24.78,
+      "end": 29.98
+    },
+    {
+      "idx": 3,
+      "text": "la consagramos a tu honor.",
+      "start": 30.96,
+      "end": 37.8
+    },
+    {
+      "idx": 4,
+      "text": "Que tu presencia siempre aquí",
+      "start": 38.22,
+      "end": 43.08
+    },
+    {
+      "idx": 5,
+      "text": "sea un refugio al mortal.",
+      "start": 43.08,
+      "end": 48.58
+    },
+    {
+      "idx": 6,
+      "text": "Escucha toda oración",
+      "start": 49.76,
+      "end": 53.96
+    },
+    {
+      "idx": 7,
+      "text": "y acepta nuestra adoración.",
+      "start": 53.96,
+      "end": 59.96
+    },
+    {
+      "idx": 8,
+      "text": "Oh, Padre, ven a bendecir",
+      "start": 62.16,
+      "end": 66.9
+    },
+    {
+      "idx": 9,
+      "text": "este lugar y a tu grey.",
+      "start": 66.9,
+      "end": 72.26
+    },
+    {
+      "idx": 10,
+      "text": "Que en este templo siempre esté",
+      "start": 72.26,
+      "end": 77.82
+    },
+    {
+      "idx": 11,
+      "text": "tu Santo Espíritu hasta el fin.",
+      "start": 77.82,
+      "end": 86.44
+    }
+  ]
+}

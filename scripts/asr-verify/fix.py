@@ -54,7 +54,11 @@ def line_evidence(n, asr):
         ev.append((start,end,len(head)))
     return ev
 
-EARLY=0.8   # ASR says the line starts this much before the alignment -> slide is late
+RELAXED='--relaxed' in sys.argv
+EARLY=0.8
+# Measured on 1,118 lines with a clear vocal onset: recognised word starts run
+# about 0.24 s early, so a start taken from them alone is nudged back by that.
+ASR_BIAS=0.25   # ASR says the line starts this much before the alignment -> slide is late
 
 def correct(n):
     asr=asr_file(n)
@@ -82,6 +86,9 @@ def correct(n):
         if d is None or not len(d): return a
         return (lo+int(np.argmax(d))+2)/50
     S=[l['start'] for l in lines]; E=[l['end'] for l in lines]
+    fr=lambda t:int(t*50)
+    spans=[r[fr(x):fr(y)] for x,y in zip(S,E) if x is not None and y is not None and y>x]
+    level=float(np.median(np.concatenate(spans))) if spans else 0.0
     newS=S[:]; newE=E[:]; changed=[]; rejected=[]
     for i,(a,e,_) in enumerate(ev):
         if a is None or S[i] is None: continue
@@ -96,8 +103,15 @@ def correct(n):
         # a neighbour that ASR also moved can widen the window
         if i+1<len(ev) and ev[i+1][0] is not None: hi=max(hi, ev[i+1][0]-0.5)
         if not (lo <= a <= hi): continue
-        if corr < 0.3 or win(a,a+0.8) < 0.35 or score(a) < 0.15 or score(a) < score(S[i]) + 0.05: rejected.append(i); continue
-        a=snap(a)
+        if corr < 0.3: rejected.append(i); continue
+        if score(a) >= 0.15 and score(a) >= score(S[i]) + 0.05 and win(a,a+0.8) >= 0.35:
+            a=snap(a)  # a clear onset: put the line exactly on it
+        elif RELAXED and level > 0 and win(a,a+0.8) >= max(0.15, 0.5*level) and a + ASR_BIAS - S[i] < -EARLY:
+            a += ASR_BIAS
+        else:
+            rejected.append(i); continue
+        # RELAXED: in continuous singing there is no onset to see, so it is
+        # enough that the voices are already going where the words were heard.
         newS[i]=round(a,2); changed.append(i)
         if e is not None and e>a: newE[i]=round(e,2)
         elif E[i] is not None and E[i] <= a: newE[i]=None
@@ -107,7 +121,7 @@ def correct(n):
     return dict(n=n, S=S, E=E, newS=newS, newE=newE, changed=changed, rejected=rejected, corr=corr, cov=sum(x[0] is not None for x in ev), total=len(ev))
 
 if __name__=='__main__':
-    nums=[int(x) for x in sys.argv[1:]] or range(1,614)
+    nums=[int(x) for x in sys.argv[1:] if x.isdigit()] or range(1,614)
     out={}
     for n in nums:
         r=correct(n)

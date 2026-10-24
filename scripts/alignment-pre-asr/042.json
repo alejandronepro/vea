@@ -1,0 +1,37 @@
+{
+  "number": 42,
+  "audioDuration": 62.76,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Queda, Señor, en este corazón;",
+      "start": 21.82,
+      "end": 27.81
+    },
+    {
+      "idx": 1,
+      "text": "dame tu paz y lléname de amor;",
+      "start": 30.12,
+      "end": 37.56
+    },
+    {
+      "idx": 2,
+      "text": "que tu influencia permanezca en mí;",
+      "start": 37.56,
+      "end": 46.42
+    },
+    {
+      "idx": 3,
+      "text": "viva por siempre con tu bendición.",
+      "start": 46.42,
+      "end": 60.54
+    },
+    {
+      "idx": 4,
+      "text": "Amén.",
+      "start": 60.54,
+      "end": 62.76
+    }
+  ]
+}

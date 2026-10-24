@@ -1,0 +1,55 @@
+{
+  "number": 479,
+  "audioDuration": 113.6,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "De la mano, Señor, guíame cual pastor,",
+      "start": 25.14,
+      "end": 36.16
+    },
+    {
+      "idx": 1,
+      "text": "pues cansado me siento del mal;",
+      "start": 36.34,
+      "end": 47.74
+    },
+    {
+      "idx": 2,
+      "text": "en la noche sin luz, ven a mí, buen Jesús,",
+      "start": 47.74,
+      "end": 59.42
+    },
+    {
+      "idx": 3,
+      "text": "guíame al hogar celestial.",
+      "start": 59.8,
+      "end": 71.68
+    },
+    {
+      "idx": 4,
+      "text": "Cuando vague sin paz, sé Jesús mi solaz;",
+      "start": 71.68,
+      "end": 82.24
+    },
+    {
+      "idx": 5,
+      "text": "y al sentir que mi vida se va,",
+      "start": 82.24,
+      "end": 92.13
+    },
+    {
+      "idx": 6,
+      "text": "oye tú mi clamor, y sostenme Señor;",
+      "start": 93.8,
+      "end": 105.74
+    },
+    {
+      "idx": 7,
+      "text": "guíame al hogar celestial.",
+      "start": 105.74,
+      "end": 113.6
+    }
+  ]
+}

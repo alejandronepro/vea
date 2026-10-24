@@ -12,8 +12,8 @@
     {
       "idx": 1,
       "text": "de un nuevo día primaveral.",
-      "start": 20.14,
-      "end": 30.18
+      "start": 19.29,
+      "end": 24.11
     },
     {
       "idx": 2,
@@ -37,13 +37,13 @@
       "idx": 5,
       "text": "no habrá temores, ni tempestad.",
       "start": 60.43,
-      "end": 69.97
+      "end": 68.7
     },
     {
       "idx": 6,
       "text": "En ese día, que no demora,",
-      "start": 70.85,
-      "end": 80.18
+      "start": 68.95,
+      "end": 79.76
     },
     {
       "idx": 7,
@@ -79,25 +79,25 @@
       "idx": 12,
       "text": "Cuando amanezca, nos juntaremos",
       "start": 133.32,
-      "end": 139.76
+      "end": 138.24
     },
     {
       "idx": 13,
       "text": "con redimidos de toda edad.",
-      "start": 139.76,
-      "end": 149.68
+      "start": 138.49,
+      "end": 148.39
     },
     {
       "idx": 14,
       "text": "No habrá más llanto, ni \"adiós\" diremos",
-      "start": 150.3,
-      "end": 159.5
+      "start": 148.39,
+      "end": 158
     },
     {
       "idx": 15,
       "text": "en el eterno, feliz hogar.",
-      "start": 159.5,
-      "end": 169.26
+      "start": 158.25,
+      "end": 165.67
     }
   ]
 }

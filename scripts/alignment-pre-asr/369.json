@@ -1,0 +1,25 @@
+{
+  "number": 369,
+  "audioDuration": 27.38,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Gracias por tus bendiciones, Señor;",
+      "start": 11.86,
+      "end": 16.76
+    },
+    {
+      "idx": 1,
+      "text": "te alabamos por todo buen don;",
+      "start": 16.76,
+      "end": 21.86
+    },
+    {
+      "idx": 2,
+      "text": "gozo llena nuestra alma hoy.",
+      "start": 21.86,
+      "end": 27.38
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "number": 135,
+  "audioDuration": 49.84,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Cristo, nombre sublime,",
+      "start": 20.0,
+      "end": 24.8
+    },
+    {
+      "idx": 1,
+      "text": "Salvador nuestro, glorioso Dios;",
+      "start": 25.98,
+      "end": 34.26
+    },
+    {
+      "idx": 2,
+      "text": "es Emanuel, Dios con nosotros,",
+      "start": 34.26,
+      "end": 41.34
+    },
+    {
+      "idx": 3,
+      "text": "Palabra viva, gran Redentor.",
+      "start": 41.34,
+      "end": 49.84
+    }
+  ]
+}

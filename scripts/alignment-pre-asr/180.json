@@ -1,0 +1,79 @@
+{
+  "number": 180,
+  "audioDuration": 105.64,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Sí, lo veremos cuando venga en gloria.",
+      "start": 13.58,
+      "end": 19.88
+    },
+    {
+      "idx": 1,
+      "text": "Sí, lo veremos al Rey y Señor.",
+      "start": 20.04,
+      "end": 26.61
+    },
+    {
+      "idx": 2,
+      "text": "Ángeles y hombres le darán la gloria;",
+      "start": 27.66,
+      "end": 34.32
+    },
+    {
+      "idx": 3,
+      "text": "alzando voces, hosannas cantarán.",
+      "start": 34.32,
+      "end": 41.36
+    },
+    {
+      "idx": 4,
+      "text": "Sí, lo veremos la mañana hermosa.",
+      "start": 42.98,
+      "end": 49.02
+    },
+    {
+      "idx": 5,
+      "text": "Sí, lo veremos en todo esplendor.",
+      "start": 49.26,
+      "end": 55.84
+    },
+    {
+      "idx": 6,
+      "text": "Huestes triunfantes de los redimidos",
+      "start": 56.72,
+      "end": 62.84
+    },
+    {
+      "idx": 7,
+      "text": "entonaremos hosannas a Jesús.",
+      "start": 64.6,
+      "end": 70.5
+    },
+    {
+      "idx": 8,
+      "text": "Sí, lo veremos en aquel gran día.",
+      "start": 72.32,
+      "end": 78.27
+    },
+    {
+      "idx": 9,
+      "text": "Sí, lo veremos en su majestad. Todos unidos le",
+      "start": 78.62,
+      "end": 89.5
+    },
+    {
+      "idx": 10,
+      "text": "tributaremos nuestra alabanza:",
+      "start": 89.5,
+      "end": 95.62
+    },
+    {
+      "idx": 11,
+      "text": "¡Hosanna al Señor! ¡Hosanna al Señor!",
+      "start": 95.62,
+      "end": 105.64
+    }
+  ]
+}

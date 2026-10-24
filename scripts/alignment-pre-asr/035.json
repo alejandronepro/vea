@@ -1,0 +1,25 @@
+{
+  "number": 35,
+  "audioDuration": 54.8,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Oye, oh Señor, nuestra oración;",
+      "start": 23.5,
+      "end": 35.12
+    },
+    {
+      "idx": 1,
+      "text": "tu faz inclina hoy, y danos tu paz.",
+      "start": 35.12,
+      "end": 47.76
+    },
+    {
+      "idx": 2,
+      "text": "Amén.",
+      "start": 53.64,
+      "end": 54.8
+    }
+  ]
+}

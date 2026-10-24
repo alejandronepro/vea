@@ -1,0 +1,79 @@
+{
+  "number": 421,
+  "audioDuration": 141.33,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Cariñoso Salvador, huyo de la tempestad",
+      "start": 12.12,
+      "end": 20.76
+    },
+    {
+      "idx": 1,
+      "text": "a tu seno protector, fiándome de tu bondad.",
+      "start": 20.76,
+      "end": 30.96
+    },
+    {
+      "idx": 2,
+      "text": "Sálvame, Señor Jesús, de las olas, del turbión;",
+      "start": 31.5,
+      "end": 43.08
+    },
+    {
+      "idx": 3,
+      "text": "hasta el puerto de salud guía tú mi embarcación.",
+      "start": 43.08,
+      "end": 54.85
+    },
+    {
+      "idx": 4,
+      "text": "Otro asilo aquí no hay, indefenso acudo a ti;",
+      "start": 54.85,
+      "end": 64.09
+    },
+    {
+      "idx": 5,
+      "text": "mi necesidad me trae, porque mi peligro vi.",
+      "start": 64.09,
+      "end": 74.27
+    },
+    {
+      "idx": 6,
+      "text": "Solamente en ti, Señor, hallo paz, consuelo y luz;",
+      "start": 74.77,
+      "end": 86.79
+    },
+    {
+      "idx": 7,
+      "text": "vengo lleno de temor a los pies de mi Jesús.",
+      "start": 86.79,
+      "end": 95.22
+    },
+    {
+      "idx": 8,
+      "text": "Cristo, encuentro en ti poder, y no necesito más;",
+      "start": 97.97,
+      "end": 107.09
+    },
+    {
+      "idx": 9,
+      "text": "me levantas, al caer; débil, ánimo me das.",
+      "start": 107.09,
+      "end": 117.45
+    },
+    {
+      "idx": 10,
+      "text": "Al enfermo das salud, vista das al que no ve.",
+      "start": 117.69,
+      "end": 129.55
+    },
+    {
+      "idx": 11,
+      "text": "Con amor y gratitud tu bondad ensalzaré.",
+      "start": 129.75,
+      "end": 141.33
+    }
+  ]
+}

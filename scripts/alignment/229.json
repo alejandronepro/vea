@@ -19,12 +19,12 @@
       "idx": 2,
       "text": "si lo haces, estás en peligro mortal.",
       "start": 23.42,
-      "end": 33.16
+      "end": 32.3
     },
     {
       "idx": 3,
       "text": "¿Has pensado lo que puede costar?",
-      "start": 33.86,
+      "start": 32.55,
       "end": 42.52
     },
     {
@@ -37,37 +37,37 @@
       "idx": 5,
       "text": "Aunque el mundo se postre a tus pies,",
       "start": 50.46,
-      "end": 58.93
+      "end": 56.78
     },
     {
       "idx": 6,
       "text": "puede ser que la puerta cerrándose esté.",
-      "start": 58.93,
-      "end": 67.17
+      "start": 57.03,
+      "end": 66.32
     },
     {
       "idx": 7,
       "text": "¿Has pensado lo que puede costar?",
       "start": 67.17,
-      "end": 75.77
+      "end": 74
     },
     {
       "idx": 8,
       "text": "La inmortal dicha tú puedes sacrificar",
-      "start": 76.77,
-      "end": 84.41
+      "start": 74.25,
+      "end": 84.06
     },
     {
       "idx": 9,
       "text": "por andar en la senda del mal.",
       "start": 84.43,
-      "end": 91.89
+      "end": 90.48
     },
     {
       "idx": 10,
       "text": "Si al Espíritu ahogas, te puedes perder.",
-      "start": 92.65,
-      "end": 100.51
+      "start": 90.73,
+      "end": 99.58
     },
     {
       "idx": 11,
@@ -91,13 +91,13 @@
       "idx": 14,
       "text": "puede ser que la puerta cerrándose esté.",
       "start": 125.73,
-      "end": 133.87
+      "end": 132.8
     },
     {
       "idx": 15,
       "text": "¿Has pensado lo que puede costar?",
-      "start": 134.19,
-      "end": 142.85
+      "start": 133.05,
+      "end": 138.23
     },
     {
       "idx": 16,
@@ -109,13 +109,13 @@
       "idx": 17,
       "text": "todavía te invita a entrar.",
       "start": 151.21,
-      "end": 159.33
+      "end": 156.46
     },
     {
       "idx": 18,
       "text": "¿No te dejas salvar? ¿No le dices: \"Ya voy,",
-      "start": 159.75,
-      "end": 167.29
+      "start": 158.55,
+      "end": 167.16
     },
     {
       "idx": 19,
@@ -139,13 +139,13 @@
       "idx": 22,
       "text": "puede ser que la puerta cerrándose esté.",
       "start": 192.65,
-      "end": 201.21
+      "end": 199.21
     },
     {
       "idx": 23,
       "text": "¿Has pensado lo que puede costar?",
-      "start": 201.21,
-      "end": 218.253
+      "start": 199.21,
+      "end": 208.36
     }
   ]
 }

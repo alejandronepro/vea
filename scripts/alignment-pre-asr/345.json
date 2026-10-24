@@ -1,0 +1,79 @@
+{
+  "number": 345,
+  "audioDuration": 70.3,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Canta, y tus penas se irán,",
+      "start": 12.4,
+      "end": 15.2
+    },
+    {
+      "idx": 1,
+      "text": "canta, y tus penas se irán;",
+      "start": 16.32,
+      "end": 19.36
+    },
+    {
+      "idx": 2,
+      "text": "Jesús hoy promete quitártelas;",
+      "start": 19.36,
+      "end": 24.34
+    },
+    {
+      "idx": 3,
+      "text": "canta, y tus penas se irán.",
+      "start": 24.34,
+      "end": 28.87
+    },
+    {
+      "idx": 4,
+      "text": "Ríe, tus cuitas se irán,",
+      "start": 30.66,
+      "end": 34.14
+    },
+    {
+      "idx": 5,
+      "text": "ríe, tus cuitas se irán;",
+      "start": 35.12,
+      "end": 38.22
+    },
+    {
+      "idx": 6,
+      "text": "Jesús hoy promete quitártelas;",
+      "start": 38.22,
+      "end": 41.34
+    },
+    {
+      "idx": 7,
+      "text": "ríe, tus cuitas se irán.",
+      "start": 43.8,
+      "end": 48.75
+    },
+    {
+      "idx": 8,
+      "text": "Ora, y tus cargas se irán,",
+      "start": 50.12,
+      "end": 53.22
+    },
+    {
+      "idx": 9,
+      "text": "ora, y tus cargas se irán;",
+      "start": 54.3,
+      "end": 57.1
+    },
+    {
+      "idx": 10,
+      "text": "Jesús hoy promete quitártelas;",
+      "start": 57.1,
+      "end": 62.26
+    },
+    {
+      "idx": 11,
+      "text": "ora, y tus cargas se irán.",
+      "start": 62.26,
+      "end": 70.3
+    }
+  ]
+}

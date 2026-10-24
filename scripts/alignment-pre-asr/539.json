@@ -1,0 +1,79 @@
+{
+  "number": 539,
+  "audioDuration": 170.88,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Oh, día delicioso de gozo, amor y paz;",
+      "start": 24.74,
+      "end": 37.72
+    },
+    {
+      "idx": 1,
+      "text": "de llantos y pesares el bálsamo eficaz!",
+      "start": 37.72,
+      "end": 48.68
+    },
+    {
+      "idx": 2,
+      "text": "En ti, postrados ante el trono celestial, cantamos:",
+      "start": 49.84,
+      "end": 63.28
+    },
+    {
+      "idx": 3,
+      "text": "\"¡Santo, Santo!\", loando al Eternal.",
+      "start": 63.28,
+      "end": 73.9
+    },
+    {
+      "idx": 4,
+      "text": "Seguro puerto eres en toda tempestad,",
+      "start": 74.7,
+      "end": 86.34
+    },
+    {
+      "idx": 5,
+      "text": "jardín do corren ríos de luz y santidad.",
+      "start": 86.86,
+      "end": 98.46
+    },
+    {
+      "idx": 6,
+      "text": "Divina fuente eres en yermo terrenal.",
+      "start": 98.58,
+      "end": 109.56
+    },
+    {
+      "idx": 7,
+      "text": "la cumbre de donde vemos la patria celestial.",
+      "start": 110.5,
+      "end": 123.14
+    },
+    {
+      "idx": 8,
+      "text": "Tus horas son sagradas, de santa reflexión,",
+      "start": 123.14,
+      "end": 134.14
+    },
+    {
+      "idx": 9,
+      "text": "en que del mundo al cielo se eleva la atención;",
+      "start": 134.72,
+      "end": 147.34
+    },
+    {
+      "idx": 10,
+      "text": "sacando gracias nuevas de ti al reposar,",
+      "start": 147.34,
+      "end": 158.4
+    },
+    {
+      "idx": 11,
+      "text": "tu plenitud buscamos en nuestro eterno hogar.",
+      "start": 158.4,
+      "end": 170.88
+    }
+  ]
+}

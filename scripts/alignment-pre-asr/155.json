@@ -1,0 +1,79 @@
+{
+  "number": 155,
+  "audioDuration": 150.13,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "En Sion Jesús hoy reina, alégrate, mortal,",
+      "start": 19.84,
+      "end": 29.74
+    },
+    {
+      "idx": 1,
+      "text": "y ve con devoción y fe al trono celestial.",
+      "start": 30.16,
+      "end": 40.76
+    },
+    {
+      "idx": 2,
+      "text": "En Sion Jesús hoy reina en gloria y majestad,",
+      "start": 40.92,
+      "end": 50.61
+    },
+    {
+      "idx": 3,
+      "text": "venid, oh poderosos, y su gloria proclamad.",
+      "start": 50.8,
+      "end": 61.36
+    },
+    {
+      "idx": 4,
+      "text": "En Sion Jesús hoy reina cual infinito ser,",
+      "start": 63.44,
+      "end": 72.98
+    },
+    {
+      "idx": 5,
+      "text": "los mares y abismos él gobierna con poder.",
+      "start": 72.98,
+      "end": 83.9
+    },
+    {
+      "idx": 6,
+      "text": "¡Oh, todo el universo alabe al Salvador!",
+      "start": 84.38,
+      "end": 94.77
+    },
+    {
+      "idx": 7,
+      "text": "Proclámenle los pueblos cual amante Redentor.",
+      "start": 95.27,
+      "end": 105.13
+    },
+    {
+      "idx": 8,
+      "text": "En Sion Jesús hoy reina, del orbe es regidor.",
+      "start": 106.81,
+      "end": 116.46
+    },
+    {
+      "idx": 9,
+      "text": "¡Venid con regocijo y adoradle con fervor!",
+      "start": 117.33,
+      "end": 127.33
+    },
+    {
+      "idx": 10,
+      "text": "y ante su grandeza venid con santa unción.",
+      "start": 127.55,
+      "end": 138.31
+    },
+    {
+      "idx": 11,
+      "text": "Venid y coronadle Rey con toda devoción.",
+      "start": 139.07,
+      "end": 150.13
+    }
+  ]
+}

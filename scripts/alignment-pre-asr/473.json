@@ -1,0 +1,79 @@
+{
+  "number": 473,
+  "audioDuration": 80.22,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Oh, háblame, y hablaré",
+      "start": 12.68,
+      "end": 17.3
+    },
+    {
+      "idx": 1,
+      "text": "cual eco vivo de tu voz.",
+      "start": 17.3,
+      "end": 22.74
+    },
+    {
+      "idx": 2,
+      "text": "Tal como me buscaste tú,",
+      "start": 22.86,
+      "end": 28.84
+    },
+    {
+      "idx": 3,
+      "text": "iré tras quien errante va.",
+      "start": 28.84,
+      "end": 34.12
+    },
+    {
+      "idx": 4,
+      "text": "Oh, guíame, y guiaré",
+      "start": 34.84,
+      "end": 40.12
+    },
+    {
+      "idx": 5,
+      "text": "al pie que vacilante va.",
+      "start": 40.12,
+      "end": 46.2
+    },
+    {
+      "idx": 6,
+      "text": "Susténtame, y yo daré",
+      "start": 46.2,
+      "end": 50.7
+    },
+    {
+      "idx": 7,
+      "text": "maná al que hambriento está.",
+      "start": 50.7,
+      "end": 57.52
+    },
+    {
+      "idx": 8,
+      "text": "Oh, afírmame, y ayudaré",
+      "start": 58.1,
+      "end": 62.48
+    },
+    {
+      "idx": 9,
+      "text": "a estar en pie en Roca fiel.",
+      "start": 62.48,
+      "end": 68.02
+    },
+    {
+      "idx": 10,
+      "text": "Sostenme, y extenderé",
+      "start": 68.56,
+      "end": 73.48
+    },
+    {
+      "idx": 11,
+      "text": "mi mano a quien va a caer.",
+      "start": 73.48,
+      "end": 80.22
+    }
+  ]
+}

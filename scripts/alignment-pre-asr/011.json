@@ -1,0 +1,79 @@
+{
+  "number": 11,
+  "audioDuration": 135.13,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Alma, bendice al Señor, Rey potente de gloria;",
+      "start": 18.3,
+      "end": 27.98
+    },
+    {
+      "idx": 1,
+      "text": "de sus mercedes esté viva en ti la memoria.",
+      "start": 27.98,
+      "end": 38.34
+    },
+    {
+      "idx": 2,
+      "text": "¡Oh, despertad! y con salterio entonad",
+      "start": 39.2,
+      "end": 47.44
+    },
+    {
+      "idx": 3,
+      "text": "himnos de honor y victoria.",
+      "start": 47.44,
+      "end": 55.84
+    },
+    {
+      "idx": 4,
+      "text": "Alma, bendice al Señor que a los cielos gobierna,",
+      "start": 56.56,
+      "end": 66.28
+    },
+    {
+      "idx": 5,
+      "text": "y te conduce paciente con mano paterna;",
+      "start": 66.28,
+      "end": 77.06
+    },
+    {
+      "idx": 6,
+      "text": "te perdonó, de todo mal te libró,",
+      "start": 77.06,
+      "end": 86.13
+    },
+    {
+      "idx": 7,
+      "text": "porque su gracia es eterna.",
+      "start": 87.08,
+      "end": 94.18
+    },
+    {
+      "idx": 8,
+      "text": "Alma, bendice al Señor, de tu vida es la fuente",
+      "start": 95.1,
+      "end": 103.4
+    },
+    {
+      "idx": 9,
+      "text": "que te creó, y en salud te sostiene clemente;",
+      "start": 103.4,
+      "end": 115.42
+    },
+    {
+      "idx": 10,
+      "text": "tu defensor en todo trance y dolor;",
+      "start": 115.42,
+      "end": 124.88
+    },
+    {
+      "idx": 11,
+      "text": "su diestra es omnipotente.",
+      "start": 124.88,
+      "end": 135.13
+    }
+  ]
+}

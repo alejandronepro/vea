@@ -1,0 +1,103 @@
+{
+  "number": 12,
+  "audioDuration": 77.51,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Todos juntos reunidos",
+      "start": 11.1,
+      "end": 14.16
+    },
+    {
+      "idx": 1,
+      "text": "te alabamos, oh Señor;",
+      "start": 14.16,
+      "end": 18.18
+    },
+    {
+      "idx": 2,
+      "text": "a tus hijos muy queridos",
+      "start": 18.18,
+      "end": 22.16
+    },
+    {
+      "idx": 3,
+      "text": "les concedes este honor.",
+      "start": 22.16,
+      "end": 26.46
+    },
+    {
+      "idx": 4,
+      "text": "Adorarte y alabarte",
+      "start": 26.48,
+      "end": 30.02
+    },
+    {
+      "idx": 5,
+      "text": "sea nuestra ocupación;",
+      "start": 30.02,
+      "end": 34.14
+    },
+    {
+      "idx": 6,
+      "text": "que podamos proclamarte",
+      "start": 34.18,
+      "end": 38.08
+    },
+    {
+      "idx": 7,
+      "text": "Dios de nuestra salvación.",
+      "start": 38.08,
+      "end": 43.94
+    },
+    {
+      "idx": 8,
+      "text": "Siempre seas alabado",
+      "start": 44.74,
+      "end": 48.14
+    },
+    {
+      "idx": 9,
+      "text": "por tu inmensa caridad,",
+      "start": 48.14,
+      "end": 52.62
+    },
+    {
+      "idx": 10,
+      "text": "oh gran Dios, y celebrado",
+      "start": 52.78,
+      "end": 56.16
+    },
+    {
+      "idx": 11,
+      "text": "seas en la eternidad.",
+      "start": 56.16,
+      "end": 60.38
+    },
+    {
+      "idx": 12,
+      "text": "Eres el Señor benigno",
+      "start": 60.68,
+      "end": 64.16
+    },
+    {
+      "idx": 13,
+      "text": "que perdona con amor;",
+      "start": 64.16,
+      "end": 68.4
+    },
+    {
+      "idx": 14,
+      "text": "de tus hijos eres digno",
+      "start": 68.4,
+      "end": 72.16
+    },
+    {
+      "idx": 15,
+      "text": "que te ofrezcan el loor.",
+      "start": 72.16,
+      "end": 77.51
+    }
+  ]
+}

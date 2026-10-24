@@ -1,0 +1,79 @@
+{
+  "number": 354,
+  "audioDuration": 66.47,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Voy caminando siempre contento,",
+      "start": 11.98,
+      "end": 16.04
+    },
+    {
+      "idx": 1,
+      "text": "rumbo al cielo con Jesús.",
+      "start": 16.04,
+      "end": 20.18
+    },
+    {
+      "idx": 2,
+      "text": "No tengo miedo, no tengo dudas,",
+      "start": 20.32,
+      "end": 24.84
+    },
+    {
+      "idx": 3,
+      "text": "pues Jesús conmigo está.",
+      "start": 24.84,
+      "end": 28.84
+    },
+    {
+      "idx": 4,
+      "text": "Cuando débil estoy,",
+      "start": 31.08,
+      "end": 33.06
+    },
+    {
+      "idx": 5,
+      "text": "él su mano me da.",
+      "start": 33.06,
+      "end": 38.32
+    },
+    {
+      "idx": 6,
+      "text": "Juntos vamos así,",
+      "start": 38.58,
+      "end": 42.36
+    },
+    {
+      "idx": 7,
+      "text": "su amor cantando.",
+      "start": 42.66,
+      "end": 47.82
+    },
+    {
+      "idx": 8,
+      "text": "Voy caminando siempre contento,",
+      "start": 48.16,
+      "end": 52.0
+    },
+    {
+      "idx": 9,
+      "text": "rumbo al cielo con Jesús.",
+      "start": 52.0,
+      "end": 56.34
+    },
+    {
+      "idx": 10,
+      "text": "No tengo miedo, no tengo dudas,",
+      "start": 56.44,
+      "end": 60.84
+    },
+    {
+      "idx": 11,
+      "text": "pues Jesús conmigo está.",
+      "start": 60.84,
+      "end": 66.47
+    }
+  ]
+}

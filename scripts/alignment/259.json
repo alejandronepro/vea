@@ -1,6 +1,6 @@
 {
   "number": 259,
-  "audioDuration": 142.0,
+  "audioDuration": 142,
   "model": "medium",
   "lines": [
     {
@@ -84,14 +84,14 @@
     {
       "idx": 13,
       "text": "en Cristo, el vivo altar.",
-      "start": 85.64,
-      "end": 88.64
+      "start": 84.83,
+      "end": 88.76
     },
     {
       "idx": 14,
       "text": "¡Descienda el fuego santo,",
-      "start": 90.02,
-      "end": 95.22
+      "start": 89.01,
+      "end": 94.58
     },
     {
       "idx": 15,
@@ -102,14 +102,14 @@
     {
       "idx": 16,
       "text": "Espíritu divino,",
-      "start": 105.0,
-      "end": 106.22
+      "start": 101.33,
+      "end": 105.12
     },
     {
       "idx": 17,
       "text": "del Padre la promesa,",
-      "start": 106.26,
-      "end": 110.76
+      "start": 105.37,
+      "end": 110.12
     },
     {
       "idx": 18,
@@ -133,19 +133,19 @@
       "idx": 21,
       "text": "en Cristo, el vivo altar.",
       "start": 125.74,
-      "end": 130.9
+      "end": 130.37
     },
     {
       "idx": 22,
       "text": "¡Descienda el fuego santo,",
-      "start": 131.68,
-      "end": 136.2
+      "start": 130.37,
+      "end": 135.58
     },
     {
       "idx": 23,
       "text": "su sello celestial!",
       "start": 136.2,
-      "end": 142.0
+      "end": 142
     }
   ]
 }

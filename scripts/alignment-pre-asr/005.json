@@ -1,0 +1,79 @@
+{
+  "number": 5,
+  "audioDuration": 154.97,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "A ti, glorioso Dios, cantamos alabanzas;",
+      "start": 10.86,
+      "end": 22.98
+    },
+    {
+      "idx": 1,
+      "text": "rendímoste honor por todas tus grandezas.",
+      "start": 22.98,
+      "end": 35.36
+    },
+    {
+      "idx": 2,
+      "text": "Nos das tu bendición en nuestra senda aquí;",
+      "start": 35.8,
+      "end": 45.98
+    },
+    {
+      "idx": 3,
+      "text": "nos guiarás, Señor, a tu mansión allí.",
+      "start": 45.98,
+      "end": 60.06
+    },
+    {
+      "idx": 4,
+      "text": "Ven siempre, oh gran Dios, muy cerca de nosotros;",
+      "start": 61.3,
+      "end": 73.76
+    },
+    {
+      "idx": 5,
+      "text": "con celo y con fervor queremos ir a otros.",
+      "start": 73.98,
+      "end": 85.66
+    },
+    {
+      "idx": 6,
+      "text": "Tu brazo protector del mal nos guardará;",
+      "start": 86.18,
+      "end": 96.7
+    },
+    {
+      "idx": 7,
+      "text": "en lucha y aflicción consuelo nos será.",
+      "start": 96.7,
+      "end": 106.82
+    },
+    {
+      "idx": 8,
+      "text": "Oh Padre, eterno Dios, cantámoste loores,",
+      "start": 108.48,
+      "end": 119.84
+    },
+    {
+      "idx": 9,
+      "text": "y al Hijo Redentor, Señor de los señores,",
+      "start": 119.84,
+      "end": 131.79
+    },
+    {
+      "idx": 10,
+      "text": "y al Santo Espíritu, el gran Consolador:",
+      "start": 131.79,
+      "end": 142.65
+    },
+    {
+      "idx": 11,
+      "text": "al grande, trino Dios cantamos con fervor.",
+      "start": 142.65,
+      "end": 154.97
+    }
+  ]
+}

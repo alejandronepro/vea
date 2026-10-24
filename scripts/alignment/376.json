@@ -42,26 +42,26 @@
     {
       "idx": 6,
       "text": "¡Y cuántos bienes recibí",
-      "start": 55.0,
-      "end": 61.0
+      "start": 55,
+      "end": 61
     },
     {
       "idx": 7,
       "text": "mediante ti, dulce oración!",
-      "start": 61.0,
-      "end": 73.2
+      "start": 61,
+      "end": 67
     },
     {
       "idx": 8,
       "text": "Dulce oración, dulce oración,",
-      "start": 73.58,
-      "end": 76.66
+      "start": 69.47,
+      "end": 75.56
     },
     {
       "idx": 9,
       "text": "al trono excelso de bondad",
-      "start": 76.66,
-      "end": 82.94
+      "start": 75.81,
+      "end": 81.39
     },
     {
       "idx": 10,
@@ -133,19 +133,19 @@
       "idx": 21,
       "text": "con Cristo en la celeste Sion,",
       "start": 160.66,
-      "end": 168.76
+      "end": 168.15
     },
     {
       "idx": 22,
       "text": "entonces me despediré",
-      "start": 170.4,
-      "end": 175.66
+      "start": 168.15,
+      "end": 174.28
     },
     {
       "idx": 23,
       "text": "feliz, de ti, dulce oración.",
-      "start": 175.66,
-      "end": 185.42
+      "start": 174.53,
+      "end": 182.24
     }
   ]
 }

@@ -1,0 +1,103 @@
+{
+  "number": 482,
+  "audioDuration": 146.82,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Al transitar por este mundo oscuro,",
+      "start": 16.7,
+      "end": 23.73
+    },
+    {
+      "idx": 1,
+      "text": "puedo cantar, no importa la aflicción.",
+      "start": 24.98,
+      "end": 29.98
+    },
+    {
+      "idx": 2,
+      "text": "Al caminar, asciendo en el sendero,",
+      "start": 32.64,
+      "end": 40.18
+    },
+    {
+      "idx": 3,
+      "text": "porque mi hogar está en el más allá.",
+      "start": 40.22,
+      "end": 47.51
+    },
+    {
+      "idx": 4,
+      "text": "Quiero cantar, seguir cantando alegre,",
+      "start": 48.18,
+      "end": 56.56
+    },
+    {
+      "idx": 5,
+      "text": "con fervor, confiando en su bondad;",
+      "start": 57.1,
+      "end": 64.1
+    },
+    {
+      "idx": 6,
+      "text": "hasta llegar a la Ciudad hermosa",
+      "start": 64.1,
+      "end": 72.18
+    },
+    {
+      "idx": 7,
+      "text": "que mi Señor fue a preparar.",
+      "start": 72.18,
+      "end": 80.04
+    },
+    {
+      "idx": 8,
+      "text": "Lo terrenal es de valor escaso",
+      "start": 82.68,
+      "end": 89.9
+    },
+    {
+      "idx": 9,
+      "text": "al comprender que todo pasará;",
+      "start": 89.9,
+      "end": 97.76
+    },
+    {
+      "idx": 10,
+      "text": "y el dolor que nos preocupa tanto",
+      "start": 97.76,
+      "end": 105.62
+    },
+    {
+      "idx": 11,
+      "text": "sólo será recuerdo que pasó.",
+      "start": 105.62,
+      "end": 114.68
+    },
+    {
+      "idx": 12,
+      "text": "Quiero cantar, seguir cantando alegre,",
+      "start": 114.68,
+      "end": 122.86
+    },
+    {
+      "idx": 13,
+      "text": "con fervor, confiando en su bondad;",
+      "start": 122.86,
+      "end": 129.92
+    },
+    {
+      "idx": 14,
+      "text": "hasta llegar a la Ciudad hermosa",
+      "start": 129.92,
+      "end": 138.22
+    },
+    {
+      "idx": 15,
+      "text": "que mi Señor fue a preparar.",
+      "start": 138.22,
+      "end": 146.82
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "number": 595,
+  "audioDuration": 171.29,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Feliz hogar, el que a ti recibe,",
+      "start": 29.16,
+      "end": 39.26
+    },
+    {
+      "idx": 1,
+      "text": "Señor Jesús, el huésped de honor.",
+      "start": 42.86,
+      "end": 51.56
+    },
+    {
+      "idx": 2,
+      "text": "Feliz hogar, el que con alegría",
+      "start": 52.26,
+      "end": 61.86
+    },
+    {
+      "idx": 3,
+      "text": "busca servirte siempre con amor.",
+      "start": 63.94,
+      "end": 76.0
+    },
+    {
+      "idx": 4,
+      "text": "Feliz hogar, dichosos los esposos",
+      "start": 79.1,
+      "end": 87.0
+    },
+    {
+      "idx": 5,
+      "text": "que en unidad te buscan, oh Señor.",
+      "start": 87.72,
+      "end": 99.12
+    },
+    {
+      "idx": 6,
+      "text": "Tu mano pueda, en toda circunstancia,",
+      "start": 100.44,
+      "end": 110.46
+    },
+    {
+      "idx": 7,
+      "text": "rodearlos de un muro protector.",
+      "start": 110.5,
+      "end": 124.54
+    },
+    {
+      "idx": 8,
+      "text": "Feliz hogar, en el que te entregan",
+      "start": 127.42,
+      "end": 136.06
+    },
+    {
+      "idx": 9,
+      "text": "los hijos, Dios, en oración de fe.",
+      "start": 136.06,
+      "end": 147.44
+    },
+    {
+      "idx": 10,
+      "text": "Tiernos aún, aprenden a amarte,",
+      "start": 148.98,
+      "end": 159.06
+    },
+    {
+      "idx": 11,
+      "text": "oyen tu voz, se sientan a tus pies.",
+      "start": 159.06,
+      "end": 171.29
+    }
+  ]
+}

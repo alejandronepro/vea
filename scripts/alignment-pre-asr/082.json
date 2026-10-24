@@ -1,0 +1,79 @@
+{
+  "number": 82,
+  "audioDuration": 96.17,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Ya repican las campanas alabando al Señor.",
+      "start": 8.78,
+      "end": 15.02
+    },
+    {
+      "idx": 1,
+      "text": "Nuestros cantos elevemos cual las aves al Señor.",
+      "start": 15.02,
+      "end": 22.4
+    },
+    {
+      "idx": 2,
+      "text": "Es la estación festiva de la reunión familiar.",
+      "start": 22.7,
+      "end": 28.8
+    },
+    {
+      "idx": 3,
+      "text": "Nuestras voces jubilosas den la gloria al cantar.",
+      "start": 30.32,
+      "end": 36.62
+    },
+    {
+      "idx": 4,
+      "text": "No existe otro sitio más querido que el hogar.",
+      "start": 37.98,
+      "end": 44.38
+    },
+    {
+      "idx": 5,
+      "text": "Nuestras preocupaciones allí suelen disipar.",
+      "start": 44.38,
+      "end": 51.46
+    },
+    {
+      "idx": 6,
+      "text": "Jesucristo, nuestro hermano, nos reúne con amor.",
+      "start": 51.82,
+      "end": 58.3
+    },
+    {
+      "idx": 7,
+      "text": "Fue al hijo de María que alabaron con fervor.",
+      "start": 59.12,
+      "end": 66.01
+    },
+    {
+      "idx": 8,
+      "text": "Es la época dichosa y de gran felicidad.",
+      "start": 67.44,
+      "end": 73.29
+    },
+    {
+      "idx": 9,
+      "text": "Haya paz entre los hombres y la buena voluntad.",
+      "start": 73.72,
+      "end": 80.92
+    },
+    {
+      "idx": 10,
+      "text": "Compartamos bendiciones, nuestro pan y nuestro amor.",
+      "start": 81.52,
+      "end": 87.74
+    },
+    {
+      "idx": 11,
+      "text": "Brille Cristo en nuestras vidas, alabemos al Señor.",
+      "start": 88.6,
+      "end": 96.17
+    }
+  ]
+}

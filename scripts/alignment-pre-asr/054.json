@@ -1,0 +1,43 @@
+{
+  "number": 54,
+  "audioDuration": 67.94,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Tan bueno es Dios, tan bueno es Dios,",
+      "start": 11.16,
+      "end": 19.44
+    },
+    {
+      "idx": 1,
+      "text": "tan bueno es Dios, bueno para mí.",
+      "start": 20.54,
+      "end": 30.68
+    },
+    {
+      "idx": 2,
+      "text": "Cristo es real, Cristo es real,",
+      "start": 30.68,
+      "end": 38.84
+    },
+    {
+      "idx": 3,
+      "text": "Cristo es real, es real en mí.",
+      "start": 38.84,
+      "end": 48.58
+    },
+    {
+      "idx": 4,
+      "text": "Pronto él vendrá, pronto él vendrá,",
+      "start": 49.62,
+      "end": 59.7
+    },
+    {
+      "idx": 5,
+      "text": "pronto él vendrá, él vendrá por mí.",
+      "start": 59.7,
+      "end": 67.94
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "number": 125,
+  "audioDuration": 87.84,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Infinito amor de Cristo,",
+      "start": 12.24,
+      "end": 15.78
+    },
+    {
+      "idx": 1,
+      "text": "me conmueve más y más.",
+      "start": 15.88,
+      "end": 20.88
+    },
+    {
+      "idx": 2,
+      "text": "Su profundidad y altura",
+      "start": 21.46,
+      "end": 25.72
+    },
+    {
+      "idx": 3,
+      "text": "no comprenderé jamás.",
+      "start": 25.72,
+      "end": 32.24
+    },
+    {
+      "idx": 4,
+      "text": "Infinita es su clemencia,",
+      "start": 33.5,
+      "end": 37.52
+    },
+    {
+      "idx": 5,
+      "text": "se complace en perdonar.",
+      "start": 37.52,
+      "end": 43.1
+    },
+    {
+      "idx": 6,
+      "text": "Su misericordia quiere",
+      "start": 43.38,
+      "end": 47.9
+    },
+    {
+      "idx": 7,
+      "text": "mis pecados expiar.",
+      "start": 47.9,
+      "end": 54.32
+    },
+    {
+      "idx": 8,
+      "text": "Infinita es su ternura,",
+      "start": 55.46,
+      "end": 59.58
+    },
+    {
+      "idx": 9,
+      "text": "¿cómo puede tanto amar?",
+      "start": 60.52,
+      "end": 64.44
+    },
+    {
+      "idx": 10,
+      "text": "Su bondad siempre procura",
+      "start": 64.68,
+      "end": 69.62
+    },
+    {
+      "idx": 11,
+      "text": "al perdido rescatar.",
+      "start": 69.62,
+      "end": 87.84
+    }
+  ]
+}

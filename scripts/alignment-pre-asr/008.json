@@ -1,0 +1,199 @@
+{
+  "number": 8,
+  "audioDuration": 182.5,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Suenen dulces himnos gratos al Señor",
+      "start": 11.22,
+      "end": 15.7
+    },
+    {
+      "idx": 1,
+      "text": "y óiganse en concierto universal!",
+      "start": 15.7,
+      "end": 22.06
+    },
+    {
+      "idx": 2,
+      "text": "Desde el alto cielo baja el Salvador",
+      "start": 22.06,
+      "end": 25.88
+    },
+    {
+      "idx": 3,
+      "text": "para beneficio del mortal.",
+      "start": 25.88,
+      "end": 32.82
+    },
+    {
+      "idx": 4,
+      "text": "¡Gloria!, ¡gloria sea a nuestro Dios!",
+      "start": 32.98,
+      "end": 37.54
+    },
+    {
+      "idx": 5,
+      "text": "¡Gloria!, sí, cantemos a una voz.",
+      "start": 37.54,
+      "end": 42.86
+    },
+    {
+      "idx": 6,
+      "text": "Y el cantar de gloria que se oyó en Belén,",
+      "start": 42.88,
+      "end": 47.72
+    },
+    {
+      "idx": 7,
+      "text": "sea nuestro cántico también.",
+      "start": 48.3,
+      "end": 53.46
+    },
+    {
+      "idx": 8,
+      "text": "Montes y collados fluyan leche y miel,",
+      "start": 54.12,
+      "end": 58.98
+    },
+    {
+      "idx": 9,
+      "text": "y abundancia esparzan y solaz.",
+      "start": 59.28,
+      "end": 63.17
+    },
+    {
+      "idx": 10,
+      "text": "Gócense los pueblos, gócese Israel,",
+      "start": 64.6,
+      "end": 69.48
+    },
+    {
+      "idx": 11,
+      "text": "que a la tierra viene ya la paz.",
+      "start": 69.52,
+      "end": 73.51
+    },
+    {
+      "idx": 12,
+      "text": "¡Gloria!, ¡gloria sea a nuestro Dios!",
+      "start": 75.02,
+      "end": 80.14
+    },
+    {
+      "idx": 13,
+      "text": "¡Gloria!, sí, cantemos a una voz.",
+      "start": 80.2,
+      "end": 85.56
+    },
+    {
+      "idx": 14,
+      "text": "Y el cantar de gloria que se oyó en Belén,",
+      "start": 85.94,
+      "end": 90.19
+    },
+    {
+      "idx": 15,
+      "text": "sea nuestro cántico también.",
+      "start": 91.48,
+      "end": 96.11
+    },
+    {
+      "idx": 16,
+      "text": "Salte, de alegría lleno el corazón,",
+      "start": 96.38,
+      "end": 101.52
+    },
+    {
+      "idx": 17,
+      "text": "la abatida y pobre humanidad;",
+      "start": 101.74,
+      "end": 106.88
+    },
+    {
+      "idx": 18,
+      "text": "Dios se compadece viendo su aflicción",
+      "start": 106.94,
+      "end": 112.06
+    },
+    {
+      "idx": 19,
+      "text": "y le muestra buena voluntad.",
+      "start": 112.06,
+      "end": 117.2
+    },
+    {
+      "idx": 20,
+      "text": "¡Gloria!, ¡gloria sea a nuestro Dios!",
+      "start": 118.1,
+      "end": 122.84
+    },
+    {
+      "idx": 21,
+      "text": "¡Gloria!, sí, cantemos a una voz.",
+      "start": 123.02,
+      "end": 128.18
+    },
+    {
+      "idx": 22,
+      "text": "Y el cantar de gloria que se oyó en Belén,",
+      "start": 128.42,
+      "end": 132.99
+    },
+    {
+      "idx": 23,
+      "text": "sea nuestro cántico también.",
+      "start": 133.64,
+      "end": 138.68
+    },
+    {
+      "idx": 24,
+      "text": "Vibre en nuestros pechos noble gratitud",
+      "start": 139.26,
+      "end": 143.74
+    },
+    {
+      "idx": 25,
+      "text": "hacia quien nos brinda redención;",
+      "start": 144.72,
+      "end": 149.46
+    },
+    {
+      "idx": 26,
+      "text": "y a Jesús el Cristo, que nos da salud,",
+      "start": 149.46,
+      "end": 154.03
+    },
+    {
+      "idx": 27,
+      "text": "tributemos nuestra adoración.",
+      "start": 155.42,
+      "end": 160.1
+    },
+    {
+      "idx": 28,
+      "text": "¡Gloria!, ¡gloria sea a nuestro Dios!",
+      "start": 160.1,
+      "end": 165.56
+    },
+    {
+      "idx": 29,
+      "text": "¡Gloria!, sí, cantemos a una voz.",
+      "start": 165.56,
+      "end": 170.86
+    },
+    {
+      "idx": 30,
+      "text": "Y el cantar de gloria que se oyó en Belén,",
+      "start": 170.88,
+      "end": 175.75
+    },
+    {
+      "idx": 31,
+      "text": "sea nuestro cántico también.",
+      "start": 176.36,
+      "end": 182.5
+    }
+  ]
+}

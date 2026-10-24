@@ -1,0 +1,55 @@
+{
+  "number": 389,
+  "audioDuration": 63.7,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Conversar con Jesucristo",
+      "start": 15.36,
+      "end": 20.62
+    },
+    {
+      "idx": 1,
+      "text": "a través de la oración",
+      "start": 20.62,
+      "end": 26.81
+    },
+    {
+      "idx": 2,
+      "text": "llena el alma de alegría,",
+      "start": 26.81,
+      "end": 32.87
+    },
+    {
+      "idx": 3,
+      "text": "trae paz al corazón;",
+      "start": 32.87,
+      "end": 39.21
+    },
+    {
+      "idx": 4,
+      "text": "y si tú también quisieras",
+      "start": 39.21,
+      "end": 45.61
+    },
+    {
+      "idx": 5,
+      "text": "esta bendición gozar,",
+      "start": 45.61,
+      "end": 51.45
+    },
+    {
+      "idx": 6,
+      "text": "dondequiera te encontrares",
+      "start": 51.53,
+      "end": 57.55
+    },
+    {
+      "idx": 7,
+      "text": "no te olvides de orar.",
+      "start": 57.55,
+      "end": 63.7
+    }
+  ]
+}

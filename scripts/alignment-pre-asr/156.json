@@ -1,0 +1,79 @@
+{
+  "number": 156,
+  "audioDuration": 123.74,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "A Cristo coronad divino Salvador.",
+      "start": 9.96,
+      "end": 18.64
+    },
+    {
+      "idx": 1,
+      "text": "Sentado en alta majestad es digno de loor.",
+      "start": 19.32,
+      "end": 27.98
+    },
+    {
+      "idx": 2,
+      "text": "Al Rey de gloria y paz loores tributad,",
+      "start": 28.22,
+      "end": 36.57
+    },
+    {
+      "idx": 3,
+      "text": "y bendecid al Inmortal por toda eternidad.",
+      "start": 37.52,
+      "end": 47.2
+    },
+    {
+      "idx": 4,
+      "text": "A Cristo coronad Señor de nuestro amor,",
+      "start": 48.19,
+      "end": 56.54
+    },
+    {
+      "idx": 5,
+      "text": "al Triunfante celebrad, glorioso Vencedor.",
+      "start": 56.73,
+      "end": 66.65
+    },
+    {
+      "idx": 6,
+      "text": "Potente Rey de paz el triunfo consumó,",
+      "start": 66.65,
+      "end": 74.5
+    },
+    {
+      "idx": 7,
+      "text": "y por su muerte en la cruz su grande amor mostró.",
+      "start": 75.65,
+      "end": 84.21
+    },
+    {
+      "idx": 8,
+      "text": "A Cristo coronad Señor de vida y luz;",
+      "start": 85.01,
+      "end": 93.87
+    },
+    {
+      "idx": 9,
+      "text": "con alabanzas proclamad los triunfos de la cruz.",
+      "start": 93.87,
+      "end": 103.05
+    },
+    {
+      "idx": 10,
+      "text": "A él, pues, adorad, Señor de salvación;",
+      "start": 103.05,
+      "end": 112.97
+    },
+    {
+      "idx": 11,
+      "text": "loor eterno tributad de todo corazón.",
+      "start": 112.97,
+      "end": 123.74
+    }
+  ]
+}

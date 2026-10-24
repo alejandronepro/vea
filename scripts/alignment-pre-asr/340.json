@@ -1,0 +1,79 @@
+{
+  "number": 340,
+  "audioDuration": 130.5,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Oh, qué música divina se oye desde el mar!",
+      "start": 9.7,
+      "end": 17.76
+    },
+    {
+      "idx": 1,
+      "text": "Embelesa los sentidos esta dulce canción.",
+      "start": 17.76,
+      "end": 26.16
+    },
+    {
+      "idx": 2,
+      "text": "Son las voces celestiales, que me invitan a cantar,",
+      "start": 26.44,
+      "end": 35.15
+    },
+    {
+      "idx": 3,
+      "text": "y me dan la bienvenida a la celestial mansión.",
+      "start": 35.52,
+      "end": 43.79
+    },
+    {
+      "idx": 4,
+      "text": "A orillas del Jordán estoy, meditando en Jesús;",
+      "start": 45.7,
+      "end": 53.64
+    },
+    {
+      "idx": 5,
+      "text": "y ansiosamente anhelo ya su mano estrechar.",
+      "start": 53.64,
+      "end": 62.32
+    },
+    {
+      "idx": 6,
+      "text": "Yo te ruego que envíes a tus ángeles de luz;",
+      "start": 62.78,
+      "end": 71.58
+    },
+    {
+      "idx": 7,
+      "text": "haz que pueda yo unirme a ese canto sin par.",
+      "start": 71.58,
+      "end": 80.76
+    },
+    {
+      "idx": 8,
+      "text": "Aun con aguas muy profundas y un gran vendaval;",
+      "start": 81.32,
+      "end": 90.42
+    },
+    {
+      "idx": 9,
+      "text": "si Jesús me lo permite, los abismos cruzaré.",
+      "start": 90.42,
+      "end": 99.0
+    },
+    {
+      "idx": 10,
+      "text": "Pues su música divina es sublime, sin igual;",
+      "start": 99.3,
+      "end": 108.32
+    },
+    {
+      "idx": 11,
+      "text": "quiero unirme al gran coro y a Cristo cantaré.",
+      "start": 108.32,
+      "end": 130.5
+    }
+  ]
+}

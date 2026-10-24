@@ -1,0 +1,55 @@
+{
+  "number": 30,
+  "audioDuration": 84.37,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Abre mis ojos,",
+      "start": 15.6,
+      "end": 23.56
+    },
+    {
+      "idx": 1,
+      "text": "Jesús, quiero verte,",
+      "start": 23.56,
+      "end": 29.68
+    },
+    {
+      "idx": 2,
+      "text": "conmigo tenerte,",
+      "start": 37.5,
+      "end": 37.5
+    },
+    {
+      "idx": 3,
+      "text": "decir que te amo.",
+      "start": 39.88,
+      "end": 47.38
+    },
+    {
+      "idx": 4,
+      "text": "Abre mi oído,",
+      "start": 48.34,
+      "end": 55.03
+    },
+    {
+      "idx": 5,
+      "text": "hoy quiero escucharte.",
+      "start": 55.03,
+      "end": 63.83
+    },
+    {
+      "idx": 6,
+      "text": "¡Abre mis ojos",
+      "start": 64.43,
+      "end": 68.5
+    },
+    {
+      "idx": 7,
+      "text": "para contemplarte!",
+      "start": 83.77,
+      "end": 84.37
+    }
+  ]
+}
