@@ -44,22 +44,6 @@ jobs:
           elseif ($running -eq 0) { throw "Vea did not come back after switching to software rendering" }
           else { "fell back to software rendering and restarted ($running processes)" }
           Start-Sleep 2
-      - name: Probe GPU switches (temporary)
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          $sets = @("--disable-gpu", "--disable-gpu --disable-gpu-compositing", "--disable-gpu-sandbox", "--disable-gpu --disable-gpu-sandbox", "--in-process-gpu", "--use-angle=swiftshader", "--disable-gpu --disable-software-rasterizer", "--no-sandbox --disable-gpu")
-          $n = 0
-          foreach ($s in $sets) {
-            $n++
-            $p = Start-Process -PassThru -FilePath "release/win-unpacked/Vea.exe" -ArgumentList "--user-data-dir=${{ runner.temp }}/probe$n $s" -RedirectStandardError "${{ runner.temp }}/probe$n.err"
-            Start-Sleep 25
-            $alive = -not $p.HasExited
-            $fatal = (Select-String -Path "${{ runner.temp }}/probe$n.err" -Pattern "FATAL" -Quiet)
-            "PROBE [$s] alive=$alive fatal=$fatal marker=$(Test-Path ${{ runner.temp }}/probe$n/software-rendering)"
-            Get-Process Vea -ErrorAction SilentlyContinue | Stop-Process -Force
-            Start-Sleep 2
-          }
       - name: Smoke test the portable app
         run: node .devtools/windows-smoke.mjs release/win-unpacked/Vea.exe shots/portable "${{ runner.temp }}/profile-portable"
 

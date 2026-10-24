@@ -21,10 +21,13 @@ registerSchemes();
 // A PC whose graphics driver keeps crashing Chromium's GPU process would
 // otherwise close Vea a few seconds after every launch ("GPU process isn't
 // usable"). After repeated GPU crashes we leave a marker and restart in
-// software rendering, which sticks; VEA_DISABLE_GPU=1 forces it.
+// software rendering, which sticks; VEA_DISABLE_GPU=1 forces it. On the
+// Windows VMs we test on, the crash is the GPU sandbox itself, so the fallback
+// drops that too: the safe mode has to be one that starts.
 const softwareMarker = path.join(app.getPath('userData'), 'software-rendering');
 if (process.env.VEA_DISABLE_GPU === '1' || fs.existsSync(softwareMarker)) {
   app.disableHardwareAcceleration();
+  app.commandLine.appendSwitch('disable-gpu-sandbox');
 }
 let gpuCrashes = 0;
 app.on('child-process-gone', (_event, details) => {
