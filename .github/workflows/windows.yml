@@ -26,7 +26,7 @@ jobs:
       - run: npm run build
 
       - name: Package the portable app
-        run: npx electron-builder --win dir
+        run: npx electron-builder --win dir --publish never
       # The runner has no GPU, so Chromium's GPU process crashes on launch: the
       # same thing a PC with a broken graphics driver does. Vea should notice,
       # leave a marker and restart itself in software rendering.
@@ -51,7 +51,7 @@ jobs:
         shell: pwsh
         run: |
           Remove-Item -Recurse -Force release
-          npx electron-builder --win -c electron-builder.installer.cjs
+          npx electron-builder --win -c electron-builder.installer.cjs --publish never
       - name: Install silently, with hymnal-audio beside the installer
         shell: pwsh
         run: |
