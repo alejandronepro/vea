@@ -30,6 +30,7 @@ export const STORE_KEYS = [
   'recents',
   'session',
   'ui',
+  'hymn-timing',
 ] as const;
 
 export type StoreKey = (typeof STORE_KEYS)[number];
@@ -192,6 +193,13 @@ export const DEFAULT_SESSION: SessionState = {
   savedAt: 0,
 };
 
+/**
+ * Slide marks the operator re-timed by hand, keyed by hymn number. They replace
+ * the generated `timing` for that hymn, in the same shape: `marks[i]` is when
+ * content slide `i + 1` appears, in ms.
+ */
+export type HymnTimingOverrides = Record<string, number[]>;
+
 export const DEFAULTS: { [K in StoreKey]: unknown } = {
   settings: DEFAULT_SETTINGS,
   services: [] as Service[],
@@ -201,6 +209,7 @@ export const DEFAULTS: { [K in StoreKey]: unknown } = {
   recents: DEFAULT_RECENTS,
   session: DEFAULT_SESSION,
   ui: DEFAULT_PANELS,
+  'hymn-timing': {} as HymnTimingOverrides,
 };
 
 // ── Migrations ──────────────────────────────────────────────────────────────

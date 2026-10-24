@@ -38,6 +38,30 @@ export const hymnal = raw as Hymn[];
 
 const byNumber = new Map<number, Hymn>(hymnal.map((h) => [h.number, h]));
 
+/** The generated marks, kept so a hand correction can always be undone. */
+const generatedTiming = new Map<number, number[] | null>(hymnal.map((h) => [h.number, h.timing]));
+
+/**
+ * Put the operator's corrections in place of the generated marks.
+ *
+ * Applied to the hymn objects themselves rather than looked up at each use, so
+ * the engine, the browser and anything added later read one `timing` and cannot
+ * disagree about which marks are in force.
+ */
+export function applyTimingOverrides(overrides: Record<string, number[]>): void {
+  for (const hymn of hymnal) {
+    const own = overrides[hymn.number];
+    const generated = generatedTiming.get(hymn.number) ?? null;
+    // A correction made against a different slide count no longer lines up
+    // with the slides, so it is ignored rather than trusted.
+    hymn.timing = own && own.length === generated?.length ? own : generated;
+  }
+}
+
+export function generatedTimingOf(number: number): number[] | null {
+  return generatedTiming.get(number) ?? null;
+}
+
 export function getHymn(number: number): Hymn | null {
   return byNumber.get(number) ?? null;
 }

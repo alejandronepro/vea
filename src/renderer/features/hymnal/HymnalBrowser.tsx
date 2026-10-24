@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { History, ListMusic, ListPlus, MonitorUp, Play, Search } from 'lucide-react';
+import { History, ListMusic, ListPlus, MonitorUp, Play, Search, Timer } from 'lucide-react';
 import { getHymn, hymnal, hymnSlides, searchHymns, type Hymn, type HymnSlide } from '../../domain/hymnal';
 import { hymnCue } from '../../domain/deck';
 import { addCueToService, sendCue, sendCueSlide, stageCue } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
 import { usePlayback } from '../../state/playbackStore';
 import { useSettings } from '../../state/settingsStore';
+import { useTiming } from '../../state/timingStore';
 import { useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
 import { t } from '../../lib/i18n';
+import { TimingEditor } from './TimingEditor';
 
 /**
  * The hymnal.
@@ -292,8 +294,8 @@ function HymnRow({
           <MonitorUp size={12} />
         </IconButton>
         <IconButton label={t('common.send')} size="sm" className="reveal" onClick={(event) => {
-          event.stopPropagation();
-          onSend();
+            event.stopPropagation();
+            onSend();
         }}>
           <Play size={11} />
         </IconButton>
@@ -340,6 +342,15 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
 
   const liveHere = current?.hymn?.number === hymn.number;
   const follows = !!hymn.timing?.length && settings.hymnTrack !== 'none';
+  const adjusted = useTiming((s) => !!s.overrides[hymn.number]);
+
+  // The editor plays the recording itself, off air, so it is closed whenever
+  // the hymn changes or something goes to the screen.
+  const [editing, setEditing] = useState(false);
+  useEffect(() => setEditing(false), [hymn.number]);
+  useEffect(() => {
+    if (current) setEditing(false);
+  }, [current]);
 
   /**
    * The scroller, so the live line can be brought into view against a known
@@ -376,72 +387,87 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
         </div>
       </header>
 
-      {/*
-       * The hymn as it is printed — stanzas in order, line by line. There is no
-       * separate strip of slide thumbnails any more: the lines *are* the
-       * slides, and clicking any line sends the slide it belongs to. One thing
-       * to read, one thing to click.
-       */}
-      <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex max-w-[760px] flex-col gap-3.5 px-5 py-4">
-          {sections.map((section, sectionIndex) => (
-            <SectionBlock
-              key={`${section.variant}-${section.marker}-${sectionIndex}`}
-              hymn={hymn}
-              section={section}
-              liveHere={liveHere}
-              liveSlide={slideIndex}
-              scrollerRef={scrollerRef}
-            />
-          ))}
-        </div>
-      </div>
+      {editing ? (
+        <TimingEditor hymn={hymn} onClose={() => setEditing(false)} />
+      ) : (
+        <>
+          {/*
+           * The hymn as it is printed — stanzas in order, line by line. There is no
+           * separate strip of slide thumbnails any more: the lines *are* the
+           * slides, and clicking any line sends the slide it belongs to. One thing
+           * to read, one thing to click.
+           */}
+          <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto">
+            <div className="mx-auto flex max-w-[760px] flex-col gap-3.5 px-5 py-4">
+              {sections.map((section, sectionIndex) => (
+                <SectionBlock
+                  key={`${section.variant}-${section.marker}-${sectionIndex}`}
+                  hymn={hymn}
+                  section={section}
+                  liveHere={liveHere}
+                  liveSlide={slideIndex}
+                  scrollerRef={scrollerRef}
+                />
+              ))}
+            </div>
+          </div>
 
-      <PanelBar
-        actions={
-          <>
-            <IconButton
-              label={t('service.addTo')}
-              tone="outline"
-              onClick={() => addCueToService(hymnCue(hymn.number))}
-            >
-              <ListPlus size={14} />
-            </IconButton>
-            <IconButton
-              label={t('common.stage')}
-              tone="outline"
-              onClick={() => void stageCue(hymnCue(hymn.number))}
-            >
-              <MonitorUp size={14} />
-            </IconButton>
-            <Button
-              tone="solid"
-              icon={<Play size={12} />}
-              onClick={() => void sendCue(hymnCue(hymn.number))}
-            >
-              {t('common.send')}
-            </Button>
-          </>
-        }
-      >
-        {/*
-         * Three ways to run a hymn, not two. "Solo letra" is the one a pianist
-         * needs: nothing plays, nothing advances itself — which is exactly what
-         * "Avanzar con la música" is the absence of, so the two belong side by
-         * side. The word "Pista" is gone: the three choices say what they are,
-         * and a label in front of them only cost width.
-         */}
-        <Segmented
-          value={settings.hymnTrack}
-          onChange={(value) => updateSettings({ hymnTrack: value })}
-          options={[
-            { value: 'none', label: t('hymnal.lyricsOnly'), title: t('hymnal.lyricsOnlyHint') },
-            { value: 'instrumental', label: t('hymnal.instrumental') },
-            { value: 'sung', label: t('hymnal.sung') },
-          ]}
-        />
-        {follows && <Chip tone="signal">{t('hymnal.autoplay')}</Chip>}
-      </PanelBar>
+          <PanelBar
+            actions={
+              <>
+                <IconButton
+                  label={current ? t('timing.openBusy') : t('timing.open')}
+                  tone="outline"
+                  disabled={!hymn.timing?.length || !!current}
+                  onClick={() => setEditing(true)}
+                >
+                  <Timer size={14} />
+                </IconButton>
+                <IconButton
+                  label={t('service.addTo')}
+                  tone="outline"
+                  onClick={() => addCueToService(hymnCue(hymn.number))}
+                >
+                  <ListPlus size={14} />
+                </IconButton>
+                <IconButton
+                  label={t('common.stage')}
+                  tone="outline"
+                  onClick={() => void stageCue(hymnCue(hymn.number))}
+                >
+                  <MonitorUp size={14} />
+                </IconButton>
+                <Button
+                  tone="solid"
+                  icon={<Play size={12} />}
+                  onClick={() => void sendCue(hymnCue(hymn.number))}
+                >
+                  {t('common.send')}
+                </Button>
+              </>
+            }
+          >
+            {/*
+             * Three ways to run a hymn, not two. "Solo letra" is the one a pianist
+             * needs: nothing plays, nothing advances itself — which is exactly what
+             * "Avanzar con la música" is the absence of, so the two belong side by
+             * side. The word "Pista" is gone: the three choices say what they are,
+             * and a label in front of them only cost width.
+             */}
+            <Segmented
+              value={settings.hymnTrack}
+              onChange={(value) => updateSettings({ hymnTrack: value })}
+              options={[
+                { value: 'none', label: t('hymnal.lyricsOnly'), title: t('hymnal.lyricsOnlyHint') },
+                { value: 'instrumental', label: t('hymnal.instrumental') },
+                { value: 'sung', label: t('hymnal.sung') },
+              ]}
+            />
+            {follows && <Chip tone="signal">{t('hymnal.autoplay')}</Chip>}
+            {adjusted && <Chip>{t('timing.edited')}</Chip>}
+          </PanelBar>
+        </>
+      )}
     </div>
   );
 }
