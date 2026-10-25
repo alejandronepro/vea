@@ -77,6 +77,7 @@ export const DEFAULT_SETTINGS: Settings = {
   clock: { show: false, position: 'bottom-right' },
   theme: DEFAULT_THEME,
   lastBrowseDir: null,
+  updateSources: ['http://vea-updates.local/vea/'],
 };
 
 /** Recently used items, surfaced by the command palette. */

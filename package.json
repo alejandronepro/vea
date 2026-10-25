@@ -17,6 +17,7 @@
     "dist:mac": "npm run build && electron-builder --mac --publish never",
     "dist:win:portable": "npm run build && electron-builder --win --publish never",
     "dist:win:installer": "npm run build && electron-builder --win -c electron-builder.installer.cjs --publish never",
+    "publish:update": "node scripts/publish-update.mjs",
     "dist:win": "npm run dist:win:portable && electron-builder --win -c electron-builder.installer.cjs --publish never"
   },
   "dependencies": {

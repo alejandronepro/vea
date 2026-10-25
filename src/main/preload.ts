@@ -7,7 +7,7 @@
  */
 
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron';
-import { CH, type FilePickKind, type VeaAPI } from '../shared/ipc';
+import { CH, type FilePickKind, type UpdateStatus, type VeaAPI } from '../shared/ipc';
 import type { DisplayInfo, OutputState, OutputWindowState } from '../shared/types';
 import type { StoreKey } from '../shared/schema';
 
@@ -46,6 +46,12 @@ const api: VeaAPI = {
 
   // Hymnal
   hymnAudioAvailable: (track) => ipcRenderer.invoke(CH.hymnAudioAvailable, track),
+
+  // Updates
+  updateStatus: () => ipcRenderer.invoke(CH.updateGetStatus),
+  onUpdateStatus: (cb) => subscribe<UpdateStatus>(CH.updateStatus, cb),
+  checkForUpdates: () => ipcRenderer.invoke(CH.updateCheck),
+  installUpdate: () => ipcRenderer.invoke(CH.updateInstall),
 
   // App
   appInfo: () => ipcRenderer.invoke(CH.appInfo),

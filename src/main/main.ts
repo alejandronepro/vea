@@ -14,6 +14,7 @@ import { createControlWindow, getControlWindow, openOutputWindow, watchDisplays,
 import type { Settings } from '../shared/types';
 import { DEFAULT_SETTINGS } from '../shared/schema';
 import { dataDir, ensureDir } from './paths';
+import { startUpdater } from './updater';
 
 // Schemes must be declared before the app is ready.
 registerSchemes();
@@ -81,6 +82,8 @@ function start(): void {
 
   if (settings.outputDisplay !== undefined) setOutputDisplay(settings.outputDisplay);
   if (settings.openOutputOnLaunch !== false) openOutputWindow();
+
+  startUpdater();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createControlWindow();

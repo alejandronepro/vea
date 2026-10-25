@@ -9,6 +9,7 @@ import { CH, type AppInfo, type FilePickKind } from '../shared/ipc';
 import type { DirEntry, OutputState, PickedFile } from '../shared/types';
 import { dataDir, ensureDir, hymnAudioDir, isAllowedPath } from './paths';
 import { appendErrorLog, didMigrateFromLegacy, load, save } from './store';
+import { checkForUpdates, getUpdateStatus, installNow } from './updater';
 import {
   closeOutputWindow,
   describeDisplays,
@@ -198,6 +199,11 @@ export function registerIpc(): void {
       return [];
     }
   });
+
+  // ── Updates ───────────────────────────────────────────────────────────────
+  ipcMain.handle(CH.updateGetStatus, () => getUpdateStatus());
+  ipcMain.handle(CH.updateCheck, () => checkForUpdates());
+  ipcMain.handle(CH.updateInstall, () => installNow());
 
   // ── App ───────────────────────────────────────────────────────────────────
   ipcMain.handle(CH.appInfo, (): AppInfo => ({

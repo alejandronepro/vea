@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import {
   BookOpen,
   Database,
+  Download,
   FolderOpen,
   Keyboard,
   ListMusic,
@@ -13,7 +14,7 @@ import {
   Type,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import type { AppInfo } from '../../../shared/ipc';
+import type { AppInfo, UpdateStatus } from '../../../shared/ipc';
 import type { ClockPosition, OutputState } from '../../../shared/types';
 import { DEFAULT_THEME } from '../../../shared/schema';
 import { VERSIONS } from '../../domain/bible';
@@ -21,7 +22,7 @@ import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
-import { Button, Field, IconButton, Segmented, Select, Toggle } from '../../ui';
+import { Button, Field, IconButton, Input, Segmented, Select, Toggle } from '../../ui';
 import { t } from '../../lib/i18n';
 
 const CLOCK_POSITIONS: { value: ClockPosition; label: string }[] = [
@@ -55,6 +56,7 @@ type SectionId =
   | 'colours'
   | 'bible'
   | 'hymnal'
+  | 'updates'
   | 'data';
 
 const SECTIONS: { id: SectionId; icon: LucideIcon; label(): string }[] = [
@@ -65,16 +67,17 @@ const SECTIONS: { id: SectionId; icon: LucideIcon; label(): string }[] = [
   { id: 'colours', icon: Palette, label: () => t('settings.navColours') },
   { id: 'bible', icon: BookOpen, label: () => t('settings.navBible') },
   { id: 'hymnal', icon: ListMusic, label: () => t('settings.hymnal') },
+  { id: 'updates', icon: Download, label: () => t('settings.updates') },
   { id: 'data', icon: Database, label: () => t('settings.data') },
 ];
 
 /**
  * Settings.
  *
- * One page of seven headings scrolled badly and asked the operator to read all
+ * One page of eight headings scrolled badly and asked the operator to read all
  * of it to change one thing — and, because the scrolling box was the page
  * itself rather than a panel with a height, everything past the Bible versions
- * was simply unreachable. It is a rail and a pane now: the rail names the seven
+ * was simply unreachable. It is a rail and a pane now: the rail names the eight
  * places a setting can live, the pane holds one of them at a time and scrolls
  * on its own, and the two groups that change how the screen looks are drawn
  * against a real slide, so a size or a colour is judged by looking at it rather
@@ -125,6 +128,7 @@ export function SettingsPanel() {
           {section === 'colours' && <ColourSection />}
           {section === 'bible' && <BibleSection />}
           {section === 'hymnal' && <HymnalSection />}
+          {section === 'updates' && <UpdatesSection />}
           {section === 'data' && <DataSection />}
         </div>
       </div>
@@ -500,6 +504,101 @@ function HymnalSection() {
       </Field>
     </Section>
   );
+}
+
+function UpdatesSection() {
+  const sources = useSettings((s) => s.settings.updateSources);
+  const update = useSettings((s) => s.update);
+  const [status, setStatus] = useState<UpdateStatus | null>(null);
+  const [local, setLocal] = useState(sources[0] ?? '');
+  const [online, setOnline] = useState(sources[1] ?? '');
+  const [confirming, setConfirming] = useState(false);
+
+  useEffect(() => {
+    void window.vea.updateStatus().then(setStatus);
+    return window.vea.onUpdateStatus(setStatus);
+  }, []);
+
+  // A confirm left armed is a trap for the next click.
+  useEffect(() => {
+    if (!confirming) return;
+    const timer = setTimeout(() => setConfirming(false), 5000);
+    return () => clearTimeout(timer);
+  }, [confirming]);
+
+  const commit = () => {
+    const next = [local, online].map((s) => s.trim()).filter(Boolean);
+    if (next.join('\n') !== sources.join('\n')) update({ updateSources: next });
+  };
+
+  const busy = status?.state === 'checking' || status?.state === 'downloading';
+  const unsupported = status?.state === 'unsupported';
+
+  return (
+    <Section title={t('settings.updates')} hint={t('settings.updatesHint')}>
+      <Field label={t('settings.updateLocal')} hint={t('settings.updateLocalHint')}>
+        <Input
+          value={local}
+          spellCheck={false}
+          placeholder="http://vea-updates.local/vea/"
+          onChange={(e) => setLocal(e.target.value)}
+          onBlur={commit}
+        />
+      </Field>
+      <Field label={t('settings.updateOnline')} hint={t('settings.updateOnlineHint')}>
+        <Input
+          value={online}
+          spellCheck={false}
+          placeholder="https://"
+          onChange={(e) => setOnline(e.target.value)}
+          onBlur={commit}
+        />
+      </Field>
+
+      <div className="flex items-center gap-2.5">
+        {status?.state === 'ready' ? (
+          <Button
+            tone={confirming ? 'live' : 'solid'}
+            icon={<Download size={12} />}
+            onClick={() => (confirming ? void window.vea.installUpdate() : setConfirming(true))}
+          >
+            {confirming ? t('settings.updateConfirm') : t('settings.updateInstall')}
+          </Button>
+        ) : (
+          <Button
+            tone="outline"
+            disabled={busy || unsupported}
+            onClick={() => {
+              commit();
+              void window.vea.checkForUpdates().then(setStatus);
+            }}
+          >
+            {t('settings.updateCheck')}
+          </Button>
+        )}
+        <p className="min-w-0 flex-1 text-small text-bone-faint">{status && describeUpdate(status)}</p>
+      </div>
+    </Section>
+  );
+}
+
+function describeUpdate(status: UpdateStatus): string {
+  switch (status.state) {
+    case 'unsupported':
+      return status.message === 'portable' ? t('settings.updatePortable') : t('settings.updateUnsupported');
+    case 'checking':
+      return t('settings.updateChecking');
+    case 'downloading':
+      return `${t('settings.updateDownloading')} ${status.version} · ${Math.round((status.progress ?? 0) * 100)} %`;
+    case 'ready':
+      return `${t('settings.updateReady')} (${status.version})`;
+    case 'up-to-date':
+      return `${t('settings.updateUpToDate')} (${status.current})`;
+    case 'error':
+      return `${t('settings.updateError')} ${status.message ?? ''}`;
+    default:
+      return `Vea ${status.current}`;
+  }
 }
 
 function DataSection() {

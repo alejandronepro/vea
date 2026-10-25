@@ -11,9 +11,21 @@ export function resourceRoot(): string {
 
 export function hymnAudioDir(track: 'instrumental' | 'sung'): string {
   const folder = track === 'sung' ? 'cantado' : 'instrumental';
-  return isDev
-    ? path.join(resourceRoot(), 'assets', 'hymnal-audio', folder)
-    : path.join(resourceRoot(), 'hymnal-audio', folder);
+  if (isDev) return path.join(resourceRoot(), 'assets', 'hymnal-audio', folder);
+  const bundled = path.join(resourceRoot(), 'hymnal-audio', folder);
+  if (process.platform !== 'win32' || fs.existsSync(bundled)) return bundled;
+  return path.join(installedAudioRoot(), folder);
+}
+
+/**
+ * Where the Windows installer puts the recordings: outside the install folder,
+ * because every update replaces that folder whole, and 3.2 GB of mp3 should
+ * not travel with an 80 MB update. The portable zip keeps them in `resources/`.
+ * Must match `build/installer.nsh`.
+ */
+function installedAudioRoot(): string {
+  const local = process.env.LOCALAPPDATA ?? path.join(app.getPath('home'), 'AppData', 'Local');
+  return path.join(local, 'Vea', 'hymnal-audio');
 }
 
 /**

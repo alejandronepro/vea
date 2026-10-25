@@ -43,6 +43,12 @@ export const CH = {
   // Hymnal audio
   hymnAudioAvailable: 'hymn:audio-available',
 
+  // Updates
+  updateStatus: 'update:status',
+  updateGetStatus: 'update:get-status',
+  updateCheck: 'update:check',
+  updateInstall: 'update:install',
+
   // App
   appInfo: 'app:info',
   appError: 'app:error',
@@ -59,6 +65,24 @@ export interface AppInfo {
   dataDir: string;
   /** True when a 1.x data folder was found and imported on first launch. */
   migratedFromLegacy: boolean;
+}
+
+/**
+ * Where the updater is. `unsupported` carries why in `message`: `portable`
+ * (the zip, updated by hand), `dev` or `platform`.
+ */
+export interface UpdateStatus {
+  state: 'idle' | 'unsupported' | 'checking' | 'up-to-date' | 'downloading' | 'ready' | 'error';
+  /** The running version. */
+  current: string;
+  /** The version being downloaded or ready to install. */
+  version?: string;
+  /** The source that answered. */
+  source?: string;
+  /** 0–1 while downloading. */
+  progress?: number;
+  message?: string;
+  checkedAt?: number;
 }
 
 export interface VeaAPI {
@@ -97,6 +121,14 @@ export interface VeaAPI {
   // ── Hymnal ────────────────────────────────────────────────────────────────
   /** Which hymn recordings exist on disk, as a set of hymn numbers. */
   hymnAudioAvailable(track: 'instrumental' | 'sung'): Promise<number[]>;
+
+  // ── Updates ───────────────────────────────────────────────────────────────
+  updateStatus(): Promise<UpdateStatus>;
+  onUpdateStatus(cb: (status: UpdateStatus) => void): () => void;
+  /** Check the update sources now (they are read from settings). */
+  checkForUpdates(): Promise<UpdateStatus>;
+  /** Close Vea, install the downloaded update and reopen. */
+  installUpdate(): Promise<boolean>;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;
