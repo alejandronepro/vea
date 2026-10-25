@@ -88,18 +88,23 @@ function cancelFade(): void {
 export async function playHymn(
   number: number,
   track: 'instrumental' | 'sung',
-  handlers: { onEnded?: () => void } = {},
+  handlers: { onEnded?: () => void; startMs?: number } = {},
 ): Promise<boolean> {
   const audio = ensureElement();
   cancelFade();
   onEnded = handlers.onEnded ?? null;
+  const startMs = Math.max(0, handlers.startMs ?? 0);
 
   audio.pause();
   audio.volume = 1;
   audio.currentTime = 0;
   audio.src = `vea-hymn://${track}/${number}`;
+  // Set before playback begins, this becomes where playback begins: a hymn
+  // sent from its third stanza starts there, rather than at the top for a
+  // moment while a seek catches up.
+  if (startMs > 0) audio.currentTime = startMs / 1000;
 
-  emit({ hymnNumber: number, hasTrack: true, playing: false, position: 0, duration: 0 });
+  emit({ hymnNumber: number, hasTrack: true, playing: false, position: startMs, duration: 0 });
 
   try {
     await audio.play();

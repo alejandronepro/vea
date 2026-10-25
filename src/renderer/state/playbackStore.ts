@@ -170,8 +170,12 @@ export const usePlayback = create<PlaybackState>((set, get) => {
     }, 520);
   }
 
-  /** Start the backing track and follow it, when the cue asks for that. */
-  function beginTrack(resolved: ResolvedCue): void {
+  /**
+   * Start the backing track and follow it, when the cue asks for that. The
+   * recording starts where `slideIndex` is sung, so a hymn sent from the
+   * middle stays there instead of the follower dragging it back to the title.
+   */
+  function beginTrack(resolved: ResolvedCue, slideIndex = 0): void {
     stopFollowing();
     const hymn = resolved.hymn;
     if (!hymn) {
@@ -196,6 +200,7 @@ export const usePlayback = create<PlaybackState>((set, get) => {
       return;
     }
     void playHymn(hymn.number, track, {
+      startMs: timeOfSlide(hymn, slideIndex, leadMs()),
       onEnded: () => {
         // A hymn that plays to its end hands over to the next cue on its own,
         // which is what an operator expects when the music decides the timing.
@@ -289,7 +294,7 @@ export const usePlayback = create<PlaybackState>((set, get) => {
         upNext: null,
       });
       paint(resolved, index);
-      beginTrack(resolved);
+      beginTrack(resolved, index);
     },
 
     async prepare(cue, slideIndex = 0) {
@@ -318,7 +323,7 @@ export const usePlayback = create<PlaybackState>((set, get) => {
       const index = clamp(slideIndex, 0, resolved.slides.length - 1);
       set({ cueIndex, slideIndex: index, current: resolved });
       paint(resolved, index);
-      if (leavingCue) beginTrack(resolved);
+      if (leavingCue) beginTrack(resolved, index);
       else if (resolved.hymn && audioSnapshot().hasTrack) {
         // Staying on the same hymn: move the recording with the slide, or the
         // follower drags the slide back to wherever the music is.
