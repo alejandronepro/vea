@@ -42,7 +42,8 @@ def reliable(words):
     for k,w in enumerate(words):
         if w['start'] is None or w['end'] is None: continue
         same=sum(1 for v in words[max(0,k-2):k+3] if v['start'] is not None and abs(v['start']-w['start'])<0.05)
-        if w['end']-w['start']<0.08 or same>=3: continue
+        # and words stamped at the very top of the file, where it recites the prompt
+        if w['end']-w['start']<0.08 or same>=3 or w['start']<1.0: continue
         out.append(w)
     return out
 
@@ -80,6 +81,7 @@ def line_evidence(n, asr):
     return ev
 
 RELAXED='--relaxed' in sys.argv
+TIGHT='--tight' in sys.argv
 EARLY=0.8
 # Measured on 1,118 lines with a clear vocal onset: recognised word starts run
 # about 0.24 s early, so a start taken from them alone is nudged back by that.
@@ -115,6 +117,16 @@ def correct(n):
     spans=[r[fr(x):fr(y)] for x,y in zip(S,E) if x is not None and y is not None and y>x]
     level=float(np.median(np.concatenate(spans))) if spans else 0.0
     newS=S[:]; newE=E[:]; changed=[]; rejected=[]
+    def similar(i):
+        # a nearby line with nearly the same words ("¡Coronadle, santos todos!" /
+        # "¡Coronadle Rey de reyes!") can lend its timing to this one
+        # unless that line was heard too, on its own side of this one
+        t=norm(lines[i]['text']); a=ev[i][0]
+        for j in range(max(0,i-4),min(len(lines),i+5)):
+            if j==i or sim(t,norm(lines[j]['text']))<0.6: continue
+            b=ev[j][0]
+            if b is None or (j<i and b>=a-1) or (j>i and b<=a+1): return True
+        return False
     for i,(a,e,_) in enumerate(ev):
         if a is None or S[i] is None: continue
         d=a-S[i]
@@ -126,7 +138,7 @@ def correct(n):
         # the same words sung twice in a row cannot be told apart by recognition
         txt=[norm(lines[j]['text']) for j in (i-1,i,i+1) if 0<=j<len(lines)]
         if len(set(txt))<len(txt) and txt.count(norm(lines[i]['text']))>1: rejected.append(i); continue
-        lo = newS[i-1] + 1.5 if i>0 and newS[i-1] is not None else 0
+        lo = newS[i-1] + 0.8 if i>0 and newS[i-1] is not None else 0
         # a repeated line ("¡Nuestro Dios reina hoy!" twice) can match the first
         # singing of it: never start before the previous line was heard to end
         if i>0 and ev[i-1][1] is not None: lo=max(lo, ev[i-1][1]-0.3)
@@ -138,6 +150,10 @@ def correct(n):
         if score(a) >= 0.15 and score(a) >= score(S[i]) + 0.05 and win(a,a+0.8) >= 0.35:
             a=snap(a)  # a clear onset: put the line exactly on it
         elif RELAXED and level > 0 and win(a,a+0.8) >= max(0.15, 0.5*level) and a + ASR_BIAS - S[i] < -EARLY:
+            a += ASR_BIAS
+        elif TIGHT and (ev[i][2] >= 3 or (ev[i][2] >= 2 and ev[i][1] is not None)) and not similar(i) and a + ASR_BIAS - S[i] < -EARLY:
+            # the line heard start to end (or its first three words): strong enough on its
+            # own, for the choral recordings where the vocal curve is too weak
             a += ASR_BIAS
         else:
             rejected.append(i); continue

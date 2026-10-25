@@ -1,0 +1,49 @@
+{
+  "number": 144,
+  "audioDuration": 78.38,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Mi Salvador, Jesucristo!",
+      "start": 26.1,
+      "end": 32.58
+    },
+    {
+      "idx": 1,
+      "text": "¿Quién hay igual a ti?",
+      "start": 33.02,
+      "end": 38.94
+    },
+    {
+      "idx": 2,
+      "text": "¡Mi Salvador, Jesucristo!",
+      "start": 39.92,
+      "end": 45.42
+    },
+    {
+      "idx": 3,
+      "text": "Más que todo eres para mí.",
+      "start": 45.76,
+      "end": 52.44
+    },
+    {
+      "idx": 4,
+      "text": "¡Mi Salvador, Jesucristo! ¡Cuánto te amo yo!",
+      "start": 52.96,
+      "end": 64.84
+    },
+    {
+      "idx": 5,
+      "text": "Todo a ti consagro,",
+      "start": 64.84,
+      "end": 71.52
+    },
+    {
+      "idx": 6,
+      "text": "Cristo Jesús, Señor.",
+      "start": 71.56,
+      "end": 78.38
+    }
+  ]
+}
