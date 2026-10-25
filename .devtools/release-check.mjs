@@ -67,6 +67,15 @@ check((await screenText()).includes('Te quiero'), 'hymn 246 is on the projector'
 const bar = await barText();
 check(/0:0[1-9]|0:[1-5]\d/.test(bar), `recording is playing (${bar.match(/\d+:\d\d \/ \d+:\d\d/)?.[0] ?? 'no clock'})`);
 
+// Recordings must also answer a CORS fetch: the preview's video levels and
+// Web Audio both make one, and Chromium refuses schemes not marked for it.
+const fetched = await control.evaluate(async () =>
+  fetch('vea-hymn://instrumental/246', { headers: { Range: 'bytes=0-1023' } })
+    .then((r) => r.status)
+    .catch((e) => String(e)),
+);
+check([200, 206].includes(fetched), `recording answers a fetch (${fetched})`);
+
 await blur();
 const before = await screenText();
 await control.keyboard.press('ArrowRight');

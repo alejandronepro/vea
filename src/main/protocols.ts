@@ -32,16 +32,20 @@ export function mimeFor(file: string): string | null {
   return MIME[path.extname(file).slice(1).toLowerCase()] ?? null;
 }
 
-/** Must run before `app.whenReady()`. */
+/**
+ * Must run before `app.whenReady()`. `corsEnabled` is what lets a page loaded
+ * from file:// make a CORS request to these schemes at all — the video levels
+ * in the preview need one — and newer Chromium refuses without it.
+ */
 export function registerSchemes(): void {
   protocol.registerSchemesAsPrivileged([
     {
       scheme: SCHEMES.file,
-      privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, bypassCSP: true },
+      privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true, bypassCSP: true },
     },
     {
       scheme: SCHEMES.hymn,
-      privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, bypassCSP: true },
+      privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true, bypassCSP: true },
     },
   ]);
 }
