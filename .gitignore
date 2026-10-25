@@ -21,3 +21,7 @@ scripts/alignment-prerepair-merge/
 
 # Local verification scripts are checked in; their output is not.
 .devtools/out/
+
+# Packaged Windows builds.
+release/
+assets/hymnal-audio

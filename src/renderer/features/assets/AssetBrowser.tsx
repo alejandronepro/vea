@@ -571,11 +571,14 @@ function KindIcon({ kind, size = 11 }: { kind: Asset['kind']; size?: number }) {
 
 function breadcrumbs(dir: string | null): { label: string; path: string }[] {
   if (!dir) return [];
-  const parts = dir.split('/').filter(Boolean);
+  // Windows paths ("C:\Users\…") split on backslashes and start at a drive.
+  const sep = dir.includes('\\') ? '\\' : '/';
+  const parts = dir.split(/[\\/]/).filter(Boolean);
   const out: { label: string; path: string }[] = [];
   let path = '';
   for (const part of parts) {
-    path += `/${part}`;
+    if (!path) path = sep === '/' ? `/${part}` : `${part}${sep}`;
+    else path = path.endsWith(sep) ? `${path}${part}` : `${path}${sep}${part}`;
     out.push({ label: part, path });
   }
   // Keep the trail short enough to stay on one line.

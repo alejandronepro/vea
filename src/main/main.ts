@@ -5,6 +5,8 @@
  */
 
 import { app, BrowserWindow } from 'electron';
+import fs from 'fs';
+import path from 'path';
 import { registerIpc } from './ipc';
 import { registerHandlers, registerSchemes } from './protocols';
 import { appendErrorLog, load } from './store';
@@ -15,6 +17,35 @@ import { dataDir, ensureDir } from './paths';
 
 // Schemes must be declared before the app is ready.
 registerSchemes();
+
+// A PC whose graphics driver keeps crashing Chromium's GPU process would
+// otherwise close Vea a few seconds after every launch ("GPU process isn't
+// usable"). After repeated GPU crashes we leave a marker and restart in
+// software rendering, which sticks; VEA_DISABLE_GPU=1 forces it. On the
+// Windows VMs we test on, the crash is the GPU sandbox itself, so the fallback
+// drops that too: the safe mode has to be one that starts.
+const softwareMarker = path.join(app.getPath('userData'), 'software-rendering');
+if (process.env.VEA_DISABLE_GPU === '1' || fs.existsSync(softwareMarker)) {
+  app.disableHardwareAcceleration();
+  app.commandLine.appendSwitch('disable-gpu-sandbox');
+}
+let gpuCrashes = 0;
+app.on('child-process-gone', (_event, details) => {
+  if (details.type !== 'GPU' || details.reason === 'clean-exit') return;
+  gpuCrashes += 1;
+  appendErrorLog(`gpu process gone (${details.reason}), ${gpuCrashes} this run`);
+  if (gpuCrashes >= 3 && !fs.existsSync(softwareMarker)) {
+    try {
+      fs.mkdirSync(path.dirname(softwareMarker), { recursive: true });
+      fs.writeFileSync(softwareMarker, 'GPU process crashed repeatedly; delete this file to retry the GPU.\n');
+    } catch {
+      // Best effort: without the marker the restart below would loop.
+      return;
+    }
+    app.relaunch();
+    app.exit(0);
+  }
+});
 
 // A second copy of Vea fighting over the same projector and the same JSON files
 // is never what the operator wants — focus the running one instead.

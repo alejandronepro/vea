@@ -12,6 +12,7 @@
 
 import { BrowserWindow, dialog, screen, shell, type Display } from 'electron';
 import path from 'path';
+import { pathToFileURL } from 'url';
 import { CH } from '../shared/ipc';
 import type { DisplayInfo, OutputState, OutputWindowState } from '../shared/types';
 
@@ -38,7 +39,10 @@ let lastOutput: OutputState | null = null;
 
 function rendererURL(route: string): string {
   if (useDevServer) return `${DEV_SERVER_URL}/#${route}`;
-  return `file://${path.join(__dirname, '..', 'renderer', 'index.html')}#${route}`;
+  // pathToFileURL, not `file://${path}`: a Windows path has a drive letter and
+  // backslashes, which do not make a URL.
+  const file = pathToFileURL(path.join(__dirname, '..', 'renderer', 'index.html'));
+  return `${file.href}#${route}`;
 }
 
 function preloadPath(): string {

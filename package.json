@@ -1,7 +1,7 @@
 {
   "name": "vea",
   "version": "0.1.0",
-  "description": "Control de proyecci\u00f3n para el culto \u2014 himnario, Biblia y multimedia",
+  "description": "Control de proyección para el culto — himnario, Biblia y multimedia",
   "main": "dist/main/main.js",
   "scripts": {
     "dev": "concurrently -n vite,electron -c cyan,magenta \"npm:dev:renderer\" \"npm:dev:main\"",
@@ -12,7 +12,10 @@
     "build:renderer": "vite build",
     "start": "electron .",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.main.json --noEmit",
-    "clean": "rm -rf dist tsconfig.main.tsbuildinfo"
+    "clean": "rm -rf dist tsconfig.main.tsbuildinfo",
+    "dist:win:portable": "npm run build && electron-builder --win --publish never",
+    "dist:win:installer": "npm run build && electron-builder --win -c electron-builder.installer.cjs --publish never",
+    "dist:win": "npm run dist:win:portable && electron-builder --win -c electron-builder.installer.cjs --publish never"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",
@@ -30,10 +33,12 @@
     "autoprefixer": "^10.4.16",
     "concurrently": "^8.2.2",
     "electron": "^28.1.0",
+    "electron-builder": "^26.0.12",
     "playwright-core": "^1.61.0",
     "postcss": "^8.4.32",
     "tailwindcss": "^3.4.0",
     "typescript": "^5.3.3",
     "vite": "^5.0.10"
-  }
+  },
+  "author": "Vea"
 }
