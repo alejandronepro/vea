@@ -6,8 +6,8 @@
     {
       "idx": 0,
       "text": "Cristo viene, esto es cierto,",
-      "start": 10.3,
-      "end": 13.66
+      "start": 9.33,
+      "end": 13.34
     },
     {
       "idx": 1,
@@ -144,8 +144,8 @@
     {
       "idx": 23,
       "text": "¡Sí, vendrá! ¡Oh, sí, vendrá!",
-      "start": 128.26,
-      "end": 137.1
+      "start": 126.97,
+      "end": 133.8
     },
     {
       "idx": 24,
@@ -187,13 +187,13 @@
       "idx": 30,
       "text": "Es el día más dichoso.",
       "start": 165.52,
-      "end": 169.68
+      "end": 169.34
     },
     {
       "idx": 31,
       "text": "¡Sí, vendrá! ¡Oh, sí, vendrá!",
-      "start": 170.62,
-      "end": 177.82
+      "start": 169.59,
+      "end": 178.66
     }
   ]
 }

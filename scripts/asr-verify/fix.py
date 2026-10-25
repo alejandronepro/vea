@@ -21,7 +21,8 @@ import numpy as np
 
 def asr_file(n):
     a=f'{ROOT}/scripts/asr-words/{n:03d}.json'; b=f'{ROOT}/scripts/asr/{n:03d}.json'
-    for f in (b,a):
+    c=f'{ROOT}/scripts/asr-stem/{n:03d}.json'  # vocal stem, prompted: best where present
+    for f in (c,b,a):
         if os.path.exists(f):
             d=json.load(open(f))
             if d.get('words'): return d

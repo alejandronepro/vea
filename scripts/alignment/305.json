@@ -7,7 +7,7 @@
       "idx": 0,
       "text": "Maravillosa su gracia es,",
       "start": 14.66,
-      "end": 20.0
+      "end": 20
     },
     {
       "idx": 1,
@@ -54,8 +54,8 @@
     {
       "idx": 8,
       "text": "Pero mayor gracia Cristo da,",
-      "start": 81.13,
-      "end": 86.45
+      "start": 80,
+      "end": 86.02
     },
     {
       "idx": 9,
@@ -108,8 +108,8 @@
     {
       "idx": 17,
       "text": "Gracia, gracia, gracia más grande que mi pecar.",
-      "start": 164.69,
-      "end": 173.67
+      "start": 163.33,
+      "end": 172.8
     }
   ]
 }
