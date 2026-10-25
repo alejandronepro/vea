@@ -55616,9 +55616,7 @@
     ],
     "chorus": null,
     "timing": [
-      5710,
-      13770,
-      20210
+      5710
     ],
     "slides": 2,
     "bibleReference": null,
@@ -55629,19 +55627,9 @@
       1
     ],
     "slideTexts": [
-      "Gracias por tus bendiciones, Señor;",
-      "te alabamos por todo buen don;",
-      "gozo llena nuestra alma hoy."
+      "Gracias por tus bendiciones, Señor;\nte alabamos por todo buen don;\ngozo llena nuestra alma hoy."
     ],
     "slideBlocks": [
-      {
-        "type": "stanza",
-        "stanzaIndex": 0
-      },
-      {
-        "type": "stanza",
-        "stanzaIndex": 0
-      },
       {
         "type": "stanza",
         "stanzaIndex": 0
