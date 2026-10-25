@@ -53,6 +53,7 @@ const dict = {
   'transport.black':     ['Negro', 'Black'],
   'transport.freeze':    ['Congelar', 'Freeze'],
   'transport.idle':      ['Nada en pantalla', 'Nothing on screen'],
+  'transport.waiting':   ['Después', 'Next up'],
   'transport.goLive':    ['Comenzar programa', 'Start service'],
   'transport.elapsed':   ['Transcurrido', 'Elapsed'],
   'transport.slide':     ['Diapositiva', 'Slide'],

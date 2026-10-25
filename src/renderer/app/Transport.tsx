@@ -36,6 +36,7 @@ export function Transport() {
   // deck behind it. End must still reach it, and the bar must still name it.
   const screenSlide = useOutput((s) => s.live.slide.kind !== 'blank');
   const liveLabel = useOutput((s) => s.liveLabel);
+  const liveSlide = useOutput((s) => s.live.slide);
 
   const slides = current?.slides.length ?? 0;
   const hasDeck = !!current;
@@ -45,6 +46,9 @@ export function Transport() {
   const atEnd = cueIndex >= lastPlayable(deck) && slideIndex >= slides - 1;
 
   const onAir = (hasDeck || screenSlide) && !black;
+  // A countdown started from its panel mid-service covers the deck without
+  // moving it. The bar names what the room sees, not the hymn waiting under it.
+  const offDeck = screenSlide && !!current && liveSlide !== current.slides[slideIndex];
 
   return (
     <footer className="rule-t flex h-transport shrink-0 items-center gap-3 bg-ink-850 px-3">
@@ -101,12 +105,13 @@ export function Transport() {
                 title said the same thing twice in the same breath. */}
             <div className="min-w-0">
               <p className="truncate text-mid font-medium leading-tight text-bone">
-                {cueTitle(current.cue)}
+                {offDeck && liveLabel ? liveLabel : cueTitle(current.cue)}
               </p>
               <p className="num mt-0.5 truncate text-small leading-tight text-bone-dim">
                 {[
-                  slideDescription(current, slideIndex),
-                  slides > 1 ? `${slideIndex + 1}/${slides}` : '',
+                  offDeck ? `${t('transport.waiting')}: ${cueTitle(current.cue)}` : '',
+                  offDeck ? '' : slideDescription(current, slideIndex),
+                  slides > 1 && !offDeck ? `${slideIndex + 1}/${slides}` : '',
                   live && playable.length > 1
                     ? `${positionInDeck(deck, cueIndex)}/${playable.length}`
                     : '',
