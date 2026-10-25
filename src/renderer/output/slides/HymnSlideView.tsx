@@ -22,6 +22,9 @@ export function HymnSlideView({ data, theme }: { data: HymnSlideData; theme: Out
           alignItems: 'center',
           justifyContent: 'center',
           height: '100%',
+          // The frame is a flex row; without a width this column shrank to its
+          // text and the title slide sat in the left third of the screen.
+          width: '100%',
           textAlign: 'center',
           textShadow: shadow,
         }}
