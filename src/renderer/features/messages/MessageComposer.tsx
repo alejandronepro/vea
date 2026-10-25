@@ -518,6 +518,9 @@ function MessagePreview({ text, style }: { text: string; style: Style }) {
           transform: `scale(${scale})`,
           transformOrigin: 'top left',
           pointerEvents: 'none',
+          // The sample line is a hint, not a message: dimmed, it cannot be
+          // mistaken for something that is ready to send.
+          opacity: text.trim() ? 1 : 0.35,
         }}
       >
         <OutputCanvas state={state} />
