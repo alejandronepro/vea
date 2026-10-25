@@ -19,20 +19,59 @@ from compare import H, norm, sim, align, ROOT
 from vocal import vocal_curve
 import numpy as np
 
+SOURCES=('asr-stem','asr-large-v3','asr','asr-words')
+
+def all_evidence(n):
+    out=[]
+    for src in SOURCES:
+        f=f'{ROOT}/scripts/{src}/{n:03d}.json'
+        if not os.path.exists(f): continue
+        d=json.load(open(f))
+        if d.get('words'): out.append((src,line_evidence(n,d)))
+    return out
+
+def cover(ev):
+    return sum(1 for e in ev if e[0] is not None or e[1] is not None)
+
 def asr_file(n):
     """The transcript that hears the most of this hymn. The vocal-stem one
     usually wins; on a few recordings the prompted model recites the lyrics
     back in a burst and the plain transcript of the full mix hears more."""
     best=None; score=-1
-    for src in ('asr-stem','asr','asr-words'):
+    for src in SOURCES:
         f=f'{ROOT}/scripts/{src}/{n:03d}.json'
         if not os.path.exists(f): continue
         d=json.load(open(f))
         if not d.get('words'): continue
-        ev=line_evidence(n,d)
-        c=sum(1 for e in ev if e[0] is not None or e[1] is not None)
+        c=cover(line_evidence(n,d))
         if c>score: best,score=d,c
     return best
+
+def merged_evidence(n):
+    """Line evidence from the best transcript, with the lines it missed filled
+    in from the others where their times sit between the neighbours'."""
+    # The medium model on the vocal stem places words most precisely; the
+    # large model hears more but its word times drift, so it only fills gaps.
+    srcs=all_evidence(n)
+    if not srcs: return None
+    def rank(x):
+        src,ev=x
+        return (src=='asr-stem' and cover(ev)>=0.5*len(ev), cover(ev))
+    evs=[ev for _,ev in sorted(srcs, key=rank, reverse=True)]
+    ev=list(evs[0])
+    filled=set()
+    for other in evs[1:]:
+        for i,(a,e,k) in enumerate(other):
+            if ev[i][0] is not None or a is None: continue
+            prev=next((ev[j][0] for j in range(i-1,-1,-1) if ev[j][0] is not None), -1e9)
+            nxt=next((ev[j][0] for j in range(i+1,len(ev)) if ev[j][0] is not None), 1e9)
+            if prev+0.8 < a < nxt-0.8: ev[i]=(a,e,k); filled.add(i)
+    FILLED[n]=filled
+    return ev
+
+# lines whose evidence came from a second transcript: these move only on a
+# clear vocal onset, never on recognition alone
+FILLED={}
 
 def reliable(words):
     """Drop words the recogniser piled onto one instant. Prompted with the
@@ -88,12 +127,11 @@ EARLY=0.8
 ASR_BIAS=0.25   # ASR says the line starts this much before the alignment -> slide is late
 
 def correct(n):
-    asr=asr_file(n)
-    if not asr: return None
     al=json.load(open(f'{ROOT}/scripts/alignment/{n:03d}.json'))
     lines=al['lines']
     if len(lines)!=len(H[n]['timing']): return None
-    ev=line_evidence(n,asr)
+    ev=merged_evidence(n)
+    if ev is None: return None
     cf=os.path.join(os.path.dirname(os.path.abspath(__file__)),'vcache',f'{n:03d}.npz')
     os.makedirs(os.path.dirname(cf), exist_ok=True)
     if os.path.exists(cf):
@@ -147,8 +185,12 @@ def correct(n):
         if i+1<len(ev) and ev[i+1][0] is not None: hi=max(hi, ev[i+1][0]-0.5)
         if not (lo <= a <= hi): continue
         if corr < 0.3: rejected.append(i); continue
+        # never onto silence: a transcript's stray word in an instrumental intro
+        if level > 0 and win(a, a+1.5) < 0.25*level: rejected.append(i); continue
         if score(a) >= 0.15 and score(a) >= score(S[i]) + 0.05 and win(a,a+0.8) >= 0.35:
             a=snap(a)  # a clear onset: put the line exactly on it
+        elif i in FILLED.get(n,()):
+            rejected.append(i); continue
         elif RELAXED and level > 0 and win(a,a+0.8) >= max(0.15, 0.5*level) and a + ASR_BIAS - S[i] < -EARLY:
             a += ASR_BIAS
         elif TIGHT and (ev[i][2] >= 3 or (ev[i][2] >= 2 and ev[i][1] is not None)) and not similar(i) and a + ASR_BIAS - S[i] < -EARLY:

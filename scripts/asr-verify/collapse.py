@@ -12,7 +12,7 @@ line may move later, because a zero-length span is never right.
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from compare import H, ROOT
-from fix import asr_file, line_evidence
+from fix import asr_file, line_evidence, merged_evidence
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 overrides = json.load(open(f'{ROOT}/scripts/timing-overrides.json'))
@@ -27,7 +27,7 @@ for n in range(1, 614):
         continue
     fix = sorted({j for i in bad for j in (i, i + 1) if j < len(al) and (j == i or abs(S[j] - S[i]) < 0.6)})
     asr = asr_file(n)
-    ev = line_evidence(n, asr) if asr else [(None, None, 0)] * len(al)
+    ev = merged_evidence(n) or [(None, None, 0)] * len(al)
     newS, newE, changed = S[:], E[:], []
     for i in fix:
         a, e, _ = ev[i]

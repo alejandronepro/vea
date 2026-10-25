@@ -14,7 +14,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stem import stem, SR
 from compare import H, ROOT
 
-OUT = f'{ROOT}/scripts/asr-stem'
+MODEL = os.environ.get('VEA_ASR_MODEL', 'medium')
+OUT = f'{ROOT}/scripts/' + ('asr-stem' if MODEL == 'medium' else 'asr-' + MODEL)
 os.makedirs(OUT, exist_ok=True)
 offsets = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'offsets.json')))
 k, K = int(sys.argv[1]), int(sys.argv[2])
@@ -22,7 +23,7 @@ nums = [int(x) for x in sys.argv[3:]] or list(range(1, 614))
 nums = [n for i, n in enumerate(nums) if i % K == k and not os.path.exists(f'{OUT}/{n:03d}.json')]
 
 from faster_whisper import WhisperModel
-model = WhisperModel('medium', device='cpu', compute_type='int8', cpu_threads=4)
+model = WhisperModel(MODEL, device='cpu', compute_type='int8', cpu_threads=4)
 for n in nums:
     t = time.time()
     h = H[n]
@@ -38,7 +39,7 @@ for n in nums:
                                    condition_on_previous_text=False, beam_size=5, initial_prompt=prompt)
         words = [{'word': x.word.strip(), 'start': x.start, 'end': x.end, 'p': round(x.probability, 3)}
                  for s in segs for x in (s.words or [])]
-        json.dump({'number': n, 'model': 'medium-stem-prompted', 'words': words}, open(f'{OUT}/{n:03d}.json', 'w'), ensure_ascii=False)
+        json.dump({'number': n, 'model': MODEL + '-stem-prompted', 'words': words}, open(f'{OUT}/{n:03d}.json', 'w'), ensure_ascii=False)
         print(n, len(words), round(time.time() - t, 1), flush=True)
     except Exception as e:
         print(n, 'FAIL', e, flush=True)

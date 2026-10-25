@@ -9,14 +9,14 @@ import json, os, sys, statistics
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from concurrent.futures import ProcessPoolExecutor
 from compare import H
-from fix import asr_file, line_evidence
+from fix import asr_file, line_evidence, merged_evidence
 
 
 def leads(n):
     asr = asr_file(n)
     if not asr:
         return n, []
-    ev = line_evidence(n, asr)
+    ev = merged_evidence(n)
     return n, [(i, round(e[0] - H[n]['timing'][i] / 1000, 2)) for i, e in enumerate(ev) if e[0] is not None]
 
 

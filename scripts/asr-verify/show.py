@@ -3,10 +3,10 @@
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from compare import H, ROOT
-from fix import asr_file, line_evidence
+from fix import asr_file, line_evidence, merged_evidence
 for n in map(int, sys.argv[1:]):
     al = json.load(open(f'{ROOT}/scripts/alignment/{n:03d}.json'))['lines']
-    asr = asr_file(n); ev = line_evidence(n, asr) if asr else [(None, None, 0)] * len(al)
+    ev = merged_evidence(n) or [(None, None, 0)] * len(al)
     f = lambda v: '   -  ' if v is None else f'{v:6.1f}'
     print(f'#{n} {H[n]["title"]}')
     for i, t in enumerate(H[n]['slideTexts']):
