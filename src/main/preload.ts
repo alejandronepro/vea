@@ -6,7 +6,7 @@
  * without leaking handlers across hot reloads.
  */
 
-import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
+import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron';
 import { CH, type FilePickKind, type VeaAPI } from '../shared/ipc';
 import type { DisplayInfo, OutputState, OutputWindowState } from '../shared/types';
 import type { StoreKey } from '../shared/schema';
@@ -42,6 +42,7 @@ const api: VeaAPI = {
   fileRoots: () => ipcRenderer.invoke(CH.fileRoots),
   listDir: (dir: string) => ipcRenderer.invoke(CH.fileList, dir),
   statFile: (file: string) => ipcRenderer.invoke(CH.fileStat, file),
+  pathForFile: (file: File) => webUtils.getPathForFile(file),
 
   // Hymnal
   hymnAudioAvailable: (track) => ipcRenderer.invoke(CH.hymnAudioAvailable, track),

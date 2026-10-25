@@ -10,7 +10,7 @@
  * moved between displays at any time and will be repainted with current state.
  */
 
-import { BrowserWindow, dialog, screen, shell, type Display } from 'electron';
+import { app, BrowserWindow, dialog, screen, shell, type Display } from 'electron';
 import path from 'path';
 import { pathToFileURL } from 'url';
 import { CH } from '../shared/ipc';
@@ -122,6 +122,9 @@ export function createControlWindow(): BrowserWindow {
   // red dot mid-service asks first while something is on the screen.
   controlWindow.on('close', (event) => {
     if (!controlWindow || !lastOutput || lastOutput.slide.kind === 'blank') return;
+    // Playwright drives the app over the debugging port; a modal there would
+    // hang every check script and the Windows CI at its final close.
+    if (app.commandLine.hasSwitch('remote-debugging-port')) return;
     const choice = dialog.showMessageBoxSync(controlWindow, {
       type: 'warning',
       buttons: ['Cancelar', 'Cerrar Vea'],

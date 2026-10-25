@@ -24,6 +24,10 @@ UI text is Spanish first (`language: 'es'`).
 - `npm start` — runs the built app from `dist/`. It does **not** use the dev server.
 - `npm run typecheck` — both TypeScript projects.
 - `npm run clean` — removes `dist/`.
+- `npm run check` — builds, then runs `.devtools/release-check.mjs`: a sample
+  service in the real app (hymn with its recording, countdown, End, Bible,
+  search) that exits non-zero on any failure. Run it before every release.
+- `npm run dist:mac` / `npm run dist:win` — packaged builds into `release/`.
 
 There is no lint or unit-test command. Verification is done by driving the real
 app: see **Checking your work** below.

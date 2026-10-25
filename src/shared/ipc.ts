@@ -91,6 +91,8 @@ export interface VeaAPI {
   fileRoots(): Promise<{ name: string; path: string }[]>;
   listDir(dir: string): Promise<{ entries: DirEntry[]; error?: string }>;
   statFile(path: string): Promise<PickedFile | null>;
+  /** The disk path of a dropped file. `File.path` was removed in Electron 32. */
+  pathForFile(file: File): string;
 
   // ── Hymnal ────────────────────────────────────────────────────────────────
   /** Which hymn recordings exist on disk, as a set of hymn numbers. */

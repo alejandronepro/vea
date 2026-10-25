@@ -30,6 +30,19 @@ extraResources:
   - from: assets/hymnal-audio
     to: hymnal-audio
     filter: ["**/*.mp3"]
+# Mac: one universal .dmg (Apple silicon and Intel), recordings included.
+#   npm run dist:mac → release/Vea-<v>-mac-universal.dmg
+# Unsigned: the first time, right-click Vea → Open, then Open again. Signing
+# and notarising need an Apple Developer ID (set CSC_LINK / APPLE_ID to enable).
+mac:
+  target:
+    - target: dmg
+      arch: [universal]
+  category: public.app-category.productivity
+  artifactName: Vea-${version}-mac-${arch}.${ext}
+  identity: null
+dmg:
+  title: Vea
 win:
   target:
     - target: zip

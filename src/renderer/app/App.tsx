@@ -117,7 +117,7 @@ function FileDropZone({ children }: { children: React.ReactNode }) {
         setOver(false);
 
         const paths = Array.from(event.dataTransfer.files)
-          .map((file) => (file as File & { path?: string }).path)
+          .map((file) => window.vea?.pathForFile(file))
           .filter((path): path is string => !!path);
 
         const added = addAssets(paths.map((path) => ({ path, name: baseName(path) })));
