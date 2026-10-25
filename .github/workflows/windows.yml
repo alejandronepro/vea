@@ -59,7 +59,7 @@ jobs:
           Start-Process -Wait -FilePath "release/Vea-Setup-0.1.0.exe" -ArgumentList "/S"
           $exe = "$env:LOCALAPPDATA\Programs\Vea\Vea.exe"
           if (-not (Test-Path $exe)) { throw "Vea.exe not installed at $exe" }
-          if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Vea\resources\hymnal-audio\instrumental\246.mp3")) { throw "recordings were not copied" }
+          if (-not (Test-Path "$env:LOCALAPPDATA\Vea\hymnal-audio\instrumental\246.mp3")) { throw "recordings were not copied" }
           Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter "Vea*"
           Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter "Vea*"
       - name: Smoke test the installed app
