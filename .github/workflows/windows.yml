@@ -5,7 +5,7 @@ name: Windows build
 
 on:
   push:
-    branches: [windows-build]
+    branches: [main, rebuild-v2, windows-build]
   workflow_dispatch:
 
 jobs:
