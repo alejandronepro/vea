@@ -12,7 +12,9 @@ import type {
 import { DEFAULT_COUNTDOWN_STYLE } from '../../../shared/schema';
 import { countdownCue } from '../../domain/deck';
 import { addCueToService } from '../../state/actions';
+import { stopTrack } from '../../state/hymnAudio';
 import { useOutput } from '../../state/outputStore';
+import { usePlayback } from '../../state/playbackStore';
 import { useUi } from '../../state/uiStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { Button, IconButton, Input, PanelBar, refusePointerFocus, Segmented } from '../../ui';
@@ -129,6 +131,12 @@ export function TimerPanel() {
 
   const start = () => {
     if (seconds <= 0) return;
+    // A hymn left playing would keep singing under the clock, and its slides
+    // would follow the music straight back over it. A one-off pick ends; a
+    // running service keeps its place and only loses the recording.
+    const playback = usePlayback.getState();
+    if (!playback.live) playback.stop();
+    else stopTrack();
     send(
       {
         kind: 'countdown',

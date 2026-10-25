@@ -32,6 +32,10 @@ export function Transport() {
   const freeze = useOutput((s) => s.live.freeze);
   const setBlack = useOutput((s) => s.setBlack);
   const setFreeze = useOutput((s) => s.setFreeze);
+  // A countdown, message or picture sent from its panel is on screen without a
+  // deck behind it. End must still reach it, and the bar must still name it.
+  const screenSlide = useOutput((s) => s.live.slide.kind !== 'blank');
+  const liveLabel = useOutput((s) => s.liveLabel);
 
   const slides = current?.slides.length ?? 0;
   const hasDeck = !!current;
@@ -40,7 +44,7 @@ export function Transport() {
   const atStart = cueIndex <= firstPlayable(deck) && slideIndex === 0;
   const atEnd = cueIndex >= lastPlayable(deck) && slideIndex >= slides - 1;
 
-  const onAir = hasDeck && !black;
+  const onAir = (hasDeck || screenSlide) && !black;
 
   return (
     <footer className="rule-t flex h-transport shrink-0 items-center gap-3 bg-ink-850 px-3">
@@ -112,6 +116,8 @@ export function Transport() {
               </p>
             </div>
           </>
+        ) : screenSlide && liveLabel ? (
+          <p className="truncate text-mid font-medium leading-tight text-bone">{liveLabel}</p>
         ) : (
           <p className="text-base text-bone-faint">{t('transport.idle')}</p>
         )}
@@ -213,7 +219,7 @@ export function Transport() {
          */}
         <button
           type="button"
-          disabled={!hasDeck}
+          disabled={!hasDeck && !screenSlide}
           title={t('transport.stopHint')}
           onMouseDown={refusePointerFocus}
           onClick={playback.stop}

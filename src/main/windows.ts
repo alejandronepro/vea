@@ -10,7 +10,7 @@
  * moved between displays at any time and will be repainted with current state.
  */
 
-import { BrowserWindow, screen, shell, type Display } from 'electron';
+import { BrowserWindow, dialog, screen, shell, type Display } from 'electron';
 import path from 'path';
 import { CH } from '../shared/ipc';
 import type { DisplayInfo, OutputState, OutputWindowState } from '../shared/types';
@@ -113,6 +113,21 @@ export function createControlWindow(): BrowserWindow {
 
   controlWindow.once('ready-to-show', () => controlWindow?.show());
   void controlWindow.loadURL(rendererURL('/'));
+
+  // Closing Vea takes the projector with it, so a stray ⌘Q or a click on the
+  // red dot mid-service asks first while something is on the screen.
+  controlWindow.on('close', (event) => {
+    if (!controlWindow || !lastOutput || lastOutput.slide.kind === 'blank') return;
+    const choice = dialog.showMessageBoxSync(controlWindow, {
+      type: 'warning',
+      buttons: ['Cancelar', 'Cerrar Vea'],
+      defaultId: 0,
+      cancelId: 0,
+      message: '¿Cerrar Vea?',
+      detail: 'La pantalla de proyección se apagará.',
+    });
+    if (choice === 0) event.preventDefault();
+  });
 
   controlWindow.on('closed', () => {
     controlWindow = null;

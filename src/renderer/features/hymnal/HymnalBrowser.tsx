@@ -49,8 +49,11 @@ export function HymnalBrowser() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, results]);
 
+  // The field opens with its text selected, so the next number typed replaces
+  // the last one instead of being appended to it ("246" then "1" is 1, not 2461).
   useEffect(() => {
     inputRef.current?.focus();
+    inputRef.current?.select();
   }, []);
 
   return (
@@ -64,10 +67,17 @@ export function HymnalBrowser() {
               ref={inputRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
+              onFocus={(event) => event.target.select()}
               onKeyDown={(event) => {
+                if (event.key === 'Escape' && query) {
+                  setQuery('');
+                  return;
+                }
                 if (event.key === 'Enter' && results[0]) {
                   setSelected(results[0].hymn.number);
                   if (event.metaKey || event.ctrlKey) void sendCue(hymnCue(results[0].hymn.number));
+                  // Ready for the next number: typing replaces this one.
+                  event.currentTarget.select();
                 }
                 if (event.key === 'ArrowDown') {
                   event.preventDefault();
