@@ -8,6 +8,9 @@
  * cleanly.
  */
 
+import { t } from '../lib/i18n';
+import { toast } from './uiStore';
+
 const FADE_MS = 550;
 
 export interface AudioSnapshot {
@@ -69,8 +72,12 @@ function ensureElement(): HTMLAudioElement {
   });
   audio.addEventListener('error', () => {
     // A missing recording is ordinary: most installs have the instrumental set
-    // only. Report it as "no track" rather than as a failure.
+    // only. Report it as "no track" rather than as a failure — but say so, or
+    // the operator waits through silence for slides that will never move.
     emit({ hasTrack: false, playing: false, duration: 0 });
+    if (audio.getAttribute('src')?.startsWith('vea-hymn://')) {
+      toast(t('hymnal.noRecording'), { tone: 'warn' });
+    }
   });
 
   element = audio;
