@@ -7642,7 +7642,7 @@
       32530,
       37440,
       43410,
-      43640,
+      48760,
       55550,
       63410,
       70670,
@@ -9686,7 +9686,7 @@
       96330,
       102880,
       107920,
-      109700,
+      115810,
       123710,
       131590,
       139550,
@@ -11188,8 +11188,8 @@
       49180,
       51860,
       56370,
-      57880,
-      67630,
+      63650,
+      68740,
       75670,
       80790,
       85140,
@@ -11503,14 +11503,38 @@
     ],
     "chorus": "Vivo, me amaba; muerto, salvome;\ny en el sepulcro mi mal enterró;\nresucitado, él es mi justicia;\nun día él viene, pues lo prometió.",
     "timing": [
-      14000,
-      42000,
-      69000,
-      96000,
-      123000,
-      149000,
-      177000,
-      204000
+      10800,
+      21470,
+      26460,
+      33890,
+      39950,
+      47550,
+      55570,
+      61550,
+      68910,
+      76350,
+      82590,
+      89230,
+      96230,
+      102390,
+      109690,
+      115410,
+      122490,
+      129810,
+      134920,
+      141870,
+      147730,
+      155470,
+      163640,
+      169720,
+      177120,
+      184510,
+      189850,
+      197070,
+      204240,
+      210860,
+      217730,
+      223950
     ],
     "slides": 9,
     "bibleReference": null,
@@ -11535,19 +11559,64 @@
       1
     ],
     "slideTexts": [
-      "Un día que el cielo sus glorias cantaba,\nun día que el mal imperaba más cruel,\nJesús descendió y al nacer de una virgen\nnos dio con su vida un ejemplo tan fiel.",
-      "Vivo, me amaba; muerto, salvome;\ny en el sepulcro mi mal enterró;\nresucitado, él es mi justicia;\nun día él viene, pues lo prometió.",
-      "Un día lleváronle al monte Calvario,\nun día enclaváronle sobre una cruz;\nsufriendo dolores y pena de muerte,\nexpiando el pecado, salvome Jesús.",
-      "Vivo, me amaba; muerto, salvome;\ny en el sepulcro mi mal enterró;\nresucitado, él es mi justicia;\nun día él viene, pues lo prometió.",
-      "Un día la tumba ocultarle no pudo,\nun día el ángel la piedra quitó;\nhabiendo Jesús ya a la muerte vencido,\na estar con su Padre en su trono, ascendió.",
-      "Vivo, me amaba; muerto, salvome;\ny en el sepulcro mi mal enterró;\nresucitado, él es mi justicia;\nun día él viene, pues lo prometió.",
-      "Un día vendrá y con voz de arcángel\nun día en su gloria el Señor brillará.\n¡Oh día admirable en que unido su pueblo\nloores a Cristo por siempre dará!",
-      "Vivo, me amaba; muerto, salvome;\ny en el sepulcro mi mal enterró;\nresucitado, él es mi justicia;\nun día él viene, pues lo prometió."
+      "Un día que el cielo sus glorias cantaba,",
+      "un día que el mal imperaba más cruel,",
+      "Jesús descendió y al nacer de una virgen",
+      "nos dio con su vida un ejemplo tan fiel.",
+      "Vivo, me amaba; muerto, salvome;",
+      "y en el sepulcro mi mal enterró;",
+      "resucitado, él es mi justicia;",
+      "un día él viene, pues lo prometió.",
+      "Un día lleváronle al monte Calvario,",
+      "un día enclaváronle sobre una cruz;",
+      "sufriendo dolores y pena de muerte,",
+      "expiando el pecado, salvome Jesús.",
+      "Vivo, me amaba; muerto, salvome;",
+      "y en el sepulcro mi mal enterró;",
+      "resucitado, él es mi justicia;",
+      "un día él viene, pues lo prometió.",
+      "Un día la tumba ocultarle no pudo,",
+      "un día el ángel la piedra quitó;",
+      "habiendo Jesús ya a la muerte vencido,",
+      "a estar con su Padre en su trono, ascendió.",
+      "Vivo, me amaba; muerto, salvome;",
+      "y en el sepulcro mi mal enterró;",
+      "resucitado, él es mi justicia;",
+      "un día él viene, pues lo prometió.",
+      "Un día vendrá y con voz de arcángel",
+      "un día en su gloria el Señor brillará.",
+      "¡Oh día admirable en que unido su pueblo",
+      "loores a Cristo por siempre dará!",
+      "Vivo, me amaba; muerto, salvome;",
+      "y en el sepulcro mi mal enterró;",
+      "resucitado, él es mi justicia;",
+      "un día él viene, pues lo prometió."
     ],
     "slideBlocks": [
       {
         "type": "stanza",
         "stanzaIndex": 0
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
       },
       {
         "type": "chorus"
@@ -11557,7 +11626,40 @@
         "stanzaIndex": 1
       },
       {
+        "type": "stanza",
+        "stanzaIndex": 1
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 1
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 1
+      },
+      {
         "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 2
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 2
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 2
       },
       {
         "type": "stanza",
@@ -11567,8 +11669,38 @@
         "type": "chorus"
       },
       {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
         "type": "stanza",
         "stanzaIndex": 3
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 3
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 3
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 3
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
       },
       {
         "type": "chorus"
@@ -23255,15 +23387,30 @@
     ],
     "chorus": "Cuando allá se pase lista,\ncuando allá se pase lista,\ncuando allá se pase lista\ny mi nombre llamen, yo responderé.",
     "timing": [
-      29000,
-      40000,
-      51000,
-      76000,
-      88000,
-      98000,
-      128000,
-      141000,
-      152000
+      26700,
+      36610,
+      41130,
+      46820,
+      51340,
+      55840,
+      61400,
+      67060,
+      74280,
+      82280,
+      87370,
+      93030,
+      98080,
+      104150,
+      109850,
+      116130,
+      129150,
+      135490,
+      140400,
+      146170,
+      149890,
+      157950,
+      163650,
+      169950
     ],
     "slides": 10,
     "bibleReference": "1 Corintios 15:52",
@@ -23287,15 +23434,30 @@
       1
     ],
     "slideTexts": [
-      "Cuando suene la trompeta en el día del Señor,\nsu esplendor y eterna claridad veré;",
-      "cuando lleguen los salvados ante el magno Redentor,\ny se pase lista, yo responderé.",
-      "Cuando allá se pase lista,\ncuando allá se pase lista,\ncuando allá se pase lista\ny mi nombre llamen, yo responderé.",
-      "Resucitarán gloriosos los que duermen en Jesús,\nlas delicias celestiales a gozar;",
-      "y triunfantes entrarán en las mansiones de la luz;\npara mí también habrá un dulce hogar.",
-      "Cuando allá se pase lista,\ncuando allá se pase lista,\ncuando allá se pase lista\ny mi nombre llamen, yo responderé.",
-      "Trabajemos, pues, por Cristo, pregonando su amor,\nmientras dure nuestra vida terrenal;",
-      "y al fin de la jornada, con los santos del Señor\nentraremos en la patria celestial.",
-      "Cuando allá se pase lista,\ncuando allá se pase lista,\ncuando allá se pase lista\ny mi nombre llamen, yo responderé."
+      "Cuando suene la trompeta en el día del Señor,",
+      "su esplendor y eterna claridad veré;",
+      "cuando lleguen los salvados ante el magno Redentor,",
+      "y se pase lista, yo responderé.",
+      "Cuando allá se pase lista,",
+      "cuando allá se pase lista,",
+      "cuando allá se pase lista",
+      "y mi nombre llamen, yo responderé.",
+      "Resucitarán gloriosos los que duermen en Jesús,",
+      "las delicias celestiales a gozar;",
+      "y triunfantes entrarán en las mansiones de la luz;",
+      "para mí también habrá un dulce hogar.",
+      "Cuando allá se pase lista,",
+      "cuando allá se pase lista,",
+      "cuando allá se pase lista",
+      "y mi nombre llamen, yo responderé.",
+      "Trabajemos, pues, por Cristo, pregonando su amor,",
+      "mientras dure nuestra vida terrenal;",
+      "y al fin de la jornada, con los santos del Señor",
+      "entraremos en la patria celestial.",
+      "Cuando allá se pase lista,",
+      "cuando allá se pase lista,",
+      "cuando allá se pase lista",
+      "y mi nombre llamen, yo responderé."
     ],
     "slideBlocks": [
       {
@@ -23307,7 +23469,32 @@
         "stanzaIndex": 0
       },
       {
+        "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
         "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 1
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 1
       },
       {
         "type": "stanza",
@@ -23321,12 +23508,38 @@
         "type": "chorus"
       },
       {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
         "type": "stanza",
         "stanzaIndex": 2
       },
       {
         "type": "stanza",
         "stanzaIndex": 2
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 2
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 2
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
       },
       {
         "type": "chorus"
@@ -36925,39 +37138,31 @@
       "En las cuevas duermen las zorras bien\ny las aves al nido van.\nPero tú no hallaste do reposar,\naunque eras el Creador.",
       "Pronto la trompeta resonará,\nvictorioso vendrás, Señor.\nCon alegre voz tú me llamarás\na vivir siempre junto a ti."
     ],
-    "chorus": "[1-3] ¡Oh! ven, te invito, Cristo,\na morar en mi corazón.\n[4] ¡Qué gozo tendré aquel día\ncuando vuelvas, Jesús, por mí!",
+    "chorus": "¡Oh! ven, te invito, Cristo,\na morar en mi corazón.",
     "timing": [
-      10540,
+      12020,
       20910,
-      26450,
-      32850,
-      38450,
-      44750,
-      46887,
-      48873,
-      50860,
+      26550,
+      32810,
+      38870,
+      45350,
+      50970,
       58370,
-      64110,
-      70610,
-      77310,
-      82110,
-      85400,
-      87720,
-      90040,
+      64080,
+      70550,
+      76330,
+      82610,
+      89990,
       95730,
-      101270,
-      108090,
-      113830,
-      119610,
-      123247,
-      125873,
-      128373,
-      134930,
-      140420,
-      146990,
-      148980,
-      150820,
-      152660,
+      101790,
+      107890,
+      113990,
+      120410,
+      128550,
+      134890,
+      140930,
+      146870,
+      152870,
       158710
     ],
     "slides": 9,
@@ -36987,33 +37192,25 @@
       "tu corona y majestad.",
       "Pero solo un pobre pesebre aquí",
       "te albergó aunque eras Rey.",
-      "[1-3] ¡Oh! ven, te invito, Cristo,",
+      "¡Oh! ven, te invito, Cristo,",
       "a morar en mi corazón.",
-      "[4] ¡Qué gozo tendré aquel día",
-      "cuando vuelvas, Jesús, por mí!",
       "Todo el cielo oyó el cántico sin par",
       "de los ángeles en Belén.",
       "Pero casi nadie te recibió,",
       "aunque eras el Salvador.",
-      "[1-3] ¡Oh! ven, te invito, Cristo,",
+      "¡Oh! ven, te invito, Cristo,",
       "a morar en mi corazón.",
-      "[4] ¡Qué gozo tendré aquel día",
-      "cuando vuelvas, Jesús, por mí!",
       "En las cuevas duermen las zorras bien",
       "y las aves al nido van.",
       "Pero tú no hallaste do reposar,",
       "aunque eras el Creador.",
-      "[1-3] ¡Oh! ven, te invito, Cristo,",
+      "¡Oh! ven, te invito, Cristo,",
       "a morar en mi corazón.",
-      "[4] ¡Qué gozo tendré aquel día",
-      "cuando vuelvas, Jesús, por mí!",
       "Pronto la trompeta resonará,",
       "victorioso vendrás, Señor.",
       "Con alegre voz tú me llamarás",
       "a vivir siempre junto a ti.",
-      "[1-3] ¡Oh! ven, te invito, Cristo,",
-      "a morar en mi corazón.",
-      "[4] ¡Qué gozo tendré aquel día",
+      "¡Qué gozo tendré aquel día",
       "cuando vuelvas, Jesús, por mí!"
     ],
     "slideBlocks": [
@@ -37040,12 +37237,6 @@
         "type": "chorus"
       },
       {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
         "type": "stanza",
         "stanzaIndex": 1
       },
@@ -37060,12 +37251,6 @@
       {
         "type": "stanza",
         "stanzaIndex": 1
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
       },
       {
         "type": "chorus"
@@ -37096,12 +37281,6 @@
         "type": "chorus"
       },
       {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
         "type": "stanza",
         "stanzaIndex": 3
       },
@@ -37116,12 +37295,6 @@
       {
         "type": "stanza",
         "stanzaIndex": 3
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
       },
       {
         "type": "chorus"
@@ -42906,15 +43079,30 @@
     ],
     "chorus": "Hay poder, sí, sin igual poder\nen Jesús, quien murió;\nhay poder, sí, sin igual poder,\nen la sangre que él vertió.",
     "timing": [
-      19000,
-      30000,
-      39000,
-      60000,
-      71000,
-      80000,
-      101000,
-      112000,
-      121000
+      16140,
+      24490,
+      29550,
+      34370,
+      39180,
+      44130,
+      49250,
+      54330,
+      59420,
+      65610,
+      70710,
+      75380,
+      80280,
+      85050,
+      90150,
+      94460,
+      101710,
+      106430,
+      112070,
+      116720,
+      121260,
+      125950,
+      131530,
+      136320
     ],
     "slides": 10,
     "bibleReference": null,
@@ -42938,15 +43126,30 @@
       1
     ],
     "slideTexts": [
-      "¿Quieres ser salvo de toda maldad?\nTan solo hay poder en mi Jesús.",
-      "¿Quieres vivir y gozar santidad?\nTan solo hay poder en Jesús.",
-      "Hay poder, sí, sin igual poder\nen Jesús, quien murió;\nhay poder, sí, sin igual poder,\nen la sangre que él vertió.",
-      "¿Quieres ser libre de orgullo y pasión?\nTan solo hay poder en mi Jesús.",
-      "¿Quieres vencer toda cruel tentación?\nTan solo hay poder en Jesús.",
-      "Hay poder, sí, sin igual poder\nen Jesús, quien murió;\nhay poder, sí, sin igual poder,\nen la sangre que él vertió.",
-      "¿Quieres servir a tu Rey y Señor?\nTan solo hay poder en mi Jesús.",
-      "Ven, y ser salvo podrás en su amor.\nTan solo hay poder en Jesús.",
-      "Hay poder, sí, sin igual poder\nen Jesús, quien murió;\nhay poder, sí, sin igual poder,\nen la sangre que él vertió."
+      "¿Quieres ser salvo de toda maldad?",
+      "Tan solo hay poder en mi Jesús.",
+      "¿Quieres vivir y gozar santidad?",
+      "Tan solo hay poder en Jesús.",
+      "Hay poder, sí, sin igual poder",
+      "en Jesús, quien murió;",
+      "hay poder, sí, sin igual poder,",
+      "en la sangre que él vertió.",
+      "¿Quieres ser libre de orgullo y pasión?",
+      "Tan solo hay poder en mi Jesús.",
+      "¿Quieres vencer toda cruel tentación?",
+      "Tan solo hay poder en Jesús.",
+      "Hay poder, sí, sin igual poder",
+      "en Jesús, quien murió;",
+      "hay poder, sí, sin igual poder,",
+      "en la sangre que él vertió.",
+      "¿Quieres servir a tu Rey y Señor?",
+      "Tan solo hay poder en mi Jesús.",
+      "Ven, y ser salvo podrás en su amor.",
+      "Tan solo hay poder en Jesús.",
+      "Hay poder, sí, sin igual poder",
+      "en Jesús, quien murió;",
+      "hay poder, sí, sin igual poder,",
+      "en la sangre que él vertió."
     ],
     "slideBlocks": [
       {
@@ -42958,7 +43161,32 @@
         "stanzaIndex": 0
       },
       {
+        "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
         "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 1
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 1
       },
       {
         "type": "stanza",
@@ -42972,12 +43200,38 @@
         "type": "chorus"
       },
       {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
         "type": "stanza",
         "stanzaIndex": 2
       },
       {
         "type": "stanza",
         "stanzaIndex": 2
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 2
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 2
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
+      },
+      {
+        "type": "chorus"
       },
       {
         "type": "chorus"
@@ -49622,7 +49876,7 @@
       97450,
       104590,
       109100,
-      109101,
+      111480,
       118690,
       124250,
       126720,
@@ -59707,44 +59961,38 @@
       "En estos tiempos necesitas\nla Santa Biblia, la Palabra.\nDebes tener seguridad\nde que tu ancla en la Roca esté.",
       "En estos tiempos sé que tengo\nun Salvador, un ancla firme.\nSeguro estoy, seguro estoy,\nsé que mi ancla en la Roca está."
     ],
-    "chorus": "La Roca es Cristo,\nno hay otra igual;\nla Roca es Cristo,\nno hay otra igual.\n[1 y 2:] Debes tener seguridad\nde que tu ancla en la Roca esté.\n[3:] Seguro estoy, seguro estoy,\nsé que mi ancla en la Roca está.",
+    "chorus": "La Roca es Cristo,\nno hay otra igual;\nla Roca es Cristo,\nno hay otra igual.\nDebes tener seguridad\nde que tu ancla en la Roca esté.",
     "timing": [
-      16500,
-      26230,
-      32070,
-      37230,
-      44250,
-      47920,
-      50620,
-      53380,
-      55760,
-      60790,
-      64940,
-      68940,
-      69880,
-      74510,
-      79610,
-      84910,
+      17920,
+      26310,
+      31620,
+      36740,
+      44730,
+      47820,
+      50780,
+      53280,
+      56580,
+      60620,
+      68830,
+      74550,
+      80410,
+      85060,
       92550,
-      96120,
-      98640,
-      101780,
-      103760,
-      109750,
-      113400,
-      116900,
-      118240,
-      122680,
-      128650,
-      134110,
-      140910,
-      144580,
-      147280,
-      150200,
-      150980,
-      151760,
-      152540,
-      158190
+      96460,
+      99160,
+      101860,
+      104010,
+      109440,
+      116250,
+      122130,
+      128690,
+      134150,
+      141370,
+      144280,
+      147300,
+      150320,
+      153340,
+      158650
     ],
     "slides": 10,
     "bibleReference": null,
@@ -59776,10 +60024,8 @@
       "no hay otra igual;",
       "la Roca es Cristo,",
       "no hay otra igual.",
-      "[1 y 2:] Debes tener seguridad",
+      "Debes tener seguridad",
       "de que tu ancla en la Roca esté.",
-      "[3:] Seguro estoy, seguro estoy,",
-      "sé que mi ancla en la Roca está.",
       "En estos tiempos necesitas",
       "la Santa Biblia, la Palabra.",
       "Debes tener seguridad",
@@ -59788,10 +60034,8 @@
       "no hay otra igual;",
       "la Roca es Cristo,",
       "no hay otra igual.",
-      "[1 y 2:] Debes tener seguridad",
+      "Debes tener seguridad",
       "de que tu ancla en la Roca esté.",
-      "[3:] Seguro estoy, seguro estoy,",
-      "sé que mi ancla en la Roca está.",
       "En estos tiempos sé que tengo",
       "un Salvador, un ancla firme.",
       "Seguro estoy, seguro estoy,",
@@ -59800,9 +60044,7 @@
       "no hay otra igual;",
       "la Roca es Cristo,",
       "no hay otra igual.",
-      "[1 y 2:] Debes tener seguridad",
-      "de que tu ancla en la Roca esté.",
-      "[3:] Seguro estoy, seguro estoy,",
+      "Seguro estoy, seguro estoy,",
       "sé que mi ancla en la Roca está."
     ],
     "slideBlocks": [
@@ -59841,12 +60083,6 @@
         "type": "chorus"
       },
       {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
         "type": "stanza",
         "stanzaIndex": 1
       },
@@ -59881,12 +60117,6 @@
         "type": "chorus"
       },
       {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
         "type": "stanza",
         "stanzaIndex": 2
       },
@@ -59901,12 +60131,6 @@
       {
         "type": "stanza",
         "stanzaIndex": 2
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
       },
       {
         "type": "chorus"
@@ -62395,8 +62619,8 @@
       94030,
       98670,
       105230,
-      106670,
-      119520,
+      111180,
+      119470,
       125280,
       131130,
       137760,
@@ -66556,12 +66780,18 @@
     ],
     "chorus": null,
     "timing": [
-      47000,
-      71000,
-      95000,
-      118000,
-      141000,
-      164000
+      45160,
+      61510,
+      69240,
+      82350,
+      94390,
+      106220,
+      117390,
+      129330,
+      141370,
+      153250,
+      164390,
+      175990
     ],
     "slides": 7,
     "bibleReference": null,
@@ -66579,12 +66809,18 @@
       2
     ],
     "slideTexts": [
-      "Jesús, te necesito, pues soy tan pobre y vil;\nrecorro, peregrino, un mundo muy hostil.",
-      "Tu amor será mi apoyo; me anima ver tu faz;\nen medio del peligro descanso en tu paz.",
-      "Jesús, te necesito, anhelo a ti servir;\namargas aflicciones tú puedes compartir.",
-      "Tu Espíritu me ayuda en cada tentación,\nme da en cada prueba consuelo y salvación.",
-      "Jesús, te necesito; muy pronto te veré,\ny en calles celestiales contigo andaré.",
-      "Y con los redimidos elevaré mi voz\ncantándote loores, mi Salvador, mi Dios."
+      "Jesús, te necesito, pues soy tan pobre y vil;",
+      "recorro, peregrino, un mundo muy hostil.",
+      "Tu amor será mi apoyo; me anima ver tu faz;",
+      "en medio del peligro descanso en tu paz.",
+      "Jesús, te necesito, anhelo a ti servir;",
+      "amargas aflicciones tú puedes compartir.",
+      "Tu Espíritu me ayuda en cada tentación,",
+      "me da en cada prueba consuelo y salvación.",
+      "Jesús, te necesito; muy pronto te veré,",
+      "y en calles celestiales contigo andaré.",
+      "Y con los redimidos elevaré mi voz",
+      "cantándote loores, mi Salvador, mi Dios."
     ],
     "slideBlocks": [
       {
@@ -66597,11 +66833,35 @@
       },
       {
         "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
+        "type": "stanza",
         "stanzaIndex": 1
       },
       {
         "type": "stanza",
         "stanzaIndex": 1
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 1
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 1
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 2
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 2
       },
       {
         "type": "stanza",
@@ -67790,14 +68050,22 @@
     ],
     "chorus": null,
     "timing": [
-      37000,
-      58000,
-      74000,
-      94000,
-      110000,
-      131000,
-      150000,
-      172000
+      34820,
+      48260,
+      58350,
+      68690,
+      73810,
+      83810,
+      93810,
+      104790,
+      110010,
+      121070,
+      131090,
+      141510,
+      146800,
+      157700,
+      169860,
+      182590
     ],
     "slides": 9,
     "bibleReference": null,
@@ -67818,14 +68086,22 @@
       2
     ],
     "slideTexts": [
-      "¡Oh Jesús, Pastor divino! Acudimos a rogar\nque desciendas amoroso tus corderos a buscar.",
-      "¡Oh Pastor!, ven, tu rebaño te reclama sin cesar,\nte reclama sin cesar.",
-      "Al herido del pecado no lo dejes sucumbir;\nal que va por otra senda déjale tu voz oír.",
-      "¡Ven, Pastor!, el lobo llega y nos quiere destruir,\ny nos quiere destruir.",
-      "Guíanos por tus senderos al aprisco del amor;\nllévanos cual corderitos en tu seno bienhechor.",
-      "Guía, sí, a tus corderos, amantísimo Pastor,\namantísimo Pastor.",
-      "Oye, Cristo, nuestro ruego, oye nuestra petición;\nven, ampara tu rebaño con tu santa protección.",
-      "Te lo piden tus corderos con humilde corazón,\ncon humilde corazón."
+      "¡Oh Jesús, Pastor divino! Acudimos a rogar",
+      "que desciendas amoroso tus corderos a buscar.",
+      "¡Oh Pastor!, ven, tu rebaño te reclama sin cesar,",
+      "te reclama sin cesar.",
+      "Al herido del pecado no lo dejes sucumbir;",
+      "al que va por otra senda déjale tu voz oír.",
+      "¡Ven, Pastor!, el lobo llega y nos quiere destruir,",
+      "y nos quiere destruir.",
+      "Guíanos por tus senderos al aprisco del amor;",
+      "llévanos cual corderitos en tu seno bienhechor.",
+      "Guía, sí, a tus corderos, amantísimo Pastor,",
+      "amantísimo Pastor.",
+      "Oye, Cristo, nuestro ruego, oye nuestra petición;",
+      "ven, ampara tu rebaño con tu santa protección.",
+      "Te lo piden tus corderos con humilde corazón,",
+      "con humilde corazón."
     ],
     "slideBlocks": [
       {
@@ -67838,6 +68114,22 @@
       },
       {
         "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 1
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 1
+      },
+      {
+        "type": "stanza",
         "stanzaIndex": 1
       },
       {
@@ -67851,6 +68143,22 @@
       {
         "type": "stanza",
         "stanzaIndex": 2
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 2
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 2
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 3
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 3
       },
       {
         "type": "stanza",
@@ -70353,9 +70661,9 @@
       54860,
       58880,
       63060,
-      66680,
-      66860,
-      75350,
+      66940,
+      71160,
+      75660,
       80000,
       83960,
       88460,
@@ -73177,7 +73485,7 @@
       28790,
       36050,
       41990,
-      44000,
+      46460,
       50960,
       54380,
       58880,
@@ -75084,7 +75392,7 @@
       65790,
       72240,
       77070,
-      78480,
+      81650,
       86190,
       93010,
       97880,
@@ -85701,7 +86009,7 @@
       19100,
       26880,
       29280,
-      30500,
+      30250,
       32450,
       40870,
       51470,
@@ -85711,9 +86019,9 @@
       74320,
       78490,
       82600,
-      89900,
-      95200,
-      98530,
+      88480,
+      92540,
+      98130,
       103170,
       110950,
       116600,
@@ -85869,11 +86177,24 @@
     ],
     "chorus": null,
     "timing": [
-      12000,
-      40000,
-      69000,
-      99000,
-      120000
+      9200,
+      19870,
+      25510,
+      33070,
+      39210,
+      48530,
+      56510,
+      61590,
+      68050,
+      76510,
+      82550,
+      90670,
+      99190,
+      105830,
+      111950,
+      119470,
+      126850,
+      135670
     ],
     "slides": 6,
     "bibleReference": null,
@@ -85891,13 +86212,38 @@
       2
     ],
     "slideTexts": [
-      "Te envío a ti, a un mundo que perece,\npara servir a Dios con devoción.\nTe envío a ti, te sostendrá mi gracia,\ny en mi nombre tú podrás vencer.",
-      "Te envío a ti, aun mundo desolado\nque olvidó el precio de la cruz;\nve a decirles cuánto Dios los ama,\nque por salvarlos a su Hijo dio.",
-      "Tal vez mañana sea ya muy tarde,\ny la cosecha puédase perder.\nHoy es el día, anda y no te tardes,\ncontigo iré la mies a recoger.",
-      "Te envío a ti, aunque el sendero pase\npor valles negros de tribulación.\nSe acerca el día en que podré decirte:",
-      "buen siervo fiel, recibe el galardón.\nComo el Padre me envió a mí,\nyo te envío a ti."
+      "Te envío a ti, a un mundo que perece,",
+      "para servir a Dios con devoción.",
+      "Te envío a ti, te sostendrá mi gracia,",
+      "y en mi nombre tú podrás vencer.",
+      "Te envío a ti, aun mundo desolado",
+      "que olvidó el precio de la cruz;",
+      "ve a decirles cuánto Dios los ama,",
+      "que por salvarlos a su Hijo dio.",
+      "Tal vez mañana sea ya muy tarde,",
+      "y la cosecha puédase perder.",
+      "Hoy es el día, anda y no te tardes,",
+      "contigo iré la mies a recoger.",
+      "Te envío a ti, aunque el sendero pase",
+      "por valles negros de tribulación.",
+      "Se acerca el día en que podré decirte:",
+      "buen siervo fiel, recibe el galardón.",
+      "Como el Padre me envió a mí,",
+      "yo te envío a ti."
     ],
     "slideBlocks": [
+      {
+        "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 0
+      },
       {
         "type": "stanza",
         "stanzaIndex": 0
@@ -85908,7 +86254,47 @@
       },
       {
         "type": "stanza",
+        "stanzaIndex": 1
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 1
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 1
+      },
+      {
+        "type": "stanza",
         "stanzaIndex": 2
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 2
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 2
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 2
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 3
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 3
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 3
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 3
       },
       {
         "type": "stanza",
@@ -88615,48 +89001,36 @@
       "Más quiero que placeres que brinda tierra extraña,\nvolver a la cabaña de mi tranquilo hogar.\nAllí mis pajarillos me alegran con sus cantos;\nallí con mil encantos está la dulce paz.",
       "Un día muy cercano iré al hogar celeste,\nde dicha inefable, reposo y solaz.\nAllí no habrá más llanto, enfermedad, ni muerte;\nrebosará mi mente de gozo, amor y paz."
     ],
-    "chorus": "[1, 2 y 3:] ¡Mi hogar, mi hogar!\nNo hay sitio bajo el cielo\nmás dulce que mi hogar.\n[4:] ¡Mi hogar, mi hogar!\nAnhelo ir al cielo,\nmi eterno y dulce hogar.",
+    "chorus": "¡Mi hogar, mi hogar!\nNo hay sitio bajo el cielo\nmás dulce que mi hogar.",
     "timing": [
-      27120,
-      35470,
-      45470,
-      56750,
-      69750,
-      76110,
-      80400,
-      82575,
-      84750,
-      86925,
-      89100,
-      98490,
-      108790,
-      119970,
-      130030,
-      137230,
-      142380,
-      145750,
-      149080,
-      151580,
-      154910,
-      165670,
-      176030,
-      185710,
-      196850,
-      205190,
-      209840,
-      211515,
-      212770,
-      214025,
-      215280,
-      224850,
-      235190,
-      244850,
-      256170,
-      267550,
-      272200,
-      275540,
-      279347,
-      281720
+      23460,
+      36690,
+      47550,
+      57010,
+      67410,
+      74830,
+      80380,
+      88150,
+      99170,
+      108850,
+      119370,
+      130300,
+      137680,
+      142370,
+      155080,
+      166280,
+      176080,
+      186800,
+      196740,
+      204940,
+      209630,
+      214780,
+      225040,
+      235480,
+      246120,
+      256940,
+      265190,
+      269370
     ],
     "slides": 13,
     "bibleReference": null,
@@ -88689,40 +89063,28 @@
       "no hay sitio bajo el cielo más dulce que el hogar.",
       "Posara yo en palacios, corriendo el mundo entero,",
       "a todos yo prefiero mi hogar, mi dulce hogar.",
-      "[1, 2 y 3:] ¡Mi hogar, mi hogar!",
+      "¡Mi hogar, mi hogar!",
       "No hay sitio bajo el cielo",
       "más dulce que mi hogar.",
-      "[4:] ¡Mi hogar, mi hogar!",
-      "Anhelo ir al cielo,",
-      "mi eterno y dulce hogar.",
       "Allí la luz del cielo desciende más serena;",
       "de mil delicias llena la dicha del hogar.",
       "Allí las horas corren más breves y gozosas;",
       "memorias muy dichosas nos hablan sin cesar.",
-      "[1, 2 y 3:] ¡Mi hogar, mi hogar!",
+      "¡Mi hogar, mi hogar!",
       "No hay sitio bajo el cielo",
       "más dulce que mi hogar.",
-      "[4:] ¡Mi hogar, mi hogar!",
-      "Anhelo ir al cielo,",
-      "mi eterno y dulce hogar.",
       "Más quiero que placeres que brinda tierra extraña,",
       "volver a la cabaña de mi tranquilo hogar.",
       "Allí mis pajarillos me alegran con sus cantos;",
       "allí con mil encantos está la dulce paz.",
-      "[1, 2 y 3:] ¡Mi hogar, mi hogar!",
+      "¡Mi hogar, mi hogar!",
       "No hay sitio bajo el cielo",
       "más dulce que mi hogar.",
-      "[4:] ¡Mi hogar, mi hogar!",
-      "Anhelo ir al cielo,",
-      "mi eterno y dulce hogar.",
       "Un día muy cercano iré al hogar celeste,",
       "de dicha inefable, reposo y solaz.",
       "Allí no habrá más llanto, enfermedad, ni muerte;",
       "rebosará mi mente de gozo, amor y paz.",
-      "[1, 2 y 3:] ¡Mi hogar, mi hogar!",
-      "No hay sitio bajo el cielo",
-      "más dulce que mi hogar.",
-      "[4:] ¡Mi hogar, mi hogar!",
+      "¡Mi hogar, mi hogar!",
       "Anhelo ir al cielo,",
       "mi eterno y dulce hogar."
     ],
@@ -88753,15 +89115,6 @@
         "type": "chorus"
       },
       {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
         "type": "stanza",
         "stanzaIndex": 1
       },
@@ -88776,15 +89129,6 @@
       {
         "type": "stanza",
         "stanzaIndex": 1
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
       },
       {
         "type": "chorus"
@@ -88821,15 +89165,6 @@
         "type": "chorus"
       },
       {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
         "type": "stanza",
         "stanzaIndex": 3
       },
@@ -88844,15 +89179,6 @@
       {
         "type": "stanza",
         "stanzaIndex": 3
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
       },
       {
         "type": "chorus"
@@ -91991,137 +92317,109 @@
     "title": "Hoy nos toca trabajar",
     "category": "El Hogar Cristiano",
     "stanzas": [
-      "Hoy nos toca trabajar\nen la viña del Señor;\nhoy nos toca demostrar\nde Jesús el dulce amor.",
-      "Hoy nos toca combatir\ncon la espada de verdad;\nhoy nos toca compartir,\ndar al mundo claridad.",
-      "Hoy nos toca rescatar\nal que huye de la luz;\nhoy nos toca revelar\nel amor de nuestro Dios.",
-      "Hoy nos toca proclamar\nal Señor que pronto viene;\nhoy nos toca trabajar,\nel la fuerza nos sostiene."
+      "Hoy nos toca trabajar,\nhay batallas que ganar,\ny nos pide el Capitán:\nvoluntad, voluntad.\nAl sonido del clarín,\npresurosos acudid,\njóvenes, el Señor\nllama hoy.",
+      "Los soldados de Satán\nderrotados quedarán.\nCerca el triunfo vemos ya.\n¡Voluntad, voluntad!\nLa armadura hoy vestid,\nadelante proseguid,\njóvenes, el Señor\nllama hoy.",
+      "La victoria es nuestra ya,\nSatanás vencido está.\nA ninguno ha de faltar\nvoluntad, voluntad.\nSi este triunfo obtenéis,\nel laurel alcanzaréis,\njóvenes, el Señor\nllama hoy."
     ],
-    "chorus": "Adelante, adelante,\nel mundo ha de saber\nque Cristo es la esperanza\ny en el se puede creer.\nAdelante, adelante,\nhasta verle a el venir;\nhasta que el venga\ntenemos que servir.",
+    "chorus": "Cristo es nuestro Capitán,\nfirmes avanzad.\nAlmas hay que rescatar;\nid sin vacilar,\njóvenes, el Señor\nllama hoy.",
     "timing": [
-      0,
-      940,
-      941,
-      942,
-      943,
-      1520,
-      1560,
-      1561,
       15220,
-      18720,
-      18721,
-      18722,
-      18723,
-      27380,
-      37360,
-      37960,
-      103320,
-      117740,
-      125240,
-      132210,
-      195040,
-      203940,
-      203941,
-      203942,
-      203943,
-      206880,
-      207180,
-      211680,
-      217830,
-      217980,
-      218000,
-      218660,
-      218680,
-      221000,
-      221001,
-      221002,
-      221020,
-      221021,
-      221022,
-      221023,
-      221140,
-      221141,
-      221142,
-      221320,
-      222840,
-      223910,
-      223911,
-      223912
+      23220,
+      27940,
+      32330,
+      37090,
+      42220,
+      47080,
+      51050,
+      55450,
+      60770,
+      66630,
+      71320,
+      74810,
+      79310,
+      84870,
+      90320,
+      94810,
+      99630,
+      104910,
+      110110,
+      114970,
+      119090,
+      123630,
+      129260,
+      134250,
+      138290,
+      142790,
+      147250,
+      152570,
+      158710,
+      163210,
+      168100,
+      172750,
+      177760,
+      182750,
+      187290,
+      192000,
+      196750,
+      201590,
+      206860,
+      211250,
+      214460
     ],
     "slides": 13,
     "bibleReference": "Josué 1:9",
-    "slideLineCounts": [
-      6,
-      4,
-      4,
-      3,
-      5,
-      5,
-      4,
-      3,
-      4,
-      5,
-      4,
-      4
-    ],
+    "slideLineCounts": null,
     "blockSlideAllocation": [
-      1,
       2,
-      1,
       2,
-      1,
       2,
-      1,
+      2,
+      2,
       2
     ],
     "slideTexts": [
-      "Hoy nos toca trabajar",
-      "en la viña del Señor;",
-      "hoy nos toca demostrar",
-      "de Jesús el dulce amor.",
-      "Adelante, adelante,",
-      "el mundo ha de saber",
-      "que Cristo es la esperanza",
-      "y en el se puede creer.",
-      "Adelante, adelante,",
-      "hasta verle a el venir;",
-      "hasta que el venga",
-      "tenemos que servir.",
-      "Hoy nos toca combatir",
-      "con la espada de verdad;",
-      "hoy nos toca compartir,",
-      "dar al mundo claridad.",
-      "Adelante, adelante,",
-      "el mundo ha de saber",
-      "que Cristo es la esperanza",
-      "y en el se puede creer.",
-      "Adelante, adelante,",
-      "hasta verle a el venir;",
-      "hasta que el venga",
-      "tenemos que servir.",
-      "Hoy nos toca rescatar",
-      "al que huye de la luz;",
-      "hoy nos toca revelar",
-      "el amor de nuestro Dios.",
-      "Adelante, adelante,",
-      "el mundo ha de saber",
-      "que Cristo es la esperanza",
-      "y en el se puede creer.",
-      "Adelante, adelante,",
-      "hasta verle a el venir;",
-      "hasta que el venga",
-      "tenemos que servir.",
-      "Hoy nos toca proclamar",
-      "al Señor que pronto viene;",
-      "hoy nos toca trabajar,",
-      "el la fuerza nos sostiene.",
-      "Adelante, adelante,",
-      "el mundo ha de saber",
-      "que Cristo es la esperanza",
-      "y en el se puede creer.",
-      "Adelante, adelante,",
-      "hasta verle a el venir;",
-      "hasta que el venga",
-      "tenemos que servir."
+      "Hoy nos toca trabajar,",
+      "hay batallas que ganar,",
+      "y nos pide el Capitán:",
+      "voluntad, voluntad.",
+      "Al sonido del clarín,",
+      "presurosos acudid,",
+      "jóvenes, el Señor",
+      "llama hoy.",
+      "Cristo es nuestro Capitán,",
+      "firmes avanzad.",
+      "Almas hay que rescatar;",
+      "id sin vacilar,",
+      "jóvenes, el Señor",
+      "llama hoy.",
+      "Los soldados de Satán",
+      "derrotados quedarán.",
+      "Cerca el triunfo vemos ya.",
+      "¡Voluntad, voluntad!",
+      "La armadura hoy vestid,",
+      "adelante proseguid,",
+      "jóvenes, el Señor",
+      "llama hoy.",
+      "Cristo es nuestro Capitán,",
+      "firmes avanzad.",
+      "Almas hay que rescatar;",
+      "id sin vacilar,",
+      "jóvenes, el Señor",
+      "llama hoy.",
+      "La victoria es nuestra ya,",
+      "Satanás vencido está.",
+      "A ninguno ha de faltar",
+      "voluntad, voluntad.",
+      "Si este triunfo obtenéis,",
+      "el laurel alcanzaréis,",
+      "jóvenes, el Señor",
+      "llama hoy.",
+      "Cristo es nuestro Capitán,",
+      "firmes avanzad.",
+      "Almas hay que rescatar;",
+      "id sin vacilar,",
+      "jóvenes, el Señor",
+      "llama hoy."
     ],
     "slideBlocks": [
       {
@@ -92141,10 +92439,20 @@
         "stanzaIndex": 0
       },
       {
-        "type": "chorus"
+        "type": "stanza",
+        "stanzaIndex": 0
       },
       {
-        "type": "chorus"
+        "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 0
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 0
       },
       {
         "type": "chorus"
@@ -92181,10 +92489,20 @@
         "stanzaIndex": 1
       },
       {
-        "type": "chorus"
+        "type": "stanza",
+        "stanzaIndex": 1
       },
       {
-        "type": "chorus"
+        "type": "stanza",
+        "stanzaIndex": 1
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 1
+      },
+      {
+        "type": "stanza",
+        "stanzaIndex": 1
       },
       {
         "type": "chorus"
@@ -92221,50 +92539,20 @@
         "stanzaIndex": 2
       },
       {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
+        "type": "stanza",
+        "stanzaIndex": 2
       },
       {
         "type": "stanza",
-        "stanzaIndex": 3
+        "stanzaIndex": 2
       },
       {
         "type": "stanza",
-        "stanzaIndex": 3
+        "stanzaIndex": 2
       },
       {
         "type": "stanza",
-        "stanzaIndex": 3
-      },
-      {
-        "type": "stanza",
-        "stanzaIndex": 3
-      },
-      {
-        "type": "chorus"
-      },
-      {
-        "type": "chorus"
+        "stanzaIndex": 2
       },
       {
         "type": "chorus"

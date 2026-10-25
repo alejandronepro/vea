@@ -1,295 +1,259 @@
 {
   "number": 613,
-  "audioDuration": 225.41,
+  "audioDuration": 222.65,
   "model": "medium",
   "lines": [
     {
       "idx": 0,
-      "text": "Hoy nos toca trabajar",
-      "start": 2.24,
-      "end": 2.44
+      "text": "Hoy nos toca trabajar,",
+      "start": 20.22,
+      "end": 24.18
     },
     {
       "idx": 1,
-      "text": "en la viña del Señor;",
-      "start": 2.44,
-      "end": 2.44
+      "text": "hay batallas que ganar,",
+      "start": 25.16,
+      "end": 29.14
     },
     {
       "idx": 2,
-      "text": "hoy nos toca demostrar",
-      "start": 2.44,
-      "end": 2.44
+      "text": "y nos pide el Capitán:",
+      "start": 29.44,
+      "end": 33.58
     },
     {
       "idx": 3,
-      "text": "de Jesús el dulce amor.",
-      "start": 2.44,
-      "end": 2.44
+      "text": "voluntad, voluntad.",
+      "start": 33.83,
+      "end": 38.74
     },
     {
       "idx": 4,
-      "text": "Adelante, adelante,",
-      "start": 2.44,
-      "end": 3.0
+      "text": "Al sonido del clarín,",
+      "start": 39.22,
+      "end": 43.66
     },
     {
       "idx": 5,
-      "text": "el mundo ha de saber",
-      "start": 3.02,
-      "end": 3.06
+      "text": "presurosos acudid,",
+      "start": 44.3,
+      "end": 48.56
     },
     {
       "idx": 6,
-      "text": "que Cristo es la esperanza",
-      "start": 3.06,
-      "end": 3.06
+      "text": "jóvenes, el Señor",
+      "start": 48.58,
+      "end": 52.3
     },
     {
       "idx": 7,
-      "text": "y en el se puede creer.",
-      "start": 3.06,
-      "end": 18.62
+      "text": "llama hoy.",
+      "start": 52.55,
+      "end": 56.7
     },
     {
       "idx": 8,
-      "text": "Adelante, adelante,",
-      "start": 20.22,
-      "end": 20.22
+      "text": "Cristo es nuestro Capitán,",
+      "start": 56.95,
+      "end": 62.42
     },
     {
       "idx": 9,
-      "text": "hasta verle a el venir;",
-      "start": 20.22,
-      "end": 20.22
+      "text": "firmes avanzad.",
+      "start": 62.96,
+      "end": 68.28
     },
     {
       "idx": 10,
-      "text": "hasta que el venga",
-      "start": 20.22,
-      "end": 20.22
+      "text": "Almas hay que rescatar;",
+      "start": 68.32,
+      "end": 72.84
     },
     {
       "idx": 11,
-      "text": "tenemos que servir.",
-      "start": 20.22,
-      "end": 20.22
+      "text": "id sin vacilar,",
+      "start": 72.84,
+      "end": 76.06
     },
     {
       "idx": 12,
-      "text": "Hoy nos toca combatir",
-      "start": 20.22,
-      "end": 24.06
+      "text": "jóvenes, el Señor",
+      "start": 76.31,
+      "end": 80.82
     },
     {
       "idx": 13,
-      "text": "con la espada de verdad;",
-      "start": 36.38,
-      "end": 38.84
+      "text": "llama hoy.",
+      "start": 81.07,
+      "end": 86.52
     },
     {
       "idx": 14,
-      "text": "hoy nos toca compartir,",
-      "start": 38.86,
-      "end": 39.46
+      "text": "Los soldados de Satán",
+      "start": 87.32,
+      "end": 91.48
     },
     {
       "idx": 15,
-      "text": "dar al mundo claridad.",
-      "start": 39.46,
-      "end": 111.5
+      "text": "derrotados quedarán.",
+      "start": 92.28,
+      "end": 96.06
     },
     {
       "idx": 16,
-      "text": "Adelante, adelante,",
-      "start": 112.32,
-      "end": 115.9
+      "text": "Cerca el triunfo vemos ya.",
+      "start": 96.31,
+      "end": 101.28
     },
     {
       "idx": 17,
-      "text": "el mundo ha de saber",
-      "start": 126.74,
-      "end": 126.74
+      "text": "¡Voluntad, voluntad!",
+      "start": 101.53,
+      "end": 106.56
     },
     {
       "idx": 18,
-      "text": "que Cristo es la esperanza",
-      "start": 126.74,
-      "end": 133.86
+      "text": "La armadura hoy vestid,",
+      "start": 106.74,
+      "end": 111.76
     },
     {
       "idx": 19,
-      "text": "y en el se puede creer.",
-      "start": 133.86,
-      "end": 202.78
+      "text": "adelante proseguid,",
+      "start": 111.76,
+      "end": 116.62
     },
     {
       "idx": 20,
-      "text": "Adelante, adelante,",
-      "start": 204.04,
-      "end": 205.44
+      "text": "jóvenes, el Señor",
+      "start": 117.76,
+      "end": 120.34
     },
     {
       "idx": 21,
-      "text": "hasta verle a el venir;",
-      "start": 205.44,
-      "end": 205.44
+      "text": "llama hoy.",
+      "start": 120.59,
+      "end": 125.28
     },
     {
       "idx": 22,
-      "text": "hasta que el venga",
-      "start": 205.44,
-      "end": 205.44
+      "text": "Cristo es nuestro Capitán,",
+      "start": 126.72,
+      "end": 130.66
     },
     {
       "idx": 23,
-      "text": "tenemos que servir.",
-      "start": 205.44,
-      "end": 205.44
+      "text": "firmes avanzad.",
+      "start": 130.76,
+      "end": 135.9
     },
     {
       "idx": 24,
-      "text": "Hoy nos toca rescatar",
-      "start": 205.44,
-      "end": 208.38
+      "text": "Almas hay que rescatar;",
+      "start": 136.24,
+      "end": 139.54
     },
     {
       "idx": 25,
-      "text": "al que huye de la luz;",
-      "start": 208.38,
-      "end": 208.68
+      "text": "id sin vacilar,",
+      "start": 139.79,
+      "end": 143.72
     },
     {
       "idx": 26,
-      "text": "hoy nos toca revelar",
-      "start": 208.68,
-      "end": 212.78
+      "text": "jóvenes, el Señor",
+      "start": 145.23,
+      "end": 148.5
     },
     {
       "idx": 27,
-      "text": "el amor de nuestro Dios.",
-      "start": 213.74,
-      "end": 219.48
+      "text": "llama hoy.",
+      "start": 148.75,
+      "end": 154.22
     },
     {
       "idx": 28,
-      "text": "Adelante, adelante,",
-      "start": 219.48,
-      "end": 219.48
+      "text": "La victoria es nuestra ya,",
+      "start": 155.97,
+      "end": 159.32
     },
     {
       "idx": 29,
-      "text": "el mundo ha de saber",
-      "start": 219.48,
-      "end": 219.5
+      "text": "Satanás vencido está.",
+      "start": 160.21,
+      "end": 164.04
     },
     {
       "idx": 30,
-      "text": "que Cristo es la esperanza",
-      "start": 219.5,
-      "end": 220.16
+      "text": "A ninguno ha de faltar",
+      "start": 165.05,
+      "end": 169.75
     },
     {
       "idx": 31,
-      "text": "y en el se puede creer.",
-      "start": 220.16,
-      "end": 220.16
+      "text": "voluntad, voluntad.",
+      "start": 169.75,
+      "end": 174.29
     },
     {
       "idx": 32,
-      "text": "Adelante, adelante,",
-      "start": 220.18,
-      "end": 222.48
+      "text": "Si este triunfo obtenéis,",
+      "start": 174.45,
+      "end": 179.41
     },
     {
       "idx": 33,
-      "text": "hasta verle a el venir;",
-      "start": 222.5,
-      "end": 222.5
+      "text": "el laurel alcanzaréis,",
+      "start": 179.75,
+      "end": 184.04
     },
     {
       "idx": 34,
-      "text": "hasta que el venga",
-      "start": 222.5,
-      "end": 222.5
+      "text": "jóvenes, el Señor",
+      "start": 184.29,
+      "end": 188.04
     },
     {
       "idx": 35,
-      "text": "tenemos que servir.",
-      "start": 222.5,
-      "end": 222.52
+      "text": "llama hoy.",
+      "start": 189,
+      "end": 193.16
     },
     {
       "idx": 36,
-      "text": "Hoy nos toca proclamar",
-      "start": 222.52,
-      "end": 222.52
+      "text": "Cristo es nuestro Capitán,",
+      "start": 193.75,
+      "end": 198.08
     },
     {
       "idx": 37,
-      "text": "al Señor que pronto viene;",
-      "start": 222.52,
-      "end": 222.52
+      "text": "firmes avanzad.",
+      "start": 198.59,
+      "end": 202.83
     },
     {
       "idx": 38,
-      "text": "hoy nos toca trabajar,",
-      "start": 222.52,
-      "end": 222.52
+      "text": "Almas hay que rescatar;",
+      "start": 203.35,
+      "end": 208.51
     },
     {
       "idx": 39,
-      "text": "el la fuerza nos sostiene.",
-      "start": 222.52,
-      "end": 222.64
+      "text": "id sin vacilar,",
+      "start": 208.51,
+      "end": 212.75
     },
     {
       "idx": 40,
-      "text": "Adelante, adelante,",
-      "start": 222.64,
-      "end": 222.64
+      "text": "jóvenes, el Señor",
+      "start": 212.75,
+      "end": 215.96
     },
     {
       "idx": 41,
-      "text": "el mundo ha de saber",
-      "start": 222.64,
-      "end": 222.64
-    },
-    {
-      "idx": 42,
-      "text": "que Cristo es la esperanza",
-      "start": 222.64,
-      "end": 222.82
-    },
-    {
-      "idx": 43,
-      "text": "y en el se puede creer.",
-      "start": 222.82,
-      "end": 222.84
-    },
-    {
-      "idx": 44,
-      "text": "Adelante, adelante,",
-      "start": 225.41,
-      "end": 225.41
-    },
-    {
-      "idx": 45,
-      "text": "hasta verle a el venir;",
-      "start": 225.41,
-      "end": 225.41
-    },
-    {
-      "idx": 46,
-      "text": "hasta que el venga",
-      "start": 225.41,
-      "end": 225.41
-    },
-    {
-      "idx": 47,
-      "text": "tenemos que servir.",
-      "start": 225.41,
-      "end": 225.41
+      "text": "llama hoy.",
+      "start": 215.96,
+      "end": 221.42
     }
   ]
 }

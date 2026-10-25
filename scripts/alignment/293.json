@@ -1,152 +1,151 @@
 {
   "number": 293,
-  "audioDuration": 140,
+  "audioDuration": 142.98,
   "model": "medium",
-  "repaired": true,
   "lines": [
     {
       "idx": 0,
       "text": "¿Quieres ser salvo de toda maldad?",
-      "start": 34.24,
-      "end": 34.54
+      "start": 21.14,
+      "end": 26.14
     },
     {
       "idx": 1,
       "text": "Tan solo hay poder en mi Jesús.",
-      "start": 34.54,
-      "end": 34.84
+      "start": 26.52,
+      "end": 31.2
     },
     {
       "idx": 2,
       "text": "¿Quieres vivir y gozar santidad?",
-      "start": 34.84,
-      "end": 35.86
+      "start": 31.2,
+      "end": 36.02
     },
     {
       "idx": 3,
       "text": "Tan solo hay poder en Jesús.",
-      "start": 36.02,
-      "end": 40.44
+      "start": 36.18,
+      "end": 40.76
     },
     {
       "idx": 4,
       "text": "Hay poder, sí, sin igual poder",
       "start": 40.9,
-      "end": 45.64
+      "end": 45.78
     },
     {
       "idx": 5,
       "text": "en Jesús, quien murió;",
-      "start": 46.06,
-      "end": 50.68
+      "start": 45.78,
+      "end": 50.9
     },
     {
       "idx": 6,
       "text": "hay poder, sí, sin igual poder,",
-      "start": 50.68,
-      "end": 55.78
+      "start": 51.32,
+      "end": 55.98
     },
     {
       "idx": 7,
       "text": "en la sangre que él vertió.",
-      "start": 56.2,
-      "end": 61.46
+      "start": 56.4,
+      "end": 61.07
     },
     {
       "idx": 8,
       "text": "¿Quieres ser libre de orgullo y pasión?",
-      "start": 62.14,
-      "end": 66.96
+      "start": 62.12,
+      "end": 67.26
     },
     {
       "idx": 9,
       "text": "Tan solo hay poder en mi Jesús.",
-      "start": 67.32,
-      "end": 75.66
+      "start": 67.46,
+      "end": 72.36
     },
     {
       "idx": 10,
       "text": "¿Quieres vencer toda cruel tentación?",
-      "start": 75.66,
-      "end": 76.94
+      "start": 72.38,
+      "end": 77
     },
     {
       "idx": 11,
       "text": "Tan solo hay poder en Jesús.",
       "start": 77.28,
-      "end": 81.5
+      "end": 80.52
     },
     {
       "idx": 12,
       "text": "Hay poder, sí, sin igual poder",
-      "start": 81.94,
+      "start": 81.9,
       "end": 86.7
     },
     {
       "idx": 13,
       "text": "en Jesús, quien murió;",
-      "start": 87.02,
-      "end": 92.26
+      "start": 87.0,
+      "end": 91.8
     },
     {
       "idx": 14,
       "text": "hay poder, sí, sin igual poder,",
-      "start": 92.26,
-      "end": 96.86
+      "start": 91.8,
+      "end": 96.0
     },
     {
       "idx": 15,
       "text": "en la sangre que él vertió.",
-      "start": 97.34,
-      "end": 102.86
+      "start": 95.96,
+      "end": 103.36
     },
     {
       "idx": 16,
       "text": "¿Quieres servir a tu Rey y Señor?",
-      "start": 103.5,
-      "end": 107.84
+      "start": 103.36,
+      "end": 108.08
     },
     {
       "idx": 17,
       "text": "Tan solo hay poder en mi Jesús.",
-      "start": 108.26,
-      "end": 113.08
+      "start": 108.08,
+      "end": 113.72
     },
     {
       "idx": 18,
       "text": "Ven, y ser salvo podrás en su amor.",
-      "start": 113.08,
-      "end": 118.06
+      "start": 113.72,
+      "end": 118.18
     },
     {
       "idx": 19,
       "text": "Tan solo hay poder en Jesús.",
-      "start": 118.38,
-      "end": 122.6
+      "start": 118.26,
+      "end": 122.67
     },
     {
       "idx": 20,
       "text": "Hay poder, sí, sin igual poder",
-      "start": 122.96,
-      "end": 127.64
+      "start": 122.86,
+      "end": 127.6
     },
     {
       "idx": 21,
       "text": "en Jesús, quien murió;",
-      "start": 127.64,
-      "end": 133.46
+      "start": 127.6,
+      "end": 133.18
     },
     {
       "idx": 22,
       "text": "hay poder, sí, sin igual poder,",
-      "start": 133.74,
-      "end": 137.86
+      "start": 133.18,
+      "end": 137.97
     },
     {
       "idx": 23,
       "text": "en la sangre que él vertió.",
-      "start": 138.52,
-      "end": 143.18
+      "start": 138.48,
+      "end": 142.98
     }
   ]
 }

@@ -1,26 +1,25 @@
 {
   "number": 441,
-  "audioDuration": 190.38,
-  "model": "medium",
-  "repaired": true,
+  "audioDuration": 206.04,
+  "model": "asr-words",
   "lines": [
     {
       "idx": 0,
       "text": "Jesús, te necesito, pues soy tan pobre y vil;",
-      "start": 59.98,
-      "end": 60.98
+      "start": 50.16,
+      "end": 64.3
     },
     {
       "idx": 1,
       "text": "recorro, peregrino, un mundo muy hostil.",
       "start": 64.3,
-      "end": 72
+      "end": 70.89
     },
     {
       "idx": 2,
       "text": "Tu amor será mi apoyo; me anima ver tu faz;",
-      "start": 72,
-      "end": 85.16
+      "start": 72.0,
+      "end": 84.0
     },
     {
       "idx": 3,
@@ -68,12 +67,12 @@
       "idx": 10,
       "text": "Y con los redimidos elevaré mi voz",
       "start": 166.04,
-      "end": 187.16
+      "end": 177.64
     },
     {
       "idx": 11,
       "text": "cantándote loores, mi Salvador, mi Dios.",
-      "start": 187.16,
+      "start": 178.64,
       "end": 190.38
     }
   ]
