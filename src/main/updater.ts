@@ -13,7 +13,7 @@
  *
  * Every release is signed (Ed25519, over its version and sha512) by
  * `scripts/publish-update.mjs`. Anyone on the church Wi-Fi can answer for
- * `vea-updates.local`; only the holder of the private key can make Vea run an
+ * the Pi's address; only the holder of the private key can make Vea run an
  * installer.
  */
 

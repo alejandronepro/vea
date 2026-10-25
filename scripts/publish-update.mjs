@@ -16,7 +16,8 @@
  * key and installed copies can no longer be updated; they need a manual install
  * of a build carrying the new public key.
  *
- * Pi address: VEA_PI (default pi@vea-updates.local:/var/www/html/vea/).
+ * Pi address: VEA_PI (default avaldez@192.168.0.2:apps/church/vea-updates/releases/),
+ * the folder deploy/update-server serves at http://192.168.0.2:8300/vea/.
  */
 import crypto from 'crypto';
 import fs from 'fs';
@@ -27,7 +28,7 @@ import { execFileSync } from 'child_process';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const release = path.join(root, 'release');
 const keyFile = process.env.VEA_UPDATE_KEY ?? path.join(os.homedir(), '.config', 'vea', 'update-signing-key.pem');
-const target = process.env.VEA_PI ?? 'pi@vea-updates.local:/var/www/html/vea/';
+const target = process.env.VEA_PI ?? 'avaldez@192.168.0.2:apps/church/vea-updates/releases/';
 const outIdx = process.argv.indexOf('--out');
 const outDir = outIdx > 0 ? process.argv[outIdx + 1] : null;
 

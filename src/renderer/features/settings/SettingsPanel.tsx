@@ -540,7 +540,7 @@ function UpdatesSection() {
         <Input
           value={local}
           spellCheck={false}
-          placeholder="http://vea-updates.local/vea/"
+          placeholder="http://192.168.0.2:8300/vea/"
           onChange={(e) => setLocal(e.target.value)}
           onBlur={commit}
         />

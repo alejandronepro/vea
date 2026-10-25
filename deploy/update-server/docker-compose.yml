@@ -1,0 +1,15 @@
+# Vea's update server: a static folder the installed copies poll
+# (src/main/updater.ts). scripts/publish-update.mjs drops the signed
+# installer and latest.yml into ./releases.
+#
+#   docker compose up -d     →  http://<host>:8300/vea/
+services:
+  web:
+    image: nginx:alpine
+    container_name: vea-updates
+    restart: unless-stopped
+    ports:
+      - "8300:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./releases:/usr/share/nginx/html/vea:ro
