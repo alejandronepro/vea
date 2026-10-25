@@ -1,0 +1,80 @@
+{
+  "number": 523,
+  "audioDuration": 135.44,
+  "model": "medium",
+  "repaired": true,
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Los sabios dan su ciencia, los ricos plenitud,",
+      "start": 10.9,
+      "end": 21.46
+    },
+    {
+      "idx": 1,
+      "text": "algunos dan sus fuerzas y otros su salud.",
+      "start": 21.46,
+      "end": 31.6
+    },
+    {
+      "idx": 2,
+      "text": "Nosotros no tenemos riquezas ni poder;",
+      "start": 32.62,
+      "end": 41.9
+    },
+    {
+      "idx": 3,
+      "text": "deseamos ofrendarle, ¿qué vamos a traer?",
+      "start": 41.9,
+      "end": 54.5
+    },
+    {
+      "idx": 4,
+      "text": "El corazón amante, las alabanzas mil,",
+      "start": 54.5,
+      "end": 63.46
+    },
+    {
+      "idx": 5,
+      "text": "y ser perseverantes al ir en pos de él.",
+      "start": 64.26,
+      "end": 73.96
+    },
+    {
+      "idx": 6,
+      "text": "Son estos los tesoros que damos al Señor,",
+      "start": 74.22,
+      "end": 83.92
+    },
+    {
+      "idx": 7,
+      "text": "sus hijos más humildes con todo nuestro amor.",
+      "start": 83.92,
+      "end": 94.6
+    },
+    {
+      "idx": 8,
+      "text": "Y todos los deberes que nos confiaron hoy",
+      "start": 94.6,
+      "end": 106
+    },
+    {
+      "idx": 9,
+      "text": "haremos con esfuerzo para agradar a Dios.",
+      "start": 106.9,
+      "end": 115.92
+    },
+    {
+      "idx": 10,
+      "text": "Así son los tesoros que damos al gran Rey",
+      "start": 115.92,
+      "end": 126.24
+    },
+    {
+      "idx": 11,
+      "text": "los grandes y pequeños de su preciosa grey.",
+      "start": 126.46,
+      "end": 136.48
+    }
+  ]
+}

@@ -20,13 +20,31 @@ from vocal import vocal_curve
 import numpy as np
 
 def asr_file(n):
-    a=f'{ROOT}/scripts/asr-words/{n:03d}.json'; b=f'{ROOT}/scripts/asr/{n:03d}.json'
-    c=f'{ROOT}/scripts/asr-stem/{n:03d}.json'  # vocal stem, prompted: best where present
-    for f in (c,b,a):
-        if os.path.exists(f):
-            d=json.load(open(f))
-            if d.get('words'): return d
-    return None
+    """The transcript that hears the most of this hymn. The vocal-stem one
+    usually wins; on a few recordings the prompted model recites the lyrics
+    back in a burst and the plain transcript of the full mix hears more."""
+    best=None; score=-1
+    for src in ('asr-stem','asr','asr-words'):
+        f=f'{ROOT}/scripts/{src}/{n:03d}.json'
+        if not os.path.exists(f): continue
+        d=json.load(open(f))
+        if not d.get('words'): continue
+        ev=line_evidence(n,d)
+        c=sum(1 for e in ev if e[0] is not None or e[1] is not None)
+        if c>score: best,score=d,c
+    return best
+
+def reliable(words):
+    """Drop words the recogniser piled onto one instant. Prompted with the
+    lyrics, it sometimes recites the prompt back as a burst of zero-length
+    words; those carry the right text at the wrong time."""
+    out=[]
+    for k,w in enumerate(words):
+        if w['start'] is None or w['end'] is None: continue
+        same=sum(1 for v in words[max(0,k-2):k+3] if v['start'] is not None and abs(v['start']-w['start'])<0.05)
+        if w['end']-w['start']<0.08 or same>=3: continue
+        out.append(w)
+    return out
 
 def line_evidence(n, asr):
     lines=H[n]['slideTexts']; L=[]; owner=[]
@@ -34,7 +52,7 @@ def line_evidence(n, asr):
         for w in t.replace('*','').split():
             nw=norm(w)
             if nw: L.append(nw); owner.append(li)
-    W=asr['words']; A=[norm(w['word']) for w in W]
+    W=reliable(asr['words']); A=[norm(w['word']) for w in W]
     M=align(L,A)
     matched=set(M.values())
     ev=[]
@@ -42,6 +60,12 @@ def line_evidence(n, asr):
         idx=[k for k in range(len(L)) if owner[k]==li]
         head=[k for k in idx[:3] if k in M and sim(L[k],A[M[k]])>=0.6]
         tail=[k for k in idx[-3:] if k in M and sim(L[k],A[M[k]])>=0.6]
+        # matched words must hang together in time; a first word picked from
+        # an earlier singing of the same phrase is dropped
+        while len(head)>=2 and W[M[head[1]]]['start']-W[M[head[0]]]['start'] > 2.5*(idx.index(head[1])-idx.index(head[0])):
+            head=head[1:]
+        while len(tail)>=2 and W[M[tail[-1]]]['end']-W[M[tail[-2]]]['end'] > 2.5*(idx.index(tail[-1])-idx.index(tail[-2])):
+            tail=tail[:-1]
         start=end=None
         if len(head)>=2 or (len(idx)==1 and head):
             k=head[0]; pos=idx.index(k); start=W[M[k]]['start']-0.35*pos
@@ -99,7 +123,13 @@ def correct(n):
         # little early costs far less than one shown late.
         if not d < -EARLY: continue
         # must stay in order with neighbours as currently timed (rejects matches on intros/repeats)
-        lo = newS[i-1] + 0.5 if i>0 and newS[i-1] is not None else 0
+        # the same words sung twice in a row cannot be told apart by recognition
+        txt=[norm(lines[j]['text']) for j in (i-1,i,i+1) if 0<=j<len(lines)]
+        if len(set(txt))<len(txt) and txt.count(norm(lines[i]['text']))>1: rejected.append(i); continue
+        lo = newS[i-1] + 1.5 if i>0 and newS[i-1] is not None else 0
+        # a repeated line ("¡Nuestro Dios reina hoy!" twice) can match the first
+        # singing of it: never start before the previous line was heard to end
+        if i>0 and ev[i-1][1] is not None: lo=max(lo, ev[i-1][1]-0.3)
         hi = S[i+1] - 0.5 if i+1<len(S) and S[i+1] is not None else 1e9
         # a neighbour that ASR also moved can widen the window
         if i+1<len(ev) and ev[i+1][0] is not None: hi=max(hi, ev[i+1][0]-0.5)

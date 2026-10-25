@@ -31,12 +31,12 @@
       "idx": 4,
       "text": "¡Oh! ven, te invito, Cristo,",
       "start": 41.36,
-      "end": 47.0
+      "end": 47
     },
     {
       "idx": 5,
       "text": "a morar en mi corazón.",
-      "start": 47.0,
+      "start": 47,
       "end": 52.62
     },
     {
@@ -61,13 +61,13 @@
       "idx": 9,
       "text": "aunque eras el Salvador.",
       "start": 72.2,
-      "end": 77.98
+      "end": 76.36
     },
     {
       "idx": 10,
       "text": "¡Oh! ven, te invito, Cristo,",
-      "start": 78.56,
-      "end": 84.26
+      "start": 76.61,
+      "end": 83.74
     },
     {
       "idx": 11,
@@ -126,7 +126,7 @@
     {
       "idx": 20,
       "text": "Con alegre voz tú me llamarás",
-      "start": 143.0,
+      "start": 143,
       "end": 148.52
     },
     {
