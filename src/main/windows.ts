@@ -71,7 +71,15 @@ function targetDisplay(): Display | null {
     const match = all.find((d) => d.id === preferredDisplay);
     if (match) return match;
   }
-  return all.find((d) => d.id !== primary.id) ?? null;
+  // Automatic means "the projector", which is never the laptop's own screen.
+  // With a MacBook and two monitors, the first non-primary display was often
+  // the built-in panel, so the slides covered the operator's laptop. Among
+  // several externals, the one nearest 16:9 is the likeliest projector or TV.
+  const candidates = all.filter((d) => d.id !== primary.id);
+  const external = candidates.filter((d) => !d.internal);
+  const pool = external.length > 0 ? external : candidates;
+  const offWide = (d: Display) => Math.abs(d.size.width / d.size.height - 16 / 9);
+  return [...pool].sort((a, b) => offWide(a) - offWide(b))[0] ?? null;
 }
 
 /** A centred 16:9 window on the primary display, for rehearsing without a projector. */
@@ -194,6 +202,7 @@ export function openOutputWindow(): OutputWindowState {
 
   outputWindow.on('closed', () => {
     outputWindow = null;
+    placedOn = null;
     broadcastOutputWindowState();
   });
 
@@ -215,24 +224,58 @@ export function setOutputDisplay(displayId: number | 'auto'): OutputWindowState 
   return outputWindowState();
 }
 
-/** Move the output window onto its target display, or float it when there is none. */
+/** The display the output window was last fitted to, so repeat calls are free. */
+let placedOn: { id: number; bounds: Electron.Rectangle } | null = null;
+
+function sameRect(a: Electron.Rectangle, b: Electron.Rectangle): boolean {
+  return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+}
+
+/**
+ * Move the output window onto its target display, or float it when there is none.
+ *
+ * macOS fires display-metrics-changed for things as small as the menu bar
+ * hiding, and more often with several monitors. Re-placing on every one of
+ * them toggled fullscreen off and on mid-animation, so the projector flickered
+ * and the window could land on the wrong screen. Placement now does nothing
+ * unless the target display or its size actually changed.
+ *
+ * On macOS the window uses simple fullscreen: no new Space and no animation,
+ * which is what native fullscreen got wrong with two external displays.
+ */
 function placeOutputWindow(): void {
   if (!outputWindow || outputWindow.isDestroyed()) return;
+  const win = outputWindow;
   const display = targetDisplay();
+  const mac = process.platform === 'darwin';
 
   if (display) {
-    // Leaving fullscreen before re-bounding avoids a macOS space swap that
-    // leaves the window stranded on the old display.
-    if (outputWindow.isFullScreen()) outputWindow.setFullScreen(false);
-    outputWindow.setBounds(display.bounds);
-    outputWindow.setAlwaysOnTop(true, 'screen-saver');
-    outputWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-    outputWindow.setFullScreen(true);
+    if (placedOn && placedOn.id === display.id && sameRect(placedOn.bounds, display.bounds)) return;
+
+    if (mac) {
+      if (win.isSimpleFullScreen()) win.setSimpleFullScreen(false);
+      win.setBounds(display.bounds);
+      win.setSimpleFullScreen(true);
+    } else {
+      // Leaving fullscreen before re-bounding keeps the window from being
+      // stranded on the old display.
+      if (win.isFullScreen()) win.setFullScreen(false);
+      win.setBounds(display.bounds);
+      win.setFullScreen(true);
+    }
+    win.setAlwaysOnTop(true, 'screen-saver');
+    // skipTransformProcessType: without it macOS turns Vea into a background
+    // agent to honour visibleOnFullScreen, and its icon leaves the Dock.
+    win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
+    placedOn = { id: display.id, bounds: { ...display.bounds } };
   } else {
-    if (outputWindow.isFullScreen()) outputWindow.setFullScreen(false);
-    outputWindow.setAlwaysOnTop(false);
-    outputWindow.setVisibleOnAllWorkspaces(false);
-    outputWindow.setBounds(floatingBounds());
+    if (!placedOn && !win.isFullScreen() && !(mac && win.isSimpleFullScreen())) return;
+    if (mac && win.isSimpleFullScreen()) win.setSimpleFullScreen(false);
+    if (win.isFullScreen()) win.setFullScreen(false);
+    win.setAlwaysOnTop(false);
+    win.setVisibleOnAllWorkspaces(false, { skipTransformProcessType: true });
+    win.setBounds(floatingBounds());
+    placedOn = null;
   }
 }
 
