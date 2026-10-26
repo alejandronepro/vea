@@ -104,7 +104,9 @@ def line_evidence(n, asr):
         # an earlier singing of the same phrase is dropped
         while len(head)>=2 and W[M[head[1]]]['start']-W[M[head[0]]]['start'] > 2.5*(idx.index(head[1])-idx.index(head[0])):
             head=head[1:]
-        while len(tail)>=2 and W[M[tail[-1]]]['end']-W[M[tail[-2]]]['end'] > 2.5*(idx.index(tail[-1])-idx.index(tail[-2])):
+        # (compared by where words start: a line's last word is often held for
+        # seconds, and that is exactly the ending this has to keep)
+        while len(tail)>=2 and W[M[tail[-1]]]['start']-W[M[tail[-2]]]['start'] > 2.5*(idx.index(tail[-1])-idx.index(tail[-2])):
             tail=tail[:-1]
         start=end=None
         if len(head)>=2 or (len(idx)==1 and head):

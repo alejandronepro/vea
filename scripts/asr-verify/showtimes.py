@@ -38,13 +38,28 @@ def plan(n):
         nxt = S[i + 1] if i + 1 < len(S) else None
         t = norm(l['text'])
         repeated = any(sim(t, norm(lines[j]['text'])) >= 0.6 for j in range(max(0, i - 3), min(len(lines), i + 4)) if j != i)
-        ok = e is not None and i not in FILLED.get(n, ()) and not repeated and e > S[i] + 0.5 and (nxt is None or e <= nxt + 0.2)
+        heard_next = ev[i + 1][0] if i + 1 < len(ev) else None
+        # the heard ending must come before the next line is heard to start
+        # (when it was), and before its aligned start otherwise
+        before_next = e is None or (e <= heard_next + 0.2 if heard_next is not None else (nxt is None or e <= nxt + 0.2))
+        ok = e is not None and i not in FILLED.get(n, ()) and not repeated and e > S[i] + 0.5 and before_next
         E.append(e if ok else l['end'])
         trusted.append(not repeated and i not in FILLED.get(n, ()))
     # the earlier of the two estimates of where a line starts: recognised
     # starts run ~0.25 s early, aligned ones are sometimes a second late
-    S = [min(s, ev[i][0] + 0.25) if trusted[i] and ev[i][0] is not None and s - 3 < ev[i][0] else s
+    def agrees(i):
+        # recognition's start is believable when it is near the aligned one,
+        # or when it follows on from where the previous line was heard to end
+        a = ev[i][0]
+        return S[i] - 3 < a or (i > 0 and ev[i - 1][1] is not None and abs(ev[i - 1][1] - a) < 1.5)
+    S = [min(s, ev[i][0] + 0.25) if trusted[i] and ev[i][0] is not None and agrees(i) else s
          for i, s in enumerate(S)]
+    # ...unless the aligned start falls inside the previous line, still being
+    # sung: then the line cannot have started yet, and recognition is right
+    for i in range(1, len(S)):
+        a = ev[i][0]
+        if trusted[i] and a is not None and E[i - 1] is not None and S[i] < E[i - 1] - 0.3 < a + 0.25 < S[i] + 4:
+            S[i] = a + 0.25
     out = [None] * len(lines)
     out[0] = max(0.0, S[0] - 5.0)  # the first line: the title has had the intro
     for i in range(1, len(lines)):
