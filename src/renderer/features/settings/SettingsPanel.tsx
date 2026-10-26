@@ -549,7 +549,7 @@ function UpdatesSection() {
         <Input
           value={online}
           spellCheck={false}
-          placeholder="https://"
+          placeholder="https://vea-updates.valdezapps.com/vea/"
           onChange={(e) => setOnline(e.target.value)}
           onBlur={commit}
         />
