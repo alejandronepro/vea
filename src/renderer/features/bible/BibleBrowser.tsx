@@ -396,7 +396,7 @@ export function BibleBrowser() {
               {/* Books — full names, wide enough that "1 Tesalonicenses" is not
                   a guess at a truncation. */}
               <nav
-                className="rule-r w-[calc(212px*var(--ui-scale))] shrink-0 overflow-y-auto py-1.5"
+                className="rule-r w-[calc(212px*var(--ui-scale))] shrink-0 overflow-y-auto pb-1.5"
                 aria-label={t('bible.book')}
               >
                 <Section label={t('bible.oldTestament')} />
@@ -1027,8 +1027,17 @@ function VerseRow({
   );
 }
 
+/**
+ * A testament heading. It is a band rather than a faint caption, and it sticks
+ * while its books scroll under it, so the list always says which half of the
+ * Bible it is in. It stays grey: colour in this app means state.
+ */
 function Section({ label }: { label: string }) {
-  return <p className="px-2.5 pb-1 pt-2.5 text-micro font-semibold text-bone-faint">{label}</p>;
+  return (
+    <p className="rule-b sticky top-0 z-10 bg-ink-800 px-2.5 py-1.5 text-small font-semibold text-bone">
+      {label}
+    </p>
+  );
 }
 
 function BookRow({

@@ -72,6 +72,7 @@ const dict = {
   'hymnal.sung':         ['Cantado', 'Sung'],
   'hymnal.noTrack':      ['Sin pista', 'No track'],
   'hymnal.autoplay':     ['Avanzar con la música', 'Follow the music'],
+  'hymnal.clearSearch':  ['Borrar la búsqueda', 'Clear search'],
   'hymnal.noRecording':  ['No se encontró la grabación de este himno. Avanza las diapositivas a mano.', "This hymn's recording was not found. Move the slides by hand."],
   'hymnal.empty':        ['Busca un himno por número o por su primera línea.', 'Find a hymn by number or first line.'],
   'hymnal.noResults':    ['Ningún himno coincide.', 'No hymn matches that.'],

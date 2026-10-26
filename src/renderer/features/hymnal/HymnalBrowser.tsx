@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { History, ListMusic, ListPlus, MonitorUp, Play, Search, Timer } from 'lucide-react';
+import { History, ListMusic, ListPlus, MonitorUp, Play, Search, Timer, X } from 'lucide-react';
 import { getHymn, hymnal, hymnSlides, searchHymns, type Hymn, type HymnSlide } from '../../domain/hymnal';
 import { hymnCue } from '../../domain/deck';
 import { addCueToService, sendCue, sendCueSlide, stageCue } from '../../state/actions';
@@ -32,6 +32,14 @@ export function HymnalBrowser() {
 
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Clearing the search starts over: the open hymn goes with it, so the pane
+  // returns to the start grid (or to whatever is on screen) rather than
+  // holding a hymn the operator has finished with.
+  const clearSearch = () => {
+    setPanel('hymnal', { query: '', selected: null });
+    inputRef.current?.focus();
+  };
+
   const results = useMemo(() => searchHymns(query), [query]);
   const picked = useMemo(() => (selected !== null ? getHymn(selected) : null), [selected]);
 
@@ -59,7 +67,7 @@ export function HymnalBrowser() {
   return (
     <div className="flex h-full min-h-0">
       {/* List */}
-      <div className="rule-r flex w-[calc(330px*var(--ui-scale))] shrink-0 flex-col">
+      <div className="rule-r flex w-[calc(400px*var(--ui-scale))] shrink-0 flex-col">
         <div className="rule-b shrink-0 p-2">
           <div className="searchbar">
             <Search size={14} className="shrink-0 text-bone-faint" />
@@ -69,8 +77,8 @@ export function HymnalBrowser() {
               onChange={(event) => setQuery(event.target.value)}
               onFocus={(event) => event.target.select()}
               onKeyDown={(event) => {
-                if (event.key === 'Escape' && query) {
-                  setQuery('');
+                if (event.key === 'Escape' && (query || selected !== null)) {
+                  clearSearch();
                   return;
                 }
                 if (event.key === 'Enter' && results[0]) {
@@ -96,6 +104,16 @@ export function HymnalBrowser() {
             <span className="num shrink-0 text-small text-bone-faint">
               {query.trim() ? results.length : hymnal.length}
             </span>
+            {(query || selected !== null) && (
+              <IconButton
+                label={t('hymnal.clearSearch')}
+                size="sm"
+                className="-mr-1.5 shrink-0"
+                onClick={clearSearch}
+              >
+                <X size={13} />
+              </IconButton>
+            )}
           </div>
         </div>
 
