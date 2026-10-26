@@ -48,6 +48,9 @@ export const CH = {
   updateGetStatus: 'update:get-status',
   updateCheck: 'update:check',
   updateInstall: 'update:install',
+  hymnSyncStatus: 'hymn-sync:status',
+  hymnSyncGetStatus: 'hymn-sync:get-status',
+  hymnSyncStart: 'hymn-sync:start',
 
   // App
   appInfo: 'app:info',
@@ -83,6 +86,21 @@ export interface UpdateStatus {
   progress?: number;
   message?: string;
   checkedAt?: number;
+}
+
+/**
+ * The hymn recordings fetched from the church's server. `bundled` means this
+ * copy carries its own and never downloads.
+ */
+export interface HymnSyncStatus {
+  state: 'idle' | 'bundled' | 'downloading' | 'complete' | 'error';
+  /** Recordings on this computer. */
+  have: number;
+  /** Recordings on the server, once it has answered. */
+  total: number;
+  /** 0–1 of the bytes still to fetch, while downloading. */
+  progress?: number;
+  message?: string;
 }
 
 export interface VeaAPI {
@@ -129,6 +147,11 @@ export interface VeaAPI {
   checkForUpdates(): Promise<UpdateStatus>;
   /** Close Vea, install the downloaded update and reopen. */
   installUpdate(): Promise<boolean>;
+
+  hymnSyncStatus(): Promise<HymnSyncStatus>;
+  onHymnSyncStatus(cb: (status: HymnSyncStatus) => void): () => void;
+  /** Fetch any recordings missing from this computer now. */
+  syncHymns(): Promise<HymnSyncStatus>;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;

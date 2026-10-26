@@ -14,7 +14,7 @@ import {
   Type,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import type { AppInfo, UpdateStatus } from '../../../shared/ipc';
+import type { AppInfo, HymnSyncStatus, UpdateStatus } from '../../../shared/ipc';
 import type { ClockPosition, OutputState } from '../../../shared/types';
 import { DEFAULT_THEME } from '../../../shared/schema';
 import { VERSIONS } from '../../domain/bible';
@@ -502,8 +502,69 @@ function HymnalSection() {
           ]}
         />
       </Field>
+
+      <HymnRecordings />
     </Section>
   );
+}
+
+/** The recordings on this computer, and fetching the rest from the church's server. */
+function HymnRecordings() {
+  const password = useSettings((s) => s.settings.hymnPassword);
+  const update = useSettings((s) => s.update);
+  const [status, setStatus] = useState<HymnSyncStatus | null>(null);
+  const [draft, setDraft] = useState(password);
+
+  useEffect(() => {
+    void window.vea.hymnSyncStatus().then(setStatus);
+    return window.vea.onHymnSyncStatus(setStatus);
+  }, []);
+
+  if (!status || status.state === 'bundled') return null;
+  const busy = status.state === 'downloading';
+
+  return (
+    <>
+      <Field label={t('settings.hymnRecordings')} hint={t('settings.hymnRecordingsHint')}>
+        <div className="flex items-center gap-2.5">
+          <Button
+            tone="outline"
+            icon={<Download size={12} />}
+            disabled={busy || (status.state === 'complete' && status.have >= status.total)}
+            onClick={() => void window.vea.syncHymns().then(setStatus)}
+          >
+            {t('settings.hymnDownload')}
+          </Button>
+          <p className="min-w-0 flex-1 text-small text-bone-faint">{describeHymnSync(status)}</p>
+        </div>
+      </Field>
+      <Field label={t('settings.hymnPassword')} hint={t('settings.hymnPasswordHint')}>
+        <Input
+          type="password"
+          value={draft}
+          autoComplete="off"
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={() => draft !== password && update({ hymnPassword: draft })}
+        />
+      </Field>
+    </>
+  );
+}
+
+function describeHymnSync(status: HymnSyncStatus): string {
+  const count = status.total
+    ? `${status.have} ${t('settings.hymnOf')} ${status.total}`
+    : `${status.have}`;
+  switch (status.state) {
+    case 'downloading':
+      return `${t('settings.hymnDownloading')} ${count} · ${Math.round((status.progress ?? 0) * 100)} %`;
+    case 'complete':
+      return `${t('settings.hymnComplete')} (${count})`;
+    case 'error':
+      return `${count} ${t('settings.hymnOnComputer')}. ${status.message ?? ''}`;
+    default:
+      return `${count} ${t('settings.hymnOnComputer')}`;
+  }
 }
 
 function UpdatesSection() {

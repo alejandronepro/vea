@@ -7,11 +7,12 @@
  * video was copied into memory on every seek.
  */
 
-import { protocol } from 'electron';
+import { net, protocol } from 'electron';
 import fs from 'fs';
 import path from 'path';
 import { Readable } from 'stream';
 import { hymnAudioDir, isAllowedPath } from './paths';
+import { remoteHymnUrl } from './hymnSync';
 
 export const SCHEMES = {
   file: 'vea-file',
@@ -176,7 +177,19 @@ export function registerHandlers(): void {
     if (!Number.isInteger(num) || num < 1 || num > 999) {
       return new Response('Bad request', { status: 400 });
     }
-    const file = path.join(hymnAudioDir(track), `${String(num).padStart(3, '0')}.mp3`);
+    const name = `${String(num).padStart(3, '0')}.mp3`;
+    const file = path.join(hymnAudioDir(track), name);
+    if (!fs.existsSync(file)) {
+      // Not downloaded yet: play it from the church's server meanwhile.
+      const remote = remoteHymnUrl(`${track === 'sung' ? 'cantado' : 'instrumental'}/${name}`);
+      if (remote) {
+        const headers: Record<string, string> = {};
+        const range = request.headers.get('range');
+        if (range) headers.Range = range;
+        if (remote.auth) headers.Authorization = remote.auth;
+        return net.fetch(remote.url, { headers }).catch(() => new Response('Not found', { status: 404 }));
+      }
+    }
     return serveFile(file, request);
   });
 }

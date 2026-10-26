@@ -398,6 +398,8 @@ export interface Settings {
    * order: usually the church's Raspberry Pi, then an online copy.
    */
   updateSources: string[];
+  /** Unlocks the hymn recordings on the online copy of the server. */
+  hymnPassword: string;
 }
 
 // ── Filesystem browsing ─────────────────────────────────────────────────────
