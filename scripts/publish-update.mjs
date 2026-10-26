@@ -20,6 +20,9 @@
  * of a build carrying the new public key.
  *
  * Pi address: VEA_PI (default avaldez@192.168.0.2:apps/church/vea-web/releases/),
+ * plus VEA_SSH_OPTS for scp/ssh when away from its network, e.g.
+ *   VEA_PI=avaldez@73.106.126.246:apps/church/vea-web/releases/ \
+ *   VEA_SSH_OPTS='-o HostKeyAlias=192.168.0.2' npm run publish:update
  * the folder deploy/web serves at https://vea.valdezapps.com/updates/.
  */
 import crypto from 'crypto';
@@ -32,6 +35,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const release = path.join(root, 'release');
 const keyFile = process.env.VEA_UPDATE_KEY ?? path.join(os.homedir(), '.config', 'vea', 'update-signing-key.pem');
 const target = process.env.VEA_PI ?? 'avaldez@192.168.0.2:apps/church/vea-web/releases/';
+const sshOpts = (process.env.VEA_SSH_OPTS ?? '').split(/\s+/).filter(Boolean);
 const outIdx = process.argv.indexOf('--out');
 const outDir = outIdx > 0 ? process.argv[outIdx + 1] : null;
 
@@ -92,15 +96,16 @@ if (outDir) {
   const [host, dir] = target.split(':');
   const remoteDir = dir.endsWith('/') ? dir : `${dir}/`;
   console.log(`Uploading Vea ${version} to ${target} …`);
-  execFileSync('scp', [...binaries, `${host}:${remoteDir}`], { stdio: 'inherit' });
+  execFileSync('scp', [...sshOpts, ...binaries, `${host}:${remoteDir}`], { stdio: 'inherit' });
   for (const m of manifests) {
-    execFileSync('scp', [path.join(staging, m), `${host}:${remoteDir}${m}.new`], { stdio: 'inherit' });
+    execFileSync('scp', [...sshOpts, path.join(staging, m), `${host}:${remoteDir}${m}.new`], { stdio: 'inherit' });
   }
   // Swap the manifests in whole, then drop files older than this release.
   const keep = binaries.map((f) => `! -name '${path.basename(f)}'`).join(' ');
   execFileSync(
     'ssh',
     [
+      ...sshOpts,
       host,
       `cd '${remoteDir}' && ${manifests.map((m) => `mv ${m}.new ${m}`).join(' && ')}` +
         ` && find . -maxdepth 1 \\( -name 'Vea-Setup-*.exe' -o -name 'Vea-*-mac.dmg' \\) ${keep} -delete`,
