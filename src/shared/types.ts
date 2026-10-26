@@ -398,8 +398,6 @@ export interface Settings {
    * order. The hymn recordings sit beside each one, at `../hymns/`.
    */
   updateSources: string[];
-  /** Unlocks the hymn recordings on the server (HTTP Basic, user `vea`). */
-  hymnPassword: string;
 }
 
 // ── Filesystem browsing ─────────────────────────────────────────────────────

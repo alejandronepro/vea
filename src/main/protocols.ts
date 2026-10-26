@@ -12,7 +12,7 @@ import fs from 'fs';
 import path from 'path';
 import { Readable } from 'stream';
 import { hymnAudioDir, isAllowedPath } from './paths';
-import { remoteHymnUrl } from './hymnSync';
+import { HYMN_HEADERS, remoteHymnUrl } from './hymnSync';
 
 export const SCHEMES = {
   file: 'vea-file',
@@ -183,11 +183,10 @@ export function registerHandlers(): void {
       // Not downloaded yet: play it from the church's server meanwhile.
       const remote = remoteHymnUrl(`${track === 'sung' ? 'cantado' : 'instrumental'}/${name}`);
       if (remote) {
-        const headers: Record<string, string> = {};
+        const headers: Record<string, string> = { ...HYMN_HEADERS };
         const range = request.headers.get('range');
         if (range) headers.Range = range;
-        if (remote.auth) headers.Authorization = remote.auth;
-        return net.fetch(remote.url, { headers }).catch(() => new Response('Not found', { status: 404 }));
+        return net.fetch(remote, { headers }).catch(() => new Response('Not found', { status: 404 }));
       }
     }
     return serveFile(file, request);

@@ -1,4 +1,5 @@
-# The hymn password's hash lives only on the server.
+# The app key for /hymns/ lives only on the server.
+hymns-key.conf
 hymns.htpasswd
 releases/
 hymns/

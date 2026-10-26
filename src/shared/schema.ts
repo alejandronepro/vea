@@ -78,7 +78,6 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: DEFAULT_THEME,
   lastBrowseDir: null,
   updateSources: ['https://vea.valdezapps.com/updates/'],
-  hymnPassword: '',
 };
 
 /** Recently used items, surfaced by the command palette. */

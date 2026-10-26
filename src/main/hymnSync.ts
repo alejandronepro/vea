@@ -3,7 +3,7 @@
  *
  * The installers and the Mac download leave the 3.2 GB of recordings out (an
  * NSIS installer cannot hold them, and they are not free to download). The
- * server that holds the releases also holds them, behind a password, at
+ * server that holds the releases also holds them, for Vea only, at
  * `../hymns/` beside each update source, with a `hymns.json` listing every
  * file and its size. On
  * launch Vea fetches what is missing into `installedAudioRoot()`, one file at
@@ -18,10 +18,7 @@ import { app, net, BrowserWindow } from 'electron';
 import fs from 'fs';
 import path from 'path';
 import { CH, type HymnSyncStatus } from '../shared/ipc';
-import { DEFAULT_SETTINGS } from '../shared/schema';
-import type { Settings } from '../shared/types';
 import { installedAudioRoot, resourceRoot } from './paths';
-import { load } from './store';
 import { updateSources } from './updater';
 
 const FIRST_SYNC_MS = 20_000;
@@ -35,7 +32,7 @@ interface HymnFile {
 }
 
 /** The source that last answered, and what it holds. */
-let server: { base: string; files: HymnFile[]; auth?: string } | null = null;
+let server: { base: string; files: HymnFile[] } | null = null;
 let status: HymnSyncStatus = { state: 'idle', have: 0, total: 0 };
 let running = false;
 let timer: NodeJS.Timeout | null = null;
@@ -60,18 +57,15 @@ function hymnSources(): string[] {
   return updateSources().map((s) => new URL('../hymns/', s).toString());
 }
 
-/** The hymn password, sent only over HTTPS. */
-function authFor(base: string): string | undefined {
-  let settings: Partial<Settings> = DEFAULT_SETTINGS;
-  try {
-    settings = load('settings') as Partial<Settings>;
-  } catch {
-    /* defaults */
-  }
-  const password = typeof settings.hymnPassword === 'string' ? settings.hymnPassword.trim() : '';
-  if (!password || !base.startsWith('https:')) return undefined;
-  return `Basic ${Buffer.from(`vea:${password}`).toString('base64')}`;
-}
+/**
+ * Every request for a recording carries this, and the server answers nothing
+ * without it, so the files come down through Vea and not from a browser or a
+ * shared link. It is not a secret from someone who unpacks the app; it keeps
+ * the recordings from being casually downloadable. The server's copy is in
+ * hymns-key.conf on the Pi (see deploy/web/nginx.conf).
+ */
+const CLIENT_KEY = 'aqgTDKfgxJjEKYqhJsz1dkCEZXkhoBJt';
+export const HYMN_HEADERS: Readonly<Record<string, string>> = { 'X-Vea-Client': CLIENT_KEY };
 
 export function startHymnSync(): void {
   if (!app.isPackaged) return;
@@ -112,7 +106,7 @@ export async function syncHymns(): Promise<HymnSyncStatus> {
   running = true;
   try {
     const found = await findServer();
-    await download(found.base, found.files, found.auth);
+    await download(found.base, found.files);
   } catch (err) {
     setStatus({ ...status, state: 'error', message: errorText(err) });
   } finally {
@@ -126,9 +120,8 @@ async function findServer(): Promise<NonNullable<typeof server>> {
   let lastError = 'No hay ninguna dirección configurada.';
   for (const base of hymnSources()) {
     try {
-      const auth = authFor(base);
-      const files = await fetchManifest(base, auth);
-      server = { base, files, auth };
+      const files = await fetchManifest(base);
+      server = { base, files };
       if (status.state !== 'downloading') setStatus({ state: 'idle', have: status.have, total: files.length });
       return server;
     } catch (err) {
@@ -138,13 +131,13 @@ async function findServer(): Promise<NonNullable<typeof server>> {
   throw new Error(lastError);
 }
 
-async function fetchManifest(base: string, auth?: string): Promise<HymnFile[]> {
+async function fetchManifest(base: string): Promise<HymnFile[]> {
   const res = await net.fetch(new URL('hymns.json', base).toString(), {
     cache: 'no-store',
-    headers: auth ? { Authorization: auth } : {},
+    headers: HYMN_HEADERS,
     signal: AbortSignal.timeout(MANIFEST_TIMEOUT_MS),
   });
-  if (res.status === 401) throw new Error('hace falta la contraseña de los himnos');
+  if (res.status === 403) throw new Error('el servidor no reconoce esta versión de Vea');
   if (!res.ok) throw new Error(`hymns.json: HTTP ${res.status}`);
   const data = (await res.json()) as { files?: unknown };
   const files = Array.isArray(data.files) ? data.files : [];
@@ -160,7 +153,7 @@ async function fetchManifest(base: string, auth?: string): Promise<HymnFile[]> {
   );
 }
 
-async function download(base: string, files: HymnFile[], auth?: string): Promise<void> {
+async function download(base: string, files: HymnFile[]): Promise<void> {
   const root = installedAudioRoot();
   const sizeOf = (f: string) => {
     try {
@@ -192,10 +185,10 @@ async function download(base: string, files: HymnFile[], auth?: string): Promise
       fs.rmSync(partial, { force: true });
       offset = 0;
     }
-    const headers: Record<string, string> = auth ? { Authorization: auth } : {};
+    const headers: Record<string, string> = { ...HYMN_HEADERS };
     if (offset) headers.Range = `bytes=${offset}-`;
     const res = await net.fetch(new URL(file.path, base).toString(), { headers });
-    if (res.status === 401) throw new Error('hace falta la contraseña de los himnos');
+    if (res.status === 403) throw new Error('el servidor no reconoce esta versión de Vea');
     if (!res.ok || !res.body) throw new Error(`${file.path}: HTTP ${res.status}`);
     if (offset && res.status !== 206) offset = 0; // the server ignored the range
 
@@ -233,9 +226,9 @@ async function download(base: string, files: HymnFile[], auth?: string): Promise
  * Where to stream a recording that is not on disk yet, or null when no server
  * has answered. Lets a fresh install play every hymn on its first Saturday.
  */
-export function remoteHymnUrl(relative: string): { url: string; auth?: string } | null {
+export function remoteHymnUrl(relative: string): string | null {
   if (!server || !server.files.some((f) => f.path === relative)) return null;
-  return { url: new URL(relative, server.base).toString(), auth: server.auth };
+  return new URL(relative, server.base).toString();
 }
 
 function errorText(err: unknown): string {

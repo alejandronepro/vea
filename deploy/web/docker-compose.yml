@@ -4,8 +4,8 @@
 #   /updates/   the signed installer and latest.yml that installed copies poll
 #               (src/main/updater.ts); scripts/publish-update.mjs uploads here
 #   /hymns/     the recordings the app downloads (src/main/hymnSync.ts), with
-#               hymns.json from ./make-hymn-manifest.sh, behind a password
-#               (see nginx.conf)
+#               hymns.json from ./make-hymn-manifest.sh, answered only to the
+#               app (see nginx.conf)
 #
 #   docker compose up -d --force-recreate
 #     (recreate after changing nginx.conf: a single-file mount keeps the old
@@ -26,7 +26,7 @@ services:
       - ./site:/usr/share/nginx/html:ro
       - ./releases:/usr/share/nginx/updates:ro
       - ./hymns:/usr/share/nginx/hymns:ro
-      - ./hymns.htpasswd:/etc/nginx/hymns.htpasswd:ro
+      - ./hymns-key.conf:/etc/nginx/hymns-key.conf:ro
     networks:
       - default
       - web
