@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vea — proyección para el culto</title>
+<meta name="description" content="Vea proyecta el Himnario Adventista, la Biblia y los avisos del culto. La letra avanza sola con la grabación del himno.">
+<meta name="theme-color" content="#14110f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314110f'/%3E%3Crect x='5' y='9' width='22' height='13' fill='%23f6f3ee'/%3E%3Ccircle cx='25' cy='6' r='2.5' fill='%23ff4a35'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --room: #14110f;       /* the dim sanctuary: the app's own floor colour */
+    --panel: #1f1b19;
+    --rule: #3d3632;
+    --bone: #efe9e1;
+    --bone-soft: #c2b8ae;
+    --bone-dim: #8d827a;
+    --light: #f6f3ee;      /* projected light, the brightest thing on the page */
+    --onair: #ff4a35;      /* only ever the "on screen" tally */
+    --signal: #38c7c0;     /* things you can press */
+    --signal-lift: #57ded7;
+    --display: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
+    --text: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --num: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    --gutter: clamp(16px, 5vw, 64px);
+    --measure: 34rem;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--room);
+    color: var(--bone-soft);
+    font: 400 1.0625rem/1.6 var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  main { overflow-x: clip; } /* the projector light spills past the edges */
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: var(--signal); text-underline-offset: 3px; }
+  a:hover { color: var(--signal-lift); }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 2px; }
+  h1, h2, h3 { color: var(--bone); font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+  p { margin: 0; }
+
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
+
+  /* ── Top ─────────────────────────────────────────────────────────────── */
+  .top { display: flex; align-items: center; justify-content: space-between; padding-top: 22px; padding-bottom: 22px; }
+  .mark { color: var(--bone); font: 600 1.375rem/1 var(--display); text-decoration: none; letter-spacing: 0.01em; }
+  .mark:hover { color: var(--bone); }
+  .top nav { display: flex; gap: 28px; font-size: 0.9375rem; }
+  .top nav a { color: var(--bone-soft); text-decoration: none; }
+  .top nav a:hover { color: var(--bone); }
+
+  /* ── Hero: the screen is the headline ───────────────────────────────── */
+  .hero { padding-top: clamp(24px, 6vw, 72px); }
+  .hero h1 {
+    font-size: clamp(2.5rem, 6.4vw, 5.25rem);
+    line-height: 0.98;
+    max-width: 13ch;
+  }
+  .hero .lede { margin-top: 22px; max-width: var(--measure); font-size: 1.1875rem; color: var(--bone-soft); }
+  .hero .actions { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    height: 48px; padding: 0 22px; border-radius: 4px;
+    background: var(--signal); color: var(--room);
+    font: 600 1rem/1 var(--text); text-decoration: none;
+  }
+  .btn:hover { background: var(--signal-lift); color: var(--room); }
+  .btn[aria-disabled="true"] { background: var(--panel); color: var(--bone-dim); pointer-events: none; }
+  .btn svg { flex: none; }
+  .version { font: 500 0.875rem/1.4 var(--num); color: var(--bone-dim); }
+
+  .stage { position: relative; margin-top: clamp(48px, 8vw, 96px); }
+  /* The light a projector throws back into a dark room. */
+  .stage::before {
+    content: ''; position: absolute; inset: -12% -8% -30%;
+    background: radial-gradient(60% 55% at 50% 42%, rgba(246, 243, 238, 0.10), rgba(246, 243, 238, 0.03) 45%, transparent 70%);
+    pointer-events: none;
+  }
+  .screen {
+    position: relative; aspect-ratio: 16 / 9; background: #060505;
+    display: grid; place-items: center; overflow: hidden;
+    box-shadow: 0 0 0 1px #2a2421, 0 40px 120px -30px rgba(246, 243, 238, 0.12);
+  }
+  .tally {
+    position: absolute; top: clamp(10px, 2vw, 22px); left: clamp(10px, 2vw, 22px);
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 500 clamp(0.6875rem, 1.2vw, 0.875rem)/1 var(--text); color: var(--bone);
+    padding: 7px 10px; border-radius: 4px; background: rgba(255, 74, 53, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 74, 53, 0.45);
+  }
+  .tally i { width: 8px; height: 8px; border-radius: 50%; background: var(--onair); }
+  .lyric {
+    margin: 0; padding: 0 6%; text-align: center; color: var(--light);
+    font: 500 clamp(1.5rem, 5.4vw, 4.5rem)/1.15 var(--text); letter-spacing: -0.005em;
+    transition: opacity 420ms ease;
+  }
+  .lyric.out { opacity: 0; }
+  .ref {
+    position: absolute; bottom: clamp(10px, 2.4vw, 26px); left: 0; right: 0; text-align: center;
+    font: 500 clamp(0.6875rem, 1.1vw, 0.9375rem)/1 var(--text); color: var(--signal);
+  }
+  /* The operator's bar under the screen, as it is in the app. */
+  .bar {
+    position: relative; display: flex; align-items: center; gap: 18px;
+    margin-top: 14px; padding: 12px 16px; background: var(--panel); border-radius: 6px;
+    font-size: 0.9375rem; color: var(--bone);
+  }
+  .bar .title { padding-left: 12px; border-left: 3px solid var(--onair); line-height: 1.3; min-width: 0; }
+  .bar .title small { display: block; color: var(--bone-dim); font: 500 0.8125rem/1.4 var(--num); }
+  .track { flex: 1; height: 3px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+  .track b { display: block; height: 100%; width: 0; background: var(--signal); transition: width 600ms linear; }
+  .time { font: 500 0.8125rem/1 var(--num); color: var(--bone-dim); white-space: nowrap; }
+  .caption { margin-top: 14px; font-size: 0.875rem; color: var(--bone-dim); }
+
+  /* ── Features ───────────────────────────────────────────────────────── */
+  .feature {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 72px);
+    align-items: start; padding-top: clamp(72px, 11vw, 140px);
+  }
+  .feature h2 { font-size: clamp(1.875rem, 3.4vw, 2.75rem); line-height: 1.05; }
+  .feature .copy p { margin-top: 18px; max-width: var(--measure); }
+  .feature .copy ul { margin: 22px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+  .feature .copy li { padding: 11px 0; border-bottom: 1px solid var(--rule); font-size: 0.9375rem; }
+  .feature .copy li strong { color: var(--bone); font-weight: 500; }
+  .shot { margin: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px var(--rule), 0 30px 80px -40px rgba(0, 0, 0, 0.9); }
+  .shot figcaption { padding: 10px 14px; background: var(--panel); font-size: 0.8125rem; color: var(--bone-dim); }
+
+  /* ── Promises ───────────────────────────────────────────────────────── */
+  .promises { padding-top: clamp(80px, 12vw, 150px); }
+  .promises h2 { font-size: clamp(1.875rem, 3.4vw, 2.75rem); line-height: 1.05; max-width: 18ch; }
+  .promises dl { margin: 34px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); }
+  .promises div { padding-top: 18px; border-top: 1px solid var(--rule); }
+  .promises dt { color: var(--bone); font: 600 1.1875rem/1.25 var(--display); }
+  .promises dd { margin: 10px 0 0; font-size: 0.9375rem; }
+  .promises .red { color: var(--onair); }
+  .promises .amber { color: #f5a623; }
+  .promises .teal { color: var(--signal); }
+
+  /* ── Download ───────────────────────────────────────────────────────── */
+  .download {
+    margin-top: clamp(80px, 12vw, 150px); padding: clamp(32px, 5vw, 64px);
+    background: var(--panel); border-radius: 10px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px);
+  }
+  .download h2 { font-size: clamp(1.875rem, 3.4vw, 2.75rem); line-height: 1.05; }
+  .download .copy p { margin-top: 16px; max-width: var(--measure); }
+  .download .actions { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .download ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .download li { counter-increment: step; position: relative; padding: 0 0 22px 46px; font-size: 0.9375rem; }
+  .download li::before {
+    content: counter(step); position: absolute; left: 0; top: -2px;
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    box-shadow: inset 0 0 0 1px var(--rule); color: var(--bone); font: 500 0.875rem/1 var(--num);
+  }
+  .download li strong { display: block; color: var(--bone); font-weight: 500; }
+  .download code { font: 500 0.875em var(--num); color: var(--bone); }
+
+  footer.wrap { padding-top: 56px; padding-bottom: 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 0.875rem; color: var(--bone-dim); }
+  footer a { color: var(--bone-soft); }
+
+  @media (max-width: 860px) {
+    .feature, .download { grid-template-columns: minmax(0, 1fr); }
+    .promises dl { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .top nav a:not(:last-child) { display: none; }
+    .bar .time { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lyric, .track b { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="mark" href="/">Vea</a>
+  <nav aria-label="Secciones">
+    <a href="#himnario">Himnario</a>
+    <a href="#biblia">Biblia</a>
+    <a href="#descargar">Descargar</a>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <h1>La letra en la pantalla, al ritmo del himno.</h1>
+    <p class="lede">Vea proyecta el Himnario Adventista, la Biblia y los avisos del culto. Cada línea aparece justo antes de cantarse, siguiendo la grabación, y quien opera puede levantar la vista y cantar también.</p>
+    <div class="actions">
+      <a class="btn js-download" href="#descargar">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9m0 0L4.5 7M8 10.5 11.5 7M2 14h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Descargar para Windows
+      </a>
+      <span class="version js-version"></span>
+    </div>
+
+    <div class="stage" aria-label="Así se ve un himno en la pantalla">
+      <div class="screen">
+        <span class="tally"><i></i>En pantalla</span>
+        <p class="lyric js-lyric" aria-live="off">¡Santo! ¡Santo! ¡Santo!</p>
+        <span class="ref">Santo, santo, santo</span>
+      </div>
+      <div class="bar" aria-hidden="true">
+        <span class="title">Santo, santo, santo<small class="js-pos">Estrofa 1 · 1/8</small></span>
+        <span class="track"><b class="js-track"></b></span>
+        <span class="time js-time">0:00 / 0:26</span>
+      </div>
+      <p class="caption">Texto de Juan Bautista Cabrera. En el culto, la línea cambia con la grabación instrumental o cantada.</p>
+    </div>
+  </section>
+
+  <section class="wrap feature" id="himnario">
+    <div class="copy">
+      <h2>613 himnos, línea por línea.</h2>
+      <p>Escriba el número y pulse Enviar. Vea pone la portada, arranca la grabación y avanza la letra sola. Si hace falta, las flechas la llevan a mano.</p>
+      <ul>
+        <li><strong>Instrumental, cantado o solo letra</strong>, por himno o para todos.</li>
+        <li><strong>La pantalla se apaga sola</strong> cuando termina la música.</li>
+        <li><strong>Adelanto ajustable</strong> si la congregación necesita más tiempo para leer.</li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <img src="img/hymn.webp" width="2000" height="1211" loading="lazy" alt="Vea con el himno 246 en pantalla: la letra por estrofas a la izquierda y la vista de la pantalla a la derecha.">
+      <figcaption>El himno 246 en pantalla. La barra de abajo muestra estrofa, coro y tiempo de la grabación.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap feature" id="biblia">
+    <div class="copy">
+      <h2>Escriba la cita y ya está en pantalla.</h2>
+      <p>«Salmos 23:1» o «sal 23». La misma búsqueda encuentra himnos y pasajes, así que no hay menús que recordar.</p>
+      <ul>
+        <li><strong>Reina-Valera y King James</strong>, una o las dos a la vez.</li>
+        <li><strong>Un versículo por diapositiva</strong> o el pasaje completo.</li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <img src="img/palette.webp" width="2000" height="1211" loading="lazy" alt="La búsqueda de Vea con «Salmos 23:1» escrito y el versículo listo para enviar.">
+      <figcaption>Ctrl+K abre la búsqueda desde cualquier parte.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap promises">
+    <h2>Hecho para quien opera la pantalla el sábado.</h2>
+    <dl>
+      <div>
+        <dt>Siempre sabe qué se ve</dt>
+        <dd>Lo que está <span class="red">en pantalla</span> se marca en rojo y lo <span class="amber">preparado</span> en ámbar. La vista previa es la misma diapositiva, no una foto.</dd>
+      </div>
+      <div>
+        <dt>Todo el culto en un lugar</dt>
+        <dd>Programas, avisos, cuenta regresiva, imágenes y vídeo. Todo se envía igual: se elige y se pulsa <span class="teal">Enviar</span>.</dd>
+      </div>
+      <div>
+        <dt>Letra grande, en español</dt>
+        <dd>El panel crece entero con un ajuste, para leerlo desde la cabina sin acercarse.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="wrap" id="descargar">
+    <div class="download">
+      <div class="copy">
+        <h2>Descargar Vea</h2>
+        <p>Para Windows 10 y 11. Trae todo lo que necesita; no hay que instalar nada antes.</p>
+        <div class="actions">
+          <a class="btn js-download" href="/updates/" aria-disabled="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9m0 0L4.5 7M8 10.5 11.5 7M2 14h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="js-download-label">Buscando la última versión…</span>
+          </a>
+          <span class="version js-version"></span>
+        </div>
+      </div>
+      <ol>
+        <li><strong>Descargue y abra el instalador.</strong> Windows puede avisar la primera vez: elija «Más información» y luego «Ejecutar de todas formas».</li>
+        <li><strong>Las grabaciones van aparte.</strong> No se descargan aquí. Si tiene la carpeta <code>hymnal-audio</code>, póngala junto al instalador antes de abrirlo y Vea la copiará.</li>
+        <li><strong>Después se actualiza solo.</strong> Vea descarga las versiones nuevas en segundo plano y las instala al cerrarse, nunca en medio del culto.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Vea, proyección para iglesias adventistas de habla hispana.</span>
+  <a href="/updates/">Todas las versiones</a>
+</footer>
+
+<script>
+  // The download button follows the release the installed copies update to.
+  (async () => {
+    const buttons = document.querySelectorAll('.js-download');
+    const label = document.querySelector('.js-download-label');
+    try {
+      const res = await fetch('/updates/latest.yml', { cache: 'no-store' });
+      if (!res.ok) throw new Error(res.status);
+      const text = await res.text();
+      const field = (k) => (text.match(new RegExp('^' + k + ':\\s*(.+)$', 'm')) || [])[1]?.trim().replace(/^['"]|['"]$/g, '');
+      const version = field('version');
+      const file = field('path');
+      const size = Number((text.match(/^\s+size:\s*(\d+)/m) || [])[1] || 0);
+      if (!version || !file) throw new Error('incomplete');
+      const href = '/updates/' + encodeURIComponent(file);
+      buttons.forEach((b) => { b.href = href; b.removeAttribute('aria-disabled'); });
+      label.textContent = 'Descargar para Windows';
+      const mb = size ? ' · ' + Math.round(size / 1e6) + ' MB' : '';
+      document.querySelectorAll('.js-version').forEach((v) => (v.textContent = 'Versión ' + version + mb));
+    } catch {
+      label.textContent = 'Aún no hay una versión publicada';
+      document.querySelector('.hero .js-download').href = '#descargar';
+    }
+  })();
+
+  // The hero screen: one line at a time, as the operator's bar counts along.
+  (() => {
+    const lines = [
+      ['¡Santo! ¡Santo! ¡Santo!', 'Estrofa 1'],
+      ['Señor omnipotente,', 'Estrofa 1'],
+      ['siempre el labio mío', 'Estrofa 1'],
+      ['loores te dará.', 'Estrofa 1'],
+      ['¡Santo! ¡Santo! ¡Santo!', 'Estrofa 1'],
+      ['te adoro reverente,', 'Estrofa 1'],
+      ['Dios en tres personas,', 'Estrofa 1'],
+      ['bendita Trinidad.', 'Estrofa 1'],
+    ];
+    const lyric = document.querySelector('.js-lyric');
+    const pos = document.querySelector('.js-pos');
+    const track = document.querySelector('.js-track');
+    const time = document.querySelector('.js-time');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const STEP = 3200;
+    let i = 0;
+    const total = Math.round((lines.length * STEP) / 1000);
+    let seconds = 0;
+    const show = () => {
+      pos.textContent = `${lines[i][1]} · ${i + 1}/${lines.length}`;
+      track.style.width = `${((i + 1) / lines.length) * 100}%`;
+      if (still) { lyric.textContent = lines[i][0]; return; }
+      lyric.classList.add('out');
+      setTimeout(() => { lyric.textContent = lines[i][0]; lyric.classList.remove('out'); }, 420);
+    };
+    setInterval(() => {
+      seconds = (seconds + 1) % total;
+      time.textContent = `0:${String(seconds).padStart(2, '0')} / 0:${total}`;
+    }, 1000);
+    show();
+    setInterval(() => { i = (i + 1) % lines.length; show(); }, STEP);
+  })();
+</script>
+</body>
+</html>

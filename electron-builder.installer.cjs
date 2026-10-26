@@ -10,5 +10,5 @@ module.exports = {
   // Only so electron-builder writes latest.yml beside the installer; Vea's own
   // updater reads it (src/main/updater.ts) and scripts/publish-update.mjs
   // signs and uploads it. electron-builder itself never publishes.
-  publish: [{ provider: 'generic', url: 'http://192.168.0.2:8300/vea/' }],
+  publish: [{ provider: 'generic', url: 'https://vea.valdezapps.com/updates/' }],
 };
