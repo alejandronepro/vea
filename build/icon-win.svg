@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- build/icon.svg for Windows: the tile fills the square and the shapes
+       are heavier so the 16 and 32 px icons stay legible. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2421"/><stop offset="1" stop-color="#14110f"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#f6f3ee"/><stop offset="1" stop-color="#cfc6bd"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="992" height="992" rx="200" fill="url(#tile)"/>
+  <rect x="150" y="170" width="724" height="70" rx="16" fill="#f6f3ee"/>
+  <path d="M170 300 L360 300 L512 650 L664 300 L854 300 L590 840 L434 840 Z" fill="url(#beam)"/>
+  <circle cx="512" cy="852" r="66" fill="#ff4a35"/>
+</svg>
