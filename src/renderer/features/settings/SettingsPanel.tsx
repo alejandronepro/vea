@@ -21,6 +21,7 @@ import { VERSIONS } from '../../domain/bible';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
+import { flushAll } from '../../state/persist';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { Button, Field, IconButton, Input, Segmented, Select, Toggle } from '../../ui';
 import { t } from '../../lib/i18n';
@@ -544,7 +545,13 @@ function HymnRecordings() {
           value={draft}
           autoComplete="off"
           onChange={(e) => setDraft(e.target.value)}
-          onBlur={() => draft !== password && update({ hymnPassword: draft })}
+          onBlur={() => {
+            if (draft === password) return;
+            update({ hymnPassword: draft });
+            // Save before main reads it, then try the new password at once.
+            flushAll();
+            void window.vea.syncHymns().then(setStatus);
+          }}
         />
       </Field>
     </>
@@ -601,7 +608,7 @@ function UpdatesSection() {
         <Input
           value={local}
           spellCheck={false}
-          placeholder="http://192.168.0.2:8300/updates/"
+          placeholder="https://"
           onChange={(e) => setLocal(e.target.value)}
           onBlur={commit}
         />
@@ -631,6 +638,7 @@ function UpdatesSection() {
             disabled={busy || unsupported}
             onClick={() => {
               commit();
+              flushAll();
               void window.vea.checkForUpdates().then(setStatus);
             }}
           >

@@ -1,10 +1,11 @@
 /**
- * The hymn recordings, fetched from the church's server.
+ * The hymn recordings, fetched from Vea's server.
  *
  * The installers and the Mac download leave the 3.2 GB of recordings out (an
- * NSIS installer cannot hold them, and they stay off the public site). The
- * server that holds the releases also holds them, at `../hymns/` beside each
- * update source, with a `hymns.json` listing every file and its size. On
+ * NSIS installer cannot hold them, and they are not free to download). The
+ * server that holds the releases also holds them, behind a password, at
+ * `../hymns/` beside each update source, with a `hymns.json` listing every
+ * file and its size. On
  * launch Vea fetches what is missing into `installedAudioRoot()`, one file at
  * a time, resuming a file cut off halfway. Until a hymn has arrived,
  * `vea-hymn://` plays it straight from the server (see `remoteHymnUrl`).
@@ -59,7 +60,7 @@ function hymnSources(): string[] {
   return updateSources().map((s) => new URL('../hymns/', s).toString());
 }
 
-/** The password for the online copy, sent only over HTTPS. */
+/** The hymn password, sent only over HTTPS. */
 function authFor(base: string): string | undefined {
   let settings: Partial<Settings> = DEFAULT_SETTINGS;
   try {
@@ -128,7 +129,7 @@ async function findServer(): Promise<NonNullable<typeof server>> {
       const auth = authFor(base);
       const files = await fetchManifest(base, auth);
       server = { base, files, auth };
-      if (status.state !== 'downloading') setStatus({ ...status, total: files.length });
+      if (status.state !== 'downloading') setStatus({ state: 'idle', have: status.have, total: files.length });
       return server;
     } catch (err) {
       lastError = `${base}: ${errorText(err)}`;

@@ -1,0 +1,4 @@
+# The hymn password's hash lives only on the server.
+hymns.htpasswd
+releases/
+hymns/

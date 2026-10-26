@@ -4,17 +4,16 @@
 #   /updates/   the signed installer and latest.yml that installed copies poll
 #               (src/main/updater.ts); scripts/publish-update.mjs uploads here
 #   /hymns/     the recordings the app downloads (src/main/hymnSync.ts), with
-#               hymns.json from ./make-hymn-manifest.sh; see nginx.conf for who
-#               may fetch them
+#               hymns.json from ./make-hymn-manifest.sh, behind a password
+#               (see nginx.conf)
 #
 #   docker compose up -d --force-recreate
 #     (recreate after changing nginx.conf: a single-file mount keeps the old
 #     file when rsync replaces it)
-#     https://vea.valdezapps.com/          anywhere, through Traefik
-#     http://<host>:8300/updates/          church network, no Traefik needed
+#     https://vea.valdezapps.com/          through Traefik only
 #
-# Everything here is public on purpose: an installer is no secret, and Vea
-# only runs one signed with the release key.
+# The site and /updates/ are public on purpose: an installer is no secret, and
+# Vea only runs one signed with the release key.
 name: vea-web
 
 services:
@@ -22,13 +21,12 @@ services:
     image: nginx:alpine
     container_name: vea-web
     restart: unless-stopped
-    ports:
-      - "8300:80"
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./site:/usr/share/nginx/html:ro
       - ./releases:/usr/share/nginx/updates:ro
       - ./hymns:/usr/share/nginx/hymns:ro
+      - ./hymns.htpasswd:/etc/nginx/hymns.htpasswd:ro
     networks:
       - default
       - web

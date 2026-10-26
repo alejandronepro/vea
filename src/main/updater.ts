@@ -1,10 +1,11 @@
 /**
- * Updates from the church's own server.
+ * Updates from Vea's own server.
  *
- * The installed workstations pull new versions from a web folder — a Raspberry
- * Pi on the local network, or any online address — holding the installer and
- * the `latest.yml` electron-builder writes next to it. Sources are tried in
- * order, so the Pi can come first and an online copy second.
+ * The installed workstations pull new versions from a web folder
+ * (https://vea.valdezapps.com/updates/ by default, served from a Raspberry Pi;
+ * see deploy/web) holding the installer and the `latest.yml` electron-builder
+ * writes next to it. Sources are tried in order, so a second address can stand
+ * in when the first does not answer.
  *
  * Written against Node built-ins rather than electron-updater because Vea
  * ships no node_modules. The update is downloaded in the background and only
@@ -12,8 +13,8 @@
  * restart in the middle of a service is never the updater's decision.
  *
  * Every release is signed (Ed25519, over its version and sha512) by
- * `scripts/publish-update.mjs`. Anyone on the church Wi-Fi can answer for
- * the Pi's address; only the holder of the private key can make Vea run an
+ * `scripts/publish-update.mjs`. Whoever controls a network or a source address
+ * can serve any file; only the holder of the private key can make Vea run an
  * installer.
  */
 

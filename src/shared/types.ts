@@ -395,10 +395,10 @@ export interface Settings {
   lastBrowseDir: string | null;
   /**
    * Web folders holding new versions (installer + latest.yml), tried in
-   * order: usually the church's Raspberry Pi, then an online copy.
+   * order. The hymn recordings sit beside each one, at `../hymns/`.
    */
   updateSources: string[];
-  /** Unlocks the hymn recordings on the online copy of the server. */
+  /** Unlocks the hymn recordings on the server (HTTP Basic, user `vea`). */
   hymnPassword: string;
 }
 

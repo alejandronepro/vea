@@ -77,7 +77,7 @@ export const DEFAULT_SETTINGS: Settings = {
   clock: { show: false, position: 'bottom-right' },
   theme: DEFAULT_THEME,
   lastBrowseDir: null,
-  updateSources: ['http://192.168.0.2:8300/updates/', 'https://vea.valdezapps.com/updates/'],
+  updateSources: ['https://vea.valdezapps.com/updates/'],
   hymnPassword: '',
 };
 
