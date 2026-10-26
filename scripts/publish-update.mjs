@@ -4,12 +4,15 @@
  * copies of Vea look for updates (src/main/updater.ts).
  *
  *   npm run dist:win:installer          # bump "version" in package.json first
+ *   npm run dist:mac:download           # optional: the Mac download
  *   npm run publish:update              # → the Raspberry Pi over scp
  *   npm run publish:update -- --out DIR # → a folder, to upload online yourself
  *
- * What it uploads: Vea-Setup-<v>.exe, then latest.yml with a `signature:` line
- * added. latest.yml goes last, so a copy of Vea checking mid-upload never sees
- * a version whose installer is not there yet.
+ * What it uploads: Vea-Setup-<v>.exe and, when built, Vea-<v>-mac.dmg; then
+ * latest.yml with a `signature:` line added, and mac.yml, which only the
+ * website reads (a Mac copy is updated by downloading it again). The .yml
+ * files go last, so nothing checking mid-upload sees a version whose file is
+ * not there yet.
  *
  * Signing key: ~/.config/vea/update-signing-key.pem (or VEA_UPDATE_KEY). Its
  * public half is RELEASE_PUBLIC_KEY in src/main/updater.ts. Lose the private
@@ -62,22 +65,46 @@ const signed = `${manifest.trimEnd()}\nsignature: ${signature}\n`;
 
 const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'vea-publish-'));
 fs.writeFileSync(path.join(staging, 'latest.yml'), signed);
+const binaries = [installer];
+const manifests = ['latest.yml'];
+
+const dmgName = `Vea-${version}-mac.dmg`;
+const dmg = path.join(release, dmgName);
+if (fs.existsSync(dmg)) {
+  const bytes = fs.readFileSync(dmg);
+  const dmgSha = crypto.createHash('sha512').update(bytes).digest('base64');
+  fs.writeFileSync(
+    path.join(staging, 'mac.yml'),
+    `version: ${version}\npath: ${dmgName}\nsha512: ${dmgSha}\nsize: ${bytes.length}\n`,
+  );
+  binaries.push(dmg);
+  manifests.push('mac.yml');
+} else {
+  console.log(`(no ${dmgName} in release/; publishing Windows only)`);
+}
 
 if (outDir) {
   fs.mkdirSync(outDir, { recursive: true });
-  fs.copyFileSync(installer, path.join(outDir, file));
-  fs.copyFileSync(path.join(staging, 'latest.yml'), path.join(outDir, 'latest.yml'));
-  console.log(`Vea ${version} written to ${outDir}. Upload ${file} first, then latest.yml.`);
+  for (const f of binaries) fs.copyFileSync(f, path.join(outDir, path.basename(f)));
+  for (const m of manifests) fs.copyFileSync(path.join(staging, m), path.join(outDir, m));
+  console.log(`Vea ${version} written to ${outDir}. Upload the installers first, then ${manifests.join(' and ')}.`);
 } else {
   const [host, dir] = target.split(':');
   const remoteDir = dir.endsWith('/') ? dir : `${dir}/`;
   console.log(`Uploading Vea ${version} to ${target} …`);
-  execFileSync('scp', [installer, `${host}:${remoteDir}`], { stdio: 'inherit' });
-  execFileSync('scp', [path.join(staging, 'latest.yml'), `${host}:${remoteDir}latest.yml.new`], { stdio: 'inherit' });
-  // Swap it in whole, then drop installers older than this one.
+  execFileSync('scp', [...binaries, `${host}:${remoteDir}`], { stdio: 'inherit' });
+  for (const m of manifests) {
+    execFileSync('scp', [path.join(staging, m), `${host}:${remoteDir}${m}.new`], { stdio: 'inherit' });
+  }
+  // Swap the manifests in whole, then drop files older than this release.
+  const keep = binaries.map((f) => `! -name '${path.basename(f)}'`).join(' ');
   execFileSync(
     'ssh',
-    [host, `cd '${remoteDir}' && mv latest.yml.new latest.yml && find . -maxdepth 1 -name 'Vea-Setup-*.exe' ! -name '${file}' -delete`],
+    [
+      host,
+      `cd '${remoteDir}' && ${manifests.map((m) => `mv ${m}.new ${m}`).join(' && ')}` +
+        ` && find . -maxdepth 1 \\( -name 'Vea-Setup-*.exe' -o -name 'Vea-*-mac.dmg' \\) ${keep} -delete`,
+    ],
     { stdio: 'inherit' },
   );
   console.log(`Done. Installed copies of Vea will pick up ${version} within a few hours, or from Settings → Actualizaciones → Buscar ahora.`);

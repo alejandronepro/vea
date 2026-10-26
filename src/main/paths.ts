@@ -13,17 +13,19 @@ export function hymnAudioDir(track: 'instrumental' | 'sung'): string {
   const folder = track === 'sung' ? 'cantado' : 'instrumental';
   if (isDev) return path.join(resourceRoot(), 'assets', 'hymnal-audio', folder);
   const bundled = path.join(resourceRoot(), 'hymnal-audio', folder);
-  if (process.platform !== 'win32' || fs.existsSync(bundled)) return bundled;
+  if (fs.existsSync(bundled)) return bundled;
   return path.join(installedAudioRoot(), folder);
 }
 
 /**
- * Where the Windows installer puts the recordings: outside the install folder,
- * because every update replaces that folder whole, and 3.2 GB of mp3 should
- * not travel with an 80 MB update. The portable zip keeps them in `resources/`.
- * Must match `build/installer.nsh`.
+ * Where the recordings live when the app was downloaded without them: the
+ * Windows installer and the Mac download from the website. Outside the app,
+ * because every update replaces the app whole, and 3.2 GB of mp3 should not
+ * travel with every new version. The portable zip and the full Mac build keep
+ * them in `resources/`. On Windows this must match `build/installer.nsh`.
  */
-function installedAudioRoot(): string {
+export function installedAudioRoot(): string {
+  if (process.platform !== 'win32') return path.join(app.getPath('userData'), 'hymnal-audio');
   const local = process.env.LOCALAPPDATA ?? path.join(app.getPath('home'), 'AppData', 'Local');
   return path.join(local, 'Vea', 'hymnal-audio');
 }
