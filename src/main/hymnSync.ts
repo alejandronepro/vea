@@ -18,7 +18,7 @@ import { app, net, BrowserWindow } from 'electron';
 import fs from 'fs';
 import path from 'path';
 import { CH, type HymnSyncStatus } from '../shared/ipc';
-import { installedAudioRoot, resourceRoot } from './paths';
+import { hymnAudioDir, installedAudioRoot, resourceRoot } from './paths';
 import { updateSources } from './updater';
 
 const FIRST_SYNC_MS = 20_000;
@@ -68,9 +68,11 @@ const CLIENT_KEY = 'aqgTDKfgxJjEKYqhJsz1dkCEZXkhoBJt';
 export const HYMN_HEADERS: Readonly<Record<string, string>> = { 'X-Vea-Client': CLIENT_KEY };
 
 export function startHymnSync(): void {
-  if (!app.isPackaged) return;
-  if (bundled()) {
-    setStatus({ state: 'bundled', have: 0, total: 0 });
+  if (!app.isPackaged || bundled()) {
+    // Dev reads assets/, the portable zip and the full Mac build carry their
+    // own: nothing to fetch, but Settings still says how many there are.
+    const have = countIn(path.dirname(hymnAudioDir('instrumental')));
+    setStatus({ state: 'bundled', have, total: have });
     return;
   }
   countLocal();
@@ -89,7 +91,10 @@ export function startHymnSync(): void {
 
 /** How many recordings are already on disk, before the server is asked. */
 function countLocal(): void {
-  const root = installedAudioRoot();
+  setStatus({ ...status, have: countIn(installedAudioRoot()) });
+}
+
+function countIn(root: string): number {
   let have = 0;
   for (const folder of ['instrumental', 'cantado']) {
     try {
@@ -98,7 +103,7 @@ function countLocal(): void {
       /* not there yet */
     }
   }
-  setStatus({ ...status, have });
+  return have;
 }
 
 export async function syncHymns(): Promise<HymnSyncStatus> {

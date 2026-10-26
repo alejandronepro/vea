@@ -2,10 +2,9 @@
  * Updates from Vea's own server.
  *
  * The installed workstations pull new versions from a web folder
- * (https://vea.valdezapps.com/updates/ by default, served from a Raspberry Pi;
- * see deploy/web) holding the installer and the `latest.yml` electron-builder
- * writes next to it. Sources are tried in order, so a second address can stand
- * in when the first does not answer.
+ * (https://vea.valdezapps.com/updates/, served from a Raspberry Pi; see
+ * deploy/web) holding the installer and the `latest.yml` electron-builder
+ * writes next to it.
  *
  * Written against Node built-ins rather than electron-updater because Vea
  * ships no node_modules. The update is downloaded in the background and only
@@ -24,9 +23,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { CH, type UpdateStatus } from '../shared/ipc';
-import { DEFAULT_SETTINGS } from '../shared/schema';
-import type { Settings } from '../shared/types';
-import { appendErrorLog, load } from './store';
+import { appendErrorLog } from './store';
 
 /** Public half of the release signing key. The private half never enters the repo. */
 const RELEASE_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
@@ -75,19 +72,16 @@ function unsupportedReason(): string | null {
   return installed ? null : 'portable';
 }
 
+/**
+ * Where Vea looks for new versions, and (one folder up) the hymn recordings.
+ * Fixed: an address typed into Settings only ever pointed a computer at
+ * nothing. VEA_UPDATE_URL overrides it for testing.
+ */
+const UPDATE_URL = 'https://vea.valdezapps.com/updates/';
+
 export function updateSources(): string[] {
-  let settings: Partial<Settings> = DEFAULT_SETTINGS;
-  try {
-    settings = load('settings') as Partial<Settings>;
-  } catch {
-    /* defaults */
-  }
-  const list = Array.isArray(settings.updateSources) ? settings.updateSources : DEFAULT_SETTINGS.updateSources;
-  return list
-    .filter((s): s is string => typeof s === 'string')
-    .map((s) => s.trim())
-    .filter((s) => /^https?:\/\//i.test(s))
-    .map((s) => (s.endsWith('/') ? s : `${s}/`));
+  const url = (process.env.VEA_UPDATE_URL ?? UPDATE_URL).trim();
+  return [url.endsWith('/') ? url : `${url}/`];
 }
 
 export function startUpdater(): void {

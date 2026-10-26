@@ -21,9 +21,8 @@ import { VERSIONS } from '../../domain/bible';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
-import { flushAll } from '../../state/persist';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
-import { Button, Field, IconButton, Input, Segmented, Select, Toggle } from '../../ui';
+import { Button, Field, IconButton, Segmented, Select, Toggle } from '../../ui';
 import { t } from '../../lib/i18n';
 
 const CLOCK_POSITIONS: { value: ClockPosition; label: string }[] = [
@@ -503,13 +502,15 @@ function HymnalSection() {
           ]}
         />
       </Field>
-
-      <HymnRecordings />
     </Section>
   );
 }
 
-/** The recordings on this computer, and fetching the rest from the church's server. */
+/**
+ * The recordings on this computer, and fetching the rest from the server.
+ * Shown with the updates because it is the same kind of thing: something Vea
+ * downloads on its own, which the operator only needs to see progress on.
+ */
 function HymnRecordings() {
   const [status, setStatus] = useState<HymnSyncStatus | null>(null);
 
@@ -518,48 +519,68 @@ function HymnRecordings() {
     return window.vea.onHymnSyncStatus(setStatus);
   }, []);
 
-  if (!status || status.state === 'bundled') return null;
-  const busy = status.state === 'downloading';
+  if (!status) return null;
+  const downloading = status.state === 'downloading';
+  const complete = status.state === 'bundled' || (status.total > 0 && status.have >= status.total);
+  // Whole files on disk, plus the bytes of the batch still coming in.
+  const share = complete
+    ? 1
+    : downloading
+      ? status.progress ?? 0
+      : status.total
+        ? status.have / status.total
+        : 0;
 
   return (
-    <Field label={t('settings.hymnRecordings')} hint={t('settings.hymnRecordingsHint')}>
-      <div className="flex items-center gap-2.5">
-        <Button
-          tone="outline"
-          icon={<Download size={12} />}
-          disabled={busy || (status.state === 'complete' && status.have >= status.total)}
-          onClick={() => void window.vea.syncHymns().then(setStatus)}
-        >
-          {t('settings.hymnDownload')}
-        </Button>
-        <p className="min-w-0 flex-1 text-small text-bone-faint">{describeHymnSync(status)}</p>
+    <Field
+      label={t('settings.hymnRecordings')}
+      hint={status.state === 'bundled' ? undefined : t('settings.hymnRecordingsHint')}
+    >
+      <div className="flex flex-col gap-2">
+        <div className="h-1.5 overflow-hidden rounded-full bg-ink-700" aria-hidden>
+          <div
+            className={clsx('h-full rounded-full transition-[width] duration-500', complete ? 'bg-good' : 'bg-signal')}
+            style={{ width: `${Math.round(share * 100)}%` }}
+          />
+        </div>
+        <div className="flex items-center gap-2.5">
+          <p className="min-w-0 flex-1 text-small text-bone-dim" role="status">
+            {describeHymnSync(status)}
+          </p>
+          {status.state !== 'bundled' && !complete && !downloading && (
+            <Button
+              tone="outline"
+              size="sm"
+              icon={<Download size={12} />}
+              onClick={() => void window.vea.syncHymns().then(setStatus)}
+            >
+              {status.state === 'error' ? t('settings.hymnRetry') : t('settings.hymnDownload')}
+            </Button>
+          )}
+        </div>
       </div>
     </Field>
   );
 }
 
 function describeHymnSync(status: HymnSyncStatus): string {
-  const count = status.total
-    ? `${status.have} ${t('settings.hymnOf')} ${status.total}`
-    : `${status.have}`;
+  const count = status.total ? `${status.have} ${t('settings.hymnOf')} ${status.total}` : `${status.have}`;
   switch (status.state) {
+    case 'bundled':
+      return `${t('settings.hymnBundled')} (${status.have})`;
     case 'downloading':
-      return `${t('settings.hymnDownloading')} ${count} · ${Math.round((status.progress ?? 0) * 100)} %`;
+      return `${t('settings.hymnDownloading')} · ${count} · ${Math.round((status.progress ?? 0) * 100)} %`;
     case 'complete':
       return `${t('settings.hymnComplete')} (${count})`;
     case 'error':
-      return `${count} ${t('settings.hymnOnComputer')}. ${status.message ?? ''}`;
+      return `${count} ${t('settings.hymnOnComputer')}. ${t('settings.hymnError')} ${status.message ?? ''}`;
     default:
       return `${count} ${t('settings.hymnOnComputer')}`;
   }
 }
 
 function UpdatesSection() {
-  const sources = useSettings((s) => s.settings.updateSources);
-  const update = useSettings((s) => s.update);
   const [status, setStatus] = useState<UpdateStatus | null>(null);
-  const [local, setLocal] = useState(sources[0] ?? '');
-  const [online, setOnline] = useState(sources[1] ?? '');
   const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
@@ -574,59 +595,39 @@ function UpdatesSection() {
     return () => clearTimeout(timer);
   }, [confirming]);
 
-  const commit = () => {
-    const next = [local, online].map((s) => s.trim()).filter(Boolean);
-    if (next.join('\n') !== sources.join('\n')) update({ updateSources: next });
-  };
-
   const busy = status?.state === 'checking' || status?.state === 'downloading';
   const unsupported = status?.state === 'unsupported';
 
   return (
     <Section title={t('settings.updates')} hint={t('settings.updatesHint')}>
-      <Field label={t('settings.updateLocal')} hint={t('settings.updateLocalHint')}>
-        <Input
-          value={local}
-          spellCheck={false}
-          placeholder="https://"
-          onChange={(e) => setLocal(e.target.value)}
-          onBlur={commit}
-        />
-      </Field>
-      <Field label={t('settings.updateOnline')} hint={t('settings.updateOnlineHint')}>
-        <Input
-          value={online}
-          spellCheck={false}
-          placeholder="https://vea.valdezapps.com/updates/"
-          onChange={(e) => setOnline(e.target.value)}
-          onBlur={commit}
-        />
+      <Field label={t('settings.updateVersion')}>
+        <div className="flex items-center gap-2.5">
+          <p className="min-w-0 flex-1 text-small text-bone-dim" role="status">
+            {status && describeUpdate(status)}
+          </p>
+          {status?.state === 'ready' ? (
+            <Button
+              tone={confirming ? 'live' : 'solid'}
+              size="sm"
+              icon={<Download size={12} />}
+              onClick={() => (confirming ? void window.vea.installUpdate() : setConfirming(true))}
+            >
+              {confirming ? t('settings.updateConfirm') : t('settings.updateInstall')}
+            </Button>
+          ) : (
+            <Button
+              tone="outline"
+              size="sm"
+              disabled={busy || unsupported}
+              onClick={() => void window.vea.checkForUpdates().then(setStatus)}
+            >
+              {t('settings.updateCheck')}
+            </Button>
+          )}
+        </div>
       </Field>
 
-      <div className="flex items-center gap-2.5">
-        {status?.state === 'ready' ? (
-          <Button
-            tone={confirming ? 'live' : 'solid'}
-            icon={<Download size={12} />}
-            onClick={() => (confirming ? void window.vea.installUpdate() : setConfirming(true))}
-          >
-            {confirming ? t('settings.updateConfirm') : t('settings.updateInstall')}
-          </Button>
-        ) : (
-          <Button
-            tone="outline"
-            disabled={busy || unsupported}
-            onClick={() => {
-              commit();
-              flushAll();
-              void window.vea.checkForUpdates().then(setStatus);
-            }}
-          >
-            {t('settings.updateCheck')}
-          </Button>
-        )}
-        <p className="min-w-0 flex-1 text-small text-bone-faint">{status && describeUpdate(status)}</p>
-      </div>
+      <HymnRecordings />
     </Section>
   );
 }
@@ -634,7 +635,7 @@ function UpdatesSection() {
 function describeUpdate(status: UpdateStatus): string {
   switch (status.state) {
     case 'unsupported':
-      return status.message === 'portable' ? t('settings.updatePortable') : t('settings.updateUnsupported');
+      return `Vea ${status.current}. ${status.message === 'portable' ? t('settings.updatePortable') : t('settings.updateUnsupported')}`;
     case 'checking':
       return t('settings.updateChecking');
     case 'downloading':

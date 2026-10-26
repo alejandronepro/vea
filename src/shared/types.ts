@@ -393,11 +393,6 @@ export interface Settings {
   theme: OutputTheme;
   /** Last directory used by the file browser. */
   lastBrowseDir: string | null;
-  /**
-   * Web folders holding new versions (installer + latest.yml), tried in
-   * order. The hymn recordings sit beside each one, at `../hymns/`.
-   */
-  updateSources: string[];
 }
 
 // ── Filesystem browsing ─────────────────────────────────────────────────────
