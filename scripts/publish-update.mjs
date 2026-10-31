@@ -14,7 +14,8 @@
  * files go last, so nothing checking mid-upload sees a version whose file is
  * not there yet.
  *
- * Signing key: ~/.config/vea/update-signing-key.pem (or VEA_UPDATE_KEY). Its
+ * Signing key: ~/.config/vea/update-signing-key.pem (or VEA_UPDATE_KEY). It
+ * lives on the Pi; scripts/publish-from-ci.sh signs CI builds there. Its
  * public half is RELEASE_PUBLIC_KEY in src/main/updater.ts. Lose the private
  * key and installed copies can no longer be updated; they need a manual install
  * of a build carrying the new public key.

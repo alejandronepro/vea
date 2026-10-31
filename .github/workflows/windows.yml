@@ -6,6 +6,7 @@ name: Windows build
 on:
   push:
     branches: [main, rebuild-v2, windows-build]
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -56,7 +57,8 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item -Recurse .devtools/fixtures/hymnal-audio release/hymnal-audio
-          Start-Process -Wait -FilePath "release/Vea-Setup-0.1.0.exe" -ArgumentList "/S"
+          $setup = (Get-ChildItem release -Filter "Vea-Setup-*.exe" | Select-Object -First 1).FullName
+          Start-Process -Wait -FilePath $setup -ArgumentList "/S"
           $exe = "$env:LOCALAPPDATA\Programs\Vea\Vea.exe"
           if (-not (Test-Path $exe)) { throw "Vea.exe not installed at $exe" }
           if (-not (Test-Path "$env:LOCALAPPDATA\Vea\hymnal-audio\instrumental\246.mp3")) { throw "recordings were not copied" }
@@ -79,7 +81,11 @@ jobs:
         with:
           name: windows-screenshots
           path: shots/
+      # The unsigned release. scripts/publish-update.mjs on the Pi signs and
+      # serves it: scripts/publish-from-ci.sh.
       - uses: actions/upload-artifact@v4
         with:
           name: Vea-Setup
-          path: release/Vea-Setup-*.exe
+          path: |
+            release/Vea-Setup-*.exe
+            release/latest.yml

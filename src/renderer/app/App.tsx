@@ -17,6 +17,7 @@ import { useLibrary } from '../state/libraryStore';
 import { useSettings } from '../state/settingsStore';
 import { useUi } from '../state/uiStore';
 import { offerSessionResume } from '../state/session';
+import { useUpdateStatus } from '../state/updateStatus';
 import { baseName } from '../lib/assetUrl';
 import { Dialog, Kbd } from '../ui';
 import { t, useLanguage } from '../lib/i18n';
@@ -48,6 +49,7 @@ export function App() {
 
   useHotkeys();
   useUndoToast();
+  useUpdateToast();
 
   useEffect(() => {
     if (libraryReady) void offerSessionResume();
@@ -163,6 +165,24 @@ function ShortcutsDialog() {
       </dl>
     </Dialog>
   );
+}
+
+/** Says once, per version, that an update is waiting for Vea to close. */
+function useUpdateToast(): void {
+  const update = useUpdateStatus();
+  const toast = useUi((s) => s.toast);
+  const setTab = useUi((s) => s.setTab);
+  const [shown, setShown] = useState<string | null>(null);
+  const version = update?.state === 'ready' ? update.version ?? '' : null;
+
+  useEffect(() => {
+    if (version === null || version === shown) return;
+    setShown(version);
+    toast(t('update.toast'), {
+      tone: 'good',
+      action: { label: t('update.view'), run: () => setTab('settings') },
+    });
+  }, [version, shown, toast, setTab]);
 }
 
 /** A removal offers its undo as a toast, which is the only place undo lives. */

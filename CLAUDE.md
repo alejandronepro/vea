@@ -87,8 +87,9 @@ that decides what "send" means (straight to air, or staged first).
   hymns with `slideTexts` and `timing`. Nearly every slide is a single line, and
   `timing` has one mark per slide, so slides follow the recording line by line.
   The build scripts live in `scripts/` and are not part of the runtime.
-- `public/bibles/{kjv,rvr}/` is fetched by `scripts/fetch-bibles.mjs` and loaded
-  per book on demand.
+- `public/bibles/{kjv,rvr}/` is fetched by `scripts/fetch-bibles.mjs` (`rvr` is
+  the 1909 text, shown as RV1909); `public/bibles/rvr1960/` by
+  `scripts/fetch-rvr1960.py`. All are loaded per book on demand.
 - Bible references are stored as `"<bookIndex>:<chapter>:<verses>"`, so a
   reference survives a language change.
 

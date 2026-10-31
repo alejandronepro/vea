@@ -25,13 +25,17 @@ import path from 'path';
 import { CH, type UpdateStatus } from '../shared/ipc';
 import { appendErrorLog } from './store';
 
-/** Public half of the release signing key. The private half never enters the repo. */
+/**
+ * Public half of the release signing key. The private half never enters the
+ * repo; it lives on the Pi (~/.config/vea/update-signing-key.pem). Replaced in
+ * 0.1.6, so 0.1.5 and older reject newer releases and need one manual install.
+ */
 const RELEASE_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEAojJUZetYCnbdUdQuhvJRVT9RhiCQMwidCn0VHDOJmV0=
+MCowBQYDK2VwAyEAH+k+ihsPBC8iDsjQ6mUAIjF5d/9tVgoghoSzU8R2yX0=
 -----END PUBLIC KEY-----`;
 
 const FIRST_CHECK_MS = 30_000;
-const CHECK_EVERY_MS = 4 * 60 * 60 * 1000;
+const CHECK_EVERY_MS = 60 * 60 * 1000;
 const MANIFEST_TIMEOUT_MS = 10_000;
 
 interface Release {

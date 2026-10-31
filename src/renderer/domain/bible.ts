@@ -17,7 +17,8 @@ export interface BibleVersion {
 }
 
 export const VERSIONS: BibleVersion[] = [
-  { id: 'rvr', name: 'Reina-Valera', label: 'RVR', language: 'es' },
+  { id: 'rvr1960', name: 'Reina-Valera 1960', label: 'RVR1960', language: 'es' },
+  { id: 'rvr', name: 'Reina-Valera 1909', label: 'RV1909', language: 'es' },
   { id: 'kjv', name: 'King James Version', label: 'KJV', language: 'en' },
 ];
 
