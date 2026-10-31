@@ -9,11 +9,13 @@
 #
 # Needs gh (signed in) and Docker. Node runs in a throwaway node:20 container,
 # so nothing is installed on the Pi. Key: ~/.config/vea/update-signing-key.pem
+# VEA_RELEASES overrides the releases folder. scripts/auto-publish.sh runs this
+# from cron whenever CI has a new version.
 set -euo pipefail
 
 repo=alejandronepro/vea
 root="$(cd "$(dirname "$0")/.." && pwd)"
-releases="$(cd "$root/../vea-web/releases" && pwd)"
+releases="$(cd "${VEA_RELEASES:-$root/../vea-web/releases}" && pwd)"
 key="${VEA_UPDATE_KEY:-$HOME/.config/vea/update-signing-key.pem}"
 [ -f "$key" ] || { echo "signing key not found at $key" >&2; exit 1; }
 
