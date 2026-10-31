@@ -73,6 +73,13 @@ export const CH = {
   downloadJobs: 'download:jobs',
   downloadReveal: 'download:reveal',
 
+  // Control window frame (Windows/Linux draw their own title bar controls)
+  windowMinimize: 'window:minimize',
+  windowToggleMaximize: 'window:toggle-maximize',
+  windowClose: 'window:close',
+  windowIsMaximized: 'window:is-maximized',
+  windowMaximized: 'window:maximized',
+
   // App
   appInfo: 'app:info',
   appError: 'app:error',
@@ -281,6 +288,16 @@ export interface VeaAPI {
   onDownloads(cb: (jobs: DownloadJob[]) => void): () => void;
   /** Open the downloads folder in the file manager. */
   revealDownloads(): Promise<void>;
+
+  // ── Window frame ──────────────────────────────────────────────────────────
+  /** The OS, known before anything async so the title rail lays out once. */
+  platform: NodeJS.Platform;
+  minimizeWindow(): void;
+  toggleMaximizeWindow(): void;
+  /** Same as the OS close button: asks first while something is on screen. */
+  closeWindow(): void;
+  isWindowMaximized(): Promise<boolean>;
+  onWindowMaximized(cb: (maximized: boolean) => void): () => void;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;
