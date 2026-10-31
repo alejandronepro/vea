@@ -4,7 +4,7 @@
 # that lives only on the Pi, and puts it where installed copies look for
 # updates (../vea-web/releases, served at https://vea.valdezapps.com/updates/).
 #
-#   scripts/publish-from-ci.sh            # latest successful run on rebuild-v2
+#   scripts/publish-from-ci.sh            # latest successful run on main
 #   scripts/publish-from-ci.sh <run-id>   # a specific run
 #
 # Needs gh (signed in) and Docker. Node runs in a throwaway node:20 container,
@@ -19,8 +19,8 @@ releases="$(cd "${VEA_RELEASES:-$root/../vea-web/releases}" && pwd)"
 key="${VEA_UPDATE_KEY:-$HOME/.config/vea/update-signing-key.pem}"
 [ -f "$key" ] || { echo "signing key not found at $key" >&2; exit 1; }
 
-run="${1:-$(gh run list -R "$repo" -w windows.yml -b rebuild-v2 -s success -L 1 --json databaseId -q '.[0].databaseId')}"
-[ -n "$run" ] || { echo "no successful Windows build on rebuild-v2" >&2; exit 1; }
+run="${1:-$(gh run list -R "$repo" -w windows.yml -b main -s success -L 1 --json databaseId -q '.[0].databaseId')}"
+[ -n "$run" ] || { echo "no successful Windows build on main" >&2; exit 1; }
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

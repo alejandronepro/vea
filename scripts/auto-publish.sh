@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # auto-publish.sh — run ON THE PI from cron. Publishes the newest successful
-# Windows build on rebuild-v2, but only when its version is newer than what
+# Windows build on main, but only when its version is newer than what
 # vea-web/releases already serves. Cheap when there is nothing to do: one
 # `gh run list`, one `git fetch`, no downloads, no containers.
 #
 # It works from its own clone (default ~/.local/share/vea/publisher), kept at
-# origin/rebuild-v2, so it never touches the checkout people develop in.
+# origin/main, so it never touches the checkout people develop in.
 #
 #   crontab:  */10 * * * * $HOME/.local/share/vea/publisher/scripts/auto-publish.sh
 #   log:      ~/.local/state/vea/auto-publish.log
@@ -15,7 +15,7 @@ set -euo pipefail
 export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"
 
 repo=alejandronepro/vea
-branch=rebuild-v2
+branch=main
 clone="${VEA_PUBLISHER_CLONE:-$HOME/.local/share/vea/publisher}"
 export VEA_RELEASES="${VEA_RELEASES:-$HOME/apps/church/vea-web/releases}"
 state="$HOME/.local/state/vea"
