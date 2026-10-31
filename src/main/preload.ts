@@ -7,7 +7,7 @@
  */
 
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron';
-import { CH, type FilePickKind, type HymnSyncStatus, type UpdateStatus, type VeaAPI } from '../shared/ipc';
+import { CH, type FilePickKind, type ForwardedKey, type HymnSyncStatus, type UpdateStatus, type VeaAPI } from '../shared/ipc';
 import type { DisplayInfo, OutputState, OutputWindowState } from '../shared/types';
 import type { StoreKey } from '../shared/schema';
 
@@ -43,6 +43,14 @@ const api: VeaAPI = {
   listDir: (dir: string) => ipcRenderer.invoke(CH.fileList, dir),
   statFile: (file: string) => ipcRenderer.invoke(CH.fileStat, file),
   pathForFile: (file: File) => webUtils.getPathForFile(file),
+
+  // Slide decks
+  slidesLoad: (source) => ipcRenderer.invoke(CH.slidesLoad, source),
+  slidesConvert: (source) => ipcRenderer.invoke(CH.slidesConvert, source),
+  slidesWritePage: (source, index, png) => ipcRenderer.invoke(CH.slidesWritePage, source, index, png),
+  slidesCommit: (source, count, width, height) => ipcRenderer.invoke(CH.slidesCommit, source, count, width, height),
+  sendOutputKey: (key) => ipcRenderer.send(CH.outputKey, key),
+  onOutputKey: (cb) => subscribe<ForwardedKey>(CH.outputKey, cb),
 
   // Hymnal
   hymnAudioAvailable: (track) => ipcRenderer.invoke(CH.hymnAudioAvailable, track),

@@ -28,6 +28,10 @@ function isTyping(target: EventTarget | null): boolean {
  */
 export function useHotkeys(): void {
   useEffect(() => {
+    // Digits typed before Enter jump to that slide, as in a PowerPoint show.
+    let typed = '';
+    let typedAt = 0;
+
     const onKey = (event: KeyboardEvent) => {
       const mod = event.metaKey || event.ctrlKey;
       const ui = useUi.getState();
@@ -49,6 +53,19 @@ export function useHotkeys(): void {
 
       if (ui.paletteOpen) return;
       if (isTyping(event.target)) return;
+
+      if (/^[0-9]$/.test(event.key) && !mod && !event.altKey) {
+        typed = (Date.now() - typedAt < 2000 ? typed : '') + event.key;
+        typedAt = Date.now();
+        return;
+      }
+      const slideNumber = Date.now() - typedAt < 2000 ? parseInt(typed, 10) : NaN;
+      typed = '';
+      if (event.key === 'Enter' && Number.isInteger(slideNumber) && slideNumber > 0 && playback.current) {
+        event.preventDefault();
+        void playback.goToSlide(slideNumber - 1);
+        return;
+      }
 
       switch (event.key) {
         case ' ':
@@ -79,8 +96,26 @@ export function useHotkeys(): void {
 
         case 'ArrowLeft':
         case 'PageUp':
+        case 'Backspace':
           event.preventDefault();
           void playback.previous();
+          break;
+
+        case 'Home':
+          event.preventDefault();
+          void playback.goToSlide(0);
+          break;
+
+        case 'End':
+          event.preventDefault();
+          if (playback.current) void playback.goToSlide(playback.current.slides.length - 1);
+          break;
+
+        // F5 is what a clicker's "start show" button sends.
+        case 'F5':
+          event.preventDefault();
+          if (output.staged) void takeToAir();
+          ui.setPresenterOpen(true);
           break;
 
         case 'ArrowDown':
@@ -95,6 +130,7 @@ export function useHotkeys(): void {
 
         case 'b':
         case 'B':
+        case '.':
           event.preventDefault();
           output.setBlack(!output.live.black);
           break;
@@ -106,9 +142,11 @@ export function useHotkeys(): void {
           break;
 
         case 'Escape':
-          // Escape backs out one step at a time: first the staged slide, then
-          // the screen. It never stops a running service — that needs a button.
-          if (output.staged) output.discard();
+          // Escape backs out one step at a time: first the presenter view, then
+          // the staged slide, then the screen. It never stops a running
+          // service — that needs a button.
+          if (ui.presenterOpen) ui.setPresenterOpen(false);
+          else if (output.staged) output.discard();
           else if (output.live.slide.kind !== 'blank') clearScreen();
           break;
 
@@ -123,7 +161,23 @@ export function useHotkeys(): void {
     };
 
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // Keys pressed while the projector window has focus arrive here too.
+    const stopForwarding = window.vea?.onOutputKey((key) => {
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: key.key,
+          shiftKey: key.shift,
+          ctrlKey: key.ctrl,
+          metaKey: key.meta,
+          altKey: key.alt,
+          cancelable: true,
+        }),
+      );
+    });
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      stopForwarding?.();
+    };
   }, []);
 }
 
@@ -133,11 +187,14 @@ export const SHORTCUTS: { keys: string[]; description: string }[] = [
     description: 'Enviar lo preparado, pausar la pista del himno, o pasar a la siguiente',
   },
   { keys: ['Intro'], description: 'Pasar a la siguiente diapositiva' },
-  { keys: ['←', '→'], description: 'Diapositiva anterior y siguiente' },
+  { keys: ['←', '→'], description: 'Diapositiva anterior y siguiente (también Re Pág / Av Pág del control remoto)' },
+  { keys: ['Inicio', 'Fin'], description: 'Primera y última diapositiva' },
+  { keys: ['N', 'Intro'], description: 'Ir a la diapositiva número N' },
+  { keys: ['F5'], description: 'Abrir la vista del presentador' },
   { keys: ['↑', '↓'], description: 'Elemento anterior y siguiente del programa' },
-  { keys: ['B'], description: 'Poner la pantalla en negro' },
+  { keys: ['B'], description: 'Poner la pantalla en negro (también el punto)' },
   { keys: ['F'], description: 'Congelar la imagen' },
-  { keys: ['Esc'], description: 'Descartar lo preparado, luego vaciar la pantalla' },
+  { keys: ['Esc'], description: 'Salir del presentador, descartar lo preparado, luego vaciar la pantalla' },
   { keys: [MOD_KEY, 'K'], description: 'Buscar en todo' },
   { keys: [MOD_KEY, '1'], description: 'Ir a una pestaña de la biblioteca' },
   { keys: ['?'], description: 'Ver estos atajos' },

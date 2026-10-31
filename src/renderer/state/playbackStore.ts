@@ -15,6 +15,7 @@ import { clamp } from '../lib/util';
 import { currentSettings } from './settingsStore';
 import { useOutput } from './outputStore';
 import { clearSession, recordSession } from './session';
+import { ensureDeck } from './decks';
 import {
   audioSnapshot,
   pauseTrack,
@@ -91,6 +92,9 @@ function slideLabel(resolved: ResolvedCue, slideIndex: number): string {
     const part = variant === 'title' ? '' : variant === 'chorus' ? 'Coro' : `Estrofa ${marker}`;
     return part ? `${title} — ${part} (${index + 1}/${total})` : title;
   }
+  if (slide.kind === 'deck') {
+    return slide.data.total > 1 ? `${title} (${slide.data.index + 1}/${slide.data.total})` : title;
+  }
   if (slide.kind === 'bible') {
     return slide.data.total > 1
       ? `${slide.data.reference} (${slide.data.index + 1}/${slide.data.total})`
@@ -106,6 +110,9 @@ function leadMs(): number {
 
 async function resolve(cue: Cue): Promise<ResolvedCue> {
   const settings = currentSettings();
+  // A deck that has never been rendered, or whose file changed, renders here
+  // with a progress toast rather than leaving the operator staring at nothing.
+  if (cue.kind === 'slides') await ensureDeck(cue.ref);
   return resolveCue(cue, settings.language, settings.bibleVersions);
 }
 

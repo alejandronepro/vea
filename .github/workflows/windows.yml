@@ -48,6 +48,13 @@ jobs:
       - name: Smoke test the portable app
         run: node .devtools/windows-smoke.mjs release/win-unpacked/Vea.exe shots/portable "${{ runner.temp }}/profile-portable"
 
+      # The runner has no PowerPoint, so this exercises the failover: Vea tries
+      # PowerPoint, finds none, and renders the deck through LibreOffice.
+      - name: Install LibreOffice
+        run: choco install libreoffice-fresh -y --no-progress
+      - name: PowerPoint smoke test (LibreOffice failover)
+        run: node .devtools/slides-smoke.mjs release/win-unpacked/Vea.exe shots/slides "${{ runner.temp }}/profile-slides"
+
       - name: Build the installer
         shell: pwsh
         run: |

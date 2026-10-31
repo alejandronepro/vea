@@ -12,6 +12,7 @@ import type {
   OutputState,
   OutputWindowState,
   PickedFile,
+  SlideDeck,
 } from './types';
 import type { StoreKey } from './schema';
 
@@ -40,6 +41,15 @@ export const CH = {
   fileList: 'file:list',
   fileStat: 'file:stat',
 
+  // Slide decks
+  slidesLoad: 'slides:load',
+  slidesConvert: 'slides:convert',
+  slidesWritePage: 'slides:write-page',
+  slidesCommit: 'slides:commit',
+
+  // Keys pressed while the output window has focus, handed to the control window
+  outputKey: 'output:key',
+
   // Hymnal audio
   hymnAudioAvailable: 'hymn:audio-available',
 
@@ -58,6 +68,25 @@ export const CH = {
 } as const;
 
 export type FilePickKind = 'image' | 'video' | 'audio' | 'media' | 'document';
+
+/**
+ * What converting a deck produced: the finished deck (PowerPoint rendered it),
+ * a PDF the control window must rasterise page by page (LibreOffice, or the
+ * source was a PDF), or why nothing could be done.
+ */
+export type SlidesConvertResult =
+  | { ok: true; deck: SlideDeck; pdf?: undefined }
+  | { ok: true; pdf: string; deck?: undefined }
+  | { ok: false; reason: 'no-converter' | 'failed' | 'missing' | 'unsupported'; message: string };
+
+/** A key pressed on the output window, forwarded as the parts a handler reads. */
+export interface ForwardedKey {
+  key: string;
+  shift: boolean;
+  ctrl: boolean;
+  meta: boolean;
+  alt: boolean;
+}
 
 export interface AppInfo {
   version: string;
@@ -135,6 +164,21 @@ export interface VeaAPI {
   statFile(path: string): Promise<PickedFile | null>;
   /** The disk path of a dropped file. `File.path` was removed in Electron 32. */
   pathForFile(file: File): string;
+
+  // ── Slide decks ───────────────────────────────────────────────────────────
+  /** The rendered deck for a .pptx/.pdf, if it exists and is current. */
+  slidesLoad(source: string): Promise<SlideDeck | null>;
+  /** Render a deck. May hand back a PDF for the caller to rasterise. */
+  slidesConvert(source: string): Promise<SlidesConvertResult>;
+  /** One rasterised PDF page, as PNG bytes. */
+  slidesWritePage(source: string, index: number, png: Uint8Array): Promise<boolean>;
+  /** Every page is written: store the manifest and return the deck. */
+  slidesCommit(source: string, count: number, width: number, height: number): Promise<SlideDeck | null>;
+
+  /** Output window: report a key pressed while it had focus. */
+  sendOutputKey(key: ForwardedKey): void;
+  /** Control window: keys the operator pressed while the output window had focus. */
+  onOutputKey(cb: (key: ForwardedKey) => void): () => void;
 
   // ── Hymnal ────────────────────────────────────────────────────────────────
   /** Which hymn recordings exist on disk, as a set of hymn numbers. */
