@@ -6,6 +6,10 @@ module.exports = {
   ...base,
   extraResources: [],
   compression: 'normal',
+  // NSIS 3.12 instead of electron-builder's default 3.0.4.1, whose System.dll
+  // plugin crashed (0xC0000005, System.dll+0x1581) on about half of the
+  // silent installs on Windows Server 2025.
+  toolsets: { ...(base.toolsets || {}), nsis: '1.2.1' },
   win: { ...base.win, target: [{ target: 'nsis', arch: ['x64'] }] },
   // Only so electron-builder writes latest.yml beside the installer; Vea's own
   // updater reads it (src/main/updater.ts) and scripts/publish-update.mjs
