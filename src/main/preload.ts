@@ -7,7 +7,14 @@
  */
 
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron';
-import { CH, type FilePickKind, type HymnSyncStatus, type UpdateStatus, type VeaAPI } from '../shared/ipc';
+import {
+  CH,
+  type DownloadJob,
+  type FilePickKind,
+  type HymnSyncStatus,
+  type UpdateStatus,
+  type VeaAPI,
+} from '../shared/ipc';
 import type { DisplayInfo, OutputState, OutputWindowState } from '../shared/types';
 import type { StoreKey } from '../shared/schema';
 
@@ -55,6 +62,17 @@ const api: VeaAPI = {
   hymnSyncStatus: () => ipcRenderer.invoke(CH.hymnSyncGetStatus),
   onHymnSyncStatus: (cb) => subscribe<HymnSyncStatus>(CH.hymnSyncStatus, cb),
   syncHymns: () => ipcRenderer.invoke(CH.hymnSyncStart),
+
+  // Downloads from the web
+  downloaderInfo: () => ipcRenderer.invoke(CH.downloadInfo),
+  updateDownloader: () => ipcRenderer.invoke(CH.downloadUpdateTool),
+  probeDownload: (url) => ipcRenderer.invoke(CH.downloadProbe, url),
+  startDownload: (request) => ipcRenderer.invoke(CH.downloadStart, request),
+  cancelDownload: (id) => ipcRenderer.invoke(CH.downloadCancel, id),
+  clearDownloads: () => ipcRenderer.invoke(CH.downloadClear),
+  listDownloads: () => ipcRenderer.invoke(CH.downloadList),
+  onDownloads: (cb) => subscribe<DownloadJob[]>(CH.downloadJobs, cb),
+  revealDownloads: () => ipcRenderer.invoke(CH.downloadReveal),
 
   // App
   appInfo: () => ipcRenderer.invoke(CH.appInfo),

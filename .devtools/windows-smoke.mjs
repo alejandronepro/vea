@@ -5,6 +5,8 @@
 //   node .devtools/windows-smoke.mjs <path to Vea.exe> <out dir> [profile dir]
 import { _electron as electron } from 'playwright-core';
 import fs from 'fs';
+import http from 'http';
+import path from 'path';
 
 const [executablePath, out, profile] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
@@ -97,6 +99,51 @@ await shot('03-bible');
 
 await control.click('button:has-text("Recursos"), button:has-text("Assets")').catch(() => {});
 await shot('04-assets');
+
+// Descargar: the bundled yt-dlp and ffmpeg are found, and a download runs end
+// to end into the library. A local server stands in for the web: the runner's
+// address is the kind YouTube asks to sign in, so YouTube is tried but only
+// reported.
+await control.click('[role="tab"]:has-text("Descargar"), [role="tab"]:has-text("Download")').catch(() => {});
+await shot('05-download');
+const tools = await control.evaluate(() => window.vea.downloaderInfo());
+console.log('downloader:', JSON.stringify(tools));
+check(tools.available, 'yt-dlp is bundled and runs');
+check(tools.ffmpeg, 'ffmpeg is bundled');
+
+const tone = fs.readdirSync('.devtools/fixtures/hymnal-audio/instrumental').find((f) => f.endsWith('.mp3'));
+const server = http.createServer((req, res) => {
+  const file = path.join('.devtools/fixtures/hymnal-audio/instrumental', tone);
+  res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': fs.statSync(file).size });
+  fs.createReadStream(file).pipe(res);
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const link = `http://127.0.0.1:${server.address().port}/prueba-${Date.now()}.mp3`;
+const job = await control.evaluate(async (url) => {
+  const started = await window.vea.startDownload({ url, mode: 'audio', maxHeight: null, playlist: false, title: 'Prueba' });
+  for (let i = 0; i < 120; i++) {
+    const found = (await window.vea.listDownloads()).find((j) => j.id === started?.id);
+    if (found && !['queued', 'running'].includes(found.state)) return found;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  return null;
+}, link);
+server.close();
+console.log('download job:', JSON.stringify(job));
+check(job?.state === 'done' && job.files.length === 1, 'a download finishes with its file');
+await control.waitForTimeout(800);
+const inLibrary = await control.evaluate(
+  (file) => window.vea.load('assets').then((assets) => Array.isArray(assets) && assets.some((a) => a.path === file)),
+  job?.files[0]?.path ?? '',
+);
+check(inLibrary, 'the downloaded file is added to Mis recursos');
+await shot('06-downloaded');
+
+const youtube = await control
+  .evaluate(() => window.vea.probeDownload('https://www.youtube.com/watch?v=jNQXAC9IVRw'))
+  .then((p) => `ok: ${p.title} · ${p.heights.join('/')}p`)
+  .catch((e) => `failed: ${String(e).slice(0, 300)}`);
+console.log('youtube probe (informational):', youtube);
 
 console.log('console errors:', errors.length ? JSON.stringify(errors.slice(0, 8), null, 1) : 'none');
 check(errors.length === 0, 'no console errors');
