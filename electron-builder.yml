@@ -48,6 +48,12 @@ win:
     - target: zip
       arch: [x64]
   artifactName: Vea-${version}-win-${arch}.${ext}
+  # yt-dlp, ffmpeg and ffprobe for the Descargar panel (src/main/downloader.ts),
+  # fetched by scripts/fetch-tools.ps1 before packaging.
+  extraResources:
+    - from: assets/bin
+      to: bin
+      filter: ["*.exe", "LICENSE*"]
   # Unsigned: Windows SmartScreen will warn on first run ("More info → Run anyway").
   signAndEditExecutable: true
 nsis:

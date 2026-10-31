@@ -13,6 +13,16 @@ import { checkForUpdates, getUpdateStatus, installNow } from './updater';
 import { getHymnSyncStatus, syncHymns } from './hymnSync';
 import { commitDeck, convertDeck, loadDeck, writeDeckPage } from './slides';
 import {
+  cancelDownload,
+  clearFinished,
+  downloaderInfo,
+  listJobs,
+  probe,
+  revealDownloads,
+  startDownload,
+  updateDownloader,
+} from './downloader';
+import {
   closeOutputWindow,
   describeDisplays,
   forwardOutputKey,
@@ -230,6 +240,16 @@ export function registerIpc(): void {
   ipcMain.handle(CH.updateInstall, () => installNow());
   ipcMain.handle(CH.hymnSyncGetStatus, () => getHymnSyncStatus());
   ipcMain.handle(CH.hymnSyncStart, () => syncHymns());
+
+  // ── Downloads from the web ────────────────────────────────────────────────
+  ipcMain.handle(CH.downloadInfo, () => downloaderInfo());
+  ipcMain.handle(CH.downloadUpdateTool, () => updateDownloader());
+  ipcMain.handle(CH.downloadProbe, (_e, url: unknown) => probe(url));
+  ipcMain.handle(CH.downloadStart, (_e, request: unknown) => startDownload(request));
+  ipcMain.handle(CH.downloadCancel, (_e, id: unknown) => cancelDownload(id));
+  ipcMain.handle(CH.downloadClear, () => clearFinished());
+  ipcMain.handle(CH.downloadList, () => listJobs());
+  ipcMain.handle(CH.downloadReveal, () => revealDownloads());
 
   // ── App ───────────────────────────────────────────────────────────────────
   ipcMain.handle(CH.appInfo, (): AppInfo => ({

@@ -62,6 +62,17 @@ export const CH = {
   hymnSyncGetStatus: 'hymn-sync:get-status',
   hymnSyncStart: 'hymn-sync:start',
 
+  // Downloads from the web
+  downloadInfo: 'download:info',
+  downloadUpdateTool: 'download:update-tool',
+  downloadProbe: 'download:probe',
+  downloadStart: 'download:start',
+  downloadCancel: 'download:cancel',
+  downloadClear: 'download:clear',
+  downloadList: 'download:list',
+  downloadJobs: 'download:jobs',
+  downloadReveal: 'download:reveal',
+
   // App
   appInfo: 'app:info',
   appError: 'app:error',
@@ -132,6 +143,65 @@ export interface HymnSyncStatus {
   message?: string;
 }
 
+/** Whether this copy can download from the web. */
+export interface DownloaderInfo {
+  available: boolean;
+  /** yt-dlp's version, a date such as 2026.10.26. */
+  version: string | null;
+  /** False when ffmpeg is missing, which rules out merging and mp3. */
+  ffmpeg: boolean;
+  /** Where downloads are saved. */
+  folder: string;
+}
+
+/** What a link holds, read before downloading it. */
+export interface DownloadProbe {
+  url: string;
+  title: string;
+  uploader?: string;
+  /** Seconds. */
+  duration?: number;
+  thumbnail?: string;
+  /** The site, as yt-dlp names it: Youtube, Facebook… */
+  extractor?: string;
+  /** True when the link names one video (it may also name a playlist). */
+  hasVideo: boolean;
+  /** Resolutions on offer, tallest first. Empty when unknown. */
+  heights: number[];
+  playlist?: { title: string; count: number };
+}
+
+export interface DownloadRequest {
+  url: string;
+  mode: 'video' | 'audio';
+  /** Tallest resolution to fetch; null for the best there is. */
+  maxHeight: number | null;
+  /** The whole playlist, rather than the one video. */
+  playlist: boolean;
+  title?: string;
+}
+
+export interface DownloadJob {
+  id: string;
+  request: DownloadRequest;
+  title: string;
+  state: 'queued' | 'running' | 'done' | 'error' | 'canceled';
+  /** 0–1 overall. */
+  progress: number;
+  /** Bytes per second. */
+  speed?: number;
+  /** Seconds left on the current file. */
+  eta?: number;
+  /** Which playlist item is downloading. */
+  item?: { index: number; count: number };
+  /** The title of the item downloading now. */
+  current?: string;
+  /** Finished files: full path, and the video's title to show in the library. */
+  files: { path: string; title: string }[];
+  message?: string;
+  createdAt: number;
+}
+
 export interface VeaAPI {
   // ── Output ────────────────────────────────────────────────────────────────
   /** Replace the projector state. Main keeps the last one and replays it. */
@@ -196,6 +266,21 @@ export interface VeaAPI {
   onHymnSyncStatus(cb: (status: HymnSyncStatus) => void): () => void;
   /** Fetch any recordings missing from this computer now. */
   syncHymns(): Promise<HymnSyncStatus>;
+
+  // ── Downloads from the web ────────────────────────────────────────────────
+  downloaderInfo(): Promise<DownloaderInfo>;
+  /** Update yt-dlp in place. `message` is what it said. */
+  updateDownloader(): Promise<DownloaderInfo & { message: string }>;
+  /** Read what a link holds. Rejects with a message fit to show. */
+  probeDownload(url: string): Promise<DownloadProbe>;
+  startDownload(request: DownloadRequest): Promise<DownloadJob | null>;
+  cancelDownload(id: string): Promise<void>;
+  /** Forget finished, failed and canceled downloads. */
+  clearDownloads(): Promise<void>;
+  listDownloads(): Promise<DownloadJob[]>;
+  onDownloads(cb: (jobs: DownloadJob[]) => void): () => void;
+  /** Open the downloads folder in the file manager. */
+  revealDownloads(): Promise<void>;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;

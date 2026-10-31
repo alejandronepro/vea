@@ -24,10 +24,25 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force assets | Out-Null
           Copy-Item -Recurse .devtools/fixtures/hymnal-audio assets/hymnal-audio
+      - name: Fetch yt-dlp and ffmpeg for the Descargar panel
+        shell: pwsh
+        run: ./scripts/fetch-tools.ps1
       - run: npm run build
 
       - name: Package the portable app
         run: npx electron-builder --win dir --publish never
+      - name: Downloader tools are packaged, with Vea as yt-dlp's JavaScript runtime
+        shell: pwsh
+        run: |
+          $bin = "release/win-unpacked/resources/bin"
+          foreach ($f in 'yt-dlp.exe', 'ffmpeg.exe', 'ffprobe.exe') { if (-not (Test-Path "$bin/$f")) { throw "$f missing from resources/bin" } }
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          $vea = (Resolve-Path release/win-unpacked/Vea.exe).Path
+          $out = & "$bin/yt-dlp.exe" -v --ignore-config --js-runtimes "node:$vea" --simulate 2>&1 | Out-String
+          $line = ($out -split "`n" | Where-Object { $_ -match 'JS runtimes' }) -join ''
+          "$line"
+          if ($line -notmatch 'node-\d') { throw "yt-dlp did not accept Vea.exe as its Node runtime" }
+          exit 0
       # The runner has no GPU, so Chromium's GPU process crashes on launch: the
       # same thing a PC with a broken graphics driver does. Vea should notice,
       # leave a marker and restart itself in software rendering.

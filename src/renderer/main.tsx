@@ -7,6 +7,7 @@ import { useLibrary } from './state/libraryStore';
 import { useSettings } from './state/settingsStore';
 import { useTiming } from './state/timingStore';
 import { useUi } from './state/uiStore';
+import { useDownloads } from './state/downloadStore';
 import './styles/base.css';
 
 /**
@@ -39,6 +40,8 @@ if (isOutput) {
         useTiming.getState().init(),
       ]),
     )
+    // After the library, which finished downloads are added to.
+    .then(() => useDownloads.getState().init())
     .catch((error) => {
       console.error('[vea] startup failed', error);
       window.vea?.reportError('startup failed', String(error));

@@ -29,8 +29,9 @@ import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
 import { t } from '../../lib/i18n';
+import { DownloadPanel } from './DownloadPanel';
 
-type Mode = 'library' | 'browse';
+type Mode = 'library' | 'browse' | 'download';
 /** Which kinds the library grid is showing. */
 type Filter = 'all' | 'image' | 'video' | 'document';
 
@@ -47,7 +48,8 @@ function withCue(path: string, name: string | undefined, act: (cue: Cue) => unkn
  * Two modes, because an operator has two habits: the handful of backgrounds
  * they reuse every week, and the one file someone emailed them this morning.
  * The library is for the first; the browser reaches the second without making
- * them import it first.
+ * them import it first. A third, Descargar, fetches a video or song from the
+ * web straight into the library.
  */
 export function AssetBrowser() {
   // Which half of the panel is open, what it is filtered to and what was typed
@@ -70,6 +72,7 @@ export function AssetBrowser() {
           options={[
             { value: 'library', label: t('assets.library') },
             { value: 'browse', label: t('assets.browse') },
+            { value: 'download', label: t('assets.download') },
           ]}
         />
 
@@ -105,7 +108,13 @@ export function AssetBrowser() {
         )}
       </div>
 
-      {mode === 'library' ? <LibraryGrid kind={kind} query={query} /> : <FileBrowser />}
+      {mode === 'library' ? (
+        <LibraryGrid kind={kind} query={query} />
+      ) : mode === 'browse' ? (
+        <FileBrowser />
+      ) : (
+        <DownloadPanel />
+      )}
 
       {/* The same bar as every other panel. What is behind the slides is the
           one piece of state this panel owns, so it is stated here rather than

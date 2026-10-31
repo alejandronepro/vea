@@ -16,6 +16,7 @@ import { DEFAULT_SETTINGS } from '../shared/schema';
 import { dataDir, ensureDir } from './paths';
 import { startUpdater } from './updater';
 import { startHymnSync } from './hymnSync';
+import { stopDownloads } from './downloader';
 
 // Schemes must be declared before the app is ready.
 registerSchemes();
@@ -92,6 +93,11 @@ function start(): void {
     else getControlWindow()?.focus();
   });
 }
+
+// A download left running would keep yt-dlp (and, through it, Vea.exe as its
+// JavaScript runtime) alive after the window closes, and hold the files an
+// update needs to replace.
+app.on('will-quit', () => stopDownloads());
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
