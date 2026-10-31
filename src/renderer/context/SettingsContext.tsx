@@ -33,8 +33,8 @@ export interface AppSettings {
 
 const DEFAULT_SETTINGS: AppSettings = {
   appLanguage: 'es',
-  defaultBibleVersion: 'rvr',
-  defaultBibleLanguages: ['rvr', 'kjv'],
+  defaultBibleVersion: 'rvr1960',
+  defaultBibleLanguages: ['rvr1960', 'kjv'],
   defaultBackground: '',
   showClockWhenLive: false,
   clockPosition: 'bottom-left',
@@ -142,7 +142,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
             ...merged,
             defaultBibleLanguages: (merged.defaultBibleLanguages || []).map((v) => {
               if (v === 'en') return 'kjv';
-              if (v === 'es') return 'rvr';
+              if (v === 'es') return 'rvr1960';
               return v;
             }),
           };

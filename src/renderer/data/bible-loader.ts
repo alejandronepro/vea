@@ -32,7 +32,7 @@ const bookCache = new Map<string, BookData>();
 
 // ── Available installed versions (matches public/bibles/ directories) ───
 
-export const INSTALLED_VERSIONS = ['kjv', 'rvr'] as const;
+export const INSTALLED_VERSIONS = ['kjv', 'rvr1960', 'rvr'] as const;
 
 // ── Helpers ────────────────────────────────────────────────────────
 

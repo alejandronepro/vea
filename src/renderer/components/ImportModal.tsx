@@ -62,7 +62,7 @@ export default function ImportModal({ viewId, onClose }: ImportModalProps) {
   const [bibleLoading, setBibleLoading] = useState(false);
   const [bibleBookQuery, setBibleBookQuery] = useState('');
   const [bibleVersions, setBibleVersions] = useState<string[]>(() => {
-    const v = settings.defaultBibleVersion || 'rvr';
+    const v = settings.defaultBibleVersion || 'rvr1960';
     return [v];
   });
   const bibleSearchRef = useRef<HTMLInputElement>(null);

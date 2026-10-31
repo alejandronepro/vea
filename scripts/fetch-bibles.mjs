@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+ * Reina-Valera 1960 is fetched separately by scripts/fetch-rvr1960.py (no Node needed).
+ *
 /**
  * Fetch Bible data from CDN and split into per-book JSON files.
  *
@@ -28,8 +30,8 @@ const VERSIONS = [
   },
   {
     id: 'rvr',
-    name: 'Reina-Valera',
-    abbreviation: 'RVR',
+    name: 'Reina-Valera 1909',
+    abbreviation: 'RV1909',
     language: 'es',
     url: 'https://cdn.jsdelivr.net/gh/thiagobodruk/bible@master/json/es_rvr.json',
   },

@@ -40,11 +40,11 @@ export default function BiblePanel() {
     const normalized = values
       .map((value) => {
         if (value === 'en') return 'kjv';
-        if (value === 'es') return 'rvr';
+        if (value === 'es') return 'rvr1960';
         return value;
       })
       .filter((id) => BIBLE_VERSIONS.some((version) => version.id === id));
-    return normalized.length > 0 ? Array.from(new Set(normalized)) : [settings.defaultBibleVersion || 'rvr'];
+    return normalized.length > 0 ? Array.from(new Set(normalized)) : [settings.defaultBibleVersion || 'rvr1960'];
   }, [settings.defaultBibleVersion]);
 
   // Version picker UI state
@@ -1057,7 +1057,7 @@ export default function BiblePanel() {
                         onClick={() => { setSelectedVersions((prev) => [v.id, ...prev.slice(1)]); setShowVersionPicker(null); }}
                         className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-vea-accent/10 ${selectedVersions[0] === v.id ? 'text-vea-accent font-semibold' : 'text-vea-text'}`}
                       >
-                        <span className="w-10 font-bold text-vea-accent/80">{v.abbreviation}</span>
+                        <span className="w-16 shrink-0 font-bold text-vea-accent/80">{v.abbreviation}</span>
                         <span className="text-xs text-vea-muted">{v.name}</span>
                         {selectedVersions[0] === v.id && <FaCheck size={10} className="ml-auto text-vea-accent" />}
                       </button>
@@ -1094,7 +1094,7 @@ export default function BiblePanel() {
                             onClick={() => { setSelectedVersions((prev) => [prev[0], v.id]); setShowVersionPicker(null); }}
                             className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-vea-accent/10 ${selectedVersions[1] === v.id ? 'text-vea-accent font-semibold' : 'text-vea-text'}`}
                           >
-                            <span className="w-10 font-bold text-vea-accent/80">{v.abbreviation}</span>
+                            <span className="w-16 shrink-0 font-bold text-vea-accent/80">{v.abbreviation}</span>
                             <span className="text-xs text-vea-muted">{v.name}</span>
                             {selectedVersions[1] === v.id && <FaCheck size={10} className="ml-auto text-vea-accent" />}
                           </button>
@@ -1135,7 +1135,7 @@ export default function BiblePanel() {
                           onClick={() => { setSelectedVersions((prev) => [...prev, v.id]); setShowVersionPicker(null); }}
                           className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-vea-text hover:bg-vea-accent/10"
                         >
-                          <span className="w-10 font-bold text-vea-accent/80">{v.abbreviation}</span>
+                          <span className="w-16 shrink-0 font-bold text-vea-accent/80">{v.abbreviation}</span>
                           <span className="text-xs text-vea-muted">{v.name}</span>
                         </button>
                       ))}
