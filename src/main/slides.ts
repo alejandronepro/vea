@@ -11,8 +11,9 @@
  *   3. A PDF is already pictures: it skips straight to the rasteriser.
  *
  * Hidden slides are left out, as they are in a slideshow. Speaker notes are
- * kept for the presenter view. Animations and embedded video do not play: a
- * slide is shown in its finished state.
+ * kept for the presenter view. Animations do not play: a slide is shown in its
+ * finished state. Embedded videos and sounds do: they are copied out of the
+ * .pptx and played over the picture (`pptxMedia.ts`).
  *
  * Each deck lives in `userData/slides/<hash of its path>/` with a manifest. It
  * is rebuilt when the source file changes, and kept when the source vanishes so
@@ -25,14 +26,18 @@ import crypto from 'crypto';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import zlib from 'zlib';
-import type { SlideDeck, SlideDeckEngine } from '../shared/types';
+import type { DeckMedia, SlideDeck, SlideDeckEngine } from '../shared/types';
 import type { SlidesConvertResult } from '../shared/ipc';
 import { ensureDir, isAllowedPath } from './paths';
 import { appendErrorLog } from './store';
+import { extractPptxMedia, parseRels, relsPathOf, resolvePart, visibleSlides, decodeXml } from './pptxMedia';
+import { ZipFile } from './zip';
 
-/** Bumped when the cache layout changes, so old renders are redone. */
-const CACHE_VERSION = 1;
+/**
+ * Bumped when the cache layout changes, so old renders are redone. Version 1
+ * had no media; it is brought up to date without rendering again.
+ */
+const CACHE_VERSION = 2;
 
 /** Width every slide is rendered at. 1080p is what projectors take. */
 export const SLIDE_WIDTH = 1920;
@@ -72,17 +77,51 @@ function validSource(source: unknown): source is string {
 
 // ── Cache ───────────────────────────────────────────────────────────────────
 
+type Manifest = SlideDeck & { version?: number };
+
+function readManifest(dir: string): Manifest | null {
+  try {
+    return JSON.parse(fs.readFileSync(manifestPath(dir), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The rendered deck, as `loadDeck`, after bringing a deck rendered before
+ * media were kept up to date: its videos are taken out of the .pptx and the
+ * pictures are kept, so nobody waits for a render they already sat through.
+ */
+export async function openRenderedDeck(source: string): Promise<SlideDeck | null> {
+  const current = loadDeck(source);
+  if (current || !validSource(source)) return current;
+
+  const dir = deckDir(source);
+  const old = readManifest(dir);
+  if (!old || old.version !== 1 || !Array.isArray(old.slides)) return null;
+  let media: DeckMedia[][] = [];
+  try {
+    const stat = fs.statSync(source);
+    if (stat.size !== old.sourceSize || Math.round(stat.mtimeMs) !== old.sourceMtime) return null;
+    if (old.engine !== 'pdf') media = await extractPptxMedia(source, dir);
+  } catch {
+    // source gone: the pictures are all there is, and they still show
+  }
+  const slides = old.slides.map((slide, index) => ({
+    image: pageName(index),
+    notes: slide.notes,
+    ...(media[index]?.length ? { media: media[index] } : {}),
+  }));
+  fs.writeFileSync(manifestPath(dir), JSON.stringify({ ...old, version: CACHE_VERSION, slides }, null, 1));
+  return loadDeck(source);
+}
+
 /** The rendered deck, when one exists and still matches its source file. */
 export function loadDeck(source: string): SlideDeck | null {
   if (!validSource(source)) return null;
   const dir = deckDir(source);
-  let deck: SlideDeck & { version?: number };
-  try {
-    deck = JSON.parse(fs.readFileSync(manifestPath(dir), 'utf8'));
-  } catch {
-    return null;
-  }
-  if (deck.version !== CACHE_VERSION || !Array.isArray(deck.slides) || deck.slides.length === 0) return null;
+  const deck = readManifest(dir);
+  if (!deck || deck.version !== CACHE_VERSION || !Array.isArray(deck.slides) || deck.slides.length === 0) return null;
 
   // A changed source means a re-render; a missing one means the cache is all
   // there is, so it is used as is.
@@ -93,8 +132,15 @@ export function loadDeck(source: string): SlideDeck | null {
     // source gone: fall through
   }
 
-  // Images are addressed absolutely so the renderer can load them directly.
-  const slides = deck.slides.map((slide, index) => ({ ...slide, image: path.join(dir, pageName(index)) }));
+  // Files are addressed absolutely so the renderer can load them directly. A
+  // linked video plays from where it is, and is already absolute.
+  const slides = deck.slides.map((slide, index) => ({
+    ...slide,
+    image: path.join(dir, pageName(index)),
+    ...(slide.media
+      ? { media: slide.media.map((m) => ({ ...m, src: path.isAbsolute(m.src) ? m.src : path.join(dir, m.src) })) }
+      : {}),
+  }));
   if (!fs.existsSync(slides[0].image)) return null;
   return { ...deck, slides };
 }
@@ -104,6 +150,7 @@ function writeManifest(
   dir: string,
   engine: SlideDeckEngine,
   notes: string[],
+  media: DeckMedia[][],
   count: number,
   width: number,
   height: number,
@@ -122,6 +169,7 @@ function writeManifest(
     slides: Array.from({ length: count }, (_, index) => ({
       image: pageName(index),
       notes: (notes[index] ?? '').trim(),
+      ...(media[index]?.length ? { media: media[index] } : {}),
     })),
   };
   fs.writeFileSync(manifestPath(dir), JSON.stringify(deck, null, 1));
@@ -143,7 +191,7 @@ function freshDir(source: string): string {
  * Renders waiting on the control window's rasteriser, keyed by source. They
  * hold the notes read at conversion time, until the pages arrive.
  */
-const pending = new Map<string, { dir: string; engine: SlideDeckEngine; notes: string[] }>();
+const pending = new Map<string, { dir: string; engine: SlideDeckEngine; notes: string[]; media: DeckMedia[][] }>();
 
 export async function convertDeck(source: string): Promise<SlidesConvertResult> {
   if (!validSource(source)) return { ok: false, reason: 'unsupported', message: 'Archivo no permitido' };
@@ -153,7 +201,7 @@ export async function convertDeck(source: string): Promise<SlidesConvertResult> 
 
   if (ext === 'pdf') {
     const dir = freshDir(source);
-    pending.set(source, { dir, engine: 'pdf', notes: [] });
+    pending.set(source, { dir, engine: 'pdf', notes: [], media: [] });
     return { ok: true, pdf: source };
   }
 
@@ -163,7 +211,11 @@ export async function convertDeck(source: string): Promise<SlidesConvertResult> 
     try {
       const dir = freshDir(source);
       const result = await renderWithPowerPoint(source, dir);
-      return { ok: true, deck: writeManifest(source, dir, 'powerpoint', result.notes, result.count, result.width, result.height) };
+      const media = await extractPptxMedia(source, dir);
+      return {
+        ok: true,
+        deck: writeManifest(source, dir, 'powerpoint', result.notes, media, result.count, result.width, result.height),
+      };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       errors.push(`PowerPoint: ${message}`);
@@ -176,7 +228,8 @@ export async function convertDeck(source: string): Promise<SlidesConvertResult> 
     try {
       const dir = freshDir(source);
       const pdf = await convertWithLibreOffice(soffice, source, dir);
-      pending.set(source, { dir, engine: 'libreoffice', notes: readPptxNotes(source) });
+      const media = await extractPptxMedia(source, dir);
+      pending.set(source, { dir, engine: 'libreoffice', notes: readPptxNotes(source), media });
       return { ok: true, pdf };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -210,7 +263,7 @@ export function commitDeck(source: string, count: number, width: number, height:
   if (!job) return null;
   pending.delete(source);
   if (!Number.isInteger(count) || count < 1) return null;
-  return writeManifest(source, job.dir, job.engine, job.notes, count, width, height);
+  return writeManifest(source, job.dir, job.engine, job.notes, job.media, count, width, height);
 }
 
 // ── PowerPoint ──────────────────────────────────────────────────────────────
@@ -320,30 +373,6 @@ async function convertWithLibreOffice(soffice: string, source: string, dir: stri
 
 // ── Speaker notes, straight from the .pptx ──────────────────────────────────
 
-const XML_ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
-
-function decodeXml(text: string): string {
-  return text.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (whole, code: string) => {
-    if (code[0] === '#') {
-      const n = code[1] === 'x' || code[1] === 'X' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
-      return Number.isFinite(n) ? String.fromCodePoint(n) : whole;
-    }
-    return XML_ENTITIES[code] ?? whole;
-  });
-}
-
-function relTargets(xml: string): Map<string, { target: string; type: string }> {
-  const map = new Map<string, { target: string; type: string }>();
-  for (const m of xml.matchAll(/<Relationship\b[^>]*>/g)) {
-    const tag = m[0];
-    const id = /\bId="([^"]+)"/.exec(tag)?.[1];
-    const target = /\bTarget="([^"]+)"/.exec(tag)?.[1];
-    const type = /\bType="([^"]+)"/.exec(tag)?.[1] ?? '';
-    if (id && target) map.set(id, { target, type });
-  }
-  return map;
-}
-
 /** Text of the notes body placeholder, one line per paragraph. */
 function notesText(xml: string): string {
   for (const sp of xml.matchAll(/<p:sp\b[\s\S]*?<\/p:sp>/g)) {
@@ -366,73 +395,22 @@ function notesText(xml: string): string {
  * PowerPoint, and gets none.
  */
 export function readPptxNotes(source: string): string[] {
+  let zip: ZipFile | null = null;
   try {
-    const files = readZip(fs.readFileSync(source), (name) => name.startsWith('ppt/') && (name.endsWith('.xml') || name.endsWith('.rels')));
-    const read = (name: string) => files.get(name) ?? '';
-
-    const presentation = read('ppt/presentation.xml');
-    const presRels = relTargets(read('ppt/_rels/presentation.xml.rels'));
-    const order = [...presentation.matchAll(/<p:sldId\b[^>]*r:id="([^"]+)"/g)].map((m) => m[1]);
-
+    zip = ZipFile.open(source);
     const notes: string[] = [];
-    for (const rid of order) {
-      const target = presRels.get(rid)?.target;
-      if (!target) continue;
-      const slidePath = path.posix.normalize(path.posix.join('ppt', target.replace(/^\/?ppt\//, '')));
-      const slideXml = read(slidePath);
-      if (/<p:sld\b[^>]*\bshow="(0|false)"/.test(slideXml)) continue;
-
-      const relsPath = path.posix.join(path.posix.dirname(slidePath), '_rels', `${path.posix.basename(slidePath)}.rels`);
-      const notesRel = [...relTargets(read(relsPath)).values()].find((rel) => rel.type.endsWith('/notesSlide'));
-      if (!notesRel) {
-        notes.push('');
-        continue;
-      }
-      const notesPath = path.posix.normalize(path.posix.join(path.posix.dirname(slidePath), notesRel.target));
-      notes.push(notesText(read(notesPath)));
+    for (const { part } of visibleSlides(zip)) {
+      const rels = parseRels(zip.text(relsPathOf(part)));
+      const notesRel = [...rels.values()].find((rel) => rel.type.endsWith('/notesSlide'));
+      notes.push(notesRel ? notesText(zip.text(resolvePart(part, notesRel.target))) : '');
     }
     return notes;
   } catch (err) {
     appendErrorLog(`slides: could not read notes from ${source}`, String(err));
     return [];
+  } finally {
+    zip?.close();
   }
-}
-
-/**
- * The text entries of a zip archive that `want` asks for. A .pptx is a zip,
- * and Vea ships no node_modules, so this is the few lines of it we need: the
- * central directory, stored and deflated entries, no zip64.
- */
-function readZip(buffer: Buffer, want: (name: string) => boolean): Map<string, string> {
-  const files = new Map<string, string>();
-  let end = -1;
-  for (let i = buffer.length - 22; i >= Math.max(0, buffer.length - 65_557); i--) {
-    if (buffer.readUInt32LE(i) === 0x06054b50) {
-      end = i;
-      break;
-    }
-  }
-  if (end < 0) throw new Error('not a zip archive');
-
-  const count = buffer.readUInt16LE(end + 10);
-  let offset = buffer.readUInt32LE(end + 16);
-  for (let n = 0; n < count && buffer.readUInt32LE(offset) === 0x02014b50; n++) {
-    const method = buffer.readUInt16LE(offset + 10);
-    const compressedSize = buffer.readUInt32LE(offset + 20);
-    const nameLength = buffer.readUInt16LE(offset + 28);
-    const extraLength = buffer.readUInt16LE(offset + 30);
-    const commentLength = buffer.readUInt16LE(offset + 32);
-    const local = buffer.readUInt32LE(offset + 42);
-    const name = buffer.toString('utf8', offset + 46, offset + 46 + nameLength);
-    offset += 46 + nameLength + extraLength + commentLength;
-
-    if (!want(name) || buffer.readUInt32LE(local) !== 0x04034b50) continue;
-    const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28);
-    const raw = buffer.subarray(start, start + compressedSize);
-    if (method === 0) files.set(name, raw.toString('utf8'));
-    else if (method === 8) files.set(name, zlib.inflateRawSync(raw).toString('utf8'));
-  }
-  return files;
 }
 
 // ── Process helper ──────────────────────────────────────────────────────────

@@ -32,7 +32,7 @@ const HEIGHTS = [2160, 1440, 1080, 720, 480, 360];
 // ── Where the tools are ─────────────────────────────────────────────────────
 
 /** `assets/bin` in dev, `resources/bin` in a packaged build. */
-function bundledBinDir(): string {
+export function bundledBinDir(): string {
   return isDev ? path.join(resourceRoot(), 'assets', 'bin') : path.join(resourceRoot(), 'bin');
 }
 

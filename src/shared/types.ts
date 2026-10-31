@@ -188,6 +188,43 @@ export interface ImageSlideData {
   fit: 'cover' | 'contain';
 }
 
+/**
+ * A video or sound embedded in a PowerPoint slide, played over the slide's
+ * picture where PowerPoint would have played it.
+ */
+export interface DeckMedia {
+  /** Absolute path of the media file, taken out of the deck at import. */
+  src: string;
+  kind: 'video' | 'audio';
+  /** Where it sits on the slide, as fractions of the slide's width and height. */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Starts by itself with the slide. Otherwise the next press starts it, as a click does in PowerPoint. */
+  autoplay: boolean;
+  loop: boolean;
+  /** 0..1 */
+  volume: number;
+  muted: boolean;
+  /** Seconds PowerPoint's trim cuts from the start and from the end. */
+  trimStart: number;
+  trimEnd: number;
+  /** "Play full screen": the whole frame while it plays. */
+  fullScreen: boolean;
+}
+
+/**
+ * An operator's command to a slide's media. It is state, like a media slide's
+ * transport, so it carries an id and each window applies it once.
+ */
+export interface DeckMediaControl {
+  id: number;
+  command: 'play' | 'pause' | 'restart' | 'seek';
+  /** Seconds from the start of the file, for `seek`. */
+  at?: number;
+}
+
 /** One slide of an imported PowerPoint or PDF, already rendered to a picture. */
 export interface DeckSlideData {
   /** Absolute path of the rendered slide image. */
@@ -197,6 +234,12 @@ export interface DeckSlideData {
   name: string;
   index: number;
   total: number;
+  /** Width over height of the slide, to place its media over the picture. */
+  aspect?: number;
+  /** Videos and sounds on this slide. */
+  media?: DeckMedia[];
+  /** The last command to them; null until the operator gives one. */
+  mediaControl?: DeckMediaControl | null;
 }
 
 /** A slide, fully resolved and ready to paint. */
@@ -343,8 +386,8 @@ export interface SlideDeck {
   sourceSize: number;
   sourceMtime: number;
   createdAt: string;
-  /** Visible slides in slideshow order. `image` is an absolute path. */
-  slides: { image: string; notes: string }[];
+  /** Visible slides in slideshow order. `image` and media paths are absolute. */
+  slides: { image: string; notes: string; media?: DeckMedia[] }[];
 }
 
 // ── Assets ──────────────────────────────────────────────────────────────────

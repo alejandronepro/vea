@@ -14,6 +14,7 @@ import type { Cue } from '../../shared/types';
 import { useOutput } from '../state/outputStore';
 import { useUi } from '../state/uiStore';
 import { usePlayback } from '../state/playbackStore';
+import { slideMediaOf, useSlideMedia } from '../state/slideMedia';
 import { cueTitle, type ResolvedCue } from '../domain/deck';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
@@ -40,6 +41,8 @@ export function Transport() {
   const liveLabel = useOutput((s) => s.liveLabel);
   const liveSlide = useOutput((s) => s.live.slide);
   const setPresenterOpen = useUi((s) => s.setPresenterOpen);
+  const slideMedia = slideMediaOf(liveSlide);
+  const mediaStatus = useSlideMedia();
 
   const slides = current?.slides.length ?? 0;
   const hasDeck = !!current;
@@ -183,6 +186,28 @@ export function Transport() {
           <span className="num shrink-0 whitespace-nowrap text-small text-bone-dim">
             {timecode(audio.position / 1000)}
             <span className="text-bone-faint"> / {timecode(audio.duration / 1000)}</span>
+          </span>
+        </div>
+      )}
+
+      {/* The video on a PowerPoint slide. */}
+      {slideMedia.length > 0 && !audio.hasTrack && (
+        <div className="flex shrink-0 items-center gap-2" title={t('slides.video')}>
+          <IconButton
+            label={mediaStatus.playing ? t('transport.pause') : t('transport.play')}
+            onClick={playback.toggleSlideMedia}
+            className="h-7 w-7 rounded-full bg-signal-soft text-signal hover:bg-signal hover:text-ink-900"
+          >
+            {mediaStatus.playing ? <Pause size={12} /> : <Play size={12} />}
+          </IconButton>
+          <Scrubber
+            position={mediaStatus.position * 1000}
+            duration={mediaStatus.duration * 1000}
+            onSeek={(ms) => playback.slideMedia('seek', ms / 1000)}
+          />
+          <span className="num shrink-0 whitespace-nowrap text-small text-bone-dim">
+            {timecode(mediaStatus.position)}
+            <span className="text-bone-faint"> / {timecode(mediaStatus.duration)}</span>
           </span>
         </div>
       )}

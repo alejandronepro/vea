@@ -11,7 +11,7 @@ import { dataDir, ensureDir, hymnAudioDir, isAllowedPath } from './paths';
 import { appendErrorLog, didMigrateFromLegacy, load, save } from './store';
 import { checkForUpdates, getUpdateStatus, installNow } from './updater';
 import { getHymnSyncStatus, syncHymns } from './hymnSync';
-import { commitDeck, convertDeck, loadDeck, writeDeckPage } from './slides';
+import { commitDeck, convertDeck, openRenderedDeck, writeDeckPage } from './slides';
 import {
   cancelDownload,
   clearFinished,
@@ -200,7 +200,7 @@ export function registerIpc(): void {
   });
 
   // ── Slide decks ───────────────────────────────────────────────────────────
-  ipcMain.handle(CH.slidesLoad, (_e, source: string) => loadDeck(source));
+  ipcMain.handle(CH.slidesLoad, (_e, source: string) => openRenderedDeck(source));
   ipcMain.handle(CH.slidesConvert, (_e, source: string) => convertDeck(source));
   ipcMain.handle(CH.slidesWritePage, (_e, source: string, index: number, png: Uint8Array) => {
     try {

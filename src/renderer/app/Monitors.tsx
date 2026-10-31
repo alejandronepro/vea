@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { OutputState, SlidePayload } from '../../shared/types';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../output/OutputCanvas';
+import { StillMedia } from '../output/slides/deckMedia';
 import { isOnAir, useOutput } from '../state/outputStore';
 import { usePlayback } from '../state/playbackStore';
 import { clearScreen, takeToAir } from '../state/actions';
@@ -289,10 +290,13 @@ function Monitor({
               pointerEvents: 'none',
             }}
           >
-            <OutputCanvas
-              state={state}
-              media={previewingMedia ? { onElement: setElement } : undefined}
-            />
+            {/* A PowerPoint video waits for the screen: only Program plays it. */}
+            <StillMedia.Provider value={kind === 'preview'}>
+              <OutputCanvas
+                state={state}
+                media={previewingMedia ? { onElement: setElement } : undefined}
+              />
+            </StillMedia.Provider>
           </div>
         ) : (
           <p className="absolute inset-0 flex items-center justify-center px-4 text-center text-small text-white/20">

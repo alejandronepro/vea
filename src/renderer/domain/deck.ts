@@ -272,7 +272,16 @@ async function buildSlides(cue: Cue): Promise<ResolvedCue> {
   const name = cue.title ?? cue.label;
   const slides: SlidePayload[] = deck.slides.map((slide, index) => ({
     kind: 'deck',
-    data: { src: slide.image, next: deck.slides[index + 1]?.image ?? null, name, index, total },
+    data: {
+      src: slide.image,
+      next: deck.slides[index + 1]?.image ?? null,
+      name,
+      index,
+      total,
+      aspect: deck.width > 0 && deck.height > 0 ? deck.width / deck.height : undefined,
+      media: slide.media,
+      mediaControl: null,
+    },
   }));
   return { cue, slides, notes: deck.slides.map((slide) => slide.notes) };
 }
