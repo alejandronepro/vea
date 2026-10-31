@@ -84,9 +84,23 @@ jobs:
         run: |
           Copy-Item -Recurse .devtools/fixtures/hymnal-audio release/hymnal-audio
           $setup = (Get-ChildItem release -Filter "Vea-Setup-*.exe" | Select-Object -First 1).FullName
-          Start-Process -Wait -FilePath $setup -ArgumentList "/S"
+          # The installer refuses to run over a Vea that is still running, and
+          # an earlier smoke test can leave one behind.
+          Get-Process Vea, soffice, soffice.bin, yt-dlp -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 3
+          $proc = Start-Process -Wait -PassThru -FilePath $setup -ArgumentList "/S"
+          "installer exit code: $($proc.ExitCode)"
           $exe = "$env:LOCALAPPDATA\Programs\Vea\Vea.exe"
-          if (-not (Test-Path $exe)) { throw "Vea.exe not installed at $exe" }
+          # NSIS can hand the copy to a child process and return first.
+          for ($i = 0; $i -lt 60 -and -not (Test-Path $exe); $i++) { Start-Sleep 1 }
+          if (-not (Test-Path $exe)) {
+            Get-Process | Where-Object { $_.Path -like '*Vea*' -or $_.ProcessName -like '*Vea*' } | Format-Table Id, ProcessName, Path
+            # Which module crashed, and whether Defender removed a file mid-install.
+            Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000, 1001 } -MaxEvents 6 -ErrorAction SilentlyContinue | Format-List TimeCreated, Message
+            Get-MpThreatDetection -ErrorAction SilentlyContinue | Format-List
+            Get-ChildItem -Recurse "$env:LOCALAPPDATA\Programs\Vea" -ErrorAction SilentlyContinue | Select-Object -First 40 FullName, Length
+            throw "Vea.exe not installed at $exe"
+          }
           if (-not (Test-Path "$env:LOCALAPPDATA\Vea\hymnal-audio\instrumental\246.mp3")) { throw "recordings were not copied" }
           Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter "Vea*"
           Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter "Vea*"
