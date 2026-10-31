@@ -144,14 +144,19 @@ await control.waitForTimeout(400);
 check((await control.locator('[data-testid="presenter-notes"]').count()) === 0, 'Esc leaves the presenter view');
 check((await outputSlide()) === 2, 'leaving the presenter keeps the slide on screen');
 
-// Re-sending is instant: the render is cached.
+// Re-sending is instant: the render is cached. Navigate back to the file
+// explicitly rather than trusting the panel to have kept its place.
 await control.click('button:has-text("Recursos"), button:has-text("Assets")');
+await control.click('button:has-text("Explorar el equipo"), button:has-text("Browse this computer")');
+await control.click('nav button:has-text("Documentos"), nav button:has-text("Documents")');
+await shot('13-assets-before-resend');
+await tile.waitFor({ timeout: 10000 });
 await tile.hover();
 const again = Date.now();
 await tile.locator('button[aria-label="Enviar"], button[aria-label="Send"]').click();
 check((await waitForSlide(1, 5000)) === 1, 'cached deck sends again');
 console.log(`re-send took ${Date.now() - again}ms`);
-await shot('13-assets');
+await shot('14-assets');
 
 const relevant = errors.filter((e) => !/Autofill|GPU|gpu/.test(e));
 console.log('console errors:', relevant.length ? JSON.stringify(relevant.slice(0, 8), null, 1) : 'none');
