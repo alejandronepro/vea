@@ -157,7 +157,7 @@ export interface PanelState {
     combine: boolean;
     panes: boolean;
   };
-  assets: { mode: 'library' | 'browse'; filter: 'all' | 'image' | 'video'; query: string };
+  assets: { mode: 'library' | 'browse' | 'download'; filter: 'all' | 'image' | 'video'; query: string };
   messages: { text: string; style: Omit<MessageSlideData, 'text'> };
   timer: {
     mode: 'duration' | 'until';
