@@ -1,0 +1,103 @@
+{
+  "number": 485,
+  "audioDuration": 119.99,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Por nuestro Señor, unidos en verdad,",
+      "start": 13.96,
+      "end": 19.82
+    },
+    {
+      "idx": 1,
+      "text": "lo adoramos con fervor.",
+      "start": 20.0,
+      "end": 26.82
+    },
+    {
+      "idx": 2,
+      "text": "Gozo da vivir unidos por la fe;",
+      "start": 26.88,
+      "end": 33.92
+    },
+    {
+      "idx": 3,
+      "text": "siempre Jesús nos guiará.",
+      "start": 33.92,
+      "end": 40.52
+    },
+    {
+      "idx": 4,
+      "text": "Vamos al cielo, Jesús nos espera;",
+      "start": 41.06,
+      "end": 47.08
+    },
+    {
+      "idx": 5,
+      "text": "hay un lugar para ti.",
+      "start": 47.08,
+      "end": 52.84
+    },
+    {
+      "idx": 6,
+      "text": "Contigo, yo quiero cantar en el cielo;",
+      "start": 53.58,
+      "end": 60.5
+    },
+    {
+      "idx": 7,
+      "text": "vamos, mi hermano, al hogar.",
+      "start": 60.5,
+      "end": 66.94
+    },
+    {
+      "idx": 8,
+      "text": "Al gran capitán habremos de seguir;",
+      "start": 67.64,
+      "end": 73.7
+    },
+    {
+      "idx": 9,
+      "text": "la gran victoria cerca está.",
+      "start": 73.7,
+      "end": 80.46
+    },
+    {
+      "idx": 10,
+      "text": "Sin vacilación al cielo vamos,",
+      "start": 81.08,
+      "end": 86.48
+    },
+    {
+      "idx": 11,
+      "text": "sí; que nadie falte allá.",
+      "start": 86.48,
+      "end": 93.82
+    },
+    {
+      "idx": 12,
+      "text": "Vamos al cielo, Jesús nos espera;",
+      "start": 95.2,
+      "end": 100.56
+    },
+    {
+      "idx": 13,
+      "text": "hay un lugar para ti.",
+      "start": 100.56,
+      "end": 106.51
+    },
+    {
+      "idx": 14,
+      "text": "Contigo, yo quiero cantar en el cielo;",
+      "start": 107.3,
+      "end": 114.28
+    },
+    {
+      "idx": 15,
+      "text": "vamos, mi hermano, al hogar.",
+      "start": 114.28,
+      "end": 119.99
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "number": 496,
+  "audioDuration": 115.94,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Sus manos somos,",
+      "start": 25.3,
+      "end": 29.12
+    },
+    {
+      "idx": 1,
+      "text": "que ayudan en el mundo.",
+      "start": 29.58,
+      "end": 35.34
+    },
+    {
+      "idx": 2,
+      "text": "Somos sus pies,",
+      "start": 36.8,
+      "end": 40.18
+    },
+    {
+      "idx": 3,
+      "text": "que van donde él los guía.",
+      "start": 40.18,
+      "end": 46.13
+    },
+    {
+      "idx": 4,
+      "text": "Somos su amor,",
+      "start": 47.88,
+      "end": 52.38
+    },
+    {
+      "idx": 5,
+      "text": "lumbre en las tinieblas.",
+      "start": 52.68,
+      "end": 57.41
+    },
+    {
+      "idx": 6,
+      "text": "Somos su luz",
+      "start": 58.88,
+      "end": 63.02
+    },
+    {
+      "idx": 7,
+      "text": "en la oscuridad.",
+      "start": 63.02,
+      "end": 70.09
+    },
+    {
+      "idx": 8,
+      "text": "Sus ojos somos,",
+      "start": 70.99,
+      "end": 74.57
+    },
+    {
+      "idx": 9,
+      "text": "que ven a los sufrientes.",
+      "start": 74.65,
+      "end": 82.01
+    },
+    {
+      "idx": 10,
+      "text": "Somos su voz,",
+      "start": 82.55,
+      "end": 85.89
+    },
+    {
+      "idx": 11,
+      "text": "que anuncia su regreso.",
+      "start": 86.59,
+      "end": 92.71
+    },
+    {
+      "idx": 12,
+      "text": "Somos su amor,",
+      "start": 93.89,
+      "end": 97.63
+    },
+    {
+      "idx": 13,
+      "text": "lumbre en las tinieblas.",
+      "start": 97.63,
+      "end": 103.47
+    },
+    {
+      "idx": 14,
+      "text": "Somos su luz",
+      "start": 105.01,
+      "end": 108.91
+    },
+    {
+      "idx": 15,
+      "text": "en la oscuridad.",
+      "start": 108.91,
+      "end": 115.94
+    }
+  ]
+}

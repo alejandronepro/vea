@@ -1,50 +1,49 @@
 {
   "number": 169,
-  "audioDuration": 175.5,
-  "model": "medium",
-  "repaired": true,
+  "audioDuration": 150.94,
+  "model": "asr-words",
   "lines": [
     {
       "idx": 0,
       "text": "Cuando suene la trompeta en el día del Señor,",
-      "start": 48,
-      "end": 48.3
+      "start": 31.7,
+      "end": 36.82
     },
     {
       "idx": 1,
       "text": "su esplendor y eterna claridad veré;",
-      "start": 48.3,
-      "end": 48.6
+      "start": 37.43,
+      "end": 42.02
     },
     {
       "idx": 2,
       "text": "cuando lleguen los salvados ante el magno Redentor,",
-      "start": 48.6,
-      "end": 48.9
+      "start": 42.63,
+      "end": 48.47
     },
     {
       "idx": 3,
       "text": "y se pase lista, yo responderé.",
-      "start": 48.9,
+      "start": 48.47,
       "end": 52.32
     },
     {
       "idx": 4,
       "text": "Cuando allá se pase lista,",
       "start": 52.84,
-      "end": 58.4
+      "end": 56.63
     },
     {
       "idx": 5,
       "text": "cuando allá se pase lista,",
       "start": 58.4,
-      "end": 63.54
+      "end": 61.89
     },
     {
       "idx": 6,
       "text": "cuando allá se pase lista",
       "start": 64.06,
-      "end": 69.8
+      "end": 67.27
     },
     {
       "idx": 7,
@@ -74,31 +73,31 @@
       "idx": 11,
       "text": "para mí también habrá un dulce hogar.",
       "start": 95.08,
-      "end": 100.24
+      "end": 98.09
     },
     {
       "idx": 12,
       "text": "Cuando allá se pase lista,",
-      "start": 100.24,
-      "end": 106.087
+      "start": 100.2,
+      "end": 101.85
     },
     {
       "idx": 13,
       "text": "cuando allá se pase lista,",
-      "start": 106.087,
-      "end": 107.087
+      "start": 101.85,
+      "end": 104.25
     },
     {
       "idx": 14,
       "text": "cuando allá se pase lista",
-      "start": 111.933,
-      "end": 112.933
+      "start": 111.5,
+      "end": 117.78
     },
     {
       "idx": 15,
       "text": "y mi nombre llamen, yo responderé.",
-      "start": 117.78,
-      "end": 123.6
+      "start": 117.8,
+      "end": 132.24
     },
     {
       "idx": 16,
@@ -122,31 +121,31 @@
       "idx": 19,
       "text": "entraremos en la patria celestial.",
       "start": 147.82,
-      "end": 152.34
+      "end": 152.76
     },
     {
       "idx": 20,
       "text": "Cuando allá se pase lista,",
-      "start": 154.02,
-      "end": 159.587
+      "start": 154,
+      "end": 159.6
     },
     {
       "idx": 21,
       "text": "cuando allá se pase lista,",
-      "start": 159.587,
-      "end": 160.587
+      "start": 159.6,
+      "end": 165.3
     },
     {
       "idx": 22,
       "text": "cuando allá se pase lista",
-      "start": 165.153,
-      "end": 166.153
+      "start": 165.3,
+      "end": 169.14
     },
     {
       "idx": 23,
       "text": "y mi nombre llamen, yo responderé.",
-      "start": 170.72,
-      "end": 175.5
+      "start": 170.6,
+      "end": 174.68
     }
   ]
 }

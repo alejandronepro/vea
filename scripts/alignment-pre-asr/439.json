@@ -1,0 +1,79 @@
+{
+  "number": 439,
+  "audioDuration": 114.19,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Oh!, quién pudiera andar con Dios,",
+      "start": 18.54,
+      "end": 25.66
+    },
+    {
+      "idx": 1,
+      "text": "su dulce paz gozar,",
+      "start": 25.78,
+      "end": 33.96
+    },
+    {
+      "idx": 2,
+      "text": "volviendo a ver de nuevo el sol",
+      "start": 33.96,
+      "end": 41.64
+    },
+    {
+      "idx": 3,
+      "text": "de santidad y amor.",
+      "start": 41.64,
+      "end": 49.5
+    },
+    {
+      "idx": 4,
+      "text": "¡Oh!, tiempo aquel en que oí",
+      "start": 49.5,
+      "end": 58.04
+    },
+    {
+      "idx": 5,
+      "text": "la dulce voz de Dios;",
+      "start": 58.3,
+      "end": 66.66
+    },
+    {
+      "idx": 6,
+      "text": "su fiel acento de amor",
+      "start": 66.66,
+      "end": 74.18
+    },
+    {
+      "idx": 7,
+      "text": "oyó mi corazón.",
+      "start": 74.18,
+      "end": 81.8
+    },
+    {
+      "idx": 8,
+      "text": "Contrito hoy me acerco a ti,",
+      "start": 83.91,
+      "end": 90.99
+    },
+    {
+      "idx": 9,
+      "text": "pidiendo tu merced.",
+      "start": 90.99,
+      "end": 98.17
+    },
+    {
+      "idx": 10,
+      "text": "Perdona el pecado vil",
+      "start": 98.93,
+      "end": 106.81
+    },
+    {
+      "idx": 11,
+      "text": "con que te contristé.",
+      "start": 106.81,
+      "end": 114.19
+    }
+  ]
+}

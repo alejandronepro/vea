@@ -1,224 +1,187 @@
 {
   "number": 399,
-  "audioDuration": 166.24,
+  "audioDuration": 168.45,
   "model": "medium",
-  "repaired": true,
   "lines": [
     {
       "idx": 0,
       "text": "En estos tiempos necesitas",
-      "start": 21.5,
+      "start": 21.75,
       "end": 27.88
     },
     {
       "idx": 1,
       "text": "un Salvador, un ancla firme.",
-      "start": 27.88,
-      "end": 33.72
+      "start": 27.96,
+      "end": 33.27
     },
     {
       "idx": 2,
       "text": "Debes tener seguridad",
-      "start": 33.86,
-      "end": 38.88
+      "start": 34.06,
+      "end": 38.24
     },
     {
       "idx": 3,
       "text": "de que tu ancla en la Roca esté.",
-      "start": 38.88,
-      "end": 45.9
+      "start": 38.24,
+      "end": 46.38
     },
     {
       "idx": 4,
       "text": "La Roca es Cristo,",
-      "start": 46.42,
-      "end": 48.9
+      "start": 46.84,
+      "end": 49.13
     },
     {
       "idx": 5,
       "text": "no hay otra igual;",
-      "start": 49.42,
-      "end": 51.56
+      "start": 49.32,
+      "end": 52.28
     },
     {
       "idx": 6,
       "text": "la Roca es Cristo,",
-      "start": 52.12,
-      "end": 54.38
+      "start": 52.28,
+      "end": 54.26
     },
     {
       "idx": 7,
       "text": "no hay otra igual.",
-      "start": 54.88,
-      "end": 57.26
+      "start": 54.78,
+      "end": 57.23
     },
     {
       "idx": 8,
-      "text": "[1 y 2:] Debes tener seguridad",
-      "start": 57.26,
-      "end": 62.44
+      "text": "Debes tener seguridad",
+      "start": 58.08,
+      "end": 62.12
     },
     {
       "idx": 9,
       "text": "de que tu ancla en la Roca esté.",
-      "start": 62.44,
-      "end": 66.44
+      "start": 62.12,
+      "end": 70.48
     },
     {
       "idx": 10,
-      "text": "[3:] Seguro estoy, seguro estoy,",
-      "start": 66.44,
-      "end": 70.14
+      "text": "En estos tiempos necesitas",
+      "start": 71.08,
+      "end": 76.2
     },
     {
       "idx": 11,
-      "text": "sé que mi ancla en la Roca está.",
-      "start": 70.44,
-      "end": 71.38
+      "text": "la Santa Biblia, la Palabra.",
+      "start": 76.2,
+      "end": 82.06
     },
     {
       "idx": 12,
-      "text": "En estos tiempos necesitas",
-      "start": 71.38,
-      "end": 76.16
-    },
-    {
-      "idx": 13,
-      "text": "la Santa Biblia, la Palabra.",
-      "start": 76.16,
-      "end": 81.26
-    },
-    {
-      "idx": 14,
       "text": "Debes tener seguridad",
-      "start": 81.26,
+      "start": 82.3,
       "end": 86.56
     },
     {
-      "idx": 15,
+      "idx": 13,
       "text": "de que tu ancla en la Roca esté.",
       "start": 86.56,
       "end": 94.2
     },
     {
-      "idx": 16,
+      "idx": 14,
       "text": "La Roca es Cristo,",
-      "start": 94.2,
+      "start": 94.45,
       "end": 97.3
     },
     {
-      "idx": 17,
+      "idx": 15,
       "text": "no hay otra igual;",
-      "start": 97.62,
-      "end": 100.14
+      "start": 97.96,
+      "end": 100.66
     },
     {
-      "idx": 18,
+      "idx": 16,
       "text": "la Roca es Cristo,",
-      "start": 100.14,
-      "end": 102.76
+      "start": 100.66,
+      "end": 102.57
     },
     {
-      "idx": 19,
+      "idx": 17,
       "text": "no hay otra igual.",
-      "start": 103.28,
+      "start": 103.36,
       "end": 105.26
     },
     {
-      "idx": 20,
-      "text": "[1 y 2:] Debes tener seguridad",
-      "start": 105.26,
+      "idx": 18,
+      "text": "Debes tener seguridad",
+      "start": 105.51,
       "end": 111.4
     },
     {
-      "idx": 21,
+      "idx": 19,
       "text": "de que tu ancla en la Roca esté.",
-      "start": 111.4,
-      "end": 114.9
+      "start": 110.94,
+      "end": 117.9
+    },
+    {
+      "idx": 20,
+      "text": "En estos tiempos sé que tengo",
+      "start": 117.9,
+      "end": 123.78
+    },
+    {
+      "idx": 21,
+      "text": "un Salvador, un ancla firme.",
+      "start": 123.78,
+      "end": 130.34
     },
     {
       "idx": 22,
-      "text": "[3:] Seguro estoy, seguro estoy,",
-      "start": 114.9,
-      "end": 118.4
+      "text": "Seguro estoy, seguro estoy,",
+      "start": 130.72,
+      "end": 135.8
     },
     {
       "idx": 23,
       "text": "sé que mi ancla en la Roca está.",
-      "start": 118.4,
-      "end": 119.74
+      "start": 136,
+      "end": 143.02
     },
     {
       "idx": 24,
-      "text": "En estos tiempos sé que tengo",
-      "start": 119.74,
-      "end": 124.18
+      "text": "La Roca es Cristo,",
+      "start": 143.08,
+      "end": 145.76
     },
     {
       "idx": 25,
-      "text": "un Salvador, un ancla firme.",
-      "start": 124.18,
-      "end": 130.3
+      "text": "no hay otra igual;",
+      "start": 145.78,
+      "end": 148.8
     },
     {
       "idx": 26,
-      "text": "Seguro estoy, seguro estoy,",
-      "start": 130.34,
-      "end": 135.76
+      "text": "la Roca es Cristo,",
+      "start": 148.8,
+      "end": 151.44
     },
     {
       "idx": 27,
-      "text": "sé que mi ancla en la Roca está.",
-      "start": 135.82,
-      "end": 142.56
+      "text": "no hay otra igual.",
+      "start": 151.82,
+      "end": 153.74
     },
     {
       "idx": 28,
-      "text": "La Roca es Cristo,",
-      "start": 143.1,
-      "end": 145.36
+      "text": "Seguro estoy, seguro estoy,",
+      "start": 154.84,
+      "end": 160.3
     },
     {
       "idx": 29,
-      "text": "no hay otra igual;",
-      "start": 146.08,
-      "end": 148.24
-    },
-    {
-      "idx": 30,
-      "text": "la Roca es Cristo,",
-      "start": 148.78,
-      "end": 151.1
-    },
-    {
-      "idx": 31,
-      "text": "no hay otra igual.",
-      "start": 151.7,
-      "end": 152.48
-    },
-    {
-      "idx": 32,
-      "text": "[1 y 2:] Debes tener seguridad",
-      "start": 152.48,
-      "end": 153.26
-    },
-    {
-      "idx": 33,
-      "text": "de que tu ancla en la Roca esté.",
-      "start": 153.26,
-      "end": 154.26
-    },
-    {
-      "idx": 34,
-      "text": "[3:] Seguro estoy, seguro estoy,",
-      "start": 154.04,
-      "end": 159.84
-    },
-    {
-      "idx": 35,
       "text": "sé que mi ancla en la Roca está.",
-      "start": 159.84,
-      "end": 166.24
+      "start": 160.3,
+      "end": 168.45
     }
   ]
 }

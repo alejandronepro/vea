@@ -19,7 +19,7 @@
     {
       "idx": 2,
       "text": "Velaban el rebaño con solicitud",
-      "start": 36.68,
+      "start": 35.63,
       "end": 42.1
     },
     {
@@ -79,14 +79,14 @@
     {
       "idx": 12,
       "text": "Jesús nació.",
-      "start": 106.94,
+      "start": 105.01,
       "end": 108.76
     },
     {
       "idx": 13,
       "text": "Es el Mesías, el Rey de Israel.",
       "start": 109.42,
-      "end": 109.7
+      "end": 117.46
     },
     {
       "idx": 14,
@@ -103,7 +103,7 @@
     {
       "idx": 16,
       "text": "Deseaban contemplar y adorar al Señor;",
-      "start": 135.72,
+      "start": 134.04,
       "end": 141.2
     },
     {
@@ -116,7 +116,7 @@
       "idx": 18,
       "text": "Navidad, Navidad,",
       "start": 148.08,
-      "end": 149.08
+      "end": 153.6
     },
     {
       "idx": 19,
@@ -139,7 +139,7 @@
     {
       "idx": 22,
       "text": "reverentes se postran en adoración.",
-      "start": 177.16,
+      "start": 175.09,
       "end": 183.04
     },
     {
@@ -158,19 +158,19 @@
       "idx": 25,
       "text": "Navidad, Navidad,",
       "start": 198.12,
-      "end": 199.12
+      "end": 203.08
     },
     {
       "idx": 26,
       "text": "Jesús nació.",
-      "start": 205.44,
+      "start": 203.99,
       "end": 207.88
     },
     {
       "idx": 27,
       "text": "Es el Mesías, el Rey de Israel.",
-      "start": 211.4,
-      "end": 214.32
+      "start": 208.93,
+      "end": 214.43
     }
   ]
 }

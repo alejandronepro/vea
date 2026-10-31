@@ -13,7 +13,7 @@
     {
       "idx": 1,
       "text": "bella y celestial canción.",
-      "start": 23.58,
+      "start": 22.55,
       "end": 26.82
     },
     {
@@ -30,63 +30,51 @@
     },
     {
       "idx": 4,
-      "text": "Gloria, in excelsis Deo, (*)",
-      "start": 44.4,
+      "text": "Gloria, in excelsis Deo,",
+      "start": 36.6,
       "end": 50.68
     },
     {
       "idx": 5,
       "text": "Gloria, in excelsis Deo.",
-      "start": 52.34,
+      "start": 50.7,
       "end": 59.82
     },
     {
       "idx": 6,
       "text": "Hoy anuncian con fervor",
-      "start": 63.24,
-      "end": 64.24
+      "start": 69.5,
+      "end": 74.1
     },
     {
       "idx": 7,
       "text": "paz y buena voluntad;",
-      "start": 74.14,
-      "end": 76.62
+      "start": 74.1,
+      "end": 78.9
     },
     {
       "idx": 8,
       "text": "pues nació el Salvador",
-      "start": 79.32,
-      "end": 79.68
+      "start": 79.3,
+      "end": 83.4
     },
     {
       "idx": 9,
       "text": "de la pobre humanidad.",
-      "start": 83.36,
-      "end": 88.24
+      "start": 83.4,
+      "end": 88.2
     },
     {
       "idx": 10,
-      "text": "Nota:",
-      "start": 89.67,
-      "end": 90.67
+      "text": "Gloria, in excelsis Deo,",
+      "start": 88.3,
+      "end": 102.2
     },
     {
       "idx": 11,
-      "text": "(*) Gloria a Dios en lo alto.",
-      "start": 95.98,
-      "end": 97.38
-    },
-    {
-      "idx": 12,
-      "text": "Gloria, in excelsis Deo, (*)",
-      "start": 98.26,
-      "end": 102.22
-    },
-    {
-      "idx": 13,
       "text": "Gloria, in excelsis Deo.",
-      "start": 110.06,
-      "end": 120.64
+      "start": 102.3,
+      "end": 120.6
     }
   ]
 }

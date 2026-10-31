@@ -1,0 +1,31 @@
+{
+  "number": 25,
+  "audioDuration": 49.93,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Siento la presencia del Señor que está aquí,",
+      "start": 12.28,
+      "end": 20.58
+    },
+    {
+      "idx": 1,
+      "text": "su poder y su gracia, su amor.",
+      "start": 20.58,
+      "end": 29.74
+    },
+    {
+      "idx": 2,
+      "text": "Puedo ver en cada rostro su belleza irradiar.",
+      "start": 29.74,
+      "end": 39.6
+    },
+    {
+      "idx": 3,
+      "text": "Siento la presencia del Señor que está aquí.",
+      "start": 39.6,
+      "end": 49.93
+    }
+  ]
+}

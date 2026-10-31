@@ -32,12 +32,12 @@
       "idx": 4,
       "text": "¡Cuán bella es esta historia! Mi tema allá en la gloria",
       "start": 68.3,
-      "end": 81.18
+      "end": 78.16
     },
     {
       "idx": 5,
       "text": "será ensalzar la historia de Cristo y de su amor.",
-      "start": 81.18,
+      "start": 78.52,
       "end": 88.62
     },
     {
@@ -68,12 +68,12 @@
       "idx": 10,
       "text": "¡Cuán bella es esta historia! Mi tema allá en la gloria",
       "start": 130.1,
-      "end": 143.12
+      "end": 140.18
     },
     {
       "idx": 11,
       "text": "será ensalzar la historia de Cristo y de su amor.",
-      "start": 143.12,
+      "start": 140.38,
       "end": 150.68
     },
     {
@@ -140,12 +140,12 @@
       "idx": 22,
       "text": "¡Cuán bella es esta historia! Mi tema allá en la gloria",
       "start": 254.38,
-      "end": 267.56
+      "end": 264.58
     },
     {
       "idx": 23,
       "text": "será ensalzar la historia de Cristo y de su amor.",
-      "start": 267.56,
+      "start": 264.83,
       "end": 274.62
     }
   ]

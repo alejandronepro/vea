@@ -1,0 +1,31 @@
+{
+  "number": 32,
+  "audioDuration": 58.28,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Nos reunimos en tu santuario,",
+      "start": 14.69,
+      "end": 21.97
+    },
+    {
+      "idx": 1,
+      "text": "donde santos ángeles te rinden su loor.",
+      "start": 22.33,
+      "end": 32.25
+    },
+    {
+      "idx": 2,
+      "text": "Vamos a adorar tu gran nombre;",
+      "start": 33.11,
+      "end": 43.38
+    },
+    {
+      "idx": 3,
+      "text": "en la santidad de tu presencia te alabo, Señor.",
+      "start": 43.38,
+      "end": 58.28
+    }
+  ]
+}

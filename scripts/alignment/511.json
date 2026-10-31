@@ -1,13 +1,13 @@
 {
   "number": 511,
-  "audioDuration": 182.0,
+  "audioDuration": 182,
   "model": "medium",
   "lines": [
     {
       "idx": 0,
       "text": "Marcharé en la divina luz,",
-      "start": 11.88,
-      "end": 16.14
+      "start": 10.96,
+      "end": 15.24
     },
     {
       "idx": 1,
@@ -60,26 +60,26 @@
     {
       "idx": 9,
       "text": "marcharé, siempre marcharé;",
-      "start": 59.86,
-      "end": 64.38
+      "start": 58.84,
+      "end": 63.14
     },
     {
       "idx": 10,
       "text": "triunfaré por la fe en él,",
       "start": 64.38,
-      "end": 69.52
+      "end": 69.26
     },
     {
       "idx": 11,
       "text": "siempre marcharé.",
-      "start": 70.72,
-      "end": 74.64
+      "start": 69.46,
+      "end": 74.06
     },
     {
       "idx": 12,
       "text": "Vestido blanco yo tendré,",
-      "start": 74.96,
-      "end": 80.2
+      "start": 74.44,
+      "end": 79.72
     },
     {
       "idx": 13,
@@ -91,12 +91,12 @@
       "idx": 14,
       "text": "feliz allí podré gozar,",
       "start": 85.24,
-      "end": 90.66
+      "end": 89.87
     },
     {
       "idx": 15,
       "text": "en el Edén sin par.",
-      "start": 90.76,
+      "start": 89.87,
       "end": 96.1
     },
     {
@@ -108,26 +108,26 @@
     {
       "idx": 17,
       "text": "marcharé, siempre marcharé;",
-      "start": 102.82,
-      "end": 107.38
+      "start": 102.01,
+      "end": 106.14
     },
     {
       "idx": 18,
       "text": "los perdidos a rescatar,",
       "start": 107.38,
-      "end": 112.48
+      "end": 111.38
     },
     {
       "idx": 19,
       "text": "siempre marcharé.",
-      "start": 112.96,
-      "end": 117.22
+      "start": 111.63,
+      "end": 116.38
     },
     {
       "idx": 20,
       "text": "Vestido blanco yo tendré,",
-      "start": 118.1,
-      "end": 123.22
+      "start": 117.23,
+      "end": 121.25
     },
     {
       "idx": 21,
@@ -145,13 +145,13 @@
       "idx": 23,
       "text": "en el Edén sin par.",
       "start": 133.78,
-      "end": 138.66
+      "end": 137.73
     },
     {
       "idx": 24,
       "text": "Por Jesús, más que vencedor",
-      "start": 140.08,
-      "end": 144.88
+      "start": 137.73,
+      "end": 144.78
     },
     {
       "idx": 25,
@@ -193,7 +193,7 @@
       "idx": 31,
       "text": "en el Edén sin par.",
       "start": 177.04,
-      "end": 182.0
+      "end": 182
     }
   ]
 }

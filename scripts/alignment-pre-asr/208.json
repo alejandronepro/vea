@@ -1,0 +1,79 @@
+{
+  "number": 208,
+  "audioDuration": 130.62,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Santa Biblia!, para mí eres un tesoro aquí.",
+      "start": 13.56,
+      "end": 22.24
+    },
+    {
+      "idx": 1,
+      "text": "Tú contienes con verdad la divina voluntad;",
+      "start": 23.32,
+      "end": 31.76
+    },
+    {
+      "idx": 2,
+      "text": "tú me dices lo que soy, de quién vine y a quién voy.",
+      "start": 31.76,
+      "end": 41.38
+    },
+    {
+      "idx": 3,
+      "text": "Tú reprendes mi dudar; tú me exhortas sin cesar.",
+      "start": 43.18,
+      "end": 51.84
+    },
+    {
+      "idx": 4,
+      "text": "Eres faro que a mi pie va guiando, por la fe,",
+      "start": 53.06,
+      "end": 61.84
+    },
+    {
+      "idx": 5,
+      "text": "a las fuentes del amor del benigno Salvador.",
+      "start": 61.84,
+      "end": 71.78
+    },
+    {
+      "idx": 6,
+      "text": "Eres la infalible voz del Espíritu de Dios,",
+      "start": 73.58,
+      "end": 82.06
+    },
+    {
+      "idx": 7,
+      "text": "que vigor al alma da cuando en aflicción está.",
+      "start": 82.06,
+      "end": 91.46
+    },
+    {
+      "idx": 8,
+      "text": "Tú me enseñas a triunfar de la muerte y el pecar.",
+      "start": 91.86,
+      "end": 102.3
+    },
+    {
+      "idx": 9,
+      "text": "Por tu santa letra sé que con Cristo reinaré.",
+      "start": 103.52,
+      "end": 112.18
+    },
+    {
+      "idx": 10,
+      "text": "Yo, que tan indigno soy, por tu luz al cielo voy.",
+      "start": 113.16,
+      "end": 122.02
+    },
+    {
+      "idx": 11,
+      "text": "¡Santa Biblia!, para mí eres un tesoro aquí.",
+      "start": 122.44,
+      "end": 130.62
+    }
+  ]
+}

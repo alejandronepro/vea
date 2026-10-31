@@ -18,26 +18,26 @@
     {
       "idx": 2,
       "text": "Esta es mi oración:",
-      "start": 36.76,
-      "end": 41.38
+      "start": 35.61,
+      "end": 40.06
     },
     {
       "idx": 3,
       "text": "Quiero amarte más;",
-      "start": 43.74,
-      "end": 48.1
+      "start": 41.31,
+      "end": 46.8
     },
     {
       "idx": 4,
       "text": "amarte más,",
-      "start": 53.46,
-      "end": 55.9
+      "start": 47.61,
+      "end": 51.36
     },
     {
       "idx": 5,
       "text": "amarte más.",
-      "start": 55.9,
-      "end": 59.02
+      "start": 53.65,
+      "end": 56.88
     },
     {
       "idx": 6,
@@ -73,31 +73,31 @@
       "idx": 11,
       "text": "amarte más.",
       "start": 99.74,
-      "end": 105.74
+      "end": 105.26
     },
     {
       "idx": 12,
       "text": "En medio del dolor refinador,",
-      "start": 107.66,
-      "end": 117.52
+      "start": 105.51,
+      "end": 116.98
     },
     {
       "idx": 13,
       "text": "más cerca iré de ti, mi Salvador.",
       "start": 117.52,
-      "end": 129.32
+      "end": 125.35
     },
     {
       "idx": 14,
       "text": "Esta es mi oración:",
-      "start": 130.96,
-      "end": 136.22
+      "start": 129.01,
+      "end": 134.8
     },
     {
       "idx": 15,
       "text": "Quiero amarte más;",
-      "start": 136.22,
-      "end": 141.78
+      "start": 135.05,
+      "end": 140.5
     },
     {
       "idx": 16,
@@ -114,38 +114,38 @@
     {
       "idx": 18,
       "text": "Y mientras viva aquí te serviré;",
-      "start": 154.2,
-      "end": 164.15
+      "start": 152.37,
+      "end": 164.36
     },
     {
       "idx": 19,
       "text": "pues, por la eternidad, te amaré.",
       "start": 164.15,
-      "end": 176.99
+      "end": 176.08
     },
     {
       "idx": 20,
       "text": "Esta es mi oración:",
-      "start": 177.81,
-      "end": 182.97
+      "start": 176.08,
+      "end": 180.86
     },
     {
       "idx": 21,
       "text": "Quiero amarte más;",
-      "start": 183.23,
-      "end": 188.39
+      "start": 181.97,
+      "end": 187.24
     },
     {
       "idx": 22,
       "text": "amarte más,",
-      "start": 199.78,
-      "end": 200.43
+      "start": 189.11,
+      "end": 193.08
     },
     {
       "idx": 23,
       "text": "amarte más.",
-      "start": 200.43,
-      "end": 200.71
+      "start": 195.03,
+      "end": 199.88
     }
   ]
 }

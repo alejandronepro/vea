@@ -1,0 +1,151 @@
+{
+  "number": 353,
+  "audioDuration": 126.24,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Jesús me dio un dulce canto,",
+      "start": 10.04,
+      "end": 14.52
+    },
+    {
+      "idx": 1,
+      "text": "desde el cielo lo envió;",
+      "start": 15.18,
+      "end": 19.44
+    },
+    {
+      "idx": 2,
+      "text": "jamás se oyó más dulce música",
+      "start": 19.44,
+      "end": 23.8
+    },
+    {
+      "idx": 3,
+      "text": "que este canto de amor.",
+      "start": 23.8,
+      "end": 29.32
+    },
+    {
+      "idx": 4,
+      "text": "Suenan melodías en mi ser.",
+      "start": 30.22,
+      "end": 34.24
+    },
+    {
+      "idx": 5,
+      "text": "Sí, suena un cantar, en tono celestial.",
+      "start": 34.44,
+      "end": 38.89
+    },
+    {
+      "idx": 6,
+      "text": "Suenan melodías en mi ser.",
+      "start": 39.24,
+      "end": 43.44
+    },
+    {
+      "idx": 7,
+      "text": "Sí, suenan en mi corazón.",
+      "start": 43.44,
+      "end": 47.15
+    },
+    {
+      "idx": 8,
+      "text": "En el Calvario dio su vida",
+      "start": 48.12,
+      "end": 52.82
+    },
+    {
+      "idx": 9,
+      "text": "por salvarme mi Jesús.",
+      "start": 52.82,
+      "end": 57.62
+    },
+    {
+      "idx": 10,
+      "text": "Pagó mis culpas y perdón me dio,",
+      "start": 57.96,
+      "end": 62.68
+    },
+    {
+      "idx": 11,
+      "text": "me llenó de gozo y luz.",
+      "start": 62.82,
+      "end": 68.24
+    },
+    {
+      "idx": 12,
+      "text": "Suenan melodías en mi ser.",
+      "start": 68.8,
+      "end": 72.74
+    },
+    {
+      "idx": 13,
+      "text": "Sí, suena un cantar, en tono celestial.",
+      "start": 72.82,
+      "end": 77.35
+    },
+    {
+      "idx": 14,
+      "text": "Suenan melodías en mi ser.",
+      "start": 77.82,
+      "end": 82.38
+    },
+    {
+      "idx": 15,
+      "text": "Sí, suenan en mi corazón.",
+      "start": 82.44,
+      "end": 84.48
+    },
+    {
+      "idx": 16,
+      "text": "Será el tema allá en la gloria",
+      "start": 86.96,
+      "end": 91.42
+    },
+    {
+      "idx": 17,
+      "text": "de mi eterna adoración.",
+      "start": 91.42,
+      "end": 95.24
+    },
+    {
+      "idx": 18,
+      "text": "Será gloriosa la armonía",
+      "start": 96.8,
+      "end": 100.68
+    },
+    {
+      "idx": 19,
+      "text": "con la hueste angelical.",
+      "start": 100.68,
+      "end": 106.08
+    },
+    {
+      "idx": 20,
+      "text": "Suenan melodías en mi ser.",
+      "start": 106.34,
+      "end": 110.56
+    },
+    {
+      "idx": 21,
+      "text": "Sí, suena un cantar, en tono celestial.",
+      "start": 110.56,
+      "end": 115.72
+    },
+    {
+      "idx": 22,
+      "text": "Suenan melodías en mi ser.",
+      "start": 115.72,
+      "end": 119.94
+    },
+    {
+      "idx": 23,
+      "text": "Sí, suenan en mi corazón.",
+      "start": 119.94,
+      "end": 126.24
+    }
+  ]
+}

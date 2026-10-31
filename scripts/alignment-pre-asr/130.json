@@ -1,0 +1,55 @@
+{
+  "number": 130,
+  "audioDuration": 85.41,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Cristo, Cristo, Cristo;",
+      "start": 17.58,
+      "end": 24.42
+    },
+    {
+      "idx": 1,
+      "text": "otro nombre no hay igual.",
+      "start": 24.42,
+      "end": 35.26
+    },
+    {
+      "idx": 2,
+      "text": "Santo, tierno, puro;",
+      "start": 35.26,
+      "end": 41.68
+    },
+    {
+      "idx": 3,
+      "text": "tú llevaste la cruz por mí.",
+      "start": 41.68,
+      "end": 50.9
+    },
+    {
+      "idx": 4,
+      "text": "Cristo, Cristo, Cristo,",
+      "start": 52.36,
+      "end": 59.06
+    },
+    {
+      "idx": 5,
+      "text": "cielo y tierra te alabarán.",
+      "start": 59.3,
+      "end": 69.4
+    },
+    {
+      "idx": 6,
+      "text": "Rey de reyes, sublime Señor,",
+      "start": 70.04,
+      "end": 76.38
+    },
+    {
+      "idx": 7,
+      "text": "no hay otro igual a ti.",
+      "start": 76.52,
+      "end": 85.41
+    }
+  ]
+}

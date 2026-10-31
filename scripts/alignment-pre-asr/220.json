@@ -1,0 +1,151 @@
+{
+  "number": 220,
+  "audioDuration": 150.06,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Allá la puerta abierta está,",
+      "start": 13.2,
+      "end": 17.42
+    },
+    {
+      "idx": 1,
+      "text": "su luz es refulgente.",
+      "start": 17.74,
+      "end": 22.86
+    },
+    {
+      "idx": 2,
+      "text": "La cruz se mira más allá,",
+      "start": 23.2,
+      "end": 28.56
+    },
+    {
+      "idx": 3,
+      "text": "señal de amor ferviente.",
+      "start": 28.82,
+      "end": 33.09
+    },
+    {
+      "idx": 4,
+      "text": "¡Oh, cuánto me ama Dios a mí!",
+      "start": 34.14,
+      "end": 39.22
+    },
+    {
+      "idx": 5,
+      "text": "La puerta abierta está por mí,",
+      "start": 39.28,
+      "end": 46.46
+    },
+    {
+      "idx": 6,
+      "text": "por mí, por mí.",
+      "start": 46.62,
+      "end": 51.64
+    },
+    {
+      "idx": 7,
+      "text": "Sí, quiero entrar allí.",
+      "start": 52.6,
+      "end": 57.76
+    },
+    {
+      "idx": 8,
+      "text": "Si tienes fe avanza tú;",
+      "start": 59.42,
+      "end": 64.48
+    },
+    {
+      "idx": 9,
+      "text": "la puerta es franca ahora.",
+      "start": 64.48,
+      "end": 69.4
+    },
+    {
+      "idx": 10,
+      "text": "Si quieres palma, ten la cruz,",
+      "start": 70.14,
+      "end": 75.52
+    },
+    {
+      "idx": 11,
+      "text": "señal de eterna gloria.",
+      "start": 75.52,
+      "end": 80.0
+    },
+    {
+      "idx": 12,
+      "text": "¡Oh, cuánto me ama Dios a mí!",
+      "start": 80.7,
+      "end": 86.14
+    },
+    {
+      "idx": 13,
+      "text": "La puerta abierta está por mí,",
+      "start": 86.34,
+      "end": 92.8
+    },
+    {
+      "idx": 14,
+      "text": "por mí, por mí.",
+      "start": 93.02,
+      "end": 98.46
+    },
+    {
+      "idx": 15,
+      "text": "Sí, quiero entrar allí.",
+      "start": 99.12,
+      "end": 104.16
+    },
+    {
+      "idx": 16,
+      "text": "Pasando el río, más allá,",
+      "start": 106.28,
+      "end": 111.06
+    },
+    {
+      "idx": 17,
+      "text": "en celestial pradera,",
+      "start": 111.3,
+      "end": 115.88
+    },
+    {
+      "idx": 18,
+      "text": "con Cristo gozo y paz habrá,",
+      "start": 116.22,
+      "end": 121.64
+    },
+    {
+      "idx": 19,
+      "text": "¡eterna primavera!",
+      "start": 123.38,
+      "end": 126.74
+    },
+    {
+      "idx": 20,
+      "text": "¡Oh, cuánto me ama Dios a mí!",
+      "start": 126.82,
+      "end": 132.28
+    },
+    {
+      "idx": 21,
+      "text": "La puerta abierta está por mí,",
+      "start": 132.86,
+      "end": 139.3
+    },
+    {
+      "idx": 22,
+      "text": "por mí, por mí.",
+      "start": 139.3,
+      "end": 145.04
+    },
+    {
+      "idx": 23,
+      "text": "Sí, quiero entrar allí.",
+      "start": 145.16,
+      "end": 150.06
+    }
+  ]
+}

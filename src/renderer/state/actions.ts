@@ -1,0 +1,178 @@
+/**
+ * The verbs the library panels call.
+ *
+ * Panels never touch the output store directly. They describe a cue and say
+ * "send it" or "add it", and this module applies the one rule that decides what
+ * that means: in preview-first mode a send stages, otherwise it goes to air.
+ */
+
+import type { Cue } from '../../shared/types';
+import { cueTitle, expandCues } from '../domain/deck';
+import { t } from '../lib/i18n';
+import { stopTrack } from './hymnAudio';
+import { useLibrary } from './libraryStore';
+import { useOutput } from './outputStore';
+import { usePlayback } from './playbackStore';
+import { currentSettings } from './settingsStore';
+import { toast } from './uiStore';
+
+/**
+ * Put a cue on the screen, or into Preview when the operator works that way.
+ * Returns what actually happened, so a caller can word its own feedback.
+ */
+export async function sendCue(cue: Cue, slideIndex = 0): Promise<'sent' | 'staged'> {
+  note(cue);
+
+  if (!currentSettings().previewFirst) {
+    await usePlayback.getState().quickSend(cue, slideIndex);
+    return 'sent';
+  }
+
+  const prepared = await usePlayback.getState().prepare(cue, slideIndex);
+  if (!prepared) return 'sent';
+
+  useOutput.getState().stage({ ...prepared, cue, slideIndex });
+  return 'staged';
+}
+
+/**
+ * Put the staged slide on air.
+ *
+ * A staged cue is handed to the playback engine rather than painted directly,
+ * so taking a hymn starts its recording and leaves the transport able to step
+ * through its stanzas — the same state as sending it straight to air.
+ */
+export async function takeToAir(): Promise<void> {
+  const staged = useOutput.getState().take();
+  if (!staged) return;
+
+  if (staged.cue) await usePlayback.getState().quickSend(staged.cue, staged.slideIndex);
+  else useOutput.getState().send(staged.slide, staged.label);
+}
+
+/**
+ * Blank the screen, and stop whatever is playing behind it.
+ *
+ * Clearing used to leave the hymn's recording running under an empty screen,
+ * which is the loudest mistake this app can make in a quiet room. A quick pick
+ * has no deck to return to, so clearing it ends it outright; a running service
+ * keeps its place in the rundown and only loses the screen.
+ */
+export function clearScreen(): void {
+  const playback = usePlayback.getState();
+  if (!playback.live) {
+    playback.stop();
+    return;
+  }
+  stopTrack();
+  useOutput.getState().clear();
+}
+
+/**
+ * Go to one slide of a cue, reusing the deck when that cue is already running.
+ *
+ * Clicking a line of the hymn on screen used to go through `sendCue`, which
+ * rebuilt the deck from scratch: the recording stopped and restarted from zero,
+ * and the follower — reading a track that was now at 0:00 — immediately dragged
+ * the screen back to the first slide. The line the operator asked for flashed
+ * up and vanished. When the cue is the one already playing this is a seek, not
+ * a send, so the music keeps its place and moves to meet the slide.
+ */
+export async function sendCueSlide(cue: Cue, slideIndex: number): Promise<void> {
+  const playback = usePlayback.getState();
+  const running = playback.current?.cue;
+  if (running && running.kind === cue.kind && running.ref === cue.ref) {
+    await playback.goToSlide(slideIndex);
+    return;
+  }
+  await sendCue(cue, slideIndex);
+}
+
+/** Stage explicitly, whatever the mode — used by "prepare" affordances. */
+export async function stageCue(cue: Cue, slideIndex = 0): Promise<void> {
+  const prepared = await usePlayback.getState().prepare(cue, slideIndex);
+  if (!prepared) return;
+  useOutput.getState().stage({ ...prepared, cue, slideIndex });
+}
+
+/** Append to the open service, telling the operator which one received it. */
+export function addCueToService(cue: Cue): boolean {
+  const library = useLibrary.getState();
+  const serviceId = library.activeServiceId;
+
+  if (!serviceId) {
+    toast(t('service.noneSelected'), { tone: 'warn' });
+    return false;
+  }
+
+  library.addCues(serviceId, [cue]);
+  toast(`${cueTitle(cue)} → ${t('service.added')}`, {
+    tone: 'good',
+    action: {
+      label: t('common.undo'),
+      run: () => library.removeCue(serviceId, cue.id),
+    },
+  });
+  return true;
+}
+
+/**
+ * Start the open service from the top, or from a given cue.
+ *
+ * `from` counts rows of the rundown, and a row can be a whole nested service,
+ * so it is translated into the flat deck the engine runs: the position the
+ * chosen row's first cue ends up at once everything is expanded.
+ */
+export async function startService(serviceId: string, from = 0): Promise<void> {
+  const library = useLibrary.getState();
+  const service = library.services.find((s) => s.id === serviceId);
+  if (!service || service.cues.length === 0) return;
+
+  const deck = expandCues(service.cues, library.services);
+  if (deck.length === 0) return;
+  const start = expandCues(service.cues.slice(0, from), library.services).length;
+
+  library.noteService(serviceId);
+  applyHouseBackground();
+  await usePlayback.getState().start(deck, { kind: 'service', serviceId }, start);
+}
+
+/**
+ * Put the house background behind the slides, if one is set and nothing else
+ * is already there. Lyrics over the church's own image is the look most
+ * services want, and forgetting to set it is the commonest opening mistake.
+ */
+export function applyHouseBackground(): void {
+  const output = useOutput.getState();
+  if (output.live.backdrop) return;
+
+  const { houseBackgroundId } = currentSettings();
+  if (!houseBackgroundId) return;
+
+  const asset = useLibrary.getState().assets.find((item) => item.id === houseBackgroundId);
+  if (!asset) return;
+
+  if (asset.kind === 'video') {
+    output.setBackdrop(
+      {
+        src: asset.path,
+        name: asset.name,
+        loop: true,
+        muted: true,
+        volume: 0,
+        commandId: Date.now(),
+        command: 'play',
+        seekTo: null,
+      },
+      'media',
+    );
+  } else if (asset.kind === 'image') {
+    output.setBackdrop({ src: asset.path, name: asset.name, fit: 'cover' }, 'image');
+  }
+}
+
+function note(cue: Cue): void {
+  const library = useLibrary.getState();
+  if (cue.kind === 'hymn') library.noteHymn(parseInt(cue.ref, 10));
+  if (cue.kind === 'bible') library.noteBible(cue.ref);
+}

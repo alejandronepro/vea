@@ -1,0 +1,115 @@
+{
+  "number": 210,
+  "audioDuration": 152.03,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Huye cual ave a tu monte,",
+      "start": 16.38,
+      "end": 24.52
+    },
+    {
+      "idx": 1,
+      "text": "alma abrumada del mal;",
+      "start": 25.92,
+      "end": 31.3
+    },
+    {
+      "idx": 2,
+      "text": "allí en Jesús, clara fuente,",
+      "start": 31.3,
+      "end": 38.92
+    },
+    {
+      "idx": 3,
+      "text": "lava tu lepra mortal.",
+      "start": 38.92,
+      "end": 46.2
+    },
+    {
+      "idx": 4,
+      "text": "Huye del mal vergonzoso,",
+      "start": 47.36,
+      "end": 53.8
+    },
+    {
+      "idx": 5,
+      "text": "clame tu ser, temeroso;",
+      "start": 53.8,
+      "end": 61.18
+    },
+    {
+      "idx": 6,
+      "text": "Cristo te ofrece reposo,",
+      "start": 61.18,
+      "end": 68.67
+    },
+    {
+      "idx": 7,
+      "text": "¡oh! alma abrumada del mal;",
+      "start": 68.83,
+      "end": 73.87
+    },
+    {
+      "idx": 8,
+      "text": "¡oh! alma abrumada del mal.",
+      "start": 73.87,
+      "end": 83.27
+    },
+    {
+      "idx": 9,
+      "text": "Quiere el Maestro salvarte,",
+      "start": 83.95,
+      "end": 91.31
+    },
+    {
+      "idx": 10,
+      "text": "tu llanto enjugará;",
+      "start": 92.27,
+      "end": 98.73
+    },
+    {
+      "idx": 11,
+      "text": "promete nunca dejarte,",
+      "start": 98.73,
+      "end": 105.88
+    },
+    {
+      "idx": 12,
+      "text": "defensa fiel te será.",
+      "start": 105.88,
+      "end": 112.72
+    },
+    {
+      "idx": 13,
+      "text": "Ven, pues, va el día volando;",
+      "start": 114.26,
+      "end": 120.72
+    },
+    {
+      "idx": 14,
+      "text": "no andes más suspirando",
+      "start": 120.72,
+      "end": 126.42
+    },
+    {
+      "idx": 15,
+      "text": "ni te detengas llorando:",
+      "start": 126.42,
+      "end": 135.12
+    },
+    {
+      "idx": 16,
+      "text": "tus males Jesús quitará;",
+      "start": 135.12,
+      "end": 141.22
+    },
+    {
+      "idx": 17,
+      "text": "tus males Jesús quitará.",
+      "start": 141.22,
+      "end": 152.03
+    }
+  ]
+}

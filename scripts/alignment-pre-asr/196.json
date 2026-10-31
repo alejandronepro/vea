@@ -1,0 +1,79 @@
+{
+  "number": 196,
+  "audioDuration": 117.67,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Santo Espíritu de Dios",
+      "start": 12.34,
+      "end": 17.64
+    },
+    {
+      "idx": 1,
+      "text": "brilla en mi corazón;",
+      "start": 17.76,
+      "end": 26.64
+    },
+    {
+      "idx": 2,
+      "text": "vuelve en día la oscuridad",
+      "start": 26.64,
+      "end": 34.12
+    },
+    {
+      "idx": 3,
+      "text": "de mi noche de aflicción.",
+      "start": 34.12,
+      "end": 45.0
+    },
+    {
+      "idx": 4,
+      "text": "Poderoso Espíritu,",
+      "start": 50.03,
+      "end": 52.43
+    },
+    {
+      "idx": 5,
+      "text": "limpia este corazón,",
+      "start": 53.93,
+      "end": 60.44
+    },
+    {
+      "idx": 6,
+      "text": "porque sobre mi alma el mal",
+      "start": 62.25,
+      "end": 68.73
+    },
+    {
+      "idx": 7,
+      "text": "ejerció cruel opresión.",
+      "start": 71.07,
+      "end": 77.39
+    },
+    {
+      "idx": 8,
+      "text": "Oh, divino Espíritu,",
+      "start": 80.33,
+      "end": 86.93
+    },
+    {
+      "idx": 9,
+      "text": "mora en mi corazón.",
+      "start": 87.21,
+      "end": 95.17
+    },
+    {
+      "idx": 10,
+      "text": "Quita todo ídolo,",
+      "start": 95.17,
+      "end": 103.39
+    },
+    {
+      "idx": 11,
+      "text": "reina en plena posesión.",
+      "start": 103.39,
+      "end": 117.67
+    }
+  ]
+}

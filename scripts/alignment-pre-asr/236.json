@@ -1,0 +1,103 @@
+{
+  "number": 236,
+  "audioDuration": 140.53,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Has corrido tras un arco iris,",
+      "start": 17.48,
+      "end": 25.02
+    },
+    {
+      "idx": 1,
+      "text": "y ahora muy cansado estás.",
+      "start": 25.02,
+      "end": 33.04
+    },
+    {
+      "idx": 2,
+      "text": "Toma todos esos sueños rotos,",
+      "start": 33.52,
+      "end": 41.44
+    },
+    {
+      "idx": 3,
+      "text": "y a los pies de Cristo ponlos ya.",
+      "start": 41.44,
+      "end": 46.87
+    },
+    {
+      "idx": 4,
+      "text": "A Jesús, a Jesús, a Jesús entrega todo:",
+      "start": 48.46,
+      "end": 56.1
+    },
+    {
+      "idx": 5,
+      "text": "sueños rotos y heridas del corazón.",
+      "start": 56.18,
+      "end": 61.73
+    },
+    {
+      "idx": 6,
+      "text": "A Jesús, a Jesús, a Jesús entrega todo;",
+      "start": 63.14,
+      "end": 72.1
+    },
+    {
+      "idx": 7,
+      "text": "y la tristeza en gozo cambiará.",
+      "start": 72.1,
+      "end": 79.8
+    },
+    {
+      "idx": 8,
+      "text": "Él no prometió sol todos los días;",
+      "start": 81.42,
+      "end": 88.98
+    },
+    {
+      "idx": 9,
+      "text": "sé que a veces viene la tormenta.",
+      "start": 88.98,
+      "end": 96.65
+    },
+    {
+      "idx": 10,
+      "text": "Pero nos ofrece un corazón nuevo,",
+      "start": 97.59,
+      "end": 104.97
+    },
+    {
+      "idx": 11,
+      "text": "que cante aún en medio del dolor.",
+      "start": 105.25,
+      "end": 112.15
+    },
+    {
+      "idx": 12,
+      "text": "A Jesús, a Jesús, a Jesús entrega todo:",
+      "start": 112.53,
+      "end": 120.21
+    },
+    {
+      "idx": 13,
+      "text": "sueños rotos y heridas del corazón.",
+      "start": 120.21,
+      "end": 125.52
+    },
+    {
+      "idx": 14,
+      "text": "A Jesús, a Jesús, a Jesús entrega todo;",
+      "start": 128.25,
+      "end": 136.01
+    },
+    {
+      "idx": 15,
+      "text": "y la tristeza en gozo cambiará.",
+      "start": 136.01,
+      "end": 140.53
+    }
+  ]
+}

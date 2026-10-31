@@ -1,0 +1,103 @@
+{
+  "number": 7,
+  "audioDuration": 75.11,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Oh Dios, mi soberano Rey;",
+      "start": 8.84,
+      "end": 12.48
+    },
+    {
+      "idx": 1,
+      "text": "a ti daré loor;",
+      "start": 12.48,
+      "end": 16.66
+    },
+    {
+      "idx": 2,
+      "text": "tu nombre yo exaltaré,",
+      "start": 16.66,
+      "end": 20.43
+    },
+    {
+      "idx": 3,
+      "text": "santísimo Señor.",
+      "start": 20.48,
+      "end": 24.54
+    },
+    {
+      "idx": 4,
+      "text": "Tus obras evidencia son",
+      "start": 25.3,
+      "end": 28.58
+    },
+    {
+      "idx": 5,
+      "text": "de tu infinito amor,",
+      "start": 28.58,
+      "end": 33.08
+    },
+    {
+      "idx": 6,
+      "text": "y cantan con alegre voz",
+      "start": 33.5,
+      "end": 36.48
+    },
+    {
+      "idx": 7,
+      "text": "las glorias del Señor.",
+      "start": 36.48,
+      "end": 41.57
+    },
+    {
+      "idx": 8,
+      "text": "Aquel que busca salvación,",
+      "start": 42.35,
+      "end": 45.47
+    },
+    {
+      "idx": 9,
+      "text": "en Cristo la hallará;",
+      "start": 45.47,
+      "end": 49.29
+    },
+    {
+      "idx": 10,
+      "text": "y su ferviente petición",
+      "start": 49.29,
+      "end": 53.25
+    },
+    {
+      "idx": 11,
+      "text": "él pronto atenderá.",
+      "start": 53.25,
+      "end": 58.32
+    },
+    {
+      "idx": 12,
+      "text": "Eternamente durará",
+      "start": 58.55,
+      "end": 62.19
+    },
+    {
+      "idx": 13,
+      "text": "el reino del Señor.",
+      "start": 62.19,
+      "end": 66.95
+    },
+    {
+      "idx": 14,
+      "text": "Allí sus siervos gozarán",
+      "start": 67.15,
+      "end": 70.49
+    },
+    {
+      "idx": 15,
+      "text": "la plenitud de amor.",
+      "start": 70.49,
+      "end": 75.11
+    }
+  ]
+}

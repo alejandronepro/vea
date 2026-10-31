@@ -1,6 +1,6 @@
 {
   "number": 401,
-  "audioDuration": 152.0,
+  "audioDuration": 152,
   "model": "medium",
   "lines": [
     {
@@ -13,13 +13,13 @@
       "idx": 1,
       "text": "refugio en la tempestad;",
       "start": 18.8,
-      "end": 24.79
+      "end": 23.64
     },
     {
       "idx": 2,
       "text": "confianza he puesto yo en él,",
-      "start": 24.79,
-      "end": 30.23
+      "start": 23.89,
+      "end": 29.94
     },
     {
       "idx": 3,
@@ -31,13 +31,13 @@
       "idx": 4,
       "text": "Roca eterna, nuestra protección,",
       "start": 35.93,
-      "end": 41.17
+      "end": 40.72
     },
     {
       "idx": 5,
       "text": "nuestra fuerza, nuestro Salvador,",
-      "start": 41.77,
-      "end": 46.79
+      "start": 40.97,
+      "end": 46.14
     },
     {
       "idx": 6,
@@ -49,13 +49,13 @@
       "idx": 7,
       "text": "consolación en el dolor.",
       "start": 53.17,
-      "end": 59.87
+      "end": 57.28
     },
     {
       "idx": 8,
       "text": "Es sombra en día de calor,",
-      "start": 60.55,
-      "end": 65.45
+      "start": 59.25,
+      "end": 65.64
     },
     {
       "idx": 9,
@@ -96,20 +96,20 @@
     {
       "idx": 15,
       "text": "consolación en el dolor.",
-      "start": 100.43,
-      "end": 105.85
+      "start": 99.11,
+      "end": 103.64
     },
     {
       "idx": 16,
       "text": "¡Oh!, Roca eterna, mi Jesús,",
-      "start": 107.11,
-      "end": 112.53
+      "start": 105.31,
+      "end": 112.2
     },
     {
       "idx": 17,
       "text": "refugio en la tempestad,",
-      "start": 112.81,
-      "end": 118.39
+      "start": 111.81,
+      "end": 115.7
     },
     {
       "idx": 18,
@@ -145,7 +145,7 @@
       "idx": 23,
       "text": "consolación en el dolor.",
       "start": 146.73,
-      "end": 152.0
+      "end": 152
     }
   ]
 }

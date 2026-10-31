@@ -1,0 +1,67 @@
+{
+  "number": 428,
+  "audioDuration": 63.07,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Junto a aguas tranquilas",
+      "start": 14.1,
+      "end": 16.9
+    },
+    {
+      "idx": 1,
+      "text": "me apacienta Jesús;",
+      "start": 16.9,
+      "end": 21.44
+    },
+    {
+      "idx": 2,
+      "text": "juntos andamos al atardecer.",
+      "start": 21.44,
+      "end": 26.36
+    },
+    {
+      "idx": 3,
+      "text": "Todos somos ovejas",
+      "start": 26.76,
+      "end": 28.96
+    },
+    {
+      "idx": 4,
+      "text": "de su tierno redil;",
+      "start": 28.96,
+      "end": 33.88
+    },
+    {
+      "idx": 5,
+      "text": "su oveja soy.",
+      "start": 33.88,
+      "end": 37.98
+    },
+    {
+      "idx": 6,
+      "text": "Aguas hay, protección,",
+      "start": 38.32,
+      "end": 44.32
+    },
+    {
+      "idx": 7,
+      "text": "cuando estoy con el Señor Jesús.",
+      "start": 44.32,
+      "end": 50.62
+    },
+    {
+      "idx": 8,
+      "text": "Soledad, aflicción,",
+      "start": 51.06,
+      "end": 56.56
+    },
+    {
+      "idx": 9,
+      "text": "ya no temo con Jesús.",
+      "start": 57.3,
+      "end": 63.07
+    }
+  ]
+}

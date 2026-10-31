@@ -1,0 +1,295 @@
+{
+  "number": 613,
+  "audioDuration": 225.41,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Hoy nos toca trabajar",
+      "start": 2.24,
+      "end": 2.44
+    },
+    {
+      "idx": 1,
+      "text": "en la viña del Señor;",
+      "start": 2.44,
+      "end": 2.44
+    },
+    {
+      "idx": 2,
+      "text": "hoy nos toca demostrar",
+      "start": 2.44,
+      "end": 2.44
+    },
+    {
+      "idx": 3,
+      "text": "de Jesús el dulce amor.",
+      "start": 2.44,
+      "end": 2.44
+    },
+    {
+      "idx": 4,
+      "text": "Adelante, adelante,",
+      "start": 2.44,
+      "end": 3.0
+    },
+    {
+      "idx": 5,
+      "text": "el mundo ha de saber",
+      "start": 3.02,
+      "end": 3.06
+    },
+    {
+      "idx": 6,
+      "text": "que Cristo es la esperanza",
+      "start": 3.06,
+      "end": 3.06
+    },
+    {
+      "idx": 7,
+      "text": "y en el se puede creer.",
+      "start": 3.06,
+      "end": 18.62
+    },
+    {
+      "idx": 8,
+      "text": "Adelante, adelante,",
+      "start": 20.22,
+      "end": 20.22
+    },
+    {
+      "idx": 9,
+      "text": "hasta verle a el venir;",
+      "start": 20.22,
+      "end": 20.22
+    },
+    {
+      "idx": 10,
+      "text": "hasta que el venga",
+      "start": 20.22,
+      "end": 20.22
+    },
+    {
+      "idx": 11,
+      "text": "tenemos que servir.",
+      "start": 20.22,
+      "end": 20.22
+    },
+    {
+      "idx": 12,
+      "text": "Hoy nos toca combatir",
+      "start": 20.22,
+      "end": 24.06
+    },
+    {
+      "idx": 13,
+      "text": "con la espada de verdad;",
+      "start": 36.38,
+      "end": 38.84
+    },
+    {
+      "idx": 14,
+      "text": "hoy nos toca compartir,",
+      "start": 38.86,
+      "end": 39.46
+    },
+    {
+      "idx": 15,
+      "text": "dar al mundo claridad.",
+      "start": 39.46,
+      "end": 111.5
+    },
+    {
+      "idx": 16,
+      "text": "Adelante, adelante,",
+      "start": 112.32,
+      "end": 115.9
+    },
+    {
+      "idx": 17,
+      "text": "el mundo ha de saber",
+      "start": 126.74,
+      "end": 126.74
+    },
+    {
+      "idx": 18,
+      "text": "que Cristo es la esperanza",
+      "start": 126.74,
+      "end": 133.86
+    },
+    {
+      "idx": 19,
+      "text": "y en el se puede creer.",
+      "start": 133.86,
+      "end": 202.78
+    },
+    {
+      "idx": 20,
+      "text": "Adelante, adelante,",
+      "start": 204.04,
+      "end": 205.44
+    },
+    {
+      "idx": 21,
+      "text": "hasta verle a el venir;",
+      "start": 205.44,
+      "end": 205.44
+    },
+    {
+      "idx": 22,
+      "text": "hasta que el venga",
+      "start": 205.44,
+      "end": 205.44
+    },
+    {
+      "idx": 23,
+      "text": "tenemos que servir.",
+      "start": 205.44,
+      "end": 205.44
+    },
+    {
+      "idx": 24,
+      "text": "Hoy nos toca rescatar",
+      "start": 205.44,
+      "end": 208.38
+    },
+    {
+      "idx": 25,
+      "text": "al que huye de la luz;",
+      "start": 208.38,
+      "end": 208.68
+    },
+    {
+      "idx": 26,
+      "text": "hoy nos toca revelar",
+      "start": 208.68,
+      "end": 212.78
+    },
+    {
+      "idx": 27,
+      "text": "el amor de nuestro Dios.",
+      "start": 213.74,
+      "end": 219.48
+    },
+    {
+      "idx": 28,
+      "text": "Adelante, adelante,",
+      "start": 219.48,
+      "end": 219.48
+    },
+    {
+      "idx": 29,
+      "text": "el mundo ha de saber",
+      "start": 219.48,
+      "end": 219.5
+    },
+    {
+      "idx": 30,
+      "text": "que Cristo es la esperanza",
+      "start": 219.5,
+      "end": 220.16
+    },
+    {
+      "idx": 31,
+      "text": "y en el se puede creer.",
+      "start": 220.16,
+      "end": 220.16
+    },
+    {
+      "idx": 32,
+      "text": "Adelante, adelante,",
+      "start": 220.18,
+      "end": 222.48
+    },
+    {
+      "idx": 33,
+      "text": "hasta verle a el venir;",
+      "start": 222.5,
+      "end": 222.5
+    },
+    {
+      "idx": 34,
+      "text": "hasta que el venga",
+      "start": 222.5,
+      "end": 222.5
+    },
+    {
+      "idx": 35,
+      "text": "tenemos que servir.",
+      "start": 222.5,
+      "end": 222.52
+    },
+    {
+      "idx": 36,
+      "text": "Hoy nos toca proclamar",
+      "start": 222.52,
+      "end": 222.52
+    },
+    {
+      "idx": 37,
+      "text": "al Señor que pronto viene;",
+      "start": 222.52,
+      "end": 222.52
+    },
+    {
+      "idx": 38,
+      "text": "hoy nos toca trabajar,",
+      "start": 222.52,
+      "end": 222.52
+    },
+    {
+      "idx": 39,
+      "text": "el la fuerza nos sostiene.",
+      "start": 222.52,
+      "end": 222.64
+    },
+    {
+      "idx": 40,
+      "text": "Adelante, adelante,",
+      "start": 222.64,
+      "end": 222.64
+    },
+    {
+      "idx": 41,
+      "text": "el mundo ha de saber",
+      "start": 222.64,
+      "end": 222.64
+    },
+    {
+      "idx": 42,
+      "text": "que Cristo es la esperanza",
+      "start": 222.64,
+      "end": 222.82
+    },
+    {
+      "idx": 43,
+      "text": "y en el se puede creer.",
+      "start": 222.82,
+      "end": 222.84
+    },
+    {
+      "idx": 44,
+      "text": "Adelante, adelante,",
+      "start": 225.41,
+      "end": 225.41
+    },
+    {
+      "idx": 45,
+      "text": "hasta verle a el venir;",
+      "start": 225.41,
+      "end": 225.41
+    },
+    {
+      "idx": 46,
+      "text": "hasta que el venga",
+      "start": 225.41,
+      "end": 225.41
+    },
+    {
+      "idx": 47,
+      "text": "tenemos que servir.",
+      "start": 225.41,
+      "end": 225.41
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "number": 28,
+  "audioDuration": 170.684,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Tu pueblo jubiloso se acerca a ti, Señor,",
+      "start": 25.98,
+      "end": 36.58
+    },
+    {
+      "idx": 1,
+      "text": "y con triunfantes voces hoy canta tu loor;",
+      "start": 36.58,
+      "end": 47.88
+    },
+    {
+      "idx": 2,
+      "text": "por todas tus bondades que das en plenitud,",
+      "start": 47.88,
+      "end": 57.42
+    },
+    {
+      "idx": 3,
+      "text": "tu pueblo humildemente te expresa gratitud.",
+      "start": 59.26,
+      "end": 71.3
+    },
+    {
+      "idx": 4,
+      "text": "Aunque el humano nunca te pueda aquí palpar,",
+      "start": 72.7,
+      "end": 82.74
+    },
+    {
+      "idx": 5,
+      "text": "tú siempre con los tuyos has prometido estar;",
+      "start": 82.74,
+      "end": 94.04
+    },
+    {
+      "idx": 6,
+      "text": "los cielos te revelan, Rey nuestro y Creador,",
+      "start": 94.04,
+      "end": 105.32
+    },
+    {
+      "idx": 7,
+      "text": "sentimos tu presencia en nuestro ser, Señor.",
+      "start": 105.32,
+      "end": 117.96
+    },
+    {
+      "idx": 8,
+      "text": "¡Oh, Cristo!, te adoramos, te damos nuestro amor;",
+      "start": 118.3,
+      "end": 129.34
+    },
+    {
+      "idx": 9,
+      "text": "¡oh!, llena nuestras vidas de fuerza, fe y valor;",
+      "start": 129.34,
+      "end": 141.32
+    },
+    {
+      "idx": 10,
+      "text": "impártanos tu gracia la vida celestial;",
+      "start": 141.32,
+      "end": 152.4
+    },
+    {
+      "idx": 11,
+      "text": "que siempre te rindamos adoración leal.",
+      "start": 152.4,
+      "end": 170.684
+    }
+  ]
+}

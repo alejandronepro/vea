@@ -1,11 +1,19 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+<!doctype html>
+<html lang="es" data-appearance="dark">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      No remote origins: every font and asset is bundled, and the only non-self
+      sources are the privileged local-file protocols.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: vea-file: https:; media-src 'self' data: blob: vea-file: vea-hymn:; frame-src vea-file:; connect-src 'self' vea-file: vea-hymn:;"
+    />
     <title>Vea</title>
   </head>
-  <body class="bg-vea-bg text-vea-text antialiased">
+  <body>
     <div id="root"></div>
     <script type="module" src="./main.tsx"></script>
   </body>

@@ -1,0 +1,103 @@
+{
+  "number": 67,
+  "audioDuration": 169.54,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Señor, yo te conozco! La noche azul, serena,",
+      "start": 11.26,
+      "end": 20.26
+    },
+    {
+      "idx": 1,
+      "text": "me dice desde lejos: \"Tu Dios se esconde allí\".",
+      "start": 20.66,
+      "end": 29.48
+    },
+    {
+      "idx": 2,
+      "text": "Pero la noche oscura, la de nublados llena,",
+      "start": 29.9,
+      "end": 39.2
+    },
+    {
+      "idx": 3,
+      "text": "me dice más pujante: \"Tu Dios se acerca a ti\".",
+      "start": 39.44,
+      "end": 49.33
+    },
+    {
+      "idx": 4,
+      "text": "Te acercas, sí; conozco las orlas de tu manto",
+      "start": 50.42,
+      "end": 59.42
+    },
+    {
+      "idx": 5,
+      "text": "en esa ardiente nube con que ceñido estás;",
+      "start": 59.42,
+      "end": 69.06
+    },
+    {
+      "idx": 6,
+      "text": "el resplandor conozco de tu semblante santo",
+      "start": 69.96,
+      "end": 78.62
+    },
+    {
+      "idx": 7,
+      "text": "cuando al cruzar el éter, relampagueando vas.",
+      "start": 78.66,
+      "end": 89.16
+    },
+    {
+      "idx": 8,
+      "text": "Conozco de tus pasos las invisibles huellas",
+      "start": 89.92,
+      "end": 98.66
+    },
+    {
+      "idx": 9,
+      "text": "del repentino trueno en el crujiente son;",
+      "start": 98.66,
+      "end": 108.26
+    },
+    {
+      "idx": 10,
+      "text": "las chispas de tu carro conozco en las centellas,",
+      "start": 108.26,
+      "end": 117.8
+    },
+    {
+      "idx": 11,
+      "text": "tu aliento en el rugido del rápido aquilón.",
+      "start": 117.8,
+      "end": 127.94
+    },
+    {
+      "idx": 12,
+      "text": "¡Señor!, yo te conozco; mi corazón te adora;",
+      "start": 127.94,
+      "end": 138.16
+    },
+    {
+      "idx": 13,
+      "text": "mi espíritu de hinojos ante tus pies está;",
+      "start": 138.16,
+      "end": 147.66
+    },
+    {
+      "idx": 14,
+      "text": "pero mi lengua calla, porque mi mente ignora",
+      "start": 147.66,
+      "end": 157.28
+    },
+    {
+      "idx": 15,
+      "text": "los cánticos que llegan al grande Jehová.",
+      "start": 157.28,
+      "end": 169.54
+    }
+  ]
+}

@@ -6,32 +6,32 @@
     {
       "idx": 0,
       "text": "Santo, Santo, Santo; Dios Omnipotente;",
-      "start": 13.12,
-      "end": 23.26
+      "start": 11.79,
+      "end": 18.79
     },
     {
       "idx": 1,
       "text": "canto de mañana tu excelsa majestad;",
-      "start": 24.04,
-      "end": 33.4
+      "start": 21.65,
+      "end": 32.24
     },
     {
       "idx": 2,
       "text": "Santo, Santo, Santo, fuerte y clemente,",
       "start": 33.4,
-      "end": 44.68
+      "end": 43
     },
     {
       "idx": 3,
       "text": "Dios sobre todo, Rey de eternidad.",
-      "start": 45.54,
-      "end": 54.66
+      "start": 43.25,
+      "end": 53.34
     },
     {
       "idx": 4,
       "text": "Santo, Santo, Santo; ángeles te adoran;",
-      "start": 56.0,
-      "end": 66.6
+      "start": 54.97,
+      "end": 65
     },
     {
       "idx": 5,
@@ -54,8 +54,8 @@
     {
       "idx": 8,
       "text": "Santo, Santo, Santo; aunque estés velado,",
-      "start": 98.9,
-      "end": 108.5
+      "start": 98.07,
+      "end": 107.52
     },
     {
       "idx": 9,
@@ -67,13 +67,13 @@
       "idx": 10,
       "text": "solo tú eres santo, como tú no hay otro;",
       "start": 119.52,
-      "end": 130.86
+      "end": 128.88
     },
     {
       "idx": 11,
       "text": "puro es tu amor, perfecto es tu poder.",
-      "start": 130.86,
-      "end": 141.33
+      "start": 129.13,
+      "end": 138.48
     }
   ]
 }

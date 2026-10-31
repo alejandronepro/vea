@@ -6,8 +6,8 @@
     {
       "idx": 0,
       "text": "Santo día que el Señor",
-      "start": 13.12,
-      "end": 17.06
+      "start": 11.82,
+      "end": 17
     },
     {
       "idx": 1,
@@ -54,8 +54,8 @@
     {
       "idx": 8,
       "text": "Gran congoja hallará",
-      "start": 59.27,
-      "end": 63.33
+      "start": 57.62,
+      "end": 63.5
     },
     {
       "idx": 9,
@@ -66,8 +66,8 @@
     {
       "idx": 10,
       "text": "El perfecto gozo está",
-      "start": 70.85,
-      "end": 74.63
+      "start": 69.56,
+      "end": 74.76
     },
     {
       "idx": 11,
@@ -78,32 +78,32 @@
     {
       "idx": 12,
       "text": "¡Santo sábado de paz,",
-      "start": 82.23,
-      "end": 86.31
+      "start": 80.8,
+      "end": 85.82
     },
     {
       "idx": 13,
       "text": "bendecido del Señor!",
-      "start": 88.23,
-      "end": 92.53
+      "start": 86.94,
+      "end": 90.66
     },
     {
       "idx": 14,
       "text": "Siempre el sábado será",
       "start": 92.53,
-      "end": 98.07
+      "end": 96.06
     },
     {
       "idx": 15,
       "text": "monumento de su amor.",
-      "start": 98.07,
-      "end": 103.77
+      "start": 96.31,
+      "end": 103.1
     },
     {
       "idx": 16,
       "text": "En el día del Señor,",
-      "start": 106.23,
-      "end": 109.17
+      "start": 103.68,
+      "end": 110.52
     },
     {
       "idx": 17,
@@ -120,8 +120,8 @@
     {
       "idx": 19,
       "text": "sus palabras a escuchar.",
-      "start": 123.47,
-      "end": 127.71
+      "start": 122.43,
+      "end": 127.28
     },
     {
       "idx": 20,
@@ -139,13 +139,13 @@
       "idx": 22,
       "text": "Siempre el sábado será",
       "start": 139.65,
-      "end": 147.61
+      "end": 142.88
     },
     {
       "idx": 23,
       "text": "monumento de su amor.",
-      "start": 147.61,
-      "end": 152.11
+      "start": 146.55,
+      "end": 150.02
     }
   ]
 }

@@ -6,8 +6,8 @@
     {
       "idx": 0,
       "text": "Cristo viene, esto es cierto,",
-      "start": 10.3,
-      "end": 13.66
+      "start": 9.33,
+      "end": 13.34
     },
     {
       "idx": 1,
@@ -43,13 +43,13 @@
       "idx": 6,
       "text": "de inmortalidad los viste.",
       "start": 38.36,
-      "end": 42.34
+      "end": 41.95
     },
     {
       "idx": 7,
       "text": "¡Sí, vendrá! ¡Oh, sí, vendrá!",
-      "start": 43.14,
-      "end": 51.14
+      "start": 41.95,
+      "end": 50.58
     },
     {
       "idx": 8,
@@ -66,26 +66,26 @@
     {
       "idx": 10,
       "text": "viene ya resplandeciente,",
-      "start": 60.96,
-      "end": 63.9
+      "start": 59.6,
+      "end": 62.5
     },
     {
       "idx": 11,
       "text": "en las nubes, imponente.",
       "start": 63.94,
-      "end": 68.7
+      "end": 67.3
     },
     {
       "idx": 12,
       "text": "¡Vedle ya, ved al Señor!",
-      "start": 68.88,
-      "end": 75.9
+      "start": 67.55,
+      "end": 75.75
     },
     {
       "idx": 13,
       "text": "Vedle ya venir en gloria,",
-      "start": 76.58,
-      "end": 80.4
+      "start": 75.75,
+      "end": 79.27
     },
     {
       "idx": 14,
@@ -97,13 +97,13 @@
       "idx": 15,
       "text": "¡Sí, vendrá! ¡Oh, sí, vendrá!",
       "start": 84.28,
-      "end": 94.08
+      "end": 92.14
     },
     {
       "idx": 16,
       "text": "Las espinas, de despecho,",
-      "start": 94.08,
-      "end": 97.86
+      "start": 92.39,
+      "end": 97.54
     },
     {
       "idx": 17,
@@ -144,13 +144,13 @@
     {
       "idx": 23,
       "text": "¡Sí, vendrá! ¡Oh, sí, vendrá!",
-      "start": 128.26,
-      "end": 137.1
+      "start": 126.97,
+      "end": 133.8
     },
     {
       "idx": 24,
       "text": "¡Ay! de aquel que no haya ido",
-      "start": 137.1,
+      "start": 136.05,
       "end": 140.5
     },
     {
@@ -163,13 +163,13 @@
       "idx": 26,
       "text": "ropa santa, regalada,",
       "start": 144.7,
-      "end": 149.78
+      "end": 148.46
     },
     {
       "idx": 27,
       "text": "para bodas adornada.",
-      "start": 149.86,
-      "end": 153.2
+      "start": 149.18,
+      "end": 152.52
     },
     {
       "idx": 28,
@@ -187,13 +187,13 @@
       "idx": 30,
       "text": "Es el día más dichoso.",
       "start": 165.52,
-      "end": 169.68
+      "end": 169.34
     },
     {
       "idx": 31,
       "text": "¡Sí, vendrá! ¡Oh, sí, vendrá!",
-      "start": 170.62,
-      "end": 177.82
+      "start": 169.59,
+      "end": 178.66
     }
   ]
 }

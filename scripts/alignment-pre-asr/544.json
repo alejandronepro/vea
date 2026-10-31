@@ -1,0 +1,79 @@
+{
+  "number": 544,
+  "audioDuration": 76.4,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Hoy el sábado glorioso",
+      "start": 12.26,
+      "end": 16.6
+    },
+    {
+      "idx": 1,
+      "text": "nos invita a descansar.",
+      "start": 16.6,
+      "end": 22.02
+    },
+    {
+      "idx": 2,
+      "text": "¡Qué tranquilo es el reposo,",
+      "start": 22.42,
+      "end": 27.26
+    },
+    {
+      "idx": 3,
+      "text": "tras el arduo trabajar!",
+      "start": 27.28,
+      "end": 32.6
+    },
+    {
+      "idx": 4,
+      "text": "Dios, que el día nos señala",
+      "start": 33.88,
+      "end": 38.32
+    },
+    {
+      "idx": 5,
+      "text": "con mil pruebas de su amor,",
+      "start": 38.32,
+      "end": 43.44
+    },
+    {
+      "idx": 6,
+      "text": "\"santo sábado\" lo llama:",
+      "start": 44.04,
+      "end": 49.26
+    },
+    {
+      "idx": 7,
+      "text": "es el día del Señor.",
+      "start": 49.34,
+      "end": 54.18
+    },
+    {
+      "idx": 8,
+      "text": "Para el hombre fue apartado",
+      "start": 55.7,
+      "end": 60.16
+    },
+    {
+      "idx": 9,
+      "text": "en la misma creación;",
+      "start": 60.16,
+      "end": 64.5
+    },
+    {
+      "idx": 10,
+      "text": "fue por Cristo sancionado",
+      "start": 65.48,
+      "end": 70.24
+    },
+    {
+      "idx": 11,
+      "text": "con su ejemplo y bendición.",
+      "start": 70.24,
+      "end": 76.4
+    }
+  ]
+}

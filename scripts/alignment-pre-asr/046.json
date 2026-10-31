@@ -1,0 +1,79 @@
+{
+  "number": 46,
+  "audioDuration": 125.022,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Hoy amanece como al principio",
+      "start": 20.56,
+      "end": 25.76
+    },
+    {
+      "idx": 1,
+      "text": "del primigenio, glorioso, Edén.",
+      "start": 25.76,
+      "end": 35.24
+    },
+    {
+      "idx": 2,
+      "text": "Aves canoras alzan sus trinos",
+      "start": 35.24,
+      "end": 43.06
+    },
+    {
+      "idx": 3,
+      "text": "al que es la Fuente de todo bien.",
+      "start": 43.06,
+      "end": 51.34
+    },
+    {
+      "idx": 4,
+      "text": "Tiembla el rocío sobre la fronda,",
+      "start": 52.76,
+      "end": 60.74
+    },
+    {
+      "idx": 5,
+      "text": "como antaño en la creación.",
+      "start": 60.74,
+      "end": 69.1
+    },
+    {
+      "idx": 6,
+      "text": "Canto alabanzas al que otorga",
+      "start": 69.44,
+      "end": 77.66
+    },
+    {
+      "idx": 7,
+      "text": "con su Palabra la bendición.",
+      "start": 77.66,
+      "end": 86.6
+    },
+    {
+      "idx": 8,
+      "text": "Esta mañana es mi delicia,",
+      "start": 88.04,
+      "end": 95.98
+    },
+    {
+      "idx": 9,
+      "text": "es luz de gloria de mi Hacedor;",
+      "start": 96.38,
+      "end": 104.7
+    },
+    {
+      "idx": 10,
+      "text": "a quien alabo porque me brinda",
+      "start": 104.7,
+      "end": 112.68
+    },
+    {
+      "idx": 11,
+      "text": "un nuevo día y su tierno amor.",
+      "start": 112.68,
+      "end": 125.022
+    }
+  ]
+}

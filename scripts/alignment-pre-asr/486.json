@@ -1,0 +1,55 @@
+{
+  "number": 486,
+  "audioDuration": 91.83,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Sigo por el camino angosto al vivir aquí,",
+      "start": 9.72,
+      "end": 19.54
+    },
+    {
+      "idx": 1,
+      "text": "donde cada paso en falso puede ser mi fin.",
+      "start": 19.54,
+      "end": 30.36
+    },
+    {
+      "idx": 2,
+      "text": "Pero sigo al frente, siempre pongo yo mis pies",
+      "start": 31.0,
+      "end": 38.42
+    },
+    {
+      "idx": 3,
+      "text": "sobre las pisadas que Jesús dejó por mí.",
+      "start": 41.08,
+      "end": 50.54
+    },
+    {
+      "idx": 4,
+      "text": "Sigo hacia donde esta senda me guiará;",
+      "start": 51.16,
+      "end": 59.32
+    },
+    {
+      "idx": 5,
+      "text": "sé que me llevará hasta el hogar de mi Jesús.",
+      "start": 59.32,
+      "end": 68.81
+    },
+    {
+      "idx": 6,
+      "text": "Y si detrás de mí viniera alguien como yo,",
+      "start": 71.22,
+      "end": 79.98
+    },
+    {
+      "idx": 7,
+      "text": "vería solo una huella, pues sigo a mi Jesús.",
+      "start": 80.14,
+      "end": 91.83
+    }
+  ]
+}

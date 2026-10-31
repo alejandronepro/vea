@@ -7,13 +7,13 @@
       "idx": 0,
       "text": "Se oye un canto en alta esfera.",
       "start": 20.52,
-      "end": 24.83
+      "end": 24.28
     },
     {
       "idx": 1,
       "text": "\"En los cielos gloria a Dios;",
-      "start": 25.48,
-      "end": 29.08
+      "start": 24.53,
+      "end": 28.46
     },
     {
       "idx": 2,
@@ -66,8 +66,8 @@
     {
       "idx": 10,
       "text": "El Señor de los señores,",
-      "start": 66.6,
-      "end": 70.48
+      "start": 65.45,
+      "end": 70.26
     },
     {
       "idx": 11,
@@ -145,13 +145,13 @@
       "idx": 23,
       "text": "tú nos traes vida y luz.",
       "start": 124.32,
-      "end": 129.2
+      "end": 128.2
     },
     {
       "idx": 24,
       "text": "Has tu majestad dejado,",
-      "start": 129.34,
-      "end": 133.02
+      "start": 128.45,
+      "end": 132.52
     },
     {
       "idx": 25,
@@ -163,24 +163,24 @@
       "idx": 26,
       "text": "para darnos el vivir",
       "start": 137.2,
-      "end": 141.0
+      "end": 141
     },
     {
       "idx": 27,
       "text": "a la muerte quieres ir.",
-      "start": 141.0,
+      "start": 141,
       "end": 145.68
     },
     {
       "idx": 28,
       "text": "Canta la celeste voz:",
       "start": 146.12,
-      "end": 149.9
+      "end": 147.83
     },
     {
       "idx": 29,
       "text": "\"¡En los cielos gloria a Dios!\"",
-      "start": 149.9,
+      "start": 147.83,
       "end": 156.73
     }
   ]

@@ -1,13 +1,13 @@
 {
   "number": 138,
-  "audioDuration": 199.0,
+  "audioDuration": 199,
   "model": "medium",
   "lines": [
     {
       "idx": 0,
       "text": "De mi amante Salvador cantaré el inmenso amor;",
-      "start": 14.12,
-      "end": 19.14
+      "start": 13.05,
+      "end": 19.06
     },
     {
       "idx": 1,
@@ -37,13 +37,13 @@
       "idx": 5,
       "text": "¡Cuán precioso es el nombre de Jesús!",
       "start": 39.86,
-      "end": 46.34
+      "end": 45
     },
     {
       "idx": 6,
       "text": "Con su sangre me limpió,",
-      "start": 46.34,
-      "end": 49.08
+      "start": 45.25,
+      "end": 48.76
     },
     {
       "idx": 7,
@@ -67,19 +67,19 @@
       "idx": 10,
       "text": "Lo salvó de perdición mi Jesús.",
       "start": 65.66,
-      "end": 70.17
+      "end": 68.92
     },
     {
       "idx": 11,
       "text": "Mi pecado perdonó, de la ruina me salvó,",
-      "start": 70.9,
-      "end": 76.43
+      "start": 69.17,
+      "end": 76
     },
     {
       "idx": 12,
       "text": "de la angustia me sacó mi Jesús.",
-      "start": 77.36,
-      "end": 81.1
+      "start": 76.25,
+      "end": 85.64
     },
     {
       "idx": 13,
@@ -91,13 +91,13 @@
       "idx": 14,
       "text": "¡Cuán precioso es el nombre de Jesús!",
       "start": 87.86,
-      "end": 92.03
+      "end": 91.12
     },
     {
       "idx": 15,
       "text": "Con su sangre me limpió,",
-      "start": 93.24,
-      "end": 95.3
+      "start": 91.37,
+      "end": 95.06
     },
     {
       "idx": 16,
@@ -121,37 +121,37 @@
       "idx": 19,
       "text": "ignoraba el amor de Jesús.",
       "start": 112.8,
-      "end": 117.46
+      "end": 116.14
     },
     {
       "idx": 20,
       "text": "Mas las lágrimas de ayer han pasado, y hoy placer",
-      "start": 117.84,
-      "end": 122.61
+      "start": 116.39,
+      "end": 122.76
     },
     {
       "idx": 21,
       "text": "ya comienzo a tener en Jesús.",
-      "start": 124.38,
-      "end": 128.8
+      "start": 123.01,
+      "end": 127.74
     },
     {
       "idx": 22,
       "text": "¡Mi Jesús! ¡Mi Jesús!",
-      "start": 129.52,
-      "end": 134.4
+      "start": 127.99,
+      "end": 134.38
     },
     {
       "idx": 23,
       "text": "¡Cuán precioso es el nombre de Jesús!",
       "start": 134.74,
-      "end": 138.95
+      "end": 138
     },
     {
       "idx": 24,
       "text": "Con su sangre me limpió,",
-      "start": 140.2,
-      "end": 142.4
+      "start": 138.25,
+      "end": 142
     },
     {
       "idx": 25,
@@ -162,14 +162,14 @@
     {
       "idx": 26,
       "text": "de su vida me dotó, mi Jesús.",
-      "start": 147.02,
-      "end": 153.4
+      "start": 145.59,
+      "end": 150.36
     },
     {
       "idx": 27,
       "text": "De lo falso a la verdad, de lo impuro a santidad,",
-      "start": 154.48,
-      "end": 159.02
+      "start": 153.11,
+      "end": 159.14
     },
     {
       "idx": 28,
@@ -186,7 +186,7 @@
     {
       "idx": 30,
       "text": "himnos doy de gratitud a Jesús.",
-      "start": 171.0,
+      "start": 171,
       "end": 175.91
     },
     {
@@ -199,13 +199,13 @@
       "idx": 32,
       "text": "¡Cuán precioso es el nombre de Jesús!",
       "start": 180.64,
-      "end": 186.64
+      "end": 185.24
     },
     {
       "idx": 33,
       "text": "Con su sangre me limpió,",
-      "start": 186.64,
-      "end": 189.24
+      "start": 185.49,
+      "end": 188.98
     },
     {
       "idx": 34,
@@ -217,7 +217,7 @@
       "idx": 35,
       "text": "de su vida me dotó, mi Jesús.",
       "start": 194.5,
-      "end": 199.0
+      "end": 199
     }
   ]
 }

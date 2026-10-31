@@ -1,0 +1,331 @@
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-sans/700.css';
+@import '@fontsource/ibm-plex-sans/400-italic.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--ink-900);
+    color: var(--bone);
+    font-family: var(--font-ui);
+    font-size: var(--t-base);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /*
+   * Neither surface is a document.
+   *
+   * The control panel is an instrument: dragging across a list of stanzas or
+   * past a row of tiles should move the pointer, not paint a blue smear over
+   * the words. Only the places text is actually typed or copied opt back in.
+   */
+  body {
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  [contenteditable='true'],
+  .selectable {
+    user-select: text;
+  }
+
+  /* The output window is a projector: no scrollbars, no cursor, no accidental
+     drag of an image onto the screen. */
+  body[data-surface='output'] {
+    background: #000;
+    cursor: none;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 1px;
+    border-radius: var(--r-control);
+  }
+
+  /* Pointer users get no focus ring; keyboard users always do. */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  ::selection {
+    background: var(--signal-soft);
+    color: var(--bone);
+  }
+
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--ink-600);
+    border: 2px solid transparent;
+    background-clip: content-box;
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--ink-500);
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+@layer components {
+  /* Hairline separation instead of cards: panels are told apart by value and a
+     1px rule, so the UI stays flat and dense and nothing floats without reason. */
+  .rule-t { border-top: 1px solid var(--ink-600); }
+  .rule-b { border-bottom: 1px solid var(--ink-600); }
+  .rule-l { border-left: 1px solid var(--ink-600); }
+  .rule-r { border-right: 1px solid var(--ink-600); }
+
+  /* Section label. Sentence case and weight contrast rather than tracked-out
+     capitals, which would shout on every panel at once. */
+  .label {
+    font-size: var(--t-small);
+    font-weight: 600;
+    color: var(--bone-dim);
+    letter-spacing: 0.005em;
+  }
+
+  /* Numerals that must not jitter as they count: timecodes, counters, durations. */
+  .num {
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'zero' 1;
+  }
+
+  /*
+   * A control that is only there on hover.
+   *
+   * One rule, so the fade always matches the row tint underneath it. Left to
+   * Tailwind's utilities the button snapped in at 0ms while the row eased over
+   * 150ms, which reads as a glitch rather than as a control appearing.
+   */
+  .reveal {
+    opacity: 0;
+    transition: opacity 150ms var(--ease);
+  }
+  .group:hover .reveal,
+  .group:focus-within .reveal,
+  .reveal:focus-visible {
+    opacity: 1;
+  }
+
+  /*
+   * A search field that looks like one. The bare underline-less input it
+   * replaced was invisible until the operator happened to click it, and typing
+   * is the fastest path to every piece of content in the app.
+   */
+  .searchbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: calc(var(--row) + 4px);
+    padding: 0 0.625rem;
+    border: 1px solid var(--ink-600);
+    border-radius: var(--r-control);
+    background: var(--ink-850);
+    transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease);
+  }
+  /* Sits beside the reference bar, so it matches its height rather than the
+     row height every other field uses. */
+  .searchbar.tall { height: var(--bar); }
+  .searchbar:focus-within {
+    border-color: var(--signal);
+    box-shadow: 0 0 0 2px var(--signal-soft);
+  }
+  .searchbar > input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: none;
+    border: 0;
+    outline: none;
+    font-size: var(--t-mid);
+    color: var(--bone);
+  }
+  .searchbar > input::placeholder { color: var(--bone-faint); }
+
+  /*
+   * The scripture reference bar: three fields in one well, each named, with a
+   * hairline between them. A single wide box gave no clue that chapter and
+   * verse were separate places to type, so an operator who had never been
+   * shown the Tab sequence could not find it.
+   */
+  .refbar {
+    display: flex;
+    align-items: stretch;
+    height: var(--bar);
+    overflow: hidden;
+    border: 1px solid var(--ink-600);
+    border-radius: var(--r-control);
+    background: var(--ink-850);
+    transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease);
+  }
+  .refbar:focus-within {
+    border-color: var(--signal);
+    box-shadow: 0 0 0 2px var(--signal-soft);
+  }
+  .refbar-cell {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    padding: 0 0.6rem;
+    cursor: text;
+  }
+  .refbar-label {
+    font-size: var(--t-micro);
+    line-height: 1.1;
+    color: var(--bone-faint);
+  }
+  .refbar-cell > input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    outline: none;
+    font-size: var(--t-mid);
+    line-height: 1.2;
+    color: var(--bone);
+  }
+  .refbar-cell > input::placeholder { color: var(--bone-faint); }
+  .refbar-rule {
+    width: 1px;
+    flex: none;
+    background: var(--ink-600);
+  }
+
+  /* A text caret for a control that is not an <input> — the countdown's own
+     clock, which is typed into but displayed at 84px. */
+  .caret {
+    display: inline-block;
+    width: 3px;
+    height: 0.78em;
+    margin-left: 0.06em;
+    vertical-align: baseline;
+    background: var(--signal);
+    animation: vea-caret 1.1s step-end infinite;
+  }
+
+  .drag-region { -webkit-app-region: drag; }
+  .no-drag { -webkit-app-region: no-drag; }
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────────────
+   One orchestrated moment only: the take, when staged content becomes live.
+   Everything else moves solely in response to a click. */
+
+@keyframes vea-take {
+  0%   { box-shadow: inset 0 0 0 2px var(--stage); }
+  45%  { box-shadow: inset 0 0 0 3px var(--onair); }
+  100% { box-shadow: inset 0 0 0 2px var(--onair-edge); }
+}
+.take-flash { animation: vea-take 420ms var(--ease); }
+
+@keyframes vea-lamp {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.32; }
+}
+.lamp { animation: vea-lamp 1.6s ease-in-out infinite; }
+
+@keyframes vea-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.rise { animation: vea-rise 140ms var(--ease); }
+
+@keyframes vea-caret {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+/*
+ * Thumbnails arrive over a file protocol, one decode at a time. Without this a
+ * folder of eighty backgrounds pops in as a stuttering grid of black holes, so
+ * every tile holds a breathing placeholder and the picture fades over it.
+ */
+@keyframes vea-shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+.shimmer {
+  background-image: linear-gradient(
+    100deg,
+    var(--ink-850) 20%,
+    var(--ink-750) 42%,
+    var(--ink-850) 64%
+  );
+  background-size: 200% 100%;
+  animation: vea-shimmer 1.5s linear infinite;
+}
+
+@keyframes vea-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.fade-in { animation: vea-fade 220ms var(--ease); }
+
+@keyframes vea-marquee {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .lamp { animation: none; opacity: 1; }
+  .shimmer { animation: none; }
+}

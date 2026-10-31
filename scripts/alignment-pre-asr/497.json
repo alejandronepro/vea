@@ -1,0 +1,140 @@
+{
+  "number": 497,
+  "audioDuration": 141,
+  "model": "medium",
+  "repaired": true,
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Estas manos Dios me dio",
+      "start": 23.84,
+      "end": 27.56
+    },
+    {
+      "idx": 1,
+      "text": "para que puedan servir",
+      "start": 27.56,
+      "end": 30.82
+    },
+    {
+      "idx": 2,
+      "text": "al que a mi lado está",
+      "start": 30.82,
+      "end": 34.44
+    },
+    {
+      "idx": 3,
+      "text": "y no puede sonreír.",
+      "start": 34.44,
+      "end": 37.8
+    },
+    {
+      "idx": 4,
+      "text": "Con mis manos quiero dar",
+      "start": 37.8,
+      "end": 41.42
+    },
+    {
+      "idx": 5,
+      "text": "paz, amor, felicidad;",
+      "start": 41.42,
+      "end": 45.38
+    },
+    {
+      "idx": 6,
+      "text": "imitando a Jesús.",
+      "start": 45.38,
+      "end": 51.7
+    },
+    {
+      "idx": 7,
+      "text": "Manos ocupadas en la causa del amor.",
+      "start": 51.7,
+      "end": 59.06
+    },
+    {
+      "idx": 8,
+      "text": "Manos consagradas al servicio del Señor.",
+      "start": 59.06,
+      "end": 66
+    },
+    {
+      "idx": 9,
+      "text": "Manos preocupadas por asirse de Jesús.",
+      "start": 66,
+      "end": 72.7
+    },
+    {
+      "idx": 10,
+      "text": "Manos que no temen el encuentro con la luz.",
+      "start": 72.7,
+      "end": 80.12
+    },
+    {
+      "idx": 11,
+      "text": "Estas manos se unirán",
+      "start": 83.86,
+      "end": 87.8
+    },
+    {
+      "idx": 12,
+      "text": "a las de mi Salvador,",
+      "start": 87.8,
+      "end": 90.66
+    },
+    {
+      "idx": 13,
+      "text": "demostrando así el poder",
+      "start": 90.66,
+      "end": 94.48
+    },
+    {
+      "idx": 14,
+      "text": "que mi vida transformó.",
+      "start": 94.48,
+      "end": 97.82
+    },
+    {
+      "idx": 15,
+      "text": "Tú también puedes andar",
+      "start": 97.82,
+      "end": 101.42
+    },
+    {
+      "idx": 16,
+      "text": "de la mano de aquel",
+      "start": 101.42,
+      "end": 104.7
+    },
+    {
+      "idx": 17,
+      "text": "que por ti su vida dio.",
+      "start": 105.44,
+      "end": 109.6
+    },
+    {
+      "idx": 18,
+      "text": "Manos ocupadas en la causa del amor.",
+      "start": 112.32,
+      "end": 118.60000000000001
+    },
+    {
+      "idx": 19,
+      "text": "Manos consagradas al servicio del Señor.",
+      "start": 119.4,
+      "end": 125.8
+    },
+    {
+      "idx": 20,
+      "text": "Manos preocupadas por asirse de Jesús.",
+      "start": 126.62,
+      "end": 132.7
+    },
+    {
+      "idx": 21,
+      "text": "Manos que no temen el encuentro con la luz.",
+      "start": 132.7,
+      "end": 141
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "number": 62,
+  "audioDuration": 134.17,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Santo, Santo, Santo,",
+      "start": 17.12,
+      "end": 22.6
+    },
+    {
+      "idx": 1,
+      "text": "Santo es el Señor.",
+      "start": 23.88,
+      "end": 29.03
+    },
+    {
+      "idx": 2,
+      "text": "Santo, Santo, Santo,",
+      "start": 31.6,
+      "end": 37.02
+    },
+    {
+      "idx": 3,
+      "text": "Santo es nuestro Dios.",
+      "start": 38.34,
+      "end": 44.34
+    },
+    {
+      "idx": 4,
+      "text": "Todopoderoso",
+      "start": 47.96,
+      "end": 50.7
+    },
+    {
+      "idx": 5,
+      "text": "siempre reinará.",
+      "start": 54.88,
+      "end": 58.18
+    },
+    {
+      "idx": 6,
+      "text": "Su dominio eterno",
+      "start": 59.5,
+      "end": 65.14
+    },
+    {
+      "idx": 7,
+      "text": "nunca pasará.",
+      "start": 71.42,
+      "end": 72.66
+    },
+    {
+      "idx": 8,
+      "text": "Santo, Santo, Santo,",
+      "start": 74.52,
+      "end": 80.22
+    },
+    {
+      "idx": 9,
+      "text": "Santo es el Señor.",
+      "start": 81.36,
+      "end": 87.23
+    },
+    {
+      "idx": 10,
+      "text": "Santo, Santo, Santo,",
+      "start": 89.03,
+      "end": 94.57
+    },
+    {
+      "idx": 11,
+      "text": "Santo es nuestro Dios.",
+      "start": 95.79,
+      "end": 101.93
+    },
+    {
+      "idx": 12,
+      "text": "Digno es de gloria,",
+      "start": 103.15,
+      "end": 108.51
+    },
+    {
+      "idx": 13,
+      "text": "honra y poder.",
+      "start": 108.51,
+      "end": 114.87
+    },
+    {
+      "idx": 14,
+      "text": "Su grandiosa obra",
+      "start": 115.69,
+      "end": 122.71
+    },
+    {
+      "idx": 15,
+      "text": "brilla por doquier.",
+      "start": 122.71,
+      "end": 134.17
+    }
+  ]
+}

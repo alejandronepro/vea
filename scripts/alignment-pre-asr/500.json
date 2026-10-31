@@ -1,0 +1,37 @@
+{
+  "number": 500,
+  "audioDuration": 49.44,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Hazme tu siervo, humilde y fiel.",
+      "start": 9.5,
+      "end": 16.78
+    },
+    {
+      "idx": 1,
+      "text": "que ayude a todos con tu amor.",
+      "start": 16.86,
+      "end": 24.24
+    },
+    {
+      "idx": 2,
+      "text": "Sea el ruego de mi corazón:",
+      "start": 24.96,
+      "end": 31.88
+    },
+    {
+      "idx": 3,
+      "text": "hazme tu siervo, quiero escucharte",
+      "start": 31.88,
+      "end": 39.58
+    },
+    {
+      "idx": 4,
+      "text": "y obedecerte, Señor.",
+      "start": 39.58,
+      "end": 49.44
+    }
+  ]
+}

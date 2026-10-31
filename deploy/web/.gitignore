@@ -1,0 +1,5 @@
+# The app key for /hymns/ lives only on the server.
+hymns-key.conf
+hymns.htpasswd
+releases/
+hymns/

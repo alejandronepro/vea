@@ -1,248 +1,175 @@
 {
   "number": 593,
-  "audioDuration": 284.08,
+  "audioDuration": 277.87,
   "model": "medium",
-  "repaired": true,
   "lines": [
     {
       "idx": 0,
       "text": "Hogar de mis recuerdos, a ti volver anhelo;",
-      "start": 32.12,
-      "end": 37.12
+      "start": 28.46,
+      "end": 38.34
     },
     {
       "idx": 1,
       "text": "no hay sitio bajo el cielo más dulce que el hogar.",
-      "start": 38.44,
-      "end": 50.42
+      "start": 38.34,
+      "end": 49.2
     },
     {
       "idx": 2,
       "text": "Posara yo en palacios, corriendo el mundo entero,",
-      "start": 50.42,
-      "end": 58.4
+      "start": 49.2,
+      "end": 58.66
     },
     {
       "idx": 3,
       "text": "a todos yo prefiero mi hogar, mi dulce hogar.",
-      "start": 58.4,
-      "end": 72.7
+      "start": 59.1,
+      "end": 69.06
     },
     {
       "idx": 4,
-      "text": "[1, 2 y 3:] ¡Mi hogar, mi hogar!",
-      "start": 72.7,
-      "end": 77.76
+      "text": "¡Mi hogar, mi hogar!",
+      "start": 69.98,
+      "end": 76.48
     },
     {
       "idx": 5,
       "text": "No hay sitio bajo el cielo",
-      "start": 77.76,
-      "end": 81.9
+      "start": 77.62,
+      "end": 81.88
     },
     {
       "idx": 6,
       "text": "más dulce que mi hogar.",
-      "start": 81.9,
-      "end": 84.075
+      "start": 81.88,
+      "end": 89.8
     },
     {
       "idx": 7,
-      "text": "[4:] ¡Mi hogar, mi hogar!",
-      "start": 84.075,
-      "end": 86.25
+      "text": "Allí la luz del cielo desciende más serena;",
+      "start": 89.8,
+      "end": 100.82
     },
     {
       "idx": 8,
-      "text": "Anhelo ir al cielo,",
-      "start": 86.25,
-      "end": 87.25
+      "text": "de mil delicias llena la dicha del hogar.",
+      "start": 100.82,
+      "end": 110.24
     },
     {
       "idx": 9,
-      "text": "mi eterno y dulce hogar.",
-      "start": 88.425,
-      "end": 89.425
+      "text": "Allí las horas corren más breves y gozosas;",
+      "start": 110.49,
+      "end": 121.02
     },
     {
       "idx": 10,
-      "text": "Allí la luz del cielo desciende más serena;",
-      "start": 90.6,
-      "end": 100.14
+      "text": "memorias muy dichosas nos hablan sin cesar.",
+      "start": 121.02,
+      "end": 131.95
     },
     {
       "idx": 11,
-      "text": "de mil delicias llena la dicha del hogar.",
-      "start": 100.14,
-      "end": 110.44
+      "text": "¡Mi hogar, mi hogar!",
+      "start": 131.95,
+      "end": 139.33
     },
     {
       "idx": 12,
-      "text": "Allí las horas corren más breves y gozosas;",
-      "start": 111.18,
-      "end": 121.62
+      "text": "No hay sitio bajo el cielo",
+      "start": 139.51,
+      "end": 143.87
     },
     {
       "idx": 13,
-      "text": "memorias muy dichosas nos hablan sin cesar.",
-      "start": 121.62,
-      "end": 131.68
+      "text": "más dulce que mi hogar.",
+      "start": 143.87,
+      "end": 156.73
     },
     {
       "idx": 14,
-      "text": "[1, 2 y 3:] ¡Mi hogar, mi hogar!",
-      "start": 132.9,
-      "end": 138.88
-    },
-    {
-      "idx": 15,
-      "text": "No hay sitio bajo el cielo",
-      "start": 139.38,
-      "end": 143.92
-    },
-    {
-      "idx": 16,
-      "text": "más dulce que mi hogar.",
-      "start": 143.92,
-      "end": 147.25
-    },
-    {
-      "idx": 17,
-      "text": "[4:] ¡Mi hogar, mi hogar!",
-      "start": 147.25,
-      "end": 149.92000000000002
-    },
-    {
-      "idx": 18,
-      "text": "Anhelo ir al cielo,",
-      "start": 150.58,
-      "end": 151.58
-    },
-    {
-      "idx": 19,
-      "text": "mi eterno y dulce hogar.",
-      "start": 153.91,
-      "end": 154.91
-    },
-    {
-      "idx": 20,
       "text": "Más quiero que placeres que brinda tierra extraña,",
-      "start": 157.24,
+      "start": 156.73,
       "end": 167.32
     },
     {
-      "idx": 21,
+      "idx": 15,
       "text": "volver a la cabaña de mi tranquilo hogar.",
-      "start": 167.32,
+      "start": 167.57,
       "end": 177.68
     },
     {
-      "idx": 22,
+      "idx": 16,
       "text": "Allí mis pajarillos me alegran con sus cantos;",
-      "start": 178.34,
-      "end": 187.36
+      "start": 178.27,
+      "end": 188.45
+    },
+    {
+      "idx": 17,
+      "text": "allí con mil encantos está la dulce paz.",
+      "start": 188.45,
+      "end": 198.39
+    },
+    {
+      "idx": 18,
+      "text": "¡Mi hogar, mi hogar!",
+      "start": 198.79,
+      "end": 206.59
+    },
+    {
+      "idx": 19,
+      "text": "No hay sitio bajo el cielo",
+      "start": 206.81,
+      "end": 211.13
+    },
+    {
+      "idx": 20,
+      "text": "más dulce que mi hogar.",
+      "start": 211.13,
+      "end": 216.43
+    },
+    {
+      "idx": 21,
+      "text": "Un día muy cercano iré al hogar celeste,",
+      "start": 217.13,
+      "end": 226.69
+    },
+    {
+      "idx": 22,
+      "text": "de dicha inefable, reposo y solaz.",
+      "start": 226.69,
+      "end": 237.13
     },
     {
       "idx": 23,
-      "text": "allí con mil encantos está la dulce paz.",
-      "start": 188.48,
-      "end": 198.5
+      "text": "Allí no habrá más llanto, enfermedad, ni muerte;",
+      "start": 237.23,
+      "end": 247.77
     },
     {
       "idx": 24,
-      "text": "[1, 2 y 3:] ¡Mi hogar, mi hogar!",
-      "start": 198.5,
-      "end": 206.84
+      "text": "rebosará mi mente de gozo, amor y paz.",
+      "start": 247.77,
+      "end": 256.94
     },
     {
       "idx": 25,
-      "text": "No hay sitio bajo el cielo",
-      "start": 206.84,
-      "end": 210.5
+      "text": "¡Mi hogar, mi hogar!",
+      "start": 262.07,
+      "end": 267.71
     },
     {
       "idx": 26,
-      "text": "más dulce que mi hogar.",
-      "start": 211.76,
-      "end": 213.015
+      "text": "Anhelo ir al cielo,",
+      "start": 266.69,
+      "end": 270.87
     },
     {
       "idx": 27,
-      "text": "[4:] ¡Mi hogar, mi hogar!",
-      "start": 213.015,
-      "end": 214.27
-    },
-    {
-      "idx": 28,
-      "text": "Anhelo ir al cielo,",
-      "start": 214.27,
-      "end": 215.5
-    },
-    {
-      "idx": 29,
       "text": "mi eterno y dulce hogar.",
-      "start": 215.525,
-      "end": 216.525
-    },
-    {
-      "idx": 30,
-      "text": "Un día muy cercano iré al hogar celeste,",
-      "start": 216.78,
-      "end": 226.5
-    },
-    {
-      "idx": 31,
-      "text": "de dicha inefable, reposo y solaz.",
-      "start": 226.5,
-      "end": 236.84
-    },
-    {
-      "idx": 32,
-      "text": "Allí no habrá más llanto, enfermedad, ni muerte;",
-      "start": 237.54,
-      "end": 250.04
-    },
-    {
-      "idx": 33,
-      "text": "rebosará mi mente de gozo, amor y paz.",
-      "start": 250.04,
-      "end": 259.62
-    },
-    {
-      "idx": 34,
-      "text": "[1, 2 y 3:] ¡Mi hogar, mi hogar!",
-      "start": 259.62,
-      "end": 269.2
-    },
-    {
-      "idx": 35,
-      "text": "No hay sitio bajo el cielo",
-      "start": 269.2,
-      "end": 273.773
-    },
-    {
-      "idx": 36,
-      "text": "más dulce que mi hogar.",
-      "start": 273.773,
-      "end": 275.54
-    },
-    {
-      "idx": 37,
-      "text": "[4:] ¡Mi hogar, mi hogar!",
-      "start": 278.347,
-      "end": 279.347
-    },
-    {
-      "idx": 38,
-      "text": "Anhelo ir al cielo,",
-      "start": 282.92,
-      "end": 283.22
-    },
-    {
-      "idx": 39,
-      "text": "mi eterno y dulce hogar.",
-      "start": 283.22,
-      "end": 284.1
+      "start": 270.87,
+      "end": 277.87
     }
   ]
 }

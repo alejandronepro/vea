@@ -1,0 +1,842 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { clsx } from 'clsx';
+import {
+  BookOpen,
+  Database,
+  Download,
+  FolderOpen,
+  Keyboard,
+  ListMusic,
+  MonitorPlay,
+  Palette,
+  RotateCcw,
+  Sliders,
+  Type,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import type { AppInfo, HymnSyncStatus, UpdateStatus } from '../../../shared/ipc';
+import type { ClockPosition, OutputState } from '../../../shared/types';
+import { DEFAULT_THEME } from '../../../shared/schema';
+import { VERSIONS } from '../../domain/bible';
+import { useOutput } from '../../state/outputStore';
+import { useSettings } from '../../state/settingsStore';
+import { useUi } from '../../state/uiStore';
+import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
+import { Button, Field, IconButton, Segmented, Select, Toggle } from '../../ui';
+import { t } from '../../lib/i18n';
+
+const CLOCK_POSITIONS: { value: ClockPosition; label: string }[] = [
+  { value: 'top-left', label: 'Arriba izq.' },
+  { value: 'top-right', label: 'Arriba der.' },
+  { value: 'bottom-left', label: 'Abajo izq.' },
+  { value: 'bottom-center', label: 'Abajo centro' },
+  { value: 'bottom-right', label: 'Abajo der.' },
+];
+
+/** The handful of stacks worth offering. Each names a real family plus fallbacks. */
+const FONTS: { label: string; value: string }[] = [
+  { label: 'IBM Plex Sans', value: DEFAULT_THEME.fontFamily },
+  {
+    label: 'Helvetica / Arial',
+    value: "'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif",
+  },
+  { label: 'Del sistema', value: "system-ui, -apple-system, 'Segoe UI', sans-serif" },
+  { label: 'Georgia', value: "Georgia, 'Times New Roman', Times, serif" },
+];
+
+/** Colours the slide type is worth being. */
+const TEXT_COLOURS = ['#F6F3EE', '#FFFFFF', '#F5E6C8', '#111111'];
+const ACCENT_COLOURS = ['#35C6C0', '#F5A623', '#FF4A35', '#8FD46A', '#FFFFFF'];
+const BACKDROPS = ['#080706', '#000000', '#101A2B', '#1B1030', '#2A1410', '#F6F3EE'];
+
+type SectionId =
+  | 'general'
+  | 'output'
+  | 'type'
+  | 'colours'
+  | 'bible'
+  | 'hymnal'
+  | 'updates'
+  | 'data';
+
+const SECTIONS: { id: SectionId; icon: LucideIcon; label(): string }[] = [
+  { id: 'general', icon: Sliders, label: () => t('settings.general') },
+  { id: 'output', icon: MonitorPlay, label: () => t('settings.output') },
+  // The rail says the short name; the heading inside says the long one.
+  { id: 'type', icon: Type, label: () => t('settings.navType') },
+  { id: 'colours', icon: Palette, label: () => t('settings.navColours') },
+  { id: 'bible', icon: BookOpen, label: () => t('settings.navBible') },
+  { id: 'hymnal', icon: ListMusic, label: () => t('settings.hymnal') },
+  { id: 'updates', icon: Download, label: () => t('settings.updates') },
+  { id: 'data', icon: Database, label: () => t('settings.data') },
+];
+
+/**
+ * Settings.
+ *
+ * One page of eight headings scrolled badly and asked the operator to read all
+ * of it to change one thing — and, because the scrolling box was the page
+ * itself rather than a panel with a height, everything past the Bible versions
+ * was simply unreachable. It is a rail and a pane now: the rail names the eight
+ * places a setting can live, the pane holds one of them at a time and scrolls
+ * on its own, and the two groups that change how the screen looks are drawn
+ * against a real slide, so a size or a colour is judged by looking at it rather
+ * than by reading a number.
+ */
+export function SettingsPanel() {
+  const [section, setSection] = useState<SectionId>('general');
+  const refreshTheme = useOutput((s) => s.refreshTheme);
+  const settings = useSettings((s) => s.settings);
+
+  // A typography change is only believable when the screen follows it.
+  useEffect(() => {
+    refreshTheme();
+  }, [settings.theme, settings.clock, refreshTheme]);
+
+  return (
+    <div className="flex h-full min-h-0">
+      <nav className="rule-r flex w-[calc(210px*var(--ui-scale))] shrink-0 flex-col gap-0.5 overflow-y-auto p-2">
+        {SECTIONS.map(({ id, icon: Icon, label }) => {
+          const active = section === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSection(id)}
+              aria-current={active ? 'page' : undefined}
+              className={clsx(
+                'flex h-row shrink-0 items-center gap-2.5 rounded-control px-2.5 text-left text-base transition-colors',
+                active
+                  ? 'bg-signal-soft font-medium text-signal'
+                  : 'text-bone-dim hover:bg-ink-800 hover:text-bone',
+              )}
+            >
+              <Icon size={14} className="shrink-0" />
+              <span className="truncate">{label()}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* The pane. `min-h-0` is the whole reason this scrolls at all: without
+          it a flex child grows to its content and the overflow never engages. */}
+      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+        <div className="w-full max-w-[660px] px-6 py-5">
+          {section === 'general' && <GeneralSection />}
+          {section === 'output' && <OutputSection />}
+          {section === 'type' && <TypeSection />}
+          {section === 'colours' && <ColourSection />}
+          {section === 'bible' && <BibleSection />}
+          {section === 'hymnal' && <HymnalSection />}
+          {section === 'updates' && <UpdatesSection />}
+          {section === 'data' && <DataSection />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A heading and its controls. Every section opens with one. */
+function Section({
+  title,
+  hint,
+  actions,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3.5">
+      <header className="flex items-baseline gap-2.5">
+        <h2 className="text-lead font-semibold text-bone">{title}</h2>
+        <div className="h-px flex-1 bg-ink-600" />
+        {actions}
+      </header>
+      {hint && <p className="-mt-2 text-small leading-relaxed text-bone-faint">{hint}</p>}
+      {children}
+    </section>
+  );
+}
+
+function GeneralSection() {
+  const settings = useSettings((s) => s.settings);
+  const update = useSettings((s) => s.update);
+  const setShortcutsOpen = useUi((s) => s.setShortcutsOpen);
+
+  return (
+    <Section title={t('settings.general')}>
+      <div className="grid grid-cols-2 gap-3.5">
+        <Field label={t('settings.language')}>
+          <Segmented
+            value={settings.language}
+            onChange={(language) => update({ language })}
+            options={[
+              { value: 'es', label: 'Español' },
+              { value: 'en', label: 'English' },
+            ]}
+          />
+        </Field>
+
+        <Field label={t('settings.appearance')}>
+          <Segmented
+            value={settings.appearance}
+            onChange={(appearance) => update({ appearance })}
+            options={[
+              { value: 'dark', label: t('settings.dark') },
+              { value: 'light', label: t('settings.light') },
+            ]}
+          />
+        </Field>
+      </div>
+
+      {/* Panel size. The volunteer running the screen may be seventy, and the
+          room is dim; this is the first thing they should be able to fix. */}
+      <Field label={t('settings.uiScale')} hint={t('settings.uiScaleHelp')}>
+        <Segmented
+          value={settings.uiScale}
+          onChange={(uiScale) => update({ uiScale })}
+          options={[
+            { value: 'compact', label: t('settings.scaleCompact') },
+            { value: 'normal', label: t('settings.scaleNormal') },
+            { value: 'large', label: t('settings.scaleLarge') },
+            { value: 'xlarge', label: t('settings.scaleXLarge') },
+          ]}
+        />
+      </Field>
+
+      <Toggle
+        label={t('settings.previewFirst')}
+        hint={t('settings.previewFirstHelp')}
+        checked={settings.previewFirst}
+        onChange={(previewFirst) => update({ previewFirst })}
+      />
+
+      <div className="rule-t flex items-center gap-2.5 pt-3.5">
+        <Keyboard size={14} className="shrink-0 text-bone-faint" />
+        <span className="min-w-0 flex-1 text-small text-bone-faint">
+          {t('settings.keyboardHint')}
+        </span>
+        <Button tone="outline" onClick={() => setShortcutsOpen(true)}>
+          {t('common.keyboard')}
+        </Button>
+      </div>
+    </Section>
+  );
+}
+
+function OutputSection() {
+  const settings = useSettings((s) => s.settings);
+  const update = useSettings((s) => s.update);
+  const displays = useSettings((s) => s.displays);
+  const setOutputDisplay = useSettings((s) => s.setOutputDisplay);
+
+  return (
+    <Section title={t('settings.output')}>
+      <Field label={t('settings.display')}>
+        <Select
+          value={String(settings.outputDisplay)}
+          onChange={(event) => {
+            const value = event.target.value;
+            void setOutputDisplay(value === 'auto' ? 'auto' : Number(value));
+          }}
+        >
+          <option value="auto">{t('settings.displayAuto')}</option>
+          {displays.map((display) => (
+            <option key={display.id} value={display.id}>
+              {display.label} — {display.width}×{display.height}
+              {display.isPrimary ? ' (principal)' : ''}
+            </option>
+          ))}
+        </Select>
+      </Field>
+
+      <div>
+        <Toggle
+          label={t('settings.openOnLaunch')}
+          checked={settings.openOutputOnLaunch}
+          onChange={(openOutputOnLaunch) => update({ openOutputOnLaunch })}
+        />
+        <Toggle
+          label={t('settings.clock')}
+          checked={settings.clock.show}
+          onChange={(show) => update({ clock: { ...settings.clock, show } })}
+        />
+      </div>
+
+      {settings.clock.show && (
+        <Field label={t('settings.clockPosition')}>
+          <Select
+            value={settings.clock.position}
+            onChange={(event) =>
+              update({ clock: { ...settings.clock, position: event.target.value as ClockPosition } })
+            }
+          >
+            {CLOCK_POSITIONS.map((position) => (
+              <option key={position.value} value={position.value}>
+                {position.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
+    </Section>
+  );
+}
+
+function TypeSection() {
+  const settings = useSettings((s) => s.settings);
+  const updateTheme = useSettings((s) => s.updateTheme);
+  const resetTheme = useSettings((s) => s.resetTheme);
+
+  return (
+    <Section
+      title={t('settings.type')}
+      actions={
+        <IconButton label={t('settings.resetTheme')} size="sm" onClick={resetTheme}>
+          <RotateCcw size={12} />
+        </IconButton>
+      }
+    >
+      <SlidePreview />
+
+      <Field label={t('settings.font')}>
+        <Select
+          value={settings.theme.fontFamily}
+          onChange={(event) => updateTheme({ fontFamily: event.target.value })}
+        >
+          {FONTS.map((font) => (
+            <option key={font.label} value={font.value}>
+              {font.label}
+            </option>
+          ))}
+          {/* A family imported from 1.x need not be one of ours. */}
+          {!FONTS.some((font) => font.value === settings.theme.fontFamily) && (
+            <option value={settings.theme.fontFamily}>{settings.theme.fontFamily}</option>
+          )}
+        </Select>
+      </Field>
+
+      <Slider
+        label={t('settings.lyricSize')}
+        value={settings.theme.lyricSize}
+        min={1.8}
+        max={5}
+        step={0.05}
+        format={(value) => `${value.toFixed(2)} rem`}
+        onChange={(lyricSize) => updateTheme({ lyricSize })}
+      />
+      <Slider
+        label={t('settings.verseSize')}
+        value={settings.theme.verseSize}
+        min={1.4}
+        max={4.4}
+        step={0.05}
+        format={(value) => `${value.toFixed(2)} rem`}
+        onChange={(verseSize) => updateTheme({ verseSize })}
+      />
+      <Slider
+        label={t('settings.safeArea')}
+        value={settings.theme.safeArea}
+        min={16}
+        max={140}
+        step={2}
+        format={(value) => `${value} px`}
+        onChange={(safeArea) => updateTheme({ safeArea })}
+      />
+
+      <div>
+        <Toggle
+          label={t('settings.uppercase')}
+          checked={settings.theme.uppercase}
+          onChange={(uppercase) => updateTheme({ uppercase })}
+        />
+        <Toggle
+          label={t('settings.textShadow')}
+          checked={settings.theme.textShadow}
+          onChange={(textShadow) => updateTheme({ textShadow })}
+        />
+        <Toggle
+          label={t('settings.showSlideLabel')}
+          checked={settings.theme.showSlideLabel}
+          onChange={(showSlideLabel) => updateTheme({ showSlideLabel })}
+        />
+        <Toggle
+          label={t('settings.showReference')}
+          checked={settings.theme.showReference}
+          onChange={(showReference) => updateTheme({ showReference })}
+        />
+      </div>
+    </Section>
+  );
+}
+
+function ColourSection() {
+  const settings = useSettings((s) => s.settings);
+  const updateTheme = useSettings((s) => s.updateTheme);
+
+  return (
+    <Section
+      title={t('settings.colours')}
+      actions={
+        <IconButton
+          label={t('settings.resetColours')}
+          size="sm"
+          onClick={() =>
+            updateTheme({
+              textColor: DEFAULT_THEME.textColor,
+              accentColor: DEFAULT_THEME.accentColor,
+              backdrop: DEFAULT_THEME.backdrop,
+            })
+          }
+        >
+          <RotateCcw size={12} />
+        </IconButton>
+      }
+    >
+      <SlidePreview />
+
+      <ColourRow
+        label={t('settings.textColour')}
+        choices={TEXT_COLOURS}
+        value={settings.theme.textColor}
+        onChange={(textColor) => updateTheme({ textColor })}
+      />
+      <ColourRow
+        label={t('settings.accentColour')}
+        choices={ACCENT_COLOURS}
+        value={settings.theme.accentColor}
+        onChange={(accentColor) => updateTheme({ accentColor })}
+      />
+      <ColourRow
+        label={t('settings.backdropColour')}
+        hint={t('settings.backdropHint')}
+        choices={BACKDROPS}
+        value={settings.theme.backdrop}
+        onChange={(backdrop) => updateTheme({ backdrop })}
+      />
+    </Section>
+  );
+}
+
+function BibleSection() {
+  const settings = useSettings((s) => s.settings);
+  const update = useSettings((s) => s.update);
+
+  return (
+    <Section title={t('settings.bibleVersions')}>
+      <div className="flex flex-wrap gap-1.5">
+        {VERSIONS.map((version) => {
+          const on = settings.bibleVersions.includes(version.id);
+          return (
+            <button
+              key={version.id}
+              type="button"
+              onClick={() => {
+                const next = on
+                  ? settings.bibleVersions.filter((id) => id !== version.id)
+                  : [...settings.bibleVersions, version.id];
+                update({ bibleVersions: next.length ? next : [version.id] });
+              }}
+              className={
+                on
+                  ? 'h-row rounded-control border border-signal-edge bg-signal-soft px-2.5 text-base text-signal'
+                  : 'h-row rounded-control border border-ink-600 px-2.5 text-base text-bone-dim hover:text-bone'
+              }
+            >
+              {version.name}
+            </button>
+          );
+        })}
+      </div>
+    </Section>
+  );
+}
+
+function HymnalSection() {
+  const settings = useSettings((s) => s.settings);
+  const update = useSettings((s) => s.update);
+
+  return (
+    <Section title={t('settings.hymnal')}>
+      <Field label={t('settings.hymnTrack')}>
+        <Segmented
+          value={settings.hymnTrack}
+          onChange={(hymnTrack) => update({ hymnTrack })}
+          options={[
+            { value: 'none', label: t('hymnal.lyricsOnly'), title: t('hymnal.lyricsOnlyHint') },
+            { value: 'instrumental', label: t('hymnal.instrumental') },
+            { value: 'sung', label: t('hymnal.sung') },
+          ]}
+        />
+      </Field>
+
+      <div>
+        <Toggle
+          label={t('settings.hymnAutoplay')}
+          checked={settings.hymnAutoplay}
+          disabled={settings.hymnTrack === 'none'}
+          hint={settings.hymnTrack === 'none' ? t('hymnal.lyricsOnlyHint') : undefined}
+          onChange={(hymnAutoplay) => update({ hymnAutoplay })}
+        />
+        <Toggle
+          label={t('settings.clearAfterHymn')}
+          hint={t('settings.clearAfterHymnHelp')}
+          checked={settings.clearAfterHymn}
+          disabled={settings.hymnTrack === 'none' || !settings.hymnAutoplay}
+          onChange={(clearAfterHymn) => update({ clearAfterHymn })}
+        />
+      </div>
+
+      <Field label={t('settings.hymnLead')} hint={t('settings.hymnLeadHelp')}>
+        <Segmented
+          value={String(settings.hymnLeadMs)}
+          onChange={(value) => update({ hymnLeadMs: Number(value) })}
+          options={[
+            { value: '-1000', label: '−1 s' },
+            { value: '0', label: t('settings.hymnLeadNormal') },
+            { value: '1000', label: '+1 s' },
+            { value: '2000', label: '+2 s' },
+          ]}
+        />
+      </Field>
+    </Section>
+  );
+}
+
+/**
+ * The recordings on this computer, and fetching the rest from the server.
+ * Shown with the updates because it is the same kind of thing: something Vea
+ * downloads on its own, which the operator only needs to see progress on.
+ */
+function HymnRecordings() {
+  const [status, setStatus] = useState<HymnSyncStatus | null>(null);
+
+  useEffect(() => {
+    void window.vea.hymnSyncStatus().then(setStatus);
+    return window.vea.onHymnSyncStatus(setStatus);
+  }, []);
+
+  if (!status) return null;
+  const downloading = status.state === 'downloading';
+  const complete = status.state === 'bundled' || (status.total > 0 && status.have >= status.total);
+  // Whole files on disk, plus the bytes of the batch still coming in.
+  const share = complete
+    ? 1
+    : downloading
+      ? status.progress ?? 0
+      : status.total
+        ? status.have / status.total
+        : 0;
+
+  return (
+    <Field
+      label={t('settings.hymnRecordings')}
+      hint={status.state === 'bundled' ? undefined : t('settings.hymnRecordingsHint')}
+    >
+      <div className="flex flex-col gap-2">
+        <div className="h-1.5 overflow-hidden rounded-full bg-ink-700" aria-hidden>
+          <div
+            className={clsx('h-full rounded-full transition-[width] duration-500', complete ? 'bg-good' : 'bg-signal')}
+            style={{ width: `${Math.round(share * 100)}%` }}
+          />
+        </div>
+        <div className="flex items-center gap-2.5">
+          <p className="min-w-0 flex-1 text-small text-bone-dim" role="status">
+            {describeHymnSync(status)}
+          </p>
+          {status.state !== 'bundled' && !complete && !downloading && (
+            <Button
+              tone="outline"
+              size="sm"
+              icon={<Download size={12} />}
+              onClick={() => void window.vea.syncHymns().then(setStatus)}
+            >
+              {status.state === 'error' ? t('settings.hymnRetry') : t('settings.hymnDownload')}
+            </Button>
+          )}
+        </div>
+      </div>
+    </Field>
+  );
+}
+
+function describeHymnSync(status: HymnSyncStatus): string {
+  const count = status.total ? `${status.have} ${t('settings.hymnOf')} ${status.total}` : `${status.have}`;
+  switch (status.state) {
+    case 'bundled':
+      return `${t('settings.hymnBundled')} (${status.have})`;
+    case 'downloading':
+      return `${t('settings.hymnDownloading')} · ${count} · ${Math.round((status.progress ?? 0) * 100)} %`;
+    case 'complete':
+      return `${t('settings.hymnComplete')} (${count})`;
+    case 'error':
+      return `${count} ${t('settings.hymnOnComputer')}. ${t('settings.hymnError')} ${status.message ?? ''}`;
+    default:
+      return `${count} ${t('settings.hymnOnComputer')}`;
+  }
+}
+
+function UpdatesSection() {
+  const [status, setStatus] = useState<UpdateStatus | null>(null);
+  const [confirming, setConfirming] = useState(false);
+
+  useEffect(() => {
+    void window.vea.updateStatus().then(setStatus);
+    return window.vea.onUpdateStatus(setStatus);
+  }, []);
+
+  // A confirm left armed is a trap for the next click.
+  useEffect(() => {
+    if (!confirming) return;
+    const timer = setTimeout(() => setConfirming(false), 5000);
+    return () => clearTimeout(timer);
+  }, [confirming]);
+
+  const busy = status?.state === 'checking' || status?.state === 'downloading';
+  const unsupported = status?.state === 'unsupported';
+
+  return (
+    <Section title={t('settings.updates')} hint={t('settings.updatesHint')}>
+      <Field label={t('settings.updateVersion')}>
+        <div className="flex items-center gap-2.5">
+          <p className="min-w-0 flex-1 text-small text-bone-dim" role="status">
+            {status && describeUpdate(status)}
+          </p>
+          {status?.state === 'ready' ? (
+            <Button
+              tone={confirming ? 'live' : 'solid'}
+              size="sm"
+              icon={<Download size={12} />}
+              onClick={() => (confirming ? void window.vea.installUpdate() : setConfirming(true))}
+            >
+              {confirming ? t('settings.updateConfirm') : t('settings.updateInstall')}
+            </Button>
+          ) : (
+            <Button
+              tone="outline"
+              size="sm"
+              disabled={busy || unsupported}
+              onClick={() => void window.vea.checkForUpdates().then(setStatus)}
+            >
+              {t('settings.updateCheck')}
+            </Button>
+          )}
+        </div>
+      </Field>
+
+      <HymnRecordings />
+    </Section>
+  );
+}
+
+function describeUpdate(status: UpdateStatus): string {
+  switch (status.state) {
+    case 'unsupported':
+      return `Vea ${status.current}. ${status.message === 'portable' ? t('settings.updatePortable') : t('settings.updateUnsupported')}`;
+    case 'checking':
+      return t('settings.updateChecking');
+    case 'downloading':
+      return `${t('settings.updateDownloading')} ${status.version} · ${Math.round((status.progress ?? 0) * 100)} %`;
+    case 'ready':
+      return `${t('settings.updateReady')} (${status.version})`;
+    case 'up-to-date':
+      return `${t('settings.updateUpToDate')} (${status.current})`;
+    case 'error':
+      return `${t('settings.updateError')} ${status.message ?? ''}`;
+    default:
+      return `Vea ${status.current}`;
+  }
+}
+
+function DataSection() {
+  const [info, setInfo] = useState<AppInfo | null>(null);
+
+  useEffect(() => {
+    void window.vea.appInfo().then(setInfo);
+  }, []);
+
+  return (
+    <Section title={t('settings.data')}>
+      <Field label={t('settings.dataFolder')}>
+        <div className="flex items-center gap-2.5">
+          <code className="selectable min-w-0 flex-1 truncate rounded-control border border-ink-600 bg-ink-850 px-2 py-1.5 text-small text-bone-dim">
+            {info?.dataDir ?? '…'}
+          </code>
+          <Button
+            tone="outline"
+            icon={<FolderOpen size={12} />}
+            onClick={() => void window.vea.revealDataDir()}
+          >
+            {t('settings.revealData')}
+          </Button>
+        </div>
+      </Field>
+
+      {info && (
+        <p className="num text-small text-bone-faint">
+          Vea {info.version} · Electron {info.electron}
+          {info.migratedFromLegacy && ' · datos importados de la versión anterior'}
+        </p>
+      )}
+    </Section>
+  );
+}
+
+/**
+ * A real slide, at the settings being edited.
+ *
+ * Every number on this page describes something the operator cannot see from
+ * here — the projector is in another room, or showing something else. This is
+ * the same `OutputCanvas` the output window mounts, so a lyric size is judged
+ * the way it will be read.
+ */
+function SlidePreview() {
+  const live = useOutput((s) => s.live);
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.3);
+
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) =>
+      setScale(entry.contentRect.width / CANVAS_WIDTH),
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const state: OutputState = {
+    ...live,
+    black: false,
+    freeze: false,
+    backdrop: null,
+    backdropKind: null,
+    slide: {
+      kind: 'hymn',
+      data: {
+        number: 246,
+        title: 'Cuán grande es Él',
+        reference: 'Salmos 8:1',
+        content: 'Señor, mi Dios, al contemplar los cielos,\nel firmamento y las estrellas mil',
+        variant: 'stanza',
+        marker: '1',
+        index: 1,
+        total: 9,
+      },
+    },
+  };
+
+  return (
+    <div
+      ref={ref}
+      className="relative w-full overflow-hidden bg-black shadow-[inset_0_0_0_1px_var(--ink-600)]"
+      style={{ aspectRatio: '16 / 9' }}
+    >
+      <div
+        style={{
+          width: CANVAS_WIDTH,
+          height: CANVAS_HEIGHT,
+          transform: `scale(${scale})`,
+          transformOrigin: 'top left',
+          pointerEvents: 'none',
+        }}
+      >
+        <OutputCanvas state={state} />
+      </div>
+    </div>
+  );
+}
+
+/** Named colours to click, plus a picker for anything else. */
+function ColourRow({
+  label,
+  hint,
+  choices,
+  value,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  choices: string[];
+  value: string;
+  onChange(value: string): void;
+}) {
+  const options = choices.includes(value.toUpperCase()) ? choices : [...choices, value];
+
+  return (
+    <Field label={label} hint={hint}>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {options.map((colour) => (
+          <button
+            key={colour}
+            type="button"
+            title={colour}
+            aria-label={colour}
+            aria-pressed={colour.toLowerCase() === value.toLowerCase()}
+            onClick={() => onChange(colour)}
+            className={clsx(
+              'h-7 w-7 rounded-control border-2 transition-colors',
+              colour.toLowerCase() === value.toLowerCase()
+                ? 'border-signal'
+                : 'border-transparent hover:border-ink-500',
+            )}
+          >
+            <span
+              className="block h-full w-full rounded-[2px] border border-ink-500"
+              style={{ background: colour }}
+            />
+          </button>
+        ))}
+        <span className="mx-1 h-5 w-px bg-ink-600" />
+        <input
+          type="color"
+          value={value}
+          aria-label={label}
+          onChange={(event) => onChange(event.target.value)}
+          className="h-7 w-9 cursor-pointer rounded-control border border-ink-600 bg-ink-850 p-0.5"
+        />
+        <span className="num text-small uppercase text-bone-faint">{value}</span>
+      </div>
+    </Field>
+  );
+}
+
+function Slider({
+  label,
+  value,
+  min,
+  max,
+  step,
+  format,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  format(value: number): string;
+  onChange(value: number): void;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <label className="label w-[150px] shrink-0">{label}</label>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        aria-label={label}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="h-1 flex-1 cursor-pointer accent-[var(--signal)]"
+      />
+      <span className="num w-[68px] shrink-0 text-right text-small text-bone-dim">
+        {format(value)}
+      </span>
+    </div>
+  );
+}

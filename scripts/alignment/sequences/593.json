@@ -29,217 +29,133 @@
     {
       "idx": 4,
       "block": "chorus",
-      "stanzaIndex": null,
-      "text": "[1, 2 y 3:] ¡Mi hogar, mi hogar!"
+      "text": "¡Mi hogar, mi hogar!"
     },
     {
       "idx": 5,
       "block": "chorus",
-      "stanzaIndex": null,
       "text": "No hay sitio bajo el cielo"
     },
     {
       "idx": 6,
       "block": "chorus",
-      "stanzaIndex": null,
       "text": "más dulce que mi hogar."
     },
     {
       "idx": 7,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "[4:] ¡Mi hogar, mi hogar!"
-    },
-    {
-      "idx": 8,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "Anhelo ir al cielo,"
-    },
-    {
-      "idx": 9,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "mi eterno y dulce hogar."
-    },
-    {
-      "idx": 10,
       "block": "stanza",
       "stanzaIndex": 1,
       "text": "Allí la luz del cielo desciende más serena;"
     },
     {
-      "idx": 11,
+      "idx": 8,
       "block": "stanza",
       "stanzaIndex": 1,
       "text": "de mil delicias llena la dicha del hogar."
     },
     {
-      "idx": 12,
+      "idx": 9,
       "block": "stanza",
       "stanzaIndex": 1,
       "text": "Allí las horas corren más breves y gozosas;"
     },
     {
-      "idx": 13,
+      "idx": 10,
       "block": "stanza",
       "stanzaIndex": 1,
       "text": "memorias muy dichosas nos hablan sin cesar."
     },
     {
-      "idx": 14,
+      "idx": 11,
       "block": "chorus",
-      "stanzaIndex": null,
-      "text": "[1, 2 y 3:] ¡Mi hogar, mi hogar!"
+      "text": "¡Mi hogar, mi hogar!"
     },
     {
-      "idx": 15,
+      "idx": 12,
       "block": "chorus",
-      "stanzaIndex": null,
       "text": "No hay sitio bajo el cielo"
     },
     {
-      "idx": 16,
+      "idx": 13,
       "block": "chorus",
-      "stanzaIndex": null,
       "text": "más dulce que mi hogar."
     },
     {
-      "idx": 17,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "[4:] ¡Mi hogar, mi hogar!"
-    },
-    {
-      "idx": 18,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "Anhelo ir al cielo,"
-    },
-    {
-      "idx": 19,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "mi eterno y dulce hogar."
-    },
-    {
-      "idx": 20,
+      "idx": 14,
       "block": "stanza",
       "stanzaIndex": 2,
       "text": "Más quiero que placeres que brinda tierra extraña,"
     },
     {
-      "idx": 21,
+      "idx": 15,
       "block": "stanza",
       "stanzaIndex": 2,
       "text": "volver a la cabaña de mi tranquilo hogar."
     },
     {
-      "idx": 22,
+      "idx": 16,
       "block": "stanza",
       "stanzaIndex": 2,
       "text": "Allí mis pajarillos me alegran con sus cantos;"
     },
     {
-      "idx": 23,
+      "idx": 17,
       "block": "stanza",
       "stanzaIndex": 2,
       "text": "allí con mil encantos está la dulce paz."
     },
     {
-      "idx": 24,
+      "idx": 18,
       "block": "chorus",
-      "stanzaIndex": null,
-      "text": "[1, 2 y 3:] ¡Mi hogar, mi hogar!"
+      "text": "¡Mi hogar, mi hogar!"
     },
     {
-      "idx": 25,
+      "idx": 19,
       "block": "chorus",
-      "stanzaIndex": null,
       "text": "No hay sitio bajo el cielo"
     },
     {
-      "idx": 26,
+      "idx": 20,
       "block": "chorus",
-      "stanzaIndex": null,
       "text": "más dulce que mi hogar."
     },
     {
-      "idx": 27,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "[4:] ¡Mi hogar, mi hogar!"
-    },
-    {
-      "idx": 28,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "Anhelo ir al cielo,"
-    },
-    {
-      "idx": 29,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "mi eterno y dulce hogar."
-    },
-    {
-      "idx": 30,
+      "idx": 21,
       "block": "stanza",
       "stanzaIndex": 3,
       "text": "Un día muy cercano iré al hogar celeste,"
     },
     {
-      "idx": 31,
+      "idx": 22,
       "block": "stanza",
       "stanzaIndex": 3,
       "text": "de dicha inefable, reposo y solaz."
     },
     {
-      "idx": 32,
+      "idx": 23,
       "block": "stanza",
       "stanzaIndex": 3,
       "text": "Allí no habrá más llanto, enfermedad, ni muerte;"
     },
     {
-      "idx": 33,
+      "idx": 24,
       "block": "stanza",
       "stanzaIndex": 3,
       "text": "rebosará mi mente de gozo, amor y paz."
     },
     {
-      "idx": 34,
+      "idx": 25,
       "block": "chorus",
-      "stanzaIndex": null,
-      "text": "[1, 2 y 3:] ¡Mi hogar, mi hogar!"
+      "text": "¡Mi hogar, mi hogar!"
     },
     {
-      "idx": 35,
+      "idx": 26,
       "block": "chorus",
-      "stanzaIndex": null,
-      "text": "No hay sitio bajo el cielo"
-    },
-    {
-      "idx": 36,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "más dulce que mi hogar."
-    },
-    {
-      "idx": 37,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "[4:] ¡Mi hogar, mi hogar!"
-    },
-    {
-      "idx": 38,
-      "block": "chorus",
-      "stanzaIndex": null,
       "text": "Anhelo ir al cielo,"
     },
     {
-      "idx": 39,
+      "idx": 27,
       "block": "chorus",
-      "stanzaIndex": null,
       "text": "mi eterno y dulce hogar."
     }
   ]

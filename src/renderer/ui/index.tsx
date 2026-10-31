@@ -1,0 +1,531 @@
+/**
+ * Interface primitives.
+ *
+ * Everything snaps to one 30px row height and one 4px control radius, so a
+ * dense screen still reads as a grid. Colour is reserved for state: chrome is
+ * grey, the operator's selection is teal, staged is amber, live is red, and
+ * nothing else is tinted.
+ */
+
+import { clsx } from 'clsx';
+import { X } from 'lucide-react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from 'react';
+
+// ── Button ──────────────────────────────────────────────────────────────────
+
+type ButtonTone =
+  | 'quiet'
+  | 'solid'
+  | 'outline'
+  | 'live'
+  | 'stage'
+  | 'danger'
+  /** For controls that sit over a picture rather than over chrome. */
+  | 'overlay';
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  tone?: ButtonTone;
+  size?: 'sm' | 'md';
+  icon?: ReactNode;
+  /** Fill the container width. */
+  block?: boolean;
+}
+
+const TONE: Record<ButtonTone, string> = {
+  quiet: 'text-bone-soft hover:bg-ink-700 hover:text-bone',
+  solid: 'bg-signal text-ink-900 font-semibold hover:bg-signal-lift',
+  outline: 'border border-ink-600 text-bone-soft hover:border-ink-500 hover:text-bone',
+  live: 'bg-onair text-white font-semibold hover:brightness-110',
+  stage: 'bg-stage text-ink-900 font-semibold hover:brightness-110',
+  danger: 'text-bone-dim hover:bg-onair-soft hover:text-onair',
+  // A tile's controls sit on the thumbnail itself, so they are lit rather than
+  // tinted: the quiet tone's hover colour is chrome-grey, which on a photo —
+  // and on a light appearance, where it is nearly black — disappeared into the
+  // picture at the exact moment the operator was reaching for it.
+  overlay: 'text-white/85 hover:bg-white/20 hover:text-white',
+};
+
+/**
+ * Clicking a control must not leave a focus ring behind.
+ *
+ * A mouse click focuses the button silently, and Chrome then promotes that
+ * focus to `:focus-visible` the moment the *next* key is pressed — so staging a
+ * hymn with the mouse and pressing Escape to drop it lit a ring around the
+ * stage button that had nothing to do with where the operator was. Suppressing
+ * the default on mousedown means the pointer never takes focus at all, while
+ * Tab still focuses and still rings.
+ *
+ * Whatever *had* focus is dropped as well. Without that, clicking a button
+ * while the caret sits in a search field leaves it there, and the global
+ * shortcuts — which stand aside for anything being typed into — stop reaching
+ * the app: press Escape after staging a hymn you found by typing its number
+ * and nothing happens at all.
+ */
+export function refusePointerFocus(event: MouseEvent<HTMLElement>): void {
+  event.preventDefault();
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active !== document.body) active.blur();
+}
+
+export function Button({
+  tone = 'quiet',
+  size = 'md',
+  icon,
+  block,
+  className,
+  children,
+  onMouseDown,
+  ...rest
+}: ButtonProps) {
+  return (
+    <button
+      type="button"
+      onMouseDown={onMouseDown ?? refusePointerFocus}
+      {...rest}
+      className={clsx(
+        'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-control transition-colors duration-100',
+        'disabled:pointer-events-none disabled:opacity-35',
+        size === 'sm' ? 'h-6 px-2 text-small' : 'h-row px-2.5 text-base',
+        block && 'w-full',
+        TONE[tone],
+        className,
+      )}
+    >
+      {icon}
+      {children}
+    </button>
+  );
+}
+
+interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  label: string;
+  tone?: ButtonTone;
+  size?: 'sm' | 'md';
+  active?: boolean;
+}
+
+/** A square button whose only content is an icon. `label` is required — it is
+ *  both the tooltip and the accessible name. */
+export function IconButton({
+  label,
+  tone = 'quiet',
+  size = 'md',
+  active,
+  className,
+  children,
+  onMouseDown,
+  ...rest
+}: IconButtonProps) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-pressed={active}
+      onMouseDown={onMouseDown ?? refusePointerFocus}
+      {...rest}
+      className={clsx(
+        'inline-flex shrink-0 items-center justify-center rounded-control transition-colors duration-100',
+        'disabled:pointer-events-none disabled:opacity-30',
+        size === 'sm' ? 'h-6 w-6' : 'h-row w-row',
+        active ? 'bg-signal-soft text-signal' : TONE[tone],
+        className,
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+// ── Inputs ──────────────────────────────────────────────────────────────────
+
+/** Carries a Field's generated id down to whichever control it wraps. */
+const FieldIdContext = createContext<string | undefined>(undefined);
+
+export function useFieldId(): string | undefined {
+  return useContext(FieldIdContext);
+}
+
+const FIELD =
+  'h-row w-full rounded-control border border-ink-600 bg-ink-850 px-2.5 text-base text-bone ' +
+  'placeholder:text-bone-faint focus:border-signal focus:outline-none';
+
+export function Input({ className, id, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+  const fieldId = useFieldId();
+  return <input id={id ?? fieldId} {...rest} className={clsx(FIELD, className)} />;
+}
+
+export function Textarea({ className, id, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const fieldId = useFieldId();
+  return (
+    <textarea
+      id={id ?? fieldId}
+      {...rest}
+      // Line spacing is set outright rather than inherited: a message is read
+      // in paragraphs, and the field's single-row leading packed them together.
+      className={clsx(
+        FIELD,
+        'h-auto min-h-[calc(var(--row)*2)] resize-none py-2.5 leading-[1.6]',
+        className,
+      )}
+    />
+  );
+}
+
+export function Select({ className, id, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
+  const fieldId = useFieldId();
+  return (
+    <select id={id ?? fieldId} {...rest} className={clsx(FIELD, 'cursor-pointer pr-1.5', className)}>
+      {children}
+    </select>
+  );
+}
+
+/** A labelled control. The label is a real <label>, bound by id. */
+export function Field({
+  label,
+  hint,
+  children,
+  className,
+}: {
+  label: string;
+  hint?: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  const id = useId();
+  return (
+    <div className={clsx('flex flex-col gap-1.5', className)}>
+      <label htmlFor={id} className="label">
+        {label}
+      </label>
+      <FieldIdContext.Provider value={id}>{children}</FieldIdContext.Provider>
+      {hint && <p className="text-small text-bone-faint">{hint}</p>}
+    </div>
+  );
+}
+
+/** A switch. The label is clickable, which is the whole hit target. */
+export function Toggle({
+  checked,
+  onChange,
+  label,
+  hint,
+  disabled,
+}: {
+  checked: boolean;
+  onChange(value: boolean): void;
+  label: string;
+  hint?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <label
+      className={clsx(
+        'flex cursor-pointer select-none items-start gap-2.5 py-1',
+        disabled && 'pointer-events-none opacity-40',
+      )}
+    >
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        disabled={disabled}
+        onClick={() => onChange(!checked)}
+        className={clsx(
+          'mt-0.5 h-[15px] w-[26px] shrink-0 rounded-full border transition-colors duration-150',
+          checked ? 'border-signal bg-signal' : 'border-ink-500 bg-ink-750',
+        )}
+      >
+        <span
+          className={clsx(
+            'block h-[11px] w-[11px] rounded-full bg-ink-900 transition-transform duration-150 ease-out',
+            checked ? 'translate-x-[12px]' : 'translate-x-[1px]',
+          )}
+        />
+      </button>
+      <span className="min-w-0">
+        <span className="block text-base text-bone">{label}</span>
+        {hint && <span className="mt-0.5 block text-small text-bone-faint">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
+/** A small set of mutually exclusive options. Use for two to four choices. */
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  size = 'md',
+  className,
+}: {
+  value: T;
+  // NoInfer pins the generic to `value`. Without it an options literal, or a
+  // setState handler, widens T to `string` and every caller has to annotate.
+  options: { value: NoInfer<T>; label: string; title?: string }[];
+  onChange(value: NoInfer<T>): void;
+  size?: 'sm' | 'md';
+  className?: string;
+}) {
+  return (
+    <div
+      role="tablist"
+      className={clsx(
+        'inline-flex shrink-0 gap-0.5 rounded-control border border-ink-600 bg-ink-850 p-0.5',
+        className,
+      )}
+    >
+      {options.map((option) => {
+        const active = option.value === value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            title={option.title ?? option.label}
+            onClick={() => onChange(option.value)}
+            className={clsx(
+              'rounded-[3px] px-2 transition-colors duration-100',
+              size === 'sm' ? 'h-5 text-small' : 'h-[22px] text-base',
+              active ? 'bg-signal-soft font-medium text-signal' : 'text-bone-dim hover:text-bone',
+            )}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── Structure ───────────────────────────────────────────────────────────────
+
+/** A titled region. The title row is fixed; the body scrolls. */
+export function Panel({
+  title,
+  actions,
+  children,
+  className,
+  bodyClassName,
+}: {
+  title?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  bodyClassName?: string;
+}) {
+  return (
+    <section className={clsx('flex min-h-0 min-w-0 flex-col', className)}>
+      {(title || actions) && (
+        <header className="rule-b flex h-9 shrink-0 items-center gap-2 px-3">
+          {typeof title === 'string' ? <h2 className="label">{title}</h2> : title}
+          {actions && <div className="ml-auto flex shrink-0 items-center gap-1">{actions}</div>}
+        </header>
+      )}
+      <div className={clsx('min-h-0 flex-1 overflow-y-auto', bodyClassName)}>{children}</div>
+    </section>
+  );
+}
+
+/**
+ * The bar every library panel ends in.
+ *
+ * One height, one place. Whatever the operator is preparing — a hymn, a
+ * passage, a notice — the controls that act on it are along the bottom of the
+ * panel and the two that commit it are hard right, so "add to the service" and
+ * "send" never move between tabs. The live transport sits below this, across
+ * the whole window, and acts on what is already on the screen.
+ */
+export function PanelBar({
+  children,
+  actions,
+  className,
+}: {
+  children?: ReactNode;
+  actions?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={clsx(
+        'rule-t flex h-panelbar shrink-0 items-center gap-2 bg-ink-850 px-3',
+        className,
+      )}
+    >
+      {children}
+      {actions && <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div>}
+    </div>
+  );
+}
+
+/**
+ * An empty state. It says what to do, not that there is nothing — the screen is
+ * already visibly empty.
+ */
+export function Empty({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-2.5 px-8 text-center">
+      {icon && <div className="text-bone-faint opacity-50">{icon}</div>}
+      <p className="max-w-[34ch] text-base leading-relaxed text-bone-dim">{children}</p>
+    </div>
+  );
+}
+
+/** A keyboard key, for shortcut hints. */
+export function Kbd({ children }: { children: ReactNode }) {
+  return (
+    <kbd className="num rounded-[3px] border border-ink-600 bg-ink-850 px-1 py-px text-micro leading-[1.5] text-bone-dim">
+      {children}
+    </kbd>
+  );
+}
+
+/** A count or status chip. `tone` carries the meaning; there is no decorative variant. */
+export function Chip({
+  tone = 'quiet',
+  children,
+  className,
+}: {
+  tone?: 'quiet' | 'signal' | 'stage' | 'live';
+  children: ReactNode;
+  className?: string;
+}) {
+  const tones = {
+    quiet: 'border-ink-600 text-bone-dim',
+    signal: 'border-signal-edge text-signal',
+    stage: 'border-stage-edge text-stage',
+    live: 'border-onair-edge text-onair',
+  } as const;
+
+  return (
+    <span
+      className={clsx(
+        'inline-flex h-[17px] shrink-0 items-center rounded-full border px-1.5 text-micro font-medium',
+        tones[tone],
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+// ── Dialog ──────────────────────────────────────────────────────────────────
+
+/**
+ * A modal. Escape closes it, focus moves inside on open and the background is
+ * inert — an operator must never be able to tab into the rundown behind a
+ * dialog and send the wrong thing.
+ */
+export function Dialog({
+  open,
+  onClose,
+  title,
+  children,
+  width = 440,
+}: {
+  open: boolean;
+  onClose(): void;
+  title: string;
+  children: ReactNode;
+  width?: number;
+}) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const previous = document.activeElement as HTMLElement | null;
+    const target =
+      panelRef.current?.querySelector<HTMLElement>('[data-autofocus]') ??
+      panelRef.current?.querySelector<HTMLElement>('button, input, textarea, select');
+    target?.focus();
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      // Keep Tab inside the dialog. Without this an operator can tab back into
+      // the rundown behind it and send the wrong slide.
+      const focusable = panelRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable || focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey && (active === first || !panelRef.current?.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('keydown', onKey, true);
+      previous?.focus();
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-8"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        style={{ width }}
+        className="rise max-h-full overflow-hidden rounded-float border border-ink-600 bg-ink-800 shadow-lift"
+      >
+        <header className="rule-b flex h-10 items-center px-3.5">
+          <h2 className="text-mid font-semibold text-bone">{title}</h2>
+          <IconButton label="Cerrar" size="sm" className="ml-auto" onClick={onClose}>
+            <X size={14} />
+          </IconButton>
+        </header>
+        <div className="max-h-[70vh] overflow-y-auto p-3.5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/** A horizontal rule with a label, used to break long settings pages. */
+export function Divider({ children }: { children?: ReactNode }) {
+  if (!children) return <div className="rule-b my-3" />;
+  return (
+    <div className="my-4 flex items-center gap-2.5">
+      <h3 className="text-mid font-semibold text-bone">{children}</h3>
+      <div className="h-px flex-1 bg-ink-600" />
+    </div>
+  );
+}

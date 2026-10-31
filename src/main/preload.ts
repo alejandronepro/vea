@@ -1,57 +1,99 @@
-import { contextBridge, ipcRenderer } from 'electron';
-
 /**
- * Expose a safe API surface to the renderer processes.
- * This is the only bridge between Node and the browser context.
+ * The only bridge between Node and the renderer.
+ *
+ * Every function here is a thin, typed wrapper over one IPC channel. Listener
+ * registrations return an unsubscribe function so React effects can clean up
+ * without leaking handlers across hot reloads.
  */
-contextBridge.exposeInMainWorld('veaAPI', {
-  // ── Presentation routing ──────────────────
-  /** Send a state update to the Presentation window */
-  sendToPresentation: (payload: unknown) => {
-    ipcRenderer.send('presentation:update', payload);
-  },
 
-  /** Listen for presentation updates (used by the Presentation window) */
-  onPresentationUpdate: (callback: (payload: unknown) => void) => {
-    const handler = (_event: Electron.IpcRendererEvent, payload: unknown) => callback(payload);
-    ipcRenderer.on('presentation:update', handler);
-    // Return cleanup function
-    return () => ipcRenderer.removeListener('presentation:update', handler);
-  },
+import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron';
+import {
+  CH,
+  type DownloadJob,
+  type FilePickKind,
+  type ForwardedKey,
+  type HymnSyncStatus,
+  type UpdateStatus,
+  type VeaAPI,
+} from '../shared/ipc';
+import type { DisplayInfo, OutputState, OutputWindowState } from '../shared/types';
+import type { StoreKey } from '../shared/schema';
 
-  // ── Display info ──────────────────────────
-  /** Get list of connected displays */
-  getDisplays: () => ipcRenderer.invoke('displays:list'),
+function subscribe<T>(channel: string, cb: (value: T) => void): () => void {
+  const handler = (_event: IpcRendererEvent, value: T) => cb(value);
+  ipcRenderer.on(channel, handler);
+  return () => ipcRenderer.removeListener(channel, handler);
+}
 
-  /** Listen for display changes (added/removed/metrics) */
-  onDisplaysChanged: (callback: (displays: unknown[]) => void) => {
-    const handler = (_event: Electron.IpcRendererEvent, displays: unknown[]) => callback(displays);
-    ipcRenderer.on('displays:changed', handler);
-    return () => ipcRenderer.removeListener('displays:changed', handler);
-  },
+const api: VeaAPI = {
+  // Output
+  pushOutput: (state: OutputState) => ipcRenderer.send(CH.outputPush, state),
+  onOutputState: (cb) => subscribe<OutputState>(CH.outputState, cb),
+  requestOutputState: () => ipcRenderer.send(CH.outputSubscribe),
 
-  /** Set preferred presentation display and apply immediately */
-  setPresentationDisplay: (displayId: number | 'auto') =>
-    ipcRenderer.invoke('presentation:setDisplay', displayId),
+  openOutput: () => ipcRenderer.invoke(CH.outputOpen),
+  closeOutput: () => ipcRenderer.invoke(CH.outputClose),
+  setOutputDisplay: (displayId) => ipcRenderer.invoke(CH.outputSetDisplay, displayId),
+  onOutputWindowState: (cb) => subscribe<OutputWindowState>(CH.outputWindowState, cb),
 
-  // ── Persistent data store ─────────────────
-  /** Load data by key from the JSON store */
-  dbLoad: (key: string) => ipcRenderer.invoke('db:load', key),
+  // Displays
+  listDisplays: () => ipcRenderer.invoke(CH.displaysList),
+  onDisplaysChanged: (cb) => subscribe<DisplayInfo[]>(CH.displaysChanged, cb),
 
-  /** Save data by key to the JSON store */
-  dbSave: (key: string, data: unknown) => ipcRenderer.invoke('db:save', key, data),
+  // Store
+  load: <T,>(key: StoreKey) => ipcRenderer.invoke(CH.storeLoad, key) as Promise<T>,
+  save: (key: StoreKey, data: unknown) => ipcRenderer.invoke(CH.storeSave, key, data),
+  revealDataDir: () => ipcRenderer.invoke(CH.storeReveal),
 
-  // ── Preview capture ────────────────────────
-  /** Render a payload in an offscreen window and return a data-URL screenshot */
-  renderPreview: (payload: unknown) => ipcRenderer.invoke('preview:capture', payload),
+  // Files
+  pickFiles: (kind: FilePickKind) => ipcRenderer.invoke(CH.filePick, kind),
+  fileRoots: () => ipcRenderer.invoke(CH.fileRoots),
+  listDir: (dir: string) => ipcRenderer.invoke(CH.fileList, dir),
+  statFile: (file: string) => ipcRenderer.invoke(CH.fileStat, file),
+  pathForFile: (file: File) => webUtils.getPathForFile(file),
 
-  // ── File dialog ───────────────────────────
-  /** Open a file picker dialog for importing media files */
-  openFileDialog: (type: 'image' | 'video-loop' | 'media') =>
-    ipcRenderer.invoke('dialog:openFile', { type }),
+  // Slide decks
+  slidesLoad: (source) => ipcRenderer.invoke(CH.slidesLoad, source),
+  slidesConvert: (source) => ipcRenderer.invoke(CH.slidesConvert, source),
+  slidesWritePage: (source, index, png) => ipcRenderer.invoke(CH.slidesWritePage, source, index, png),
+  slidesCommit: (source, count, width, height) => ipcRenderer.invoke(CH.slidesCommit, source, count, width, height),
+  sendOutputKey: (key) => ipcRenderer.send(CH.outputKey, key),
+  onOutputKey: (cb) => subscribe<ForwardedKey>(CH.outputKey, cb),
 
-  // ── Hymnal audio ──────────────────────────
-  /** Get the file path for a hymnal audio file */
-  getHymnAudioPath: (hymnNumber: number, mode: 'cantado' | 'instrumental') =>
-    ipcRenderer.invoke('hymnal:audioPath', hymnNumber, mode),
-});
+  // Hymnal
+  hymnAudioAvailable: (track) => ipcRenderer.invoke(CH.hymnAudioAvailable, track),
+
+  // Updates
+  updateStatus: () => ipcRenderer.invoke(CH.updateGetStatus),
+  onUpdateStatus: (cb) => subscribe<UpdateStatus>(CH.updateStatus, cb),
+  checkForUpdates: () => ipcRenderer.invoke(CH.updateCheck),
+  installUpdate: () => ipcRenderer.invoke(CH.updateInstall),
+  hymnSyncStatus: () => ipcRenderer.invoke(CH.hymnSyncGetStatus),
+  onHymnSyncStatus: (cb) => subscribe<HymnSyncStatus>(CH.hymnSyncStatus, cb),
+  syncHymns: () => ipcRenderer.invoke(CH.hymnSyncStart),
+
+  // Downloads from the web
+  downloaderInfo: () => ipcRenderer.invoke(CH.downloadInfo),
+  updateDownloader: () => ipcRenderer.invoke(CH.downloadUpdateTool),
+  probeDownload: (url) => ipcRenderer.invoke(CH.downloadProbe, url),
+  startDownload: (request) => ipcRenderer.invoke(CH.downloadStart, request),
+  cancelDownload: (id) => ipcRenderer.invoke(CH.downloadCancel, id),
+  clearDownloads: () => ipcRenderer.invoke(CH.downloadClear),
+  listDownloads: () => ipcRenderer.invoke(CH.downloadList),
+  onDownloads: (cb) => subscribe<DownloadJob[]>(CH.downloadJobs, cb),
+  revealDownloads: () => ipcRenderer.invoke(CH.downloadReveal),
+
+  // Window frame
+  platform: process.platform,
+  minimizeWindow: () => ipcRenderer.send(CH.windowMinimize),
+  toggleMaximizeWindow: () => ipcRenderer.send(CH.windowToggleMaximize),
+  closeWindow: () => ipcRenderer.send(CH.windowClose),
+  isWindowMaximized: () => ipcRenderer.invoke(CH.windowIsMaximized),
+  onWindowMaximized: (cb) => subscribe<boolean>(CH.windowMaximized, cb),
+
+  // App
+  appInfo: () => ipcRenderer.invoke(CH.appInfo),
+  reportError: (message: string, stack?: string) => ipcRenderer.send(CH.appError, message, stack),
+};
+
+contextBridge.exposeInMainWorld('vea', api);

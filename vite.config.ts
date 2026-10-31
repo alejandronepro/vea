@@ -4,12 +4,16 @@ import path from 'path';
 
 export default defineConfig({
   plugins: [react()],
+  // Relative base so the built bundle loads over file:// in a packaged app.
   base: './',
   root: 'src/renderer',
-  publicDir: '../../public',
+  publicDir: path.resolve(__dirname, 'public'),
   build: {
-    outDir: '../../dist/renderer',
+    outDir: path.resolve(__dirname, 'dist/renderer'),
     emptyOutDir: true,
+    // The hymnal JSON alone is ~2 MB; a warning on every build is noise.
+    chunkSizeWarningLimit: 3000,
+    sourcemap: true,
   },
   resolve: {
     alias: {
@@ -17,7 +21,5 @@ export default defineConfig({
       '@shared': path.resolve(__dirname, 'src/shared'),
     },
   },
-  server: {
-    port: 5173,
-  },
+  server: { port: 5173, strictPort: true },
 });

@@ -1,0 +1,52 @@
+# Vea's website and update server, one nginx container:
+#
+#   /           the site (./site), the page people download Vea from
+#   /updates/   the signed installer and latest.yml that installed copies poll
+#               (src/main/updater.ts); scripts/publish-update.mjs uploads here
+#   /hymns/     the recordings the app downloads (src/main/hymnSync.ts), with
+#               hymns.json from ./make-hymn-manifest.sh, answered only to the
+#               app (see nginx.conf)
+#
+#   docker compose up -d --force-recreate
+#     (recreate after changing nginx.conf: a single-file mount keeps the old
+#     file when rsync replaces it)
+#     https://vea.valdezapps.com/          through Traefik only
+#
+# The site and /updates/ are public on purpose: an installer is no secret, and
+# Vea only runs one signed with the release key.
+name: vea-web
+
+services:
+  web:
+    image: nginx:alpine
+    container_name: vea-web
+    restart: unless-stopped
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./site:/usr/share/nginx/html:ro
+      - ./releases:/usr/share/nginx/updates:ro
+      - ./hymns:/usr/share/nginx/hymns:ro
+      - ./hymns-key.conf:/etc/nginx/hymns-key.conf:ro
+    networks:
+      - default
+      - web
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 64M
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=web
+      - traefik.http.middlewares.vea-web-https-redirect.redirectscheme.scheme=https
+      - traefik.http.routers.vea-web-http.rule=Host(`vea.valdezapps.com`) || Host(`vea-updates.valdezapps.com`)
+      - traefik.http.routers.vea-web-http.entrypoints=web
+      - traefik.http.routers.vea-web-http.middlewares=vea-web-https-redirect
+      - traefik.http.routers.vea-web.rule=Host(`vea.valdezapps.com`) || Host(`vea-updates.valdezapps.com`)
+      - traefik.http.routers.vea-web.entrypoints=websecure
+      - traefik.http.routers.vea-web.tls.certresolver=myresolver
+      - traefik.http.services.vea-web.loadbalancer.server.port=80
+
+networks:
+  web:
+    external: true

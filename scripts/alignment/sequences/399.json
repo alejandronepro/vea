@@ -29,193 +29,139 @@
     {
       "idx": 4,
       "block": "chorus",
-      "stanzaIndex": null,
       "text": "La Roca es Cristo,"
     },
     {
       "idx": 5,
       "block": "chorus",
-      "stanzaIndex": null,
       "text": "no hay otra igual;"
     },
     {
       "idx": 6,
       "block": "chorus",
-      "stanzaIndex": null,
       "text": "la Roca es Cristo,"
     },
     {
       "idx": 7,
       "block": "chorus",
-      "stanzaIndex": null,
       "text": "no hay otra igual."
     },
     {
       "idx": 8,
       "block": "chorus",
-      "stanzaIndex": null,
-      "text": "[1 y 2:] Debes tener seguridad"
+      "text": "Debes tener seguridad"
     },
     {
       "idx": 9,
       "block": "chorus",
-      "stanzaIndex": null,
       "text": "de que tu ancla en la Roca esté."
     },
     {
       "idx": 10,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "[3:] Seguro estoy, seguro estoy,"
-    },
-    {
-      "idx": 11,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "sé que mi ancla en la Roca está."
-    },
-    {
-      "idx": 12,
       "block": "stanza",
       "stanzaIndex": 1,
       "text": "En estos tiempos necesitas"
     },
     {
-      "idx": 13,
+      "idx": 11,
       "block": "stanza",
       "stanzaIndex": 1,
       "text": "la Santa Biblia, la Palabra."
     },
     {
-      "idx": 14,
+      "idx": 12,
       "block": "stanza",
       "stanzaIndex": 1,
       "text": "Debes tener seguridad"
     },
     {
-      "idx": 15,
+      "idx": 13,
       "block": "stanza",
       "stanzaIndex": 1,
       "text": "de que tu ancla en la Roca esté."
     },
     {
+      "idx": 14,
+      "block": "chorus",
+      "text": "La Roca es Cristo,"
+    },
+    {
+      "idx": 15,
+      "block": "chorus",
+      "text": "no hay otra igual;"
+    },
+    {
       "idx": 16,
       "block": "chorus",
-      "stanzaIndex": null,
-      "text": "La Roca es Cristo,"
+      "text": "la Roca es Cristo,"
     },
     {
       "idx": 17,
       "block": "chorus",
-      "stanzaIndex": null,
-      "text": "no hay otra igual;"
+      "text": "no hay otra igual."
     },
     {
       "idx": 18,
       "block": "chorus",
-      "stanzaIndex": null,
-      "text": "la Roca es Cristo,"
+      "text": "Debes tener seguridad"
     },
     {
       "idx": 19,
       "block": "chorus",
-      "stanzaIndex": null,
-      "text": "no hay otra igual."
-    },
-    {
-      "idx": 20,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "[1 y 2:] Debes tener seguridad"
-    },
-    {
-      "idx": 21,
-      "block": "chorus",
-      "stanzaIndex": null,
       "text": "de que tu ancla en la Roca esté."
     },
     {
-      "idx": 22,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "[3:] Seguro estoy, seguro estoy,"
-    },
-    {
-      "idx": 23,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "sé que mi ancla en la Roca está."
-    },
-    {
-      "idx": 24,
+      "idx": 20,
       "block": "stanza",
       "stanzaIndex": 2,
       "text": "En estos tiempos sé que tengo"
     },
     {
-      "idx": 25,
+      "idx": 21,
       "block": "stanza",
       "stanzaIndex": 2,
       "text": "un Salvador, un ancla firme."
     },
     {
-      "idx": 26,
+      "idx": 22,
       "block": "stanza",
       "stanzaIndex": 2,
       "text": "Seguro estoy, seguro estoy,"
     },
     {
-      "idx": 27,
+      "idx": 23,
       "block": "stanza",
       "stanzaIndex": 2,
       "text": "sé que mi ancla en la Roca está."
     },
     {
+      "idx": 24,
+      "block": "chorus",
+      "text": "La Roca es Cristo,"
+    },
+    {
+      "idx": 25,
+      "block": "chorus",
+      "text": "no hay otra igual;"
+    },
+    {
+      "idx": 26,
+      "block": "chorus",
+      "text": "la Roca es Cristo,"
+    },
+    {
+      "idx": 27,
+      "block": "chorus",
+      "text": "no hay otra igual."
+    },
+    {
       "idx": 28,
       "block": "chorus",
-      "stanzaIndex": null,
-      "text": "La Roca es Cristo,"
+      "text": "Seguro estoy, seguro estoy,"
     },
     {
       "idx": 29,
       "block": "chorus",
-      "stanzaIndex": null,
-      "text": "no hay otra igual;"
-    },
-    {
-      "idx": 30,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "la Roca es Cristo,"
-    },
-    {
-      "idx": 31,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "no hay otra igual."
-    },
-    {
-      "idx": 32,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "[1 y 2:] Debes tener seguridad"
-    },
-    {
-      "idx": 33,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "de que tu ancla en la Roca esté."
-    },
-    {
-      "idx": 34,
-      "block": "chorus",
-      "stanzaIndex": null,
-      "text": "[3:] Seguro estoy, seguro estoy,"
-    },
-    {
-      "idx": 35,
-      "block": "chorus",
-      "stanzaIndex": null,
       "text": "sé que mi ancla en la Roca está."
     }
   ]

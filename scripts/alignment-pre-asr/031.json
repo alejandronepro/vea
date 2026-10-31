@@ -1,0 +1,55 @@
+{
+  "number": 31,
+  "audioDuration": 68.24,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Oh, Señor! al orar,",
+      "start": 16.9,
+      "end": 20.08
+    },
+    {
+      "idx": 1,
+      "text": "mis problemas quiero entregar,",
+      "start": 20.08,
+      "end": 27.42
+    },
+    {
+      "idx": 2,
+      "text": "a tu Trono de gracia llegar",
+      "start": 27.42,
+      "end": 33.94
+    },
+    {
+      "idx": 3,
+      "text": "y tu bendición alcanzar.",
+      "start": 33.94,
+      "end": 41.16
+    },
+    {
+      "idx": 4,
+      "text": "Hoy mi vida transforma, Señor;",
+      "start": 42.18,
+      "end": 48.7
+    },
+    {
+      "idx": 5,
+      "text": "que mi mente entienda tu amor,",
+      "start": 48.7,
+      "end": 55.14
+    },
+    {
+      "idx": 6,
+      "text": "y al postrarme humilde ante ti,",
+      "start": 56.04,
+      "end": 63.48
+    },
+    {
+      "idx": 7,
+      "text": "¡oh, Señor, escucha mi oración!",
+      "start": 63.74,
+      "end": 68.24
+    }
+  ]
+}

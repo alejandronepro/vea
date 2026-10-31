@@ -1,0 +1,79 @@
+{
+  "number": 405,
+  "audioDuration": 94.58,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "No tengo duda, sé quién es Jesús;",
+      "start": 14.12,
+      "end": 20.38
+    },
+    {
+      "idx": 1,
+      "text": "ya no me engañará el tentador.",
+      "start": 20.38,
+      "end": 26.48
+    },
+    {
+      "idx": 2,
+      "text": "Él es mi Salvador, mi Amigo fiel;",
+      "start": 27.3,
+      "end": 33.7
+    },
+    {
+      "idx": 3,
+      "text": "me guía siempre con su amor.",
+      "start": 33.7,
+      "end": 40.1
+    },
+    {
+      "idx": 4,
+      "text": "Él es mi Salvador, mi Amigo fiel,",
+      "start": 40.28,
+      "end": 46.74
+    },
+    {
+      "idx": 5,
+      "text": "me guía siempre con su amor.",
+      "start": 46.94,
+      "end": 53.81
+    },
+    {
+      "idx": 6,
+      "text": "Estoy contento, pues conmigo está",
+      "start": 54.52,
+      "end": 59.78
+    },
+    {
+      "idx": 7,
+      "text": "a toda hora y en cualquier lugar.",
+      "start": 59.78,
+      "end": 66.82
+    },
+    {
+      "idx": 8,
+      "text": "Él es mi Salvador, mi Amigo fiel;",
+      "start": 67.14,
+      "end": 73.56
+    },
+    {
+      "idx": 9,
+      "text": "me guía siempre con su amor.",
+      "start": 73.56,
+      "end": 79.96
+    },
+    {
+      "idx": 10,
+      "text": "Él es mi Salvador, mi Amigo fiel,",
+      "start": 80.78,
+      "end": 87.02
+    },
+    {
+      "idx": 11,
+      "text": "me guía siempre con su amor.",
+      "start": 87.08,
+      "end": 94.58
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "number": 81,
+  "audioDuration": 127.18,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Noche de paz, noche de amor.",
+      "start": 13.92,
+      "end": 19.4
+    },
+    {
+      "idx": 1,
+      "text": "Todo duerme en derredor.",
+      "start": 20.32,
+      "end": 25.82
+    },
+    {
+      "idx": 2,
+      "text": "Entre los astros que esparcen su luz,",
+      "start": 26.4,
+      "end": 32.54
+    },
+    {
+      "idx": 3,
+      "text": "bella anunciando al niñito Jesús,",
+      "start": 32.96,
+      "end": 38.36
+    },
+    {
+      "idx": 4,
+      "text": "brilla la estrella de paz,",
+      "start": 39.36,
+      "end": 45.12
+    },
+    {
+      "idx": 5,
+      "text": "brilla la estrella de paz.",
+      "start": 46.04,
+      "end": 48.62
+    },
+    {
+      "idx": 6,
+      "text": "Noche de paz, noche de amor.",
+      "start": 52.38,
+      "end": 57.82
+    },
+    {
+      "idx": 7,
+      "text": "Oye humilde, fiel pastor:",
+      "start": 58.94,
+      "end": 64.44
+    },
+    {
+      "idx": 8,
+      "text": "coros celestes proclaman salud,",
+      "start": 65.2,
+      "end": 70.72
+    },
+    {
+      "idx": 9,
+      "text": "gracias y glorias en gran plenitud,",
+      "start": 70.76,
+      "end": 77.02
+    },
+    {
+      "idx": 10,
+      "text": "por nuestro buen Redentor,",
+      "start": 77.62,
+      "end": 83.57
+    },
+    {
+      "idx": 11,
+      "text": "por nuestro buen Redentor.",
+      "start": 84.41,
+      "end": 89.91
+    },
+    {
+      "idx": 12,
+      "text": "Noche de paz, noche de amor.",
+      "start": 90.91,
+      "end": 96.51
+    },
+    {
+      "idx": 13,
+      "text": "Ved qué bello resplandor",
+      "start": 97.35,
+      "end": 102.59
+    },
+    {
+      "idx": 14,
+      "text": "luce en el rostro del niño Jesús,",
+      "start": 102.59,
+      "end": 109.05
+    },
+    {
+      "idx": 15,
+      "text": "en el pesebre, del mundo la Luz;",
+      "start": 109.89,
+      "end": 115.85
+    },
+    {
+      "idx": 16,
+      "text": "astro de eterno fulgor,",
+      "start": 116.77,
+      "end": 122.11
+    },
+    {
+      "idx": 17,
+      "text": "astro de eterno fulgor.",
+      "start": 122.11,
+      "end": 127.18
+    }
+  ]
+}

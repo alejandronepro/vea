@@ -1,6 +1,6 @@
 {
   "number": 259,
-  "audioDuration": 142.0,
+  "audioDuration": 142,
   "model": "medium",
   "lines": [
     {
@@ -25,13 +25,13 @@
       "idx": 3,
       "text": "te entrego a ti, mi Dios.",
       "start": 34.22,
-      "end": 39.38
+      "end": 37.03
     },
     {
       "idx": 4,
       "text": "Mi todo a Dios consagro",
-      "start": 39.78,
-      "end": 44.06
+      "start": 37.03,
+      "end": 44.14
     },
     {
       "idx": 5,
@@ -49,13 +49,13 @@
       "idx": 7,
       "text": "su sello celestial!",
       "start": 54.96,
-      "end": 59.01
+      "end": 58
     },
     {
       "idx": 8,
       "text": "Soy tuyo, Jesucristo,",
-      "start": 60.36,
-      "end": 64.76
+      "start": 58.25,
+      "end": 64.68
     },
     {
       "idx": 9,
@@ -84,14 +84,14 @@
     {
       "idx": 13,
       "text": "en Cristo, el vivo altar.",
-      "start": 85.64,
-      "end": 88.64
+      "start": 84.83,
+      "end": 88.76
     },
     {
       "idx": 14,
       "text": "¡Descienda el fuego santo,",
-      "start": 90.02,
-      "end": 95.22
+      "start": 89.01,
+      "end": 94.58
     },
     {
       "idx": 15,
@@ -102,14 +102,14 @@
     {
       "idx": 16,
       "text": "Espíritu divino,",
-      "start": 105.0,
-      "end": 106.22
+      "start": 101.33,
+      "end": 105.12
     },
     {
       "idx": 17,
       "text": "del Padre la promesa,",
-      "start": 106.26,
-      "end": 110.76
+      "start": 105.37,
+      "end": 110.12
     },
     {
       "idx": 18,
@@ -121,31 +121,31 @@
       "idx": 19,
       "text": "de ti la santa unción.",
       "start": 115.56,
-      "end": 120.84
+      "end": 120.12
     },
     {
       "idx": 20,
       "text": "Mi todo a Dios consagro",
-      "start": 121.42,
-      "end": 125.74
+      "start": 120.37,
+      "end": 125.76
     },
     {
       "idx": 21,
       "text": "en Cristo, el vivo altar.",
       "start": 125.74,
-      "end": 130.9
+      "end": 130.37
     },
     {
       "idx": 22,
       "text": "¡Descienda el fuego santo,",
-      "start": 131.68,
-      "end": 136.2
+      "start": 130.37,
+      "end": 135.58
     },
     {
       "idx": 23,
       "text": "su sello celestial!",
       "start": 136.2,
-      "end": 142.0
+      "end": 142
     }
   ]
 }

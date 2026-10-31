@@ -25,7 +25,7 @@
       "idx": 3,
       "text": "¡Oh! hermano, ¿apercibido estás?",
       "start": 23.84,
-      "end": 29.0
+      "end": 29
     },
     {
       "idx": 4,
@@ -49,18 +49,18 @@
       "idx": 7,
       "text": "¿te hallas listo para el tribunal?",
       "start": 41.34,
-      "end": 49.46
+      "end": 46.5
     },
     {
       "idx": 8,
       "text": "Día triste viene, un día triste,",
-      "start": 49.46,
-      "end": 53.96
+      "start": 48.33,
+      "end": 53.64
     },
     {
       "idx": 9,
       "text": "día triste viene y cerca está,",
-      "start": 54.0,
+      "start": 54,
       "end": 58.26
     },
     {
@@ -73,13 +73,13 @@
       "idx": 11,
       "text": "¡Oh! hermano, ¿apercibido estás?",
       "start": 63.64,
-      "end": 68.74
+      "end": 67.42
     },
     {
       "idx": 12,
       "text": "¿Te hallas listo?, ¿te hallas listo",
-      "start": 69.16,
-      "end": 73.36
+      "start": 67.67,
+      "end": 73.54
     },
     {
       "idx": 13,
@@ -102,7 +102,7 @@
     {
       "idx": 16,
       "text": "Día alegre viene, un día alegre,",
-      "start": 88.86,
+      "start": 87.93,
       "end": 93.3
     },
     {

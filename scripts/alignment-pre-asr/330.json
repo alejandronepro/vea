@@ -1,0 +1,133 @@
+{
+  "number": 330,
+  "audioDuration": 100.34,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Hay un feliz Edén",
+      "start": 21.68,
+      "end": 24.16
+    },
+    {
+      "idx": 1,
+      "text": "lejos de aquí,",
+      "start": 24.16,
+      "end": 26.86
+    },
+    {
+      "idx": 2,
+      "text": "y gozará del bien",
+      "start": 26.86,
+      "end": 30.5
+    },
+    {
+      "idx": 3,
+      "text": "el justo allí.",
+      "start": 30.5,
+      "end": 33.7
+    },
+    {
+      "idx": 4,
+      "text": "Cantemos con fervor:",
+      "start": 34.44,
+      "end": 37.16
+    },
+    {
+      "idx": 5,
+      "text": "\"Digno eres, oh Señor,",
+      "start": 37.16,
+      "end": 40.08
+    },
+    {
+      "idx": 6,
+      "text": "de gloria y de honor; ¡loor a ti!\"",
+      "start": 40.16,
+      "end": 47.82
+    },
+    {
+      "idx": 7,
+      "text": "Marchad a aquel lugar,",
+      "start": 47.96,
+      "end": 51.4
+    },
+    {
+      "idx": 8,
+      "text": "partid de aquí;",
+      "start": 51.4,
+      "end": 54.44
+    },
+    {
+      "idx": 9,
+      "text": "un bello y dulce hogar tendréis allí.",
+      "start": 54.44,
+      "end": 60.78
+    },
+    {
+      "idx": 10,
+      "text": "¡Oh, cuán feliz seré",
+      "start": 61.58,
+      "end": 64.08
+    },
+    {
+      "idx": 11,
+      "text": "cuando a tu lado esté!",
+      "start": 64.08,
+      "end": 67.5
+    },
+    {
+      "idx": 12,
+      "text": "Bendito viviré morando en ti.",
+      "start": 68.02,
+      "end": 75.58
+    },
+    {
+      "idx": 13,
+      "text": "Eterno resplandor",
+      "start": 75.58,
+      "end": 78.64
+    },
+    {
+      "idx": 14,
+      "text": "fulgura allí.",
+      "start": 78.64,
+      "end": 82.4
+    },
+    {
+      "idx": 15,
+      "text": "Eterno es el amor",
+      "start": 82.6,
+      "end": 84.88
+    },
+    {
+      "idx": 16,
+      "text": "de Dios por mí.",
+      "start": 84.88,
+      "end": 87.96
+    },
+    {
+      "idx": 17,
+      "text": "Corramos, pues, allá:",
+      "start": 88.84,
+      "end": 91.32
+    },
+    {
+      "idx": 18,
+      "text": "bello aquel hogar será,",
+      "start": 91.58,
+      "end": 94.48
+    },
+    {
+      "idx": 19,
+      "text": "por siempre habitará",
+      "start": 94.96,
+      "end": 97.8
+    },
+    {
+      "idx": 20,
+      "text": "el santo allí.",
+      "start": 97.8,
+      "end": 100.34
+    }
+  ]
+}

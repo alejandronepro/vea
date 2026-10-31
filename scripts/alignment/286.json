@@ -1,103 +1,103 @@
 {
   "number": 286,
-  "audioDuration": 184.0,
+  "audioDuration": 184,
   "model": "medium",
   "lines": [
     {
       "idx": 0,
       "text": "Hay una fuente sin igual, la sangre de Emanuel,",
-      "start": 11.12,
-      "end": 21.12
+      "start": 9.99,
+      "end": 20.78
     },
     {
       "idx": 1,
       "text": "en donde lava cada cual las manchas que hay en él,",
-      "start": 21.74,
+      "start": 19.63,
       "end": 31.86
     },
     {
       "idx": 2,
       "text": "las manchas que hay en él, las manchas que hay en él;",
       "start": 31.94,
-      "end": 42.8
+      "end": 41.63
     },
     {
       "idx": 3,
       "text": "en donde lava cada cual las manchas que hay en él.",
-      "start": 42.8,
-      "end": 53.42
+      "start": 41.63,
+      "end": 53.14
     },
     {
       "idx": 4,
       "text": "El malhechor se convirtió muriendo en una cruz,",
-      "start": 54.42,
-      "end": 62.76
+      "start": 53.39,
+      "end": 64.42
     },
     {
       "idx": 5,
       "text": "al ver la sangre que vertió sin culpa el buen Jesús,",
-      "start": 65.36,
-      "end": 74.77
+      "start": 64.44,
+      "end": 73.28
     },
     {
       "idx": 6,
       "text": "sin culpa el buen Jesús, sin culpa el buen Jesús;",
-      "start": 75.96,
-      "end": 85.98
+      "start": 74.49,
+      "end": 85.24
     },
     {
       "idx": 7,
       "text": "al ver la sangre que vertió sin culpa el buen Jesús.",
       "start": 85.98,
-      "end": 96.86
+      "end": 95.48
     },
     {
       "idx": 8,
       "text": "Y yo también, cuan malo soy, lavarme allí podré;",
-      "start": 97.62,
-      "end": 107.8
+      "start": 95.73,
+      "end": 105.94
     },
     {
       "idx": 9,
       "text": "y en tanto que en el mundo estoy su gloria cantaré,",
-      "start": 107.8,
-      "end": 118.08
+      "start": 106.71,
+      "end": 116.82
     },
     {
       "idx": 10,
       "text": "su gloria cantaré, su gloria cantaré;",
       "start": 118.08,
-      "end": 128.89
+      "end": 127.74
     },
     {
       "idx": 11,
       "text": "y en tanto que en el mundo estoy su gloria cantaré.",
-      "start": 128.89,
-      "end": 138.96
+      "start": 127.99,
+      "end": 138.26
     },
     {
       "idx": 12,
       "text": "Y cuando del sepulcro ya resucitado esté,",
-      "start": 140.83,
-      "end": 150.87
+      "start": 139.81,
+      "end": 150.6
     },
     {
       "idx": 13,
       "text": "canción más noble y dulce allá en gloria entonaré,",
-      "start": 152.65,
-      "end": 161.83
+      "start": 150.91,
+      "end": 158.77
     },
     {
       "idx": 14,
       "text": "en gloria entonaré, en gloria entonaré;",
-      "start": 162.49,
-      "end": 174.23
+      "start": 161.53,
+      "end": 169.57
     },
     {
       "idx": 15,
       "text": "canción más nombre y dulce allá en gloria entonaré.",
-      "start": 174.23,
-      "end": 184.0
+      "start": 172.53,
+      "end": 180.13
     }
   ]
 }

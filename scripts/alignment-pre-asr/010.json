@@ -1,0 +1,79 @@
+{
+  "number": 10,
+  "audioDuration": 129.6,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Alaba al Dios de Abraham, quien reina con honor;",
+      "start": 12.34,
+      "end": 22.3
+    },
+    {
+      "idx": 1,
+      "text": "quien es anciano eterno y gran Dios de amor.",
+      "start": 22.3,
+      "end": 32.8
+    },
+    {
+      "idx": 2,
+      "text": "Yo soy el gran Jehová proclama a gran voz.",
+      "start": 33.08,
+      "end": 42.86
+    },
+    {
+      "idx": 3,
+      "text": "Me inclino y bendigo el nombre del santo Dios.",
+      "start": 44.26,
+      "end": 54.1
+    },
+    {
+      "idx": 4,
+      "text": "Alaba al Dios de Abraham, quien reina en majestad.",
+      "start": 55.42,
+      "end": 65.48
+    },
+    {
+      "idx": 5,
+      "text": "Me elevo y busco el gozo que a su diestra va.",
+      "start": 66.54,
+      "end": 75.64
+    },
+    {
+      "idx": 6,
+      "text": "La fama y el poder todo esto lo dejé.",
+      "start": 75.98,
+      "end": 86.84
+    },
+    {
+      "idx": 7,
+      "text": "Él es mi parte, torre y escudo que yo busqué.",
+      "start": 87.84,
+      "end": 97.18
+    },
+    {
+      "idx": 8,
+      "text": "Triunfante multitud las gracias todos dan.",
+      "start": 98.38,
+      "end": 108.08
+    },
+    {
+      "idx": 9,
+      "text": "Al Padre, Hijo, Espíritu, cantando están.",
+      "start": 108.08,
+      "end": 119.38
+    },
+    {
+      "idx": 10,
+      "text": "Alaba al Dios de Abraham, Señor del gran confín.",
+      "start": 119.58,
+      "end": 129.4
+    },
+    {
+      "idx": 11,
+      "text": "Pues suyo es el poder, majestad y loor sin fin.",
+      "start": 129.4,
+      "end": 129.6
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "number": 127,
+  "audioDuration": 109.56,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Cristo, nombre dulce para mí;",
+      "start": 14.54,
+      "end": 34.06
+    },
+    {
+      "idx": 1,
+      "text": "Cristo, escuchas siempre mi oración.",
+      "start": 34.06,
+      "end": 39.44
+    },
+    {
+      "idx": 2,
+      "text": "Oh, Cristo, tú me levantas si caí;",
+      "start": 39.56,
+      "end": 44.96
+    },
+    {
+      "idx": 3,
+      "text": "es muy dulce tu nombre, mi Jesús.",
+      "start": 44.96,
+      "end": 55.8
+    },
+    {
+      "idx": 4,
+      "text": "Cristo, alabarte es mi placer,",
+      "start": 55.8,
+      "end": 60.54
+    },
+    {
+      "idx": 5,
+      "text": "Cristo, primero y último eres tú.",
+      "start": 62.04,
+      "end": 66.38
+    },
+    {
+      "idx": 6,
+      "text": "oh, Cristo, por mí moriste en la cruz;",
+      "start": 66.38,
+      "end": 72.22
+    },
+    {
+      "idx": 7,
+      "text": "es muy dulce tu nombre, mi Jesús.",
+      "start": 72.22,
+      "end": 83.14
+    },
+    {
+      "idx": 8,
+      "text": "Cristo, eres Rey que volverá;",
+      "start": 83.14,
+      "end": 88.0
+    },
+    {
+      "idx": 9,
+      "text": "Cristo, necesitamos tu amor.",
+      "start": 88.0,
+      "end": 93.72
+    },
+    {
+      "idx": 10,
+      "text": "Oh, Cristo, a ti cantamos con fervor;",
+      "start": 94.04,
+      "end": 99.76
+    },
+    {
+      "idx": 11,
+      "text": "es muy dulce tu nombre, mi Jesús.",
+      "start": 99.76,
+      "end": 109.56
+    }
+  ]
+}

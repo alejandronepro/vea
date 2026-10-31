@@ -1,0 +1,103 @@
+{
+  "number": 203,
+  "audioDuration": 109.66,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Santo Espíritu llena mi vida,",
+      "start": 15.5,
+      "end": 20.88
+    },
+    {
+      "idx": 1,
+      "text": "pues por Cristo yo quiero brillar.",
+      "start": 20.88,
+      "end": 26.36
+    },
+    {
+      "idx": 2,
+      "text": "Santo Espíritu llena mi vida,",
+      "start": 26.7,
+      "end": 32.7
+    },
+    {
+      "idx": 3,
+      "text": "úsame las almas a salvar.",
+      "start": 32.86,
+      "end": 38.82
+    },
+    {
+      "idx": 4,
+      "text": "Alabanzas, alabanzas,",
+      "start": 40.7,
+      "end": 45.12
+    },
+    {
+      "idx": 5,
+      "text": "alabanzas doy a Cristo el Rey.",
+      "start": 45.6,
+      "end": 51.14
+    },
+    {
+      "idx": 6,
+      "text": "Alabanzas, alabanzas,",
+      "start": 51.4,
+      "end": 56.72
+    },
+    {
+      "idx": 7,
+      "text": "alabanzas doy al Rey.",
+      "start": 57.6,
+      "end": 62.18
+    },
+    {
+      "idx": 8,
+      "text": "Quiero dar tu mensaje a otros",
+      "start": 62.66,
+      "end": 67.18
+    },
+    {
+      "idx": 9,
+      "text": "hasta que Cristo vuelva otra vez.",
+      "start": 67.18,
+      "end": 74.27
+    },
+    {
+      "idx": 10,
+      "text": "Quiero dar tu mensaje a otros,",
+      "start": 74.3,
+      "end": 79.26
+    },
+    {
+      "idx": 11,
+      "text": "úsame las almas a salvar.",
+      "start": 79.26,
+      "end": 86.14
+    },
+    {
+      "idx": 12,
+      "text": "Alabanzas, alabanzas,",
+      "start": 87.94,
+      "end": 92.12
+    },
+    {
+      "idx": 13,
+      "text": "alabanzas doy a Cristo el Rey.",
+      "start": 92.26,
+      "end": 98.86
+    },
+    {
+      "idx": 14,
+      "text": "Alabanzas, alabanzas,",
+      "start": 99.0,
+      "end": 104.08
+    },
+    {
+      "idx": 15,
+      "text": "alabanzas doy al Rey.",
+      "start": 104.68,
+      "end": 109.66
+    }
+  ]
+}

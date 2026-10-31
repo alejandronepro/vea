@@ -1,0 +1,79 @@
+{
+  "number": 260,
+  "audioDuration": 145.79,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Junto a la cruz de Cristo anhelo siempre estar,",
+      "start": 13.5,
+      "end": 23.32
+    },
+    {
+      "idx": 1,
+      "text": "refugio y sombra en la Roca puedo encontrar.",
+      "start": 23.32,
+      "end": 34.08
+    },
+    {
+      "idx": 2,
+      "text": "En medio del desierto aquí, allí encuentro hogar",
+      "start": 34.96,
+      "end": 44.72
+    },
+    {
+      "idx": 3,
+      "text": "do del calor y del trajín yo puedo descansar.",
+      "start": 44.72,
+      "end": 57.52
+    },
+    {
+      "idx": 4,
+      "text": "Bendita cruz de Cristo, a veces veo en ti",
+      "start": 58.2,
+      "end": 67.54
+    },
+    {
+      "idx": 5,
+      "text": "la misma forma en fiel visión del que sufrió por mí;",
+      "start": 67.54,
+      "end": 78.64
+    },
+    {
+      "idx": 6,
+      "text": "hoy mi contrito corazón confiesa la verdad",
+      "start": 78.64,
+      "end": 88.94
+    },
+    {
+      "idx": 7,
+      "text": "de tu asombrosa redención y de mi indignidad.",
+      "start": 88.94,
+      "end": 100.24
+    },
+    {
+      "idx": 8,
+      "text": "Oh, Cristo, en ti he hallado completa y dulce paz;",
+      "start": 102.48,
+      "end": 113.06
+    },
+    {
+      "idx": 9,
+      "text": "no busco bendición mayor que la de ver tu faz;",
+      "start": 113.06,
+      "end": 123.6
+    },
+    {
+      "idx": 10,
+      "text": "sin atractivo el mundo está, pues ando en tu luz;",
+      "start": 123.6,
+      "end": 134.56
+    },
+    {
+      "idx": 11,
+      "text": "avergonzado de mi mal, mi gloria es ya la cruz.",
+      "start": 134.56,
+      "end": 145.79
+    }
+  ]
+}

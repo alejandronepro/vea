@@ -1,0 +1,49 @@
+{
+  "number": 189,
+  "audioDuration": 52.19,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Cristo muy pronto vendrá;",
+      "start": 10.8,
+      "end": 15.02
+    },
+    {
+      "idx": 1,
+      "text": "ya vuelve con poder.",
+      "start": 15.02,
+      "end": 19.09
+    },
+    {
+      "idx": 2,
+      "text": "Prometió que volverá, y cumplirá.",
+      "start": 19.88,
+      "end": 29.54
+    },
+    {
+      "idx": 3,
+      "text": "Quiero con Cristo morar",
+      "start": 29.54,
+      "end": 33.96
+    },
+    {
+      "idx": 4,
+      "text": "por la eternidad.",
+      "start": 33.96,
+      "end": 39.66
+    },
+    {
+      "idx": 5,
+      "text": "Él me promete en el cielo vivir,",
+      "start": 39.66,
+      "end": 44.02
+    },
+    {
+      "idx": 6,
+      "text": "pues vida abundante hay allí.",
+      "start": 44.14,
+      "end": 52.19
+    }
+  ]
+}

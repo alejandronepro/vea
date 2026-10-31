@@ -1,0 +1,79 @@
+{
+  "number": 550,
+  "audioDuration": 132.37,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Día santo del Señor, ¡oh, cuán pronto en pasar!",
+      "start": 11.66,
+      "end": 20.44
+    },
+    {
+      "idx": 1,
+      "text": "Solo vino poco ha; ya lo vemos terminar.",
+      "start": 20.48,
+      "end": 30.44
+    },
+    {
+      "idx": 2,
+      "text": "Y volando al cielo va, fiel testigo allí será;",
+      "start": 30.92,
+      "end": 40.08
+    },
+    {
+      "idx": 3,
+      "text": "y volando al cielo va, fiel testigo allí será.",
+      "start": 40.08,
+      "end": 49.52
+    },
+    {
+      "idx": 4,
+      "text": "¿Qué informe llevará al celeste tribunal?",
+      "start": 51.04,
+      "end": 59.6
+    },
+    {
+      "idx": 5,
+      "text": "¿De maldades hablará? ¿de cuidado mundanal?",
+      "start": 59.6,
+      "end": 68.96
+    },
+    {
+      "idx": 6,
+      "text": "¿O de santa adoración, con Jesús en comunión?",
+      "start": 70.24,
+      "end": 79.1
+    },
+    {
+      "idx": 7,
+      "text": "¿O de santa adoración, con Jesús en comunión?",
+      "start": 79.1,
+      "end": 90.28
+    },
+    {
+      "idx": 8,
+      "text": "¡Oh, perdónanos, Señor, el mal uso de tu don!",
+      "start": 90.28,
+      "end": 99.22
+    },
+    {
+      "idx": 9,
+      "text": "Los preceptos de tu Ley graba en nuestro corazón.",
+      "start": 99.92,
+      "end": 109.55
+    },
+    {
+      "idx": 10,
+      "text": "Es tu sábado, Señor, sello santo de tu amor;",
+      "start": 109.67,
+      "end": 118.97
+    },
+    {
+      "idx": 11,
+      "text": "es tu sábado, Señor, sello santo de tu amor.",
+      "start": 118.97,
+      "end": 132.37
+    }
+  ]
+}

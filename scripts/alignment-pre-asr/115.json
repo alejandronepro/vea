@@ -1,0 +1,67 @@
+{
+  "number": 115,
+  "audioDuration": 53.63,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡Oh, cuán grande amor!",
+      "start": 10.94,
+      "end": 14.65
+    },
+    {
+      "idx": 1,
+      "text": "¡Oh, cuán grande amor!",
+      "start": 16.41,
+      "end": 20.07
+    },
+    {
+      "idx": 2,
+      "text": "¡Oh, qué maravilla!",
+      "start": 20.37,
+      "end": 23.17
+    },
+    {
+      "idx": 3,
+      "text": "Es mío, Señor,",
+      "start": 23.21,
+      "end": 26.05
+    },
+    {
+      "idx": 4,
+      "text": "¡qué maravilla de amor!",
+      "start": 26.17,
+      "end": 31.95
+    },
+    {
+      "idx": 5,
+      "text": "¡Oh, cuán grande amor!",
+      "start": 32.01,
+      "end": 37.17
+    },
+    {
+      "idx": 6,
+      "text": "¡Tan grande es, Señor,",
+      "start": 37.39,
+      "end": 42.09
+    },
+    {
+      "idx": 7,
+      "text": "que a mi alma cautiva",
+      "start": 42.15,
+      "end": 44.95
+    },
+    {
+      "idx": 8,
+      "text": "para el Salvador!",
+      "start": 44.95,
+      "end": 48.05
+    },
+    {
+      "idx": 9,
+      "text": "¡Qué maravilla de amor!",
+      "start": 48.05,
+      "end": 53.63
+    }
+  ]
+}

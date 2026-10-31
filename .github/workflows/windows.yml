@@ -1,0 +1,133 @@
+# Builds Vea for Windows on a real Windows machine and drives the packaged app.
+# The real recordings are not in git, so the build uses a 30-second test tone
+# for hymn 246 (.devtools/fixtures) to prove the audio path end to end.
+name: Windows build
+
+on:
+  push:
+    branches: [main, windows-build]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Use the test recordings
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force assets | Out-Null
+          Copy-Item -Recurse .devtools/fixtures/hymnal-audio assets/hymnal-audio
+      - name: Fetch yt-dlp and ffmpeg for the Descargar panel
+        shell: pwsh
+        run: ./scripts/fetch-tools.ps1
+      - run: npm run build
+
+      - name: Package the portable app
+        run: npx electron-builder --win dir --publish never
+      - name: Downloader tools are packaged, with Vea as yt-dlp's JavaScript runtime
+        shell: pwsh
+        run: |
+          $bin = "release/win-unpacked/resources/bin"
+          foreach ($f in 'yt-dlp.exe', 'ffmpeg.exe', 'ffprobe.exe') { if (-not (Test-Path "$bin/$f")) { throw "$f missing from resources/bin" } }
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          $vea = (Resolve-Path release/win-unpacked/Vea.exe).Path
+          $out = & "$bin/yt-dlp.exe" -v --ignore-config --js-runtimes "node:$vea" --simulate 2>&1 | Out-String
+          $line = ($out -split "`n" | Where-Object { $_ -match 'JS runtimes' }) -join ''
+          "$line"
+          if ($line -notmatch 'node-\d') { throw "yt-dlp did not accept Vea.exe as its Node runtime" }
+          exit 0
+      # The runner has no GPU, so Chromium's GPU process crashes on launch: the
+      # same thing a PC with a broken graphics driver does. Vea should notice,
+      # leave a marker and restart itself in software rendering.
+      - name: GPU crash falls back to software rendering
+        shell: pwsh
+        run: |
+          $profile = "${{ runner.temp }}/profile-portable"
+          Start-Process -FilePath "release/win-unpacked/Vea.exe" -ArgumentList "--user-data-dir=$profile"
+          $marker = "$profile/software-rendering"
+          for ($i = 0; $i -lt 60 -and -not (Test-Path $marker); $i++) { Start-Sleep 1 }
+          Start-Sleep 8
+          $running = @(Get-Process Vea -ErrorAction SilentlyContinue).Count
+          Get-Process Vea -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not (Test-Path $marker)) { Write-Warning "no GPU crash on this runner; fallback not exercised" }
+          elseif ($running -eq 0) { throw "Vea did not come back after switching to software rendering" }
+          else { "fell back to software rendering and restarted ($running processes)" }
+          Start-Sleep 2
+      - name: Smoke test the portable app
+        run: node .devtools/windows-smoke.mjs release/win-unpacked/Vea.exe shots/portable "${{ runner.temp }}/profile-portable"
+
+      # The runner has no PowerPoint, so this exercises the failover: Vea tries
+      # PowerPoint, finds none, and renders the deck through LibreOffice.
+      - name: Install LibreOffice
+        run: choco install libreoffice-fresh -y --no-progress
+      - name: PowerPoint smoke test (LibreOffice failover)
+        run: node .devtools/slides-smoke.mjs release/win-unpacked/Vea.exe shots/slides "${{ runner.temp }}/profile-slides"
+      - name: PowerPoint video smoke test (videos inside slides)
+        run: node .devtools/video-smoke.mjs release/win-unpacked/Vea.exe shots/video "${{ runner.temp }}/profile-video"
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          # A smoke test can leave a Vea (or the LibreOffice it started) exiting,
+          # holding app.asar open.
+          Get-Process Vea, soffice, soffice.bin -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 3
+          Remove-Item -Recurse -Force release
+          npx electron-builder --win -c electron-builder.installer.cjs --publish never
+      - name: Install silently, with hymnal-audio beside the installer
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse .devtools/fixtures/hymnal-audio release/hymnal-audio
+          $setup = (Get-ChildItem release -Filter "Vea-Setup-*.exe" | Select-Object -First 1).FullName
+          # The installer refuses to run over a Vea that is still running, and
+          # an earlier smoke test can leave one behind.
+          Get-Process Vea, soffice, soffice.bin, yt-dlp -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 3
+          $proc = Start-Process -Wait -PassThru -FilePath $setup -ArgumentList "/S"
+          "installer exit code: $($proc.ExitCode)"
+          $exe = "$env:LOCALAPPDATA\Programs\Vea\Vea.exe"
+          # NSIS can hand the copy to a child process and return first.
+          for ($i = 0; $i -lt 60 -and -not (Test-Path $exe); $i++) { Start-Sleep 1 }
+          if (-not (Test-Path $exe)) {
+            Get-Process | Where-Object { $_.Path -like '*Vea*' -or $_.ProcessName -like '*Vea*' } | Format-Table Id, ProcessName, Path
+            # Which module crashed, and whether Defender removed a file mid-install.
+            Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000, 1001 } -MaxEvents 6 -ErrorAction SilentlyContinue | Format-List TimeCreated, Message
+            Get-MpThreatDetection -ErrorAction SilentlyContinue | Format-List
+            Get-ChildItem -Recurse "$env:LOCALAPPDATA\Programs\Vea" -ErrorAction SilentlyContinue | Select-Object -First 40 FullName, Length
+            throw "Vea.exe not installed at $exe"
+          }
+          if (-not (Test-Path "$env:LOCALAPPDATA\Vea\hymnal-audio\instrumental\246.mp3")) { throw "recordings were not copied" }
+          Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter "Vea*"
+          Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter "Vea*"
+      - name: Smoke test the installed app
+        run: node .devtools/windows-smoke.mjs "%LOCALAPPDATA%\Programs\Vea\Vea.exe" shots/installed "${{ runner.temp }}/profile-installed"
+        shell: cmd
+        env:
+          VEA_DISABLE_GPU: '1'
+      - name: Uninstall
+        shell: pwsh
+        run: |
+          Start-Process -Wait -FilePath "$env:LOCALAPPDATA\Programs\Vea\Uninstall Vea.exe" -ArgumentList "/S"
+          Start-Sleep 3
+          if (Test-Path "$env:LOCALAPPDATA\Programs\Vea\Vea.exe") { throw "uninstall left Vea.exe behind" }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-screenshots
+          path: shots/
+      # The unsigned release. scripts/publish-update.mjs on the Pi signs and
+      # serves it: scripts/publish-from-ci.sh.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vea-Setup
+          path: |
+            release/Vea-Setup-*.exe
+            release/latest.yml

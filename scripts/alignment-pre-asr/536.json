@@ -1,0 +1,79 @@
+{
+  "number": 536,
+  "audioDuration": 145.82,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "En sombras de la tarde el día ya declina,",
+      "start": 12.06,
+      "end": 21.98
+    },
+    {
+      "idx": 1,
+      "text": "y el sábado se anuncia con gloria vespertina.",
+      "start": 22.8,
+      "end": 32.78
+    },
+    {
+      "idx": 2,
+      "text": "Cual brisa refrescante en cálido camino,",
+      "start": 33.02,
+      "end": 43.72
+    },
+    {
+      "idx": 3,
+      "text": "cual palma en el desierto, alivia al peregrino.",
+      "start": 43.72,
+      "end": 54.48
+    },
+    {
+      "idx": 4,
+      "text": "Durante la jornada que ahora ha terminado",
+      "start": 57.02,
+      "end": 66.74
+    },
+    {
+      "idx": 5,
+      "text": "trabajo honesto y arduo las horas han llenado.",
+      "start": 66.74,
+      "end": 77.26
+    },
+    {
+      "idx": 6,
+      "text": "Ahora a tu reposo mi alma agradecida",
+      "start": 77.26,
+      "end": 87.86
+    },
+    {
+      "idx": 7,
+      "text": "se entrega, y te suplica la colmes de tu vida.",
+      "start": 87.94,
+      "end": 99.38
+    },
+    {
+      "idx": 8,
+      "text": "En este santo día anhelo tu presencia,",
+      "start": 101.68,
+      "end": 111.68
+    },
+    {
+      "idx": 9,
+      "text": "pues quiero sin medida gozar de tu influencia.",
+      "start": 112.02,
+      "end": 123.0
+    },
+    {
+      "idx": 10,
+      "text": "Mi alma fatigada en ti hallará reposo,",
+      "start": 123.02,
+      "end": 132.82
+    },
+    {
+      "idx": 11,
+      "text": "y el sábado bendito darame santo gozo.",
+      "start": 132.82,
+      "end": 145.82
+    }
+  ]
+}

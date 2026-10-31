@@ -1,0 +1,80 @@
+{
+  "number": 226,
+  "audioDuration": 99.06,
+  "model": "medium",
+  "repaired": true,
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Buscad primero el reino de Dios",
+      "start": 14.96,
+      "end": 19.9
+    },
+    {
+      "idx": 1,
+      "text": "y su perfecta justicia;",
+      "start": 19.9,
+      "end": 25.9
+    },
+    {
+      "idx": 2,
+      "text": "y lo demás añadido será.",
+      "start": 25.9,
+      "end": 32.86
+    },
+    {
+      "idx": 3,
+      "text": "Alelu, aleluya.",
+      "start": 34.3,
+      "end": 40.14
+    },
+    {
+      "idx": 4,
+      "text": "No solo de pan el hombre vivirá,",
+      "start": 42.78,
+      "end": 49.96
+    },
+    {
+      "idx": 5,
+      "text": "sino de toda palabra",
+      "start": 50.3,
+      "end": 55.96
+    },
+    {
+      "idx": 6,
+      "text": "que sale de la boca de Dios.",
+      "start": 55.96,
+      "end": 63.04
+    },
+    {
+      "idx": 7,
+      "text": "Alelu, aleluya.",
+      "start": 67.98,
+      "end": 69.38
+    },
+    {
+      "idx": 8,
+      "text": "Pedid, pedid, y se os dará;",
+      "start": 75.5,
+      "end": 83.02
+    },
+    {
+      "idx": 9,
+      "text": "buscad, buscad, y hallaréis;",
+      "start": 83.02,
+      "end": 84.02
+    },
+    {
+      "idx": 10,
+      "text": "llamad, llamad, y se os abrirá.",
+      "start": 90.54,
+      "end": 91.54
+    },
+    {
+      "idx": 11,
+      "text": "Alelu, aleluya.",
+      "start": 98.06,
+      "end": 99.36
+    }
+  ]
+}

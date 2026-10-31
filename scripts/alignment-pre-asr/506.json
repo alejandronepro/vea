@@ -1,0 +1,103 @@
+{
+  "number": 506,
+  "audioDuration": 184.81,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "¡De pie, de pie, cristianos!, soldados de la cruz.",
+      "start": 19.7,
+      "end": 30.44
+    },
+    {
+      "idx": 1,
+      "text": "Seguid el estandarte de vuestro Rey, Jesús,",
+      "start": 31.04,
+      "end": 40.7
+    },
+    {
+      "idx": 2,
+      "text": "pues victoriosamente sus huestes mandará,",
+      "start": 40.7,
+      "end": 50.3
+    },
+    {
+      "idx": 3,
+      "text": "y al fiero enemigo, pujante, vencerá.",
+      "start": 50.42,
+      "end": 60.78
+    },
+    {
+      "idx": 4,
+      "text": "¡De pie, de pie, cristianos!, pues suena ya el clarín",
+      "start": 61.44,
+      "end": 71.28
+    },
+    {
+      "idx": 5,
+      "text": "llamando al conflicto al bravo paladín.",
+      "start": 71.28,
+      "end": 80.81
+    },
+    {
+      "idx": 6,
+      "text": "Soldados obedientes, henchíos de valor,",
+      "start": 82.46,
+      "end": 91.8
+    },
+    {
+      "idx": 7,
+      "text": "portaos en la lucha con bríos y vigor.",
+      "start": 92.28,
+      "end": 101.66
+    },
+    {
+      "idx": 8,
+      "text": "¡De pie, de pie, cristianos!, en Dios la fuerza está;",
+      "start": 102.52,
+      "end": 111.26
+    },
+    {
+      "idx": 9,
+      "text": "el débil brazo humano bien pronto os faltará.",
+      "start": 111.84,
+      "end": 122.78
+    },
+    {
+      "idx": 10,
+      "text": "Tomando la armadura de Dios, con oración,",
+      "start": 123.72,
+      "end": 132.74
+    },
+    {
+      "idx": 11,
+      "text": "donde el deber os llame, id presto con tesón.",
+      "start": 132.74,
+      "end": 143.5
+    },
+    {
+      "idx": 12,
+      "text": "¡De pie, de pie, cristianos!, al fin el galardón;",
+      "start": 143.6,
+      "end": 153.62
+    },
+    {
+      "idx": 13,
+      "text": "si hoy la lucha es recia, mañana habrá canción.",
+      "start": 153.62,
+      "end": 163.58
+    },
+    {
+      "idx": 14,
+      "text": "Quien salga victorioso corona obtendrá,",
+      "start": 164.12,
+      "end": 173.8
+    },
+    {
+      "idx": 15,
+      "text": "y con el Rey de gloria por siempre vivirá.",
+      "start": 173.8,
+      "end": 184.81
+    }
+  ]
+}

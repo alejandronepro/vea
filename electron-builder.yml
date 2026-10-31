@@ -1,0 +1,69 @@
+# Windows packaging. Two outputs, because the hymn recordings (3.2 GB of mp3)
+# are larger than an NSIS installer can hold (2 GB):
+#
+#   npm run dist:win:portable  → release/Vea-<v>-win-x64.zip
+#       The whole app, recordings included. Unzip anywhere and run Vea.exe.
+#   npm run dist:win:installer → release/Vea-Setup-<v>.exe (+ copy hymnal-audio/ beside it)
+#       A normal installer for the app. It copies the hymnal-audio folder that
+#       sits next to it into the install; see build/installer.nsh.
+#
+# Either one carries its own Electron (Chromium + Node), so the PC needs nothing
+# installed first.
+appId: org.vea.proyeccion
+productName: Vea
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/main/**/*
+  - dist/shared/**/*
+  - dist/renderer/**/*
+  - "!**/*.map"
+  - package.json
+  # Main uses only Node built-ins and the renderer is a Vite bundle, so no
+  # node_modules ship.
+  - "!node_modules/**/*"
+asar: true
+# mp3 does not compress; storing keeps the 3 GB zip quick to make and to open.
+compression: store
+extraResources:
+  - from: assets/hymnal-audio
+    to: hymnal-audio
+    filter: ["**/*.mp3"]
+# Mac: one universal .dmg (Apple silicon and Intel), recordings included.
+#   npm run dist:mac → release/Vea-<v>-mac-universal.dmg
+# Unsigned: the first time, right-click Vea → Open, then Open again. Signing
+# and notarising need an Apple Developer ID (set CSC_LINK / APPLE_ID to enable).
+mac:
+  target:
+    - target: dmg
+      arch: [universal]
+  category: public.app-category.productivity
+  artifactName: Vea-${version}-mac-${arch}.${ext}
+  identity: null
+dmg:
+  title: Vea
+win:
+  target:
+    - target: zip
+      arch: [x64]
+  artifactName: Vea-${version}-win-${arch}.${ext}
+  # yt-dlp, ffmpeg and ffprobe for the Descargar panel (src/main/downloader.ts),
+  # fetched by scripts/fetch-tools.ps1 before packaging.
+  extraResources:
+    - from: assets/bin
+      to: bin
+      filter: ["*.exe", "LICENSE*"]
+  # Unsigned: Windows SmartScreen will warn on first run ("More info → Run anyway").
+  signAndEditExecutable: true
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Vea
+  artifactName: Vea-Setup-${version}.${ext}
+  include: build/installer.nsh
+  language: "3082"
+  installerLanguages: [es_ES]

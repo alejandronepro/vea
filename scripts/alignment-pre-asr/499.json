@@ -1,0 +1,79 @@
+{
+  "number": 499,
+  "audioDuration": 63.78,
+  "model": "medium",
+  "lines": [
+    {
+      "idx": 0,
+      "text": "Jesús anduvo por aquí",
+      "start": 9.86,
+      "end": 13.1
+    },
+    {
+      "idx": 1,
+      "text": "haciendo siempre el bien.",
+      "start": 13.1,
+      "end": 17.64
+    },
+    {
+      "idx": 2,
+      "text": "Su amor demuestra hoy en ti",
+      "start": 17.72,
+      "end": 21.92
+    },
+    {
+      "idx": 3,
+      "text": "sirviéndole también.",
+      "start": 21.92,
+      "end": 26.38
+    },
+    {
+      "idx": 4,
+      "text": "A todos siempre ayudó,",
+      "start": 27.8,
+      "end": 32.04
+    },
+    {
+      "idx": 5,
+      "text": "amó al pecador.",
+      "start": 32.24,
+      "end": 35.9
+    },
+    {
+      "idx": 6,
+      "text": "Ayuda a aquel por quien murió",
+      "start": 35.9,
+      "end": 40.26
+    },
+    {
+      "idx": 7,
+      "text": "Jesús, tu Salvador.",
+      "start": 40.26,
+      "end": 45.88
+    },
+    {
+      "idx": 8,
+      "text": "Jesús pagó, de la maldad,",
+      "start": 46.7,
+      "end": 50.36
+    },
+    {
+      "idx": 9,
+      "text": "rescate eficaz.",
+      "start": 50.36,
+      "end": 54.36
+    },
+    {
+      "idx": 10,
+      "text": "Si siembras hechos de bondad",
+      "start": 54.54,
+      "end": 58.6
+    },
+    {
+      "idx": 11,
+      "text": "cosecharás la paz.",
+      "start": 58.6,
+      "end": 63.78
+    }
+  ]
+}
