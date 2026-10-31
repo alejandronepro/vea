@@ -63,9 +63,20 @@ jobs:
       - name: Smoke test the portable app
         run: node .devtools/windows-smoke.mjs release/win-unpacked/Vea.exe shots/portable "${{ runner.temp }}/profile-portable"
 
+      # The runner has no PowerPoint, so this exercises the failover: Vea tries
+      # PowerPoint, finds none, and renders the deck through LibreOffice.
+      - name: Install LibreOffice
+        run: choco install libreoffice-fresh -y --no-progress
+      - name: PowerPoint smoke test (LibreOffice failover)
+        run: node .devtools/slides-smoke.mjs release/win-unpacked/Vea.exe shots/slides "${{ runner.temp }}/profile-slides"
+
       - name: Build the installer
         shell: pwsh
         run: |
+          # A smoke test can leave a Vea (or the LibreOffice it started) exiting,
+          # holding app.asar open.
+          Get-Process Vea, soffice, soffice.bin -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 3
           Remove-Item -Recurse -Force release
           npx electron-builder --win -c electron-builder.installer.cjs --publish never
       - name: Install silently, with hymnal-audio beside the installer

@@ -41,7 +41,22 @@ export function OutputScreen() {
     // Ask for current state rather than waiting for the next change.
     window.vea?.requestOutputState();
 
+    // This window has no controls: a key pressed here (a clicker, after
+    // someone clicked on the projector) belongs to the control window.
+    const onKey = (event: KeyboardEvent) => {
+      event.preventDefault();
+      window.vea?.sendOutputKey({
+        key: event.key,
+        shift: event.shiftKey,
+        ctrl: event.ctrlKey,
+        meta: event.metaKey,
+        alt: event.altKey,
+      });
+    };
+    window.addEventListener('keydown', onKey);
+
     return () => {
+      window.removeEventListener('keydown', onKey);
       unsubscribe?.();
       delete document.body.dataset.surface;
     };

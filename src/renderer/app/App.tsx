@@ -17,6 +17,8 @@ import { useLibrary } from '../state/libraryStore';
 import { useSettings } from '../state/settingsStore';
 import { useUi } from '../state/uiStore';
 import { offerSessionResume } from '../state/session';
+import { warmDecks } from '../state/decks';
+import { PresenterView } from '../features/presenter/PresenterView';
 import { useUpdateStatus } from '../state/updateStatus';
 import { baseName } from '../lib/assetUrl';
 import { Dialog, Kbd } from '../ui';
@@ -81,6 +83,7 @@ export function App() {
         <Transport />
       </div>
 
+      <PresenterView />
       <CommandPalette />
       <ShortcutsDialog />
       <Toasts />
@@ -123,6 +126,7 @@ function FileDropZone({ children }: { children: React.ReactNode }) {
           .filter((path): path is string => !!path);
 
         const added = addAssets(paths.map((path) => ({ path, name: baseName(path) })));
+        warmDecks(added.map((asset) => asset.path));
         if (added.length > 0) {
           setTab('assets');
           toast(`${added.length} ${added.length === 1 ? 'archivo añadido' : 'archivos añadidos'}`, {

@@ -11,6 +11,7 @@ import { dataDir, ensureDir, hymnAudioDir, isAllowedPath } from './paths';
 import { appendErrorLog, didMigrateFromLegacy, load, save } from './store';
 import { checkForUpdates, getUpdateStatus, installNow } from './updater';
 import { getHymnSyncStatus, syncHymns } from './hymnSync';
+import { commitDeck, convertDeck, loadDeck, writeDeckPage } from './slides';
 import {
   cancelDownload,
   clearFinished,
@@ -24,6 +25,7 @@ import {
 import {
   closeOutputWindow,
   describeDisplays,
+  forwardOutputKey,
   getControlWindow,
   openOutputWindow,
   outputWindowState,
@@ -36,7 +38,7 @@ const PICK_FILTERS: Record<FilePickKind, Electron.FileFilter[]> = {
   image: [{ name: 'Imágenes', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'avif'] }],
   video: [{ name: 'Video', extensions: ['mp4', 'webm', 'mov', 'm4v', 'mkv', 'avi'] }],
   audio: [{ name: 'Audio', extensions: ['mp3', 'm4a', 'wav', 'ogg', 'aac', 'flac'] }],
-  document: [{ name: 'Documentos', extensions: ['pdf'] }],
+  document: [{ name: 'Presentaciones', extensions: ['pptx', 'ppt', 'pptm', 'ppsx', 'pps', 'odp', 'pdf'] }],
   media: [
     {
       name: 'Multimedia',
@@ -44,7 +46,7 @@ const PICK_FILTERS: Record<FilePickKind, Electron.FileFilter[]> = {
         'jpg','jpeg','png','webp','gif','bmp','avif',
         'mp4','webm','mov','m4v','mkv','avi',
         'mp3','m4a','wav','ogg','aac','flac',
-        'pdf',
+        'pdf','pptx','ppt','pptm','ppsx','pps','odp',
       ],
     },
   ],
@@ -55,7 +57,7 @@ const BROWSEABLE = new Set([
   'jpg','jpeg','png','webp','gif','bmp','avif',
   'mp4','webm','mov','m4v','mkv','avi',
   'mp3','m4a','wav','ogg','aac','flac',
-  'pdf',
+  'pdf','pptx','ppt','pptm','ppsx','pps','odp',
 ]);
 
 function describeFile(file: string): PickedFile | null {
@@ -81,6 +83,7 @@ export function registerIpc(): void {
   });
 
   ipcMain.on(CH.outputSubscribe, () => replayOutput());
+  ipcMain.on(CH.outputKey, (_e, key: unknown) => forwardOutputKey(key));
 
   ipcMain.handle(CH.outputOpen, () => openOutputWindow());
   ipcMain.handle(CH.outputClose, () => closeOutputWindow());
@@ -194,6 +197,26 @@ export function registerIpc(): void {
   ipcMain.handle(CH.fileStat, (_e, file: string) => {
     if (typeof file !== 'string' || !isAllowedPath(file)) return null;
     return describeFile(path.resolve(file));
+  });
+
+  // ── Slide decks ───────────────────────────────────────────────────────────
+  ipcMain.handle(CH.slidesLoad, (_e, source: string) => loadDeck(source));
+  ipcMain.handle(CH.slidesConvert, (_e, source: string) => convertDeck(source));
+  ipcMain.handle(CH.slidesWritePage, (_e, source: string, index: number, png: Uint8Array) => {
+    try {
+      return writeDeckPage(source, index, png);
+    } catch (err) {
+      appendErrorLog(`slides: writing page ${index} of ${source} failed`, String(err));
+      return false;
+    }
+  });
+  ipcMain.handle(CH.slidesCommit, (_e, source: string, count: number, width: number, height: number) => {
+    try {
+      return commitDeck(source, count, width, height);
+    } catch (err) {
+      appendErrorLog(`slides: committing ${source} failed`, String(err));
+      return null;
+    }
   });
 
   // ── Hymnal ────────────────────────────────────────────────────────────────

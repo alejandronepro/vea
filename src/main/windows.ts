@@ -153,6 +153,26 @@ export function createControlWindow(): BrowserWindow {
   return controlWindow;
 }
 
+/**
+ * A clicker sends its keys to whichever window has focus, and after a click on
+ * the projector that is the output window, which has no controls. The output
+ * window reports its keys and they are handed to the control window, so the
+ * next press still advances.
+ */
+export function forwardOutputKey(key: unknown): void {
+  const control = getControlWindow();
+  if (!control || !key || typeof key !== 'object') return;
+  const k = key as Record<string, unknown>;
+  if (typeof k.key !== 'string' || k.key.length > 24) return;
+  control.webContents.send(CH.outputKey, {
+    key: k.key,
+    shift: k.shift === true,
+    ctrl: k.ctrl === true,
+    meta: k.meta === true,
+    alt: k.alt === true,
+  });
+}
+
 export function getControlWindow(): BrowserWindow | null {
   return controlWindow && !controlWindow.isDestroyed() ? controlWindow : null;
 }

@@ -25,4 +25,5 @@ scripts/alignment-prerepair-merge/
 # Packaged Windows builds.
 release/
 assets/hymnal-audio
+shots-local/
 assets/bin/

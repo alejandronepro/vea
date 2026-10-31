@@ -6,11 +6,13 @@ import {
   CircleSlash,
   Pause,
   Play,
+  Presentation,
   Snowflake,
   Square,
 } from 'lucide-react';
 import type { Cue } from '../../shared/types';
 import { useOutput } from '../state/outputStore';
+import { useUi } from '../state/uiStore';
 import { usePlayback } from '../state/playbackStore';
 import { cueTitle, type ResolvedCue } from '../domain/deck';
 import { timecode } from '../lib/util';
@@ -37,6 +39,7 @@ export function Transport() {
   const screenSlide = useOutput((s) => s.live.slide.kind !== 'blank');
   const liveLabel = useOutput((s) => s.liveLabel);
   const liveSlide = useOutput((s) => s.live.slide);
+  const setPresenterOpen = useUi((s) => s.setPresenterOpen);
 
   const slides = current?.slides.length ?? 0;
   const hasDeck = !!current;
@@ -197,6 +200,21 @@ export function Transport() {
        * colour, so the bar itself says the screen is being held.
        */}
       <div className="ml-auto flex shrink-0 items-center gap-1.5 border-l border-ink-600 pl-3">
+        <button
+          type="button"
+          title={t('presenter.openHint')}
+          onMouseDown={refusePointerFocus}
+          onClick={() => setPresenterOpen(true)}
+          className={clsx(
+            'flex h-9 items-center gap-1.5 rounded-control border px-2.5 text-small transition-colors duration-100',
+            current?.cue.kind === 'slides'
+              ? 'border-signal-edge bg-signal-soft font-semibold text-signal hover:border-signal'
+              : 'border-ink-600 text-bone-dim hover:border-ink-500 hover:text-bone',
+          )}
+        >
+          <Presentation size={14} />
+          {t('presenter.open')}
+        </button>
         <Hold
           label={t('transport.black')}
           title={t('transport.blackHint')}

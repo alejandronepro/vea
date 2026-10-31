@@ -25,6 +25,8 @@ interface UiState {
   tab: LibraryTab;
   paletteOpen: boolean;
   shortcutsOpen: boolean;
+  /** The full-window presenter view: current and next slide, notes, timer. */
+  presenterOpen: boolean;
   toasts: Toast[];
 
   /**
@@ -48,6 +50,7 @@ interface UiState {
   closePalette(): void;
   togglePalette(): void;
   setShortcutsOpen(open: boolean): void;
+  setPresenterOpen(open: boolean): void;
 
   toast(message: string, options?: { tone?: Toast['tone']; action?: Toast['action'] }): void;
   dismissToast(id: string): void;
@@ -82,6 +85,7 @@ export const useUi = create<UiState>((set, get) => ({
   tab: DEFAULT_PANELS.tab,
   paletteOpen: false,
   shortcutsOpen: false,
+  presenterOpen: false,
   toasts: [],
   panels: DEFAULT_PANELS,
   panelsReady: false,
@@ -115,6 +119,7 @@ export const useUi = create<UiState>((set, get) => ({
   closePalette: () => set({ paletteOpen: false }),
   togglePalette: () => set({ paletteOpen: !get().paletteOpen }),
   setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
+  setPresenterOpen: (presenterOpen) => set({ presenterOpen }),
 
   toast(message, options) {
     const entry: Toast = {

@@ -5,6 +5,7 @@ import { BibleSlideView } from './slides/BibleSlideView';
 import { MessageSlideView } from './slides/MessageSlideView';
 import { CountdownSlideView } from './slides/CountdownSlideView';
 import { ImageSlideView, MediaSlideView } from './slides/MediaSlideView';
+import { DeckSlideView } from './slides/DeckSlideView';
 
 /**
  * The projected frame, at a fixed 1280x720.
@@ -30,6 +31,8 @@ export function OutputCanvas({
   // A ticker keeps the screen from being covered, so it sits over the backdrop
   // rather than replacing what is beneath it.
   const overlay = slide.kind === 'message' && slide.data.layout !== 'full';
+  // Pictures fill the frame edge to edge, with no safe area or scrim.
+  const fullFrame = slide.kind === 'image' || slide.kind === 'media' || slide.kind === 'deck';
 
   return (
     <div
@@ -60,7 +63,7 @@ export function OutputCanvas({
 
       {/* A scrim under text over imagery. Without it a white lyric over a bright
           sky is unreadable from the back of the room. */}
-      {backdrop && slide.kind !== 'blank' && slide.kind !== 'image' && slide.kind !== 'media' && (
+      {backdrop && slide.kind !== 'blank' && !fullFrame && (
         <div
           style={{
             position: 'absolute',
@@ -73,14 +76,15 @@ export function OutputCanvas({
       <div
         style={{
           position: 'absolute',
-          inset: overlay || slide.kind === 'image' || slide.kind === 'media' ? 0 : theme.safeArea,
+          inset: overlay || fullFrame ? 0 : theme.safeArea,
           display: 'flex',
         }}
       >
         <Slide state={state} media={media} />
       </div>
 
-      {clock.show && slide.kind !== 'blank' && <WallClock state={state} />}
+      {/* A presentation is the speaker's own design; nothing is drawn over it. */}
+      {clock.show && slide.kind !== 'blank' && slide.kind !== 'deck' && <WallClock state={state} />}
 
       {/* Black is a hard cut over everything, including video and the clock. */}
       <div
@@ -118,6 +122,8 @@ function Slide({
       return <MediaSlideView data={slide.data} control={media} />;
     case 'image':
       return <ImageSlideView data={slide.data} />;
+    case 'deck':
+      return <DeckSlideView data={slide.data} />;
     case 'blank':
       return null;
   }

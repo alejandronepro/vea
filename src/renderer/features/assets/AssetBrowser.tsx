@@ -19,8 +19,10 @@ import {
 import type { Asset, DirEntry } from '../../../shared/types';
 import { assetUrl, baseName, kindOf } from '../../lib/assetUrl';
 import { fileSize, matches } from '../../lib/util';
-import { fileCue } from '../../domain/deck';
+import type { Cue } from '../../../shared/types';
 import { addCueToService, sendCue, stageCue } from '../../state/actions';
+import { DECK_READY, cueForFile, warmDecks } from '../../state/decks';
+import { cachedDeck } from '../../domain/slides';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
@@ -31,7 +33,14 @@ import { DownloadPanel } from './DownloadPanel';
 
 type Mode = 'library' | 'browse' | 'download';
 /** Which kinds the library grid is showing. */
-type Filter = 'all' | 'image' | 'video';
+type Filter = 'all' | 'image' | 'video' | 'document';
+
+/** Build the cue for a file (rendering a presentation first), then act on it. */
+function withCue(path: string, name: string | undefined, act: (cue: Cue) => unknown): void {
+  void cueForFile(path, name).then((cue) => {
+    if (cue) void act(cue);
+  });
+}
 
 /**
  * Images, video and slides.
@@ -78,6 +87,7 @@ export function AssetBrowser() {
                 { value: 'all', label: t('assets.filterAll') },
                 { value: 'image', label: t('assets.filterImages') },
                 { value: 'video', label: t('assets.filterVideo') },
+                { value: 'document', label: t('assets.filterSlides') },
               ]}
             />
             <div className="searchbar ml-auto w-[220px]">
@@ -133,7 +143,10 @@ function AddFilesButton() {
       icon={<Plus size={12} />}
       onClick={async () => {
         const files = await window.vea.pickFiles('media');
-        if (files.length) addAssets(files.map((file) => ({ path: file.path, name: baseName(file.path) })));
+        if (files.length) {
+          addAssets(files.map((file) => ({ path: file.path, name: baseName(file.path) })));
+          warmDecks(files.map((file) => file.path));
+        }
       }}
     >
       {t('assets.add')}
@@ -246,7 +259,7 @@ function AssetTile({
             label={t('common.stage')}
             size="sm"
             tone="overlay"
-            onClick={() => void stageCue(fileCue(asset.path, asset.name))}
+            onClick={() => withCue(asset.path, asset.name, (cue) => stageCue(cue))}
           >
             <MonitorUp size={12} />
           </IconButton>
@@ -254,10 +267,11 @@ function AssetTile({
             label={t('common.send')}
             size="sm"
             tone="overlay"
-            onClick={() => void sendCue(fileCue(asset.path, asset.name))}
+            onClick={() => withCue(asset.path, asset.name, (cue) => sendCue(cue))}
           >
             <Play size={12} />
           </IconButton>
+          {asset.kind !== 'document' && (
           <IconButton
             label={t('assets.asBackdrop')}
             size="sm"
@@ -283,11 +297,12 @@ function AssetTile({
           >
             <ImageIcon size={12} />
           </IconButton>
+          )}
           <IconButton
             label={t('service.addTo')}
             size="sm"
             tone="overlay"
-            onClick={() => addCueToService(fileCue(asset.path, asset.name))}
+            onClick={() => withCue(asset.path, asset.name, addCueToService)}
           >
             <ListPlus size={12} />
           </IconButton>
@@ -435,7 +450,7 @@ function FileBrowser() {
                         label={t('common.stage')}
                         size="sm"
                         tone="overlay"
-                        onClick={() => void stageCue(fileCue(file.path))}
+                        onClick={() => withCue(file.path, undefined, (cue) => stageCue(cue))}
                       >
                         <MonitorUp size={12} />
                       </IconButton>
@@ -443,7 +458,7 @@ function FileBrowser() {
                         label={t('common.send')}
                         size="sm"
                         tone="overlay"
-                        onClick={() => void sendCue(fileCue(file.path))}
+                        onClick={() => withCue(file.path, undefined, (cue) => sendCue(cue))}
                       >
                         <Play size={12} />
                       </IconButton>
@@ -451,7 +466,7 @@ function FileBrowser() {
                         label={t('service.addTo')}
                         size="sm"
                         tone="overlay"
-                        onClick={() => addCueToService(fileCue(file.path))}
+                        onClick={() => withCue(file.path, undefined, addCueToService)}
                       >
                         <ListPlus size={12} />
                       </IconButton>
@@ -460,7 +475,10 @@ function FileBrowser() {
                         size="sm"
                         tone="overlay"
                         className="ml-auto"
-                        onClick={() => addAssets([{ path: file.path }])}
+                        onClick={() => {
+                          addAssets([{ path: file.path }]);
+                          warmDecks([file.path]);
+                        }}
                       >
                         <Plus size={12} />
                       </IconButton>
@@ -496,8 +514,9 @@ function FileBrowser() {
  * loading rather than like the app misfiring.
  */
 function Thumbnail({ path, kind }: { path: string; kind: Asset['kind'] }) {
+  const deckCover = useDeckCover(kind === 'document' ? path : null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const url = assetUrl(path);
+  const url = assetUrl(deckCover ?? path);
 
   const nodeRef = useRef<HTMLImageElement | HTMLVideoElement | null>(null);
 
@@ -526,7 +545,7 @@ function Thumbnail({ path, kind }: { path: string; kind: Asset['kind'] }) {
     setState('loading');
   }, [url]);
 
-  if (state === 'failed' || kind === 'audio' || kind === 'document') {
+  if (state === 'failed' || kind === 'audio' || (kind === 'document' && !deckCover)) {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-bone-faint">
         <KindIcon kind={kind} size={18} />
@@ -545,7 +564,7 @@ function Thumbnail({ path, kind }: { path: string; kind: Asset['kind'] }) {
   return (
     <>
       {state === 'loading' && <div className="shimmer absolute inset-0" aria-hidden />}
-      {kind === 'video' ? (
+      {kind === 'video' && !deckCover ? (
         <video
           ref={nodeRef as React.RefObject<HTMLVideoElement>}
           src={url}
@@ -570,6 +589,31 @@ function Thumbnail({ path, kind }: { path: string; kind: Asset['kind'] }) {
       )}
     </>
   );
+}
+
+/** The first slide of a deck that has been rendered, to use as its thumbnail. */
+function useDeckCover(path: string | null): string | null {
+  const [cover, setCover] = useState<string | null>(null);
+  useEffect(() => {
+    setCover(null);
+    if (!path) return;
+    let alive = true;
+    const look = () =>
+      void cachedDeck(path).then((deck) => {
+        if (alive && deck) setCover(deck.slides[0]?.image ?? null);
+      });
+    look();
+    // A deck rendered after the tile mounted gets its picture then.
+    const onReady = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === path) look();
+    };
+    window.addEventListener(DECK_READY, onReady);
+    return () => {
+      alive = false;
+      window.removeEventListener(DECK_READY, onReady);
+    };
+  }, [path]);
+  return cover;
 }
 
 function KindIcon({ kind, size = 11 }: { kind: Asset['kind']; size?: number }) {

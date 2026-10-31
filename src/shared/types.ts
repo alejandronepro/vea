@@ -77,7 +77,8 @@ export type SlideKind =
   | 'message'
   | 'countdown'
   | 'media'
-  | 'image';
+  | 'image'
+  | 'deck';
 
 export interface HymnSlideData {
   number: number;
@@ -187,6 +188,17 @@ export interface ImageSlideData {
   fit: 'cover' | 'contain';
 }
 
+/** One slide of an imported PowerPoint or PDF, already rendered to a picture. */
+export interface DeckSlideData {
+  /** Absolute path of the rendered slide image. */
+  src: string;
+  /** The following slide's image, so the output window can have it decoded in advance. */
+  next: string | null;
+  name: string;
+  index: number;
+  total: number;
+}
+
 /** A slide, fully resolved and ready to paint. */
 export type SlidePayload =
   | { kind: 'blank'; data: null }
@@ -195,7 +207,8 @@ export type SlidePayload =
   | { kind: 'message'; data: MessageSlideData }
   | { kind: 'countdown'; data: CountdownSlideData }
   | { kind: 'media'; data: MediaSlideData }
-  | { kind: 'image'; data: ImageSlideData };
+  | { kind: 'image'; data: ImageSlideData }
+  | { kind: 'deck'; data: DeckSlideData };
 
 /**
  * Output screen state. One object fully describes the projector at any instant,
@@ -224,6 +237,8 @@ export type CueKind =
   | 'countdown'
   | 'media'
   | 'image'
+  /** A PowerPoint or PDF, one picture per slide. */
+  | 'slides'
   /** Another service, run inline where this cue sits. */
   | 'service';
 
@@ -235,6 +250,7 @@ export type CueKind =
  *   countdown → duration in seconds
  *   media     → absolute file path or URL
  *   image     → absolute file path
+ *   slides    → absolute path of the .pptx / .pdf
  *   service   → the id of another service, run inline here
  */
 export interface Cue {
@@ -272,6 +288,8 @@ export interface CueOptions {
   /** Media: loop / mute. */
   loop?: boolean;
   muted?: boolean;
+  /** Slides: how many slides the deck had when it was added, for the rundown. */
+  slideCount?: number;
 }
 
 /**
@@ -306,6 +324,27 @@ export interface Service {
   archived?: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+// ── Slide decks ─────────────────────────────────────────────────────────────
+
+export type SlideDeckEngine = 'powerpoint' | 'libreoffice' | 'pdf';
+
+/** A PowerPoint or PDF rendered to pictures, as stored next to the app's data. */
+export interface SlideDeck {
+  /** The file it was rendered from. */
+  source: string;
+  name: string;
+  /** Which program rendered it. */
+  engine: SlideDeckEngine;
+  /** Pixel size of every rendered slide. */
+  width: number;
+  height: number;
+  sourceSize: number;
+  sourceMtime: number;
+  createdAt: string;
+  /** Visible slides in slideshow order. `image` is an absolute path. */
+  slides: { image: string; notes: string }[];
 }
 
 // ── Assets ──────────────────────────────────────────────────────────────────

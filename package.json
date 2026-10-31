@@ -1,6 +1,6 @@
 {
   "name": "vea",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Control de proyección para el culto — himnario, Biblia y multimedia",
   "main": "dist/main/main.js",
   "scripts": {
@@ -38,6 +38,7 @@
     "concurrently": "^8.2.2",
     "electron": "^44.9.3",
     "electron-builder": "^26.0.12",
+    "pdfjs-dist": "^5.7.284",
     "playwright-core": "^1.61.0",
     "postcss": "^8.4.32",
     "tailwindcss": "^3.4.0",

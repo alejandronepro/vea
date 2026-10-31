@@ -30,6 +30,7 @@ import { getHymn, hymnSections, hymnSlides, type Hymn, type HymnSection } from '
 import { DEFAULT_COUNTDOWN_STYLE, DEFAULT_MESSAGE_STYLE } from '../../shared/schema';
 import { baseName, kindOf } from '../lib/assetUrl';
 import { uid } from '../lib/util';
+import { isDeckFile, openDeck } from './slides';
 
 export interface ResolvedCue {
   cue: Cue;
@@ -37,6 +38,8 @@ export interface ResolvedCue {
   /** Present for hymn cues, so the transport can show sections and seek audio. */
   hymn?: Hymn;
   sections?: HymnSection[];
+  /** Present for slide decks: speaker notes, one per slide. */
+  notes?: string[];
 }
 
 const EMPTY: SlidePayload[] = [{ kind: 'blank', data: null }];
@@ -77,7 +80,9 @@ export async function resolveCue(
   // A countdown carries the moment it ends and media carries a transport
   // command, so both must be rebuilt every time. Handing back a cached
   // countdown would put an already-expired clock on the screen.
-  if (cue.kind === 'countdown' || cue.kind === 'media') {
+  // A deck is checked against its file every time (main makes that cheap), so
+  // an edited PowerPoint is re-rendered rather than shown stale.
+  if (cue.kind === 'countdown' || cue.kind === 'media' || cue.kind === 'slides') {
     return build(cue, language, defaultVersions);
   }
 
@@ -112,6 +117,8 @@ async function build(
       return { cue, slides: [buildMedia(cue)] };
     case 'image':
       return { cue, slides: [buildImage(cue)] };
+    case 'slides':
+      return buildSlides(cue);
     default:
       return { cue, slides: EMPTY };
   }
@@ -253,6 +260,23 @@ function buildImage(cue: Cue): SlidePayload {
   };
 }
 
+async function buildSlides(cue: Cue): Promise<ResolvedCue> {
+  let deck;
+  try {
+    deck = await openDeck(cue.ref);
+  } catch (err) {
+    console.warn('[vea] deck could not be opened', cue.ref, err);
+    return { cue, slides: EMPTY };
+  }
+  const total = deck.slides.length;
+  const name = cue.title ?? cue.label;
+  const slides: SlidePayload[] = deck.slides.map((slide, index) => ({
+    kind: 'deck',
+    data: { src: slide.image, next: deck.slides[index + 1]?.image ?? null, name, index, total },
+  }));
+  return { cue, slides, notes: deck.slides.map((slide) => slide.notes) };
+}
+
 function range(from: number, to: number): number[] {
   const out: number[] = [];
   for (let i = from; i <= to; i++) out.push(i);
@@ -299,10 +323,18 @@ export function serviceCue(service: Service): Cue {
   return cue('service', service.id, service.name);
 }
 
-/** Pick `media` or `image` from the file's own extension. */
+/** A PowerPoint or PDF, shown one slide at a time. */
+export function slidesCue(path: string, name?: string, slideCount?: number): Cue {
+  return cue('slides', path, name ?? baseName(path), {
+    options: slideCount ? { slideCount } : undefined,
+  });
+}
+
+/** Pick `slides`, `media` or `image` from the file's own extension. */
 export function fileCue(path: string, name?: string, options?: CueOptions): Cue {
   const kind = kindOf(path);
   const label = name ?? baseName(path);
+  if (isDeckFile(path)) return slidesCue(path, label, options?.slideCount);
   if (kind === 'image' || kind === 'document') return cue('image', path, label, { options });
   return cue('media', path, label, { options: { loop: kind === 'video', ...options } });
 }
@@ -346,6 +378,7 @@ export function estimateSlideCount(item: Cue): number {
     const hymn = getHymn(parseInt(item.ref, 10));
     return hymn ? hymnSlides(hymn).length : 1;
   }
+  if (item.kind === 'slides') return item.options?.slideCount ?? 1;
   if (item.kind === 'bible' && !item.options?.combineVerses) {
     const ref = decodeRef(item.ref);
     return ref && ref.verses.length > 1 ? ref.verses.length : 1;
