@@ -79,6 +79,23 @@ jobs:
           Start-Sleep 3
           Remove-Item -Recurse -Force release
           npx electron-builder --win -c electron-builder.installer.cjs --publish never
+      # TEMPORARY (diagnosing an intermittent installer crash): install and
+      # uninstall several times and record each exit code and any crash.
+      - name: Installer crash probe
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $setup = (Get-ChildItem release -Filter "Vea-Setup-*.exe" | Select-Object -First 1).FullName
+          "installer size: $((Get-Item $setup).Length / 1MB) MB"
+          for ($n = 1; $n -le 8; $n++) {
+            $p = Start-Process -Wait -PassThru -FilePath $setup -ArgumentList "/S"
+            Start-Sleep 2
+            $ok = Test-Path "$env:LOCALAPPDATA\Programs\Vea\Vea.exe"
+            "run ${n}: exit $($p.ExitCode) installed=$ok"
+            if ($ok) { Start-Process -Wait -FilePath "$env:LOCALAPPDATA\Programs\Vea\Uninstall Vea.exe" -ArgumentList "/S"; Start-Sleep 4 }
+          }
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000, 1001 } -MaxEvents 4 -ErrorAction SilentlyContinue | Format-List TimeCreated, Message
+          Get-MpThreatDetection -ErrorAction SilentlyContinue | Format-List
       - name: Install silently, with hymnal-audio beside the installer
         shell: pwsh
         run: |
