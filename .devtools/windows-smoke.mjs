@@ -53,6 +53,21 @@ const shot = async (name) => {
 };
 
 await shot('01-start');
+
+// The rail is the title bar on Windows: Vea's own minimize / maximize / close.
+const controls = control.locator('[data-window-controls] button');
+check((await controls.count()) === 3, 'title rail draws minimize, maximize and close');
+const maximized = () => app.evaluate(({ BrowserWindow }) =>
+  BrowserWindow.getAllWindows().find((w) => !w.webContents.getURL().includes('#/output'))?.isMaximized());
+const before = await maximized();
+await controls.nth(1).click();
+await control.waitForTimeout(800);
+check((await maximized()) === !before, 'maximize button toggles the window');
+await control.screenshot({ path: `${out}/01-titlebar-toggled.png`, clip: { x: 0, y: 0, width: 1600, height: 60 } }).catch(() => {});
+await controls.nth(1).click();
+await control.waitForTimeout(800);
+check((await maximized()) === before, 'maximize button restores the window');
+await control.screenshot({ path: `${out}/01-titlebar.png`, clip: { x: 0, y: 0, width: 1600, height: 60 } }).catch(() => {});
 const rootText = await control.evaluate(() => document.getElementById('root')?.innerText ?? '');
 check(rootText.trim().length > 0, 'control surface rendered');
 

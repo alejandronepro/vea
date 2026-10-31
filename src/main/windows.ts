@@ -108,7 +108,12 @@ export function createControlWindow(): BrowserWindow {
     title: 'Vea',
     backgroundColor: '#14110F',
     show: false,
-    titleBarStyle: process.platform === 'darwin' ? 'hidden' : 'default',
+    // The title rail is the title bar on every platform. macOS keeps its
+    // traffic lights inset in it; on Windows 'hidden' drops the caption and
+    // menu but keeps the resize edges, shadow, Aero Snap and double-click to
+    // maximize on the rail's drag region, and the rail draws its own logo and
+    // minimize / maximize / close buttons.
+    titleBarStyle: 'hidden',
     trafficLightPosition: { x: 14, y: 14 },
     webPreferences: {
       preload: preloadPath(),
@@ -143,6 +148,13 @@ export function createControlWindow(): BrowserWindow {
     });
     if (choice === 0) event.preventDefault();
   });
+
+  // The maximize button swaps to "restore" when the window fills the screen,
+  // however it got there (button, double-click on the rail, Win+Up, snap).
+  const sendMaximized = () =>
+    controlWindow?.webContents.send(CH.windowMaximized, controlWindow.isMaximized());
+  controlWindow.on('maximize', sendMaximized);
+  controlWindow.on('unmaximize', sendMaximized);
 
   controlWindow.on('closed', () => {
     controlWindow = null;

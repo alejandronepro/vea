@@ -15,6 +15,7 @@ import { Kbd } from '../ui';
 import { t } from '../lib/i18n';
 import { MOD_KEY } from '../lib/util';
 import { useUpdateStatus } from '../state/updateStatus';
+import { DRAWS_OWN_CONTROLS, VeaMark, WindowControls } from './WindowControls';
 
 const TABS: { id: LibraryTab; icon: LucideIcon; key: keyof typeof LABELS }[] = [
   { id: 'hymnal', icon: ListMusic, key: 'hymnal' },
@@ -35,9 +36,11 @@ const LABELS = {
 /**
  * The title rail.
  *
- * It carries the window drag region, the library tabs and the one global
- * control — search. The app name sits left of the traffic lights' clearance and
- * is deliberately quiet: the operator knows which app they are in.
+ * It is the window's title bar: it carries the drag region (double-click
+ * maximizes), the library tabs and the one global control — search. On macOS
+ * the app name sits right of the traffic lights; on Windows the rail draws the
+ * Vea mark at the left and its own minimize / maximize / close at the right.
+ * The name is deliberately quiet: the operator knows which app they are in.
  */
 export function TitleRail() {
   const tab = useUi((s) => s.tab);
@@ -46,13 +49,26 @@ export function TitleRail() {
   const update = useUpdateStatus();
 
   return (
-    <header className="drag-region rule-b relative flex h-rail shrink-0 items-center bg-ink-850 pr-2.5">
-      {/* Clearance for the macOS window controls. */}
-      <div className="w-[76px] shrink-0" />
-
-      <span className="shrink-0 select-none text-mid font-semibold tracking-tight text-bone-dim">
-        Vea
-      </span>
+    <header
+      className={clsx(
+        'drag-region rule-b relative flex h-rail shrink-0 items-center bg-ink-850',
+        !DRAWS_OWN_CONTROLS && 'pr-2.5',
+      )}
+    >
+      {DRAWS_OWN_CONTROLS ? (
+        <div className="flex shrink-0 select-none items-center gap-2 pl-3.5">
+          <VeaMark size={20} />
+          <span className="text-mid font-semibold tracking-tight text-bone-dim">Vea</span>
+        </div>
+      ) : (
+        <>
+          {/* Clearance for the macOS window controls. */}
+          <div className="w-[76px] shrink-0" />
+          <span className="shrink-0 select-none text-mid font-semibold tracking-tight text-bone-dim">
+            Vea
+          </span>
+        </>
+      )}
 
       {/*
        * The sections sit in the middle of the rail rather than tucked beside
@@ -70,7 +86,7 @@ export function TitleRail() {
               onClick={() => setTab(id)}
               aria-current={active ? 'page' : undefined}
               className={clsx(
-                'flex h-[calc(36px*var(--ui-scale))] items-center gap-2 rounded-control px-3.5 text-mid transition-colors duration-100',
+                'flex h-[calc(36px*var(--ui-scale))] items-center gap-2 whitespace-nowrap rounded-control px-3.5 text-mid transition-colors duration-100',
                 active
                   ? 'bg-signal-soft font-semibold text-signal'
                   : 'text-bone-dim hover:bg-ink-700 hover:text-bone',
@@ -104,11 +120,22 @@ export function TitleRail() {
       <button
         type="button"
         onClick={openPalette}
+        aria-label={t('nav.search')}
+        title={t('nav.search')}
         className="no-drag flex h-[calc(30px*var(--ui-scale))] items-center gap-2 rounded-control border border-ink-600 bg-ink-850 pl-2.5 pr-1.5 text-small text-bone-faint transition-colors hover:border-ink-500 hover:text-bone-dim"
       >
         <Search size={13} />
-        <span className="hidden sm:inline">{t('nav.search')}</span>
-        <Kbd>{MOD_KEY === '⌘' ? '⌘K' : 'Ctrl K'}</Kbd>
+        {/*
+         * The window buttons take ~150 px of the rail on Windows, so the
+         * search pill gives up its label, then its hint, before it would run
+         * under the centred tabs on a narrow window.
+         */}
+        <span className={DRAWS_OWN_CONTROLS ? 'hidden min-[1440px]:inline' : 'hidden sm:inline'}>
+          {t('nav.search')}
+        </span>
+        <span className={DRAWS_OWN_CONTROLS ? 'hidden min-[1240px]:inline' : undefined}>
+          <Kbd>{MOD_KEY === '⌘' ? '⌘K' : 'Ctrl K'}</Kbd>
+        </span>
       </button>
 
       <button
@@ -125,6 +152,8 @@ export function TitleRail() {
       >
         <Settings2 size={15} />
       </button>
+
+      {DRAWS_OWN_CONTROLS && <WindowControls />}
     </header>
   );
 }

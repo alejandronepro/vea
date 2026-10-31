@@ -251,6 +251,18 @@ export function registerIpc(): void {
   ipcMain.handle(CH.downloadList, () => listJobs());
   ipcMain.handle(CH.downloadReveal, () => revealDownloads());
 
+  // ── Window frame ──────────────────────────────────────────────────────────
+  ipcMain.on(CH.windowMinimize, () => getControlWindow()?.minimize());
+  ipcMain.on(CH.windowToggleMaximize, () => {
+    const win = getControlWindow();
+    if (!win) return;
+    if (win.isMaximized()) win.unmaximize();
+    else win.maximize();
+  });
+  // close(), not destroy(): the "¿Cerrar Vea?" guard still runs.
+  ipcMain.on(CH.windowClose, () => getControlWindow()?.close());
+  ipcMain.handle(CH.windowIsMaximized, () => getControlWindow()?.isMaximized() ?? false);
+
   // ── App ───────────────────────────────────────────────────────────────────
   ipcMain.handle(CH.appInfo, (): AppInfo => ({
     version: app.getVersion(),

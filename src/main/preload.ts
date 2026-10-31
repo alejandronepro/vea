@@ -83,6 +83,14 @@ const api: VeaAPI = {
   onDownloads: (cb) => subscribe<DownloadJob[]>(CH.downloadJobs, cb),
   revealDownloads: () => ipcRenderer.invoke(CH.downloadReveal),
 
+  // Window frame
+  platform: process.platform,
+  minimizeWindow: () => ipcRenderer.send(CH.windowMinimize),
+  toggleMaximizeWindow: () => ipcRenderer.send(CH.windowToggleMaximize),
+  closeWindow: () => ipcRenderer.send(CH.windowClose),
+  isWindowMaximized: () => ipcRenderer.invoke(CH.windowIsMaximized),
+  onWindowMaximized: (cb) => subscribe<boolean>(CH.windowMaximized, cb),
+
   // App
   appInfo: () => ipcRenderer.invoke(CH.appInfo),
   reportError: (message: string, stack?: string) => ipcRenderer.send(CH.appError, message, stack),
