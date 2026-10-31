@@ -43,6 +43,9 @@ const dict = {
   'presenter.smaller':   ['Notas más pequeñas', 'Smaller notes'],
   'presenter.larger':    ['Notas más grandes', 'Larger notes'],
   'presenter.goTo':      ['Ir a la diapositiva', 'Go to slide'],
+  'slides.video':        ['Video de la diapositiva', 'Slide video'],
+  'slides.hasVideo':     ['Tiene video', 'Has video'],
+  'slides.videoWaiting': ['El video empieza con la siguiente pulsación', 'The video starts on the next press'],
 
   // ── Monitors ──────────────────────────────────────────────────────────────
   'monitor.preview':     ['Preparado', 'Preview'],

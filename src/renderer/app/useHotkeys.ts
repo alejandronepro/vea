@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useOutput } from '../state/outputStore';
 import { usePlayback } from '../state/playbackStore';
+import { useSlideMedia } from '../state/slideMedia';
 import { useUi, type LibraryTab } from '../state/uiStore';
 import { clearScreen, takeToAir } from '../state/actions';
 import { MOD_KEY } from '../lib/util';
@@ -79,7 +80,13 @@ export function useHotkeys(): void {
           // the thing an operator reaches for mid-hymn is the pause — not a
           // Next that would only fight the follower. Enter still steps.
           if (playback.audio.hasTrack) playback.toggleTrack();
-          else void playback.next();
+          // Likewise a PowerPoint video that has started: Space pauses it.
+          else if (
+            output.live.slide.kind === 'deck' &&
+            (output.live.slide.data.mediaControl || useSlideMedia.getState().started)
+          ) {
+            playback.toggleSlideMedia();
+          } else void playback.next();
           break;
 
         case 'Enter':
@@ -184,10 +191,10 @@ export function useHotkeys(): void {
 export const SHORTCUTS: { keys: string[]; description: string }[] = [
   {
     keys: ['Espacio'],
-    description: 'Enviar lo preparado, pausar la pista del himno, o pasar a la siguiente',
+    description: 'Enviar lo preparado, pausar la pista del himno o el video de la diapositiva, o pasar a la siguiente',
   },
   { keys: ['Intro'], description: 'Pasar a la siguiente diapositiva' },
-  { keys: ['←', '→'], description: 'Diapositiva anterior y siguiente (también Re Pág / Av Pág del control remoto)' },
+  { keys: ['←', '→'], description: 'Diapositiva anterior y siguiente (también Re Pág / Av Pág del control remoto). Si la diapositiva tiene un video que espera un clic, la primera pulsación lo inicia' },
   { keys: ['Inicio', 'Fin'], description: 'Primera y última diapositiva' },
   { keys: ['N', 'Intro'], description: 'Ir a la diapositiva número N' },
   { keys: ['F5'], description: 'Abrir la vista del presentador' },

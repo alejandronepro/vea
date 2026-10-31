@@ -9,6 +9,7 @@ import {
   Play,
   Plus,
   RotateCcw,
+  Video,
   X,
 } from 'lucide-react';
 import type { OutputState, SlidePayload } from '../../../shared/types';
@@ -21,6 +22,8 @@ import { assetUrl } from '../../lib/assetUrl';
 import { timecode } from '../../lib/util';
 import { t } from '../../lib/i18n';
 import { refusePointerFocus } from '../../ui';
+import { StillMedia } from '../../output/slides/deckMedia';
+import { slideMediaOf, useSlideMedia } from '../../state/slideMedia';
 
 const NOTES_SIZE_KEY = 'vea.presenter.notesSize';
 
@@ -104,7 +107,9 @@ function Presenter({ onClose }: { onClose(): void }) {
         <section className="flex min-w-0 flex-1 flex-col gap-4">
           <div className="flex h-[38%] min-h-0 flex-col gap-2">
             <h2 className="label shrink-0">{t('presenter.next')}</h2>
-            <FitCanvas state={nextState} empty={t('presenter.end')} />
+            <StillMedia.Provider value>
+              <FitCanvas state={nextState} empty={t('presenter.end')} />
+            </StillMedia.Provider>
             <p className="shrink-0 truncate text-small text-bone-dim">{nextLabel}</p>
           </div>
 
@@ -140,6 +145,7 @@ function Presenter({ onClose }: { onClose(): void }) {
         <BigButton label={t('transport.next')} onClick={() => void playback.next()} primary>
           <ChevronRight size={22} />
         </BigButton>
+        <SlideVideo />
         <button
           type="button"
           aria-pressed={live.black}
@@ -254,12 +260,47 @@ function Strip({
             )}
           >
             <img src={assetUrl(slide.data.src)} alt="" loading="lazy" className="h-full w-full object-contain" />
+            {slide.data.media?.length ? (
+              <span
+                title={t('slides.hasVideo')}
+                className="absolute right-1 top-1 flex items-center rounded bg-black/70 p-0.5 text-white"
+              >
+                <Video size={11} />
+              </span>
+            ) : null}
             <span className="num absolute bottom-0.5 left-1 rounded bg-black/70 px-1 text-micro text-white">
               {index + 1}
             </span>
           </button>
         ) : null,
       )}
+    </div>
+  );
+}
+
+/** Play/pause and the time of the live slide's video, when it has one. */
+function SlideVideo() {
+  const slide = useOutput((s) => s.live.slide);
+  const status = useSlideMedia();
+  const playback = usePlayback();
+  const media = slideMediaOf(slide);
+  if (media.length === 0) return null;
+  const waiting = slide.kind === 'deck' && media.some((m) => !m.autoplay) && !slide.data.mediaControl;
+
+  return (
+    <div className="ml-4 flex items-center gap-2" title={waiting ? t('slides.videoWaiting') : t('slides.video')}>
+      <BigButton
+        label={status.playing ? t('transport.pause') : t('transport.play')}
+        onClick={playback.toggleSlideMedia}
+      >
+        {status.playing ? <Pause size={20} /> : <Play size={20} />}
+      </BigButton>
+      <SmallButton label={t('transport.restart')} onClick={() => playback.slideMedia('restart')}>
+        <RotateCcw size={13} />
+      </SmallButton>
+      <span data-testid="presenter-video" className="num min-w-[96px] text-mid text-bone-dim">
+        {waiting ? <Video size={16} className="inline" /> : `${timecode(status.position)} / ${timecode(status.duration)}`}
+      </span>
     </div>
   );
 }

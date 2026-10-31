@@ -69,6 +69,8 @@ jobs:
         run: choco install libreoffice-fresh -y --no-progress
       - name: PowerPoint smoke test (LibreOffice failover)
         run: node .devtools/slides-smoke.mjs release/win-unpacked/Vea.exe shots/slides "${{ runner.temp }}/profile-slides"
+      - name: PowerPoint video smoke test (videos inside slides)
+        run: node .devtools/video-smoke.mjs release/win-unpacked/Vea.exe shots/video "${{ runner.temp }}/profile-video"
 
       - name: Build the installer
         shell: pwsh

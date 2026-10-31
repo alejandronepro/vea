@@ -8,7 +8,7 @@
  */
 
 import { create } from 'zustand';
-import type { Cue, SlidePayload } from '../../shared/types';
+import type { Cue, DeckMediaControl, SlidePayload } from '../../shared/types';
 import { resolveCue, cueTitle, type ResolvedCue } from '../domain/deck';
 import { slideAtTime, timeOfSlide } from '../domain/hymnal';
 import { clamp } from '../lib/util';
@@ -16,6 +16,7 @@ import { currentSettings } from './settingsStore';
 import { useOutput } from './outputStore';
 import { clearSession, recordSession } from './session';
 import { ensureDeck } from './decks';
+import { useSlideMedia } from './slideMedia';
 import {
   audioSnapshot,
   pauseTrack,
@@ -58,6 +59,11 @@ interface PlaybackState {
   previousCue(): Promise<void>;
   goToSlide(slideIndex: number): Promise<void>;
   stop(): void;
+
+  /** Play, pause, restart or seek the videos on the live PowerPoint slide. */
+  slideMedia(command: DeckMediaControl['command'], at?: number): void;
+  /** Pause a slide's video that is playing, or play it. */
+  toggleSlideMedia(): void;
 
   toggleTrack(): void;
   seekTrackMs(ms: number): void;
@@ -353,6 +359,19 @@ export const usePlayback = create<PlaybackState>((set, get) => {
       const { current, slideIndex } = get();
       if (!current) return;
 
+      // A video set to start on a click starts on the first press, the way
+      // the clicker starts it in PowerPoint; the next press moves on.
+      const showing = current.slides[slideIndex];
+      if (
+        showing?.kind === 'deck' &&
+        useOutput.getState().live.slide === showing &&
+        showing.data.media?.some((m) => !m.autoplay) &&
+        !showing.data.mediaControl
+      ) {
+        get().slideMedia('play');
+        return;
+      }
+
       if (slideIndex + 1 < current.slides.length) {
         const index = slideIndex + 1;
         set({ slideIndex: index });
@@ -366,6 +385,35 @@ export const usePlayback = create<PlaybackState>((set, get) => {
         return;
       }
       await get().nextCue();
+    },
+
+    slideMedia(command, at) {
+      const { current, slideIndex } = get();
+      const live = useOutput.getState().live.slide;
+      if (live.kind !== 'deck' || !live.data.media?.length) return;
+      const slide: SlidePayload = {
+        kind: 'deck',
+        data: { ...live.data, mediaControl: { id: Date.now(), command, ...(at !== undefined ? { at } : {}) } },
+      };
+      // The resolved cue holds the same slide, so it is swapped there too:
+      // the transport tells "on the deck" from "something else" by identity.
+      if (current && current.slides[slideIndex] === live) {
+        const slides = current.slides.slice();
+        slides[slideIndex] = slide;
+        set({ current: { ...current, slides } });
+      }
+      useOutput.getState().send(slide, useOutput.getState().liveLabel);
+    },
+
+    toggleSlideMedia() {
+      const live = useOutput.getState().live.slide;
+      if (live.kind !== 'deck') return;
+      // Pause only what was asked to play and is playing. The sound's own
+      // report trails a command by a moment, so it alone would read a quick
+      // second press as the first one again.
+      const control = live.data.mediaControl;
+      const asked = control ? control.command !== 'pause' : !!live.data.media?.some((m) => m.autoplay);
+      get().slideMedia(asked && useSlideMedia.getState().playing ? 'pause' : 'play');
     },
 
     async previous() {

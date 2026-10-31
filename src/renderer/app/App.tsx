@@ -19,6 +19,7 @@ import { useUi } from '../state/uiStore';
 import { offerSessionResume } from '../state/session';
 import { warmDecks } from '../state/decks';
 import { PresenterView } from '../features/presenter/PresenterView';
+import { DeckMediaHost } from './DeckMediaHost';
 import { useUpdateStatus } from '../state/updateStatus';
 import { baseName } from '../lib/assetUrl';
 import { Dialog, Kbd } from '../ui';
@@ -84,6 +85,7 @@ export function App() {
       </div>
 
       <PresenterView />
+      <DeckMediaHost />
       <CommandPalette />
       <ShortcutsDialog />
       <Toasts />
