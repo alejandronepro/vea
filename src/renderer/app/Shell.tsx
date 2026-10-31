@@ -1,6 +1,7 @@
 import { clsx } from 'clsx';
 import {
   BookOpen,
+  Download,
   Image,
   ListMusic,
   Megaphone,
@@ -13,6 +14,7 @@ import { useUi, type LibraryTab } from '../state/uiStore';
 import { Kbd } from '../ui';
 import { t } from '../lib/i18n';
 import { MOD_KEY } from '../lib/util';
+import { useUpdateStatus } from '../state/updateStatus';
 
 const TABS: { id: LibraryTab; icon: LucideIcon; key: keyof typeof LABELS }[] = [
   { id: 'hymnal', icon: ListMusic, key: 'hymnal' },
@@ -41,6 +43,7 @@ export function TitleRail() {
   const tab = useUi((s) => s.tab);
   const setTab = useUi((s) => s.setTab);
   const openPalette = useUi((s) => s.openPalette);
+  const update = useUpdateStatus();
 
   return (
     <header className="drag-region rule-b relative flex h-rail shrink-0 items-center bg-ink-850 pr-2.5">
@@ -81,6 +84,22 @@ export function TitleRail() {
       </nav>
 
       <div className="flex-1" />
+
+      {/*
+       * A quiet pill, not a dialog: a new version waits for Vea to close, so
+       * the operator only needs to know it is there.
+       */}
+      {update?.state === 'ready' && (
+        <button
+          type="button"
+          onClick={() => setTab('settings')}
+          title={`${t('settings.updateReady')} (${update.version})`}
+          className="no-drag mr-1.5 flex h-[calc(30px*var(--ui-scale))] items-center gap-1.5 rounded-control border border-signal-edge bg-signal-soft px-2.5 text-small font-medium text-signal transition-colors hover:border-signal"
+        >
+          <Download size={13} />
+          {t('update.pill')}
+        </button>
+      )}
 
       <button
         type="button"

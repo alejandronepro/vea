@@ -64,7 +64,7 @@ export const DEFAULT_THEME: OutputTheme = {
 export const DEFAULT_SETTINGS: Settings = {
   language: 'es',
   appearance: 'dark',
-  bibleVersions: ['rvr'],
+  bibleVersions: ['rvr1960'],
   hymnTrack: 'instrumental',
   hymnAutoplay: true,
   clearAfterHymn: true,

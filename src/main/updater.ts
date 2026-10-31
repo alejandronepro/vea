@@ -31,7 +31,7 @@ MCowBQYDK2VwAyEAojJUZetYCnbdUdQuhvJRVT9RhiCQMwidCn0VHDOJmV0=
 -----END PUBLIC KEY-----`;
 
 const FIRST_CHECK_MS = 30_000;
-const CHECK_EVERY_MS = 4 * 60 * 60 * 1000;
+const CHECK_EVERY_MS = 60 * 60 * 1000;
 const MANIFEST_TIMEOUT_MS = 10_000;
 
 interface Release {

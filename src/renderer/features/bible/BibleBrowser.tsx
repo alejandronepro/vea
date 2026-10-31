@@ -94,7 +94,7 @@ export function BibleBrowser() {
   const pending = useRef<Pending>(selected.length > 0 ? selected : 'none');
   const refBar = useRef<ReferenceBarHandle | null>(null);
 
-  const primaryVersion = settings.bibleVersions[0] ?? 'rvr';
+  const primaryVersion = settings.bibleVersions[0] ?? 'rvr1960';
   const ref = useMemo<BibleRef>(() => ({ book, chapter, verses: selected }), [book, chapter, selected]);
   const canSend = selected.length > 0;
 
