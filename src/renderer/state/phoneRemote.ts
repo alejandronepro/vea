@@ -14,10 +14,22 @@ import type { SlidePayload } from '../../shared/types';
 import { useOutput } from './outputStore';
 import { usePlayback } from './playbackStore';
 import { takeToAir } from './actions';
+import { useLibrary } from './libraryStore';
+import { cueTitle } from '../domain/deck';
 
 function run(command: RemoteCommand): void {
   const output = useOutput.getState();
   const playback = usePlayback.getState();
+  const jump = /^(cue|slide):(\d+)$/.exec(command);
+  if (jump) {
+    const index = Number(jump[2]);
+    if (jump[1] === 'slide') {
+      if (playback.current && index < playback.current.slides.length) void playback.goToSlide(index);
+    } else if (playback.live && playback.deck[index] && !playback.deck[index].skipped) {
+      void playback.go(index, 0);
+    }
+    return;
+  }
   switch (command) {
     case 'next':
       if (output.staged) void takeToAir();
@@ -93,6 +105,19 @@ function nextSlide(): SlidePayload | null {
   return following && output.live.slide.kind !== 'blank' ? following : null;
 }
 
+/** The first line of a slide, for the list of slides. */
+function firstLine(slide: SlidePayload): string {
+  const { text, label } = describe(slide);
+  const line = (slide.kind === 'hymn' && slide.data.variant === 'title' ? label : text).split('\n')[0].trim();
+  return line.slice(0, 120) || label;
+}
+
+function serviceName(): string {
+  const { source } = usePlayback.getState();
+  if (source.kind !== 'service') return '';
+  return useLibrary.getState().services.find((s) => s.id === source.serviceId)?.name ?? '';
+}
+
 function snapshot(): RemoteStatus {
   const output = useOutput.getState();
   const playback = usePlayback.getState();
@@ -107,6 +132,23 @@ function snapshot(): RemoteStatus {
     nextPosition: described?.position ?? null,
     staged: output.staged?.label ?? null,
     black: output.live.black,
+    order: playback.live
+      ? {
+          title: serviceName(),
+          items: playback.deck.map((cue) => ({
+            title: cueTitle(cue).slice(0, 120),
+            kind: cue.kind,
+            skipped: !!cue.skipped,
+          })),
+          current: playback.cueIndex,
+        }
+      : null,
+    slides:
+      playback.current && output.live.slide.kind !== 'blank'
+        ? { items: playback.current.slides.map(firstLine), current: playback.slideIndex }
+        : null,
+    startedAt: playback.live ? playback.startedAt : null,
+    now: Date.now(),
   };
 }
 
@@ -119,7 +161,7 @@ export function usePhoneRemote(): void {
     let last = '';
     const report = () => {
       const status = snapshot();
-      const key = JSON.stringify(status);
+      const key = JSON.stringify({ ...status, now: 0 });
       if (key === last) return;
       last = key;
       api.sendRemoteStatus(status);

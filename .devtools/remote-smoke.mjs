@@ -36,11 +36,20 @@ check((await fetch(base + '/')).status === 401, 'an unpaired browser is refused'
 check((await fetch(base + '/cmd/next', { method: 'POST' })).status === 401, 'an unpaired command is refused');
 check((await fetch(base + '/pair/nope', { redirect: 'manual' })).status === 410, 'a wrong code is refused');
 
-// Something on screen: hymn 246.
+// A running service, so the remote has an order to show: four hymns.
 await control.click('button:has-text("Himnario")');
-await control.locator('input').first().fill('246');
-await control.click('button:has-text("Enviar")');
-await wait(1200);
+// The window under xvfb is short, so these click through the DOM.
+const press = (selector) => control.locator(selector).first().evaluate((b) => b.click());
+await press('button:has-text("Nuevo programa")');
+await wait(400);
+for (const n of ['246', '100', '73', '512']) {
+  await control.locator('input').first().fill(n);
+  await wait(300);
+  await press('[aria-label="Añadir al programa"]');
+  await wait(200);
+}
+await press('button:has-text("Comenzar programa")');
+await wait(1500);
 
 const browser = await chromium.launch({ executablePath: process.env.PHONE_CHROME || undefined });
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
@@ -78,6 +87,18 @@ check((await laptop.locator('#badgeText').textContent()) === 'Negro', 'laptop B 
 await laptop.screenshot({ path: `${out}/laptop-black.png` });
 await laptop.keyboard.press('b'); await wait(700);
 await laptop.screenshot({ path: `${out}/laptop.png` });
+
+// Jumps from the lists: the third item of the service, then a slide of it.
+await laptop.click('#list li[data-i="2"]'); await wait(1200);
+check((await laptop.locator('#list li.now').getAttribute('data-i')) === '2', 'tapping an item of the service goes to it');
+await laptop.click('#tabSlides'); await wait(300);
+await laptop.click('#list li[data-i="3"]'); await wait(900);
+check((await laptop.locator('#count').textContent()).startsWith('4 /'), 'tapping a slide goes to it');
+check(/\d+:\d\d/.test(await laptop.locator('#elapsed').textContent()), 'the service clock runs');
+await laptop.screenshot({ path: `${out}/laptop-slides.png` });
+await laptop.click('#tabOrder'); await wait(300);
+await laptop.screenshot({ path: `${out}/laptop-order.png` });
+await tablet.screenshot({ path: `${out}/tablet-order.png` });
 
 await control.click('[aria-label="Ajustes"]');
 await control.click('nav button:has-text("Control remoto")');

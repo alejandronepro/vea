@@ -59,6 +59,10 @@ let status: RemoteStatus = {
   nextPosition: null,
   staged: null,
   black: false,
+  order: null,
+  slides: null,
+  startedAt: null,
+  now: 0,
 };
 let heartbeat: ReturnType<typeof setInterval> | null = null;
 
@@ -317,7 +321,7 @@ export function remoteInfo(): RemoteInfo {
 // ── Commands and status ─────────────────────────────────────────────────────
 
 function isCommand(value: string): value is RemoteCommand {
-  return (REMOTE_COMMANDS as readonly string[]).includes(value);
+  return (REMOTE_COMMANDS as readonly string[]).includes(value) || /^(cue|slide):\d+$/.test(value);
 }
 
 function text(value: unknown, max = 200): string {
@@ -329,6 +333,29 @@ function place(value: unknown): { index: number; total: number } | null {
   return p && Number.isInteger(p.index) && Number.isInteger(p.total)
     ? { index: p.index as number, total: p.total as number }
     : null;
+}
+
+function index(value: unknown): number {
+  return Number.isInteger(value) ? (value as number) : -1;
+}
+
+function order(value: unknown): RemoteStatus['order'] {
+  const o = value as Record<string, unknown> | null | undefined;
+  if (!o || !Array.isArray(o.items)) return null;
+  return {
+    title: text(o.title, 120),
+    current: index(o.current),
+    items: (o.items as unknown[]).slice(0, 200).map((item) => {
+      const i = (item ?? {}) as Record<string, unknown>;
+      return { title: text(i.title, 120), kind: text(i.kind, 20), skipped: i.skipped === true };
+    }),
+  };
+}
+
+function slides(value: unknown): RemoteStatus['slides'] {
+  const o = value as Record<string, unknown> | null | undefined;
+  if (!o || !Array.isArray(o.items)) return null;
+  return { current: index(o.current), items: (o.items as unknown[]).slice(0, 500).map((t) => text(t, 120)) };
 }
 
 /** From the control window, so checked like any other IPC argument. */
@@ -344,8 +371,12 @@ export function setRemoteStatus(value: unknown): void {
     nextPosition: place(v.nextPosition),
     staged: typeof v.staged === 'string' ? text(v.staged) : null,
     black: v.black === true,
+    order: order(v.order),
+    slides: slides(v.slides),
+    startedAt: typeof v.startedAt === 'number' ? v.startedAt : null,
+    now: typeof v.now === 'number' ? v.now : Date.now(),
   };
-  const frame = `data: ${JSON.stringify(status)}\n\n`;
+  const frame = `data: ${JSON.stringify({ ...status, now: Date.now() })}\n\n`;
   for (const res of streams.keys()) res.write(frame);
 }
 
@@ -419,7 +450,7 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
       Connection: 'keep-alive',
     });
     res.write(`retry: 2000\nevent: hello\ndata: ${JSON.stringify({ name: device.name, scope: device.scope, expiresAt: device.expiresAt })}\n\n`);
-    res.write(`data: ${JSON.stringify(status)}\n\n`);
+    res.write(`data: ${JSON.stringify({ ...status, now: Date.now() })}\n\n`);
     streams.set(res, device.id);
     req.on('close', () => streams.delete(res));
     return;
@@ -437,8 +468,14 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
     return;
   }
 
-  const command = parts[1];
-  if (req.method === 'POST' && parts[0] === 'cmd' && parts.length === 2 && command && isCommand(command)) {
+  // A button (/cmd/next) or a jump (/cmd/cue/3, /cmd/slide/7).
+  const command =
+    parts.length === 2
+      ? parts[1]
+      : parts.length === 3 && (parts[1] === 'cue' || parts[1] === 'slide') && /^\d{1,3}$/.test(parts[2])
+        ? `${parts[1]}:${Number(parts[2])}`
+        : '';
+  if (req.method === 'POST' && parts[0] === 'cmd' && command && isCommand(command)) {
     req.resume();
     const control = getControlWindow();
     if (!control) {

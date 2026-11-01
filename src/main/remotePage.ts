@@ -71,7 +71,11 @@ ${HEAD}
   header { display: flex; align-items: center; gap: 9px; height: 36px; flex: none; }
   .brand { font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
   .sub { color: var(--bone-dim); font-size: 14px; }
-  .conn { margin-left: auto; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--ink-600); color: var(--bone-dim); font-size: 12.5px; white-space: nowrap; }
+  .clock { margin-left: auto; display: flex; align-items: baseline; gap: 12px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .time { font-size: 15px; color: var(--bone); }
+  .elapsed { font-size: 12.5px; color: var(--bone-dim); }
+  .elapsed b { font-weight: 500; color: var(--bone-soft); }
+  .conn { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--ink-600); color: var(--bone-dim); font-size: 12.5px; white-space: nowrap; }
   .conn i { width: 7px; height: 7px; border-radius: 50%; background: var(--bone-faint); }
   .conn.ok { border-color: var(--signal-edge); color: var(--signal); }
   .conn.ok i { background: var(--signal); }
@@ -128,15 +132,46 @@ ${HEAD}
   #black.on { background: #000; border-color: var(--onair); color: var(--onair); }
   kbd { display: none; font: 500 11px var(--mono); color: var(--bone-faint); border: 1px solid var(--ink-600); border-radius: 3px; padding: 1px 5px; }
 
+  .side { display: contents; }
+  .panel { display: none; }
+  .tabs { display: flex; align-items: center; gap: 2px; padding: 3px; border-bottom: 1px solid var(--ink-600); }
+  .tabs button { height: 30px; padding: 0 12px; border: 0; border-radius: 4px; background: none; color: var(--bone-dim); font-size: 13.5px; font-weight: 500; }
+  .tabs button[aria-selected="true"] { background: var(--signal-soft); color: var(--signal); }
+  .ptitle { margin-left: auto; padding-right: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--bone-faint); }
+  .list { list-style: none; margin: 0; padding: 4px; overflow-y: auto; flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
+  .list li { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border-radius: 4px; border-left: 3px solid transparent; cursor: pointer; }
+  .list li:active { background: var(--ink-700); }
+  .list .n { flex: none; width: 22px; text-align: right; font: 500 12px var(--mono); color: var(--bone-faint); font-variant-numeric: tabular-nums; }
+  .list .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bone-soft); font-size: 14.5px; }
+  .list .kd { flex: none; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--bone-faint); }
+  .list li.now { background: rgba(255,74,53,.10); border-left-color: var(--onair); }
+  .list li.now .t { color: var(--bone); font-weight: 600; }
+  .list li.now .n { color: var(--onair); }
+  .list li.done .t { color: var(--bone-dim); }
+  .list li.skip { cursor: default; }
+  .list li.skip .t { text-decoration: line-through; color: var(--bone-faint); }
+  .pempty { margin: 0; padding: 18px 16px; color: var(--bone-faint); font-size: 14px; line-height: 1.5; }
+
   footer { flex: none; display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--bone-faint); }
   footer span:last-child { text-align: right; }
+
+  @media (max-width: 420px) { .sub { display: none; } }
 
   /* Tablets, laptops, and phones turned sideways. */
   @media (min-width: 720px), (orientation: landscape) and (min-width: 560px) {
     .app { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 18px; align-items: stretch; width: 100%; max-width: 1360px; margin: 0 auto; }
     header, footer { width: 100%; max-width: 1360px; margin: 0 auto; }
     .view { justify-content: flex-start; }
-    .controls { grid-template-rows: minmax(140px, 1fr) 84px 60px 60px; }
+    /* Beside the screens: the service order above, the buttons below. */
+    .side { display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; }
+    .panel { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 140px; border: 1px solid var(--ink-600); border-radius: 6px; background: var(--ink-850); overflow: hidden; }
+    .controls { flex: none; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 104px 56px; grid-template-areas: "prev next next" "pcue ncue black"; }
+    #next { grid-area: next; font-size: 24px; }
+    #previous { grid-area: prev; font-size: 17px; }
+    .item.pc { grid-area: pcue; }
+    .item.nc { grid-area: ncue; }
+    #black { grid-area: black; font-size: 14px; }
+    .item { font-size: 13px; white-space: normal; text-align: center; line-height: 1.2; }
     .line .v { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     /* Room for the slide itself, beside its name: the presenter view's "next". */
     .view { gap: 12px; }
@@ -149,7 +184,8 @@ ${HEAD}
   }
   @media (min-width: 1000px) {
     body { gap: 18px; padding-top: max(18px, env(safe-area-inset-top)); }
-    #next { font-size: 30px; }
+    #next { font-size: 28px; }
+    .controls { grid-template-rows: 120px 60px; }
     .line.live .v { font-size: 16px; }
   }
   /* A phone on its side: little height, so everything tightens. */
@@ -157,8 +193,11 @@ ${HEAD}
     body { gap: 8px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
     header { height: 28px; }
     footer { display: none; }
-    .controls { grid-template-rows: minmax(0, 1fr) 52px 42px 42px; gap: 6px; }
+    .panel { display: none; }
+    .side { gap: 0; }
+    .controls { flex: 1 1 auto; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) 52px 42px 42px; grid-template-areas: "next next" "prev prev" "pcue ncue" "black black"; gap: 6px; }
     #next { font-size: 22px; }
+    .item { white-space: nowrap; }
     .view { gap: 8px; }
     .upnext { display: flex; margin-top: 0; padding: 6px 10px; border: 1px solid var(--ink-600); border-radius: 4px; background: var(--ink-850); }
     .upnext.staged { background: var(--stage-soft); border-color: var(--stage-edge); }
@@ -179,6 +218,7 @@ ${HEAD}
   <header>
     ${MARK}
     <span class="brand">Vea</span><span class="sub">Control remoto</span>
+    <span class="clock"><span class="elapsed" id="elapsed" hidden></span><span class="time" id="time"></span></span>
     <span class="conn" id="conn" role="status"><i></i><span id="connText">Conectando…</span></span>
   </header>
 
@@ -206,12 +246,24 @@ ${HEAD}
       </div>
     </div>
 
+    <div class="side">
+    <!-- The service order, or the slides of what is on screen: where the person holding this is in the whole service. -->
+    <section class="panel" id="panel">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabOrder" data-tab="order">Programa</button>
+        <button role="tab" id="tabSlides" data-tab="slides">Diapositivas</button>
+        <span class="ptitle" id="ptitle"></span>
+      </div>
+      <ol class="list" id="list"></ol>
+      <p class="pempty" id="pempty" hidden></p>
+    </section>
     <div class="controls">
       <button id="next" data-cmd="next"><span id="nextText">Siguiente</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><kbd>→</kbd></button>
       <button id="previous" data-cmd="previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Anterior<kbd>←</kbd></button>
-      <button class="item" data-cmd="previousCue"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>Elemento anterior</button>
-      <button class="item" data-cmd="nextCue">Elemento siguiente<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="item pc" data-cmd="previousCue"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>Elemento anterior</button>
+      <button class="item nc" data-cmd="nextCue">Elemento siguiente<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       <button id="black" data-cmd="black"><span id="blackText">Pantalla en negro</span><kbd>B</kbd></button>
+    </div>
     </div>
   </div>
 
@@ -233,6 +285,11 @@ ${HEAD}
   }
 
   function show(s) {
+    last = s;
+    if (s.now) offset = s.now - Date.now();
+    startedAt = s.startedAt;
+    tick();
+    renderPanel(s);
     var on = !!s.live && !s.black;
     $('monitor').className = 'monitor' + (on ? ' on' : '');
     $('badgeText').textContent = s.black ? 'Negro' : on ? 'En pantalla' : 'Vacía';
@@ -263,6 +320,80 @@ ${HEAD}
     $('black').className = s.black ? 'on' : '';
     $('blackText').textContent = s.black ? 'Quitar el negro' : 'Pantalla en negro';
   }
+
+  var KIND = { hymn: 'Himno', bible: 'Biblia', message: 'Mensaje', countdown: 'Reloj', media: 'Video', image: 'Imagen', slides: 'Presentación', service: 'Programa' };
+  var chosenTab = null;
+  var shownTab = null;
+  var listKey = '';
+  var last = null;
+
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+
+  function renderPanel(s) {
+    var tab = chosenTab || (s.order ? 'order' : 'slides');
+    if (tab === 'order' && !s.order && !chosenTab) tab = 'slides';
+    $('tabOrder').setAttribute('aria-selected', tab === 'order');
+    $('tabSlides').setAttribute('aria-selected', tab === 'slides');
+    $('ptitle').textContent = tab === 'order' && s.order ? s.order.title : '';
+
+    var data = tab === 'order' ? s.order : s.slides;
+    $('pempty').hidden = !!(data && data.items.length);
+    $('pempty').textContent = tab === 'order'
+      ? 'No hay un programa en curso. Las diapositivas de lo que está en pantalla están en la otra pestaña.'
+      : 'Nada en pantalla.';
+    if (!data) { $('list').innerHTML = ''; listKey = ''; shownTab = tab; return; }
+
+    var key = tab + JSON.stringify(data.items);
+    if (key !== listKey) {
+      listKey = key;
+      $('list').innerHTML = data.items.map(function (item, i) {
+        var title = tab === 'order' ? item.title : item;
+        var kind = tab === 'order' ? (KIND[item.kind] || '') : '';
+        var skip = tab === 'order' && item.skipped;
+        return '<li data-i="' + i + '"' + (skip ? ' class="skip"' : '') + '><span class="n">' + (i + 1) + '</span><span class="t">' + esc(title) + '</span>' + (kind ? '<span class="kd">' + kind + '</span>' : '') + '</li>';
+      }).join('');
+    }
+    var rows = $('list').children;
+    var moved = shownTab !== tab;
+    for (var i = 0; i < rows.length; i++) {
+      var was = rows[i].classList.contains('now');
+      var now = i === data.current;
+      rows[i].classList.toggle('now', now);
+      rows[i].classList.toggle('done', i < data.current);
+      if (now && (!was || moved)) rows[i].scrollIntoView({ block: 'nearest' });
+    }
+    shownTab = tab;
+  }
+
+  document.querySelector('.tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    chosenTab = b.getAttribute('data-tab');
+    if (last) renderPanel(last);
+  });
+
+  $('list').addEventListener('click', function (e) {
+    var li = e.target.closest('li[data-i]');
+    if (!li || li.classList.contains('skip') || !connected) return;
+    var tab = $('tabOrder').getAttribute('aria-selected') === 'true' ? 'cue' : 'slide';
+    send(tab + '/' + li.getAttribute('data-i'));
+  });
+
+  var offset = 0;
+  var startedAt = null;
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function tick() {
+    var now = new Date(Date.now() + offset);
+    $('time').textContent = now.getHours() + ':' + two(now.getMinutes());
+    if (startedAt) {
+      var secs = Math.max(0, Math.floor((now.getTime() - startedAt) / 1000));
+      var h = Math.floor(secs / 3600), m = Math.floor(secs / 60) % 60;
+      $('elapsed').innerHTML = 'Culto <b>' + (h ? h + ':' + two(m) : m) + ':' + two(secs % 60) + '</b>';
+    }
+    $('elapsed').hidden = !startedAt;
+  }
+  setInterval(tick, 1000);
+  tick();
 
   function describe(d) {
     $('who').textContent = d.name;

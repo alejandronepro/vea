@@ -220,7 +220,8 @@ export interface DownloadJob {
 
 /** What a button on the phone remote asks for. */
 export const REMOTE_COMMANDS = ['next', 'previous', 'nextCue', 'previousCue', 'black'] as const;
-export type RemoteCommand = (typeof REMOTE_COMMANDS)[number];
+/** A button, or a jump: to an item of the service (`cue:3`) or a slide of the item on screen (`slide:7`). */
+export type RemoteCommand = (typeof REMOTE_COMMANDS)[number] | `cue:${number}` | `slide:${number}`;
 
 /**
  * How long a paired device may control Vea: until Vea closes (one service),
@@ -274,6 +275,17 @@ export interface RemoteStatus {
   /** A slide waiting in Preview; the phone's Next sends it. */
   staged: string | null;
   black: boolean;
+  /** The running service: its name, its items, and which one is on screen. */
+  order: {
+    title: string;
+    items: { title: string; kind: string; skipped: boolean }[];
+    current: number;
+  } | null;
+  /** The slides of the item on screen, as one line each. */
+  slides: { items: string[]; current: number } | null;
+  /** When the service started, by Vea's clock, and Vea's clock now, so a device can correct its own. */
+  startedAt: number | null;
+  now: number;
 }
 
 export interface VeaAPI {
