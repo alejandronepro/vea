@@ -8,7 +8,7 @@
  * operator picks by hand stays until the next hymn, passage or video.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import type { ObsAudioInput, ObsStatus } from '../../shared/ipc';
 import type { ObsSceneMoment, ObsSettings, OutputState } from '../../shared/types';
@@ -86,4 +86,48 @@ export function useObsLink(): void {
       stopOutput();
     };
   }, []);
+}
+
+/**
+ * OBS's picture of the scene on air, one frame a second, while anything is
+ * showing it. The strip under the monitors and the Transmisión page can both be
+ * up at once; they share one poll, so OBS is not asked twice a second.
+ */
+let shotViewers = 0;
+const shotListeners = new Set<(src: string | null) => void>();
+let lastShot: string | null = null;
+let shotRunning = false;
+
+async function pollShots(): Promise<void> {
+  if (shotRunning) return;
+  shotRunning = true;
+  while (shotViewers > 0 && useObs.getState().status.state === 'connected') {
+    const image = await window.vea.obsScreenshot().catch(() => null);
+    if (image) {
+      lastShot = image;
+      shotListeners.forEach((fn) => fn(image));
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  if (useObs.getState().status.state !== 'connected') lastShot = null;
+  shotRunning = false;
+}
+
+export function useObsShot(): string | null {
+  const connected = useObs((s) => s.status.state === 'connected');
+  const [src, setSrc] = useState<string | null>(connected ? lastShot : null);
+  useEffect(() => {
+    if (!connected) {
+      setSrc(null);
+      return;
+    }
+    shotListeners.add(setSrc);
+    shotViewers += 1;
+    void pollShots();
+    return () => {
+      shotListeners.delete(setSrc);
+      shotViewers -= 1;
+    };
+  }, [connected]);
+  return connected ? src : null;
 }
