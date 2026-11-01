@@ -16,6 +16,7 @@ import type {
 } from './types';
 import type { StoreKey } from './schema';
 import type { ProgramSyncInfo, ProgramSyncResult, SyncSnapshot, SyncTombstone } from './programSync';
+import type { LowerThirdFrame } from './lowerThird';
 
 export const CH = {
   // Output routing
@@ -89,6 +90,11 @@ export const CH = {
   remoteRename: 'remote:rename',
   remoteCommand: 'remote:command',
   remoteStatus: 'remote:status',
+
+  // Livestream overlay
+  streamInfo: 'stream:info',
+  streamSetEnabled: 'stream:set-enabled',
+  streamFrame: 'stream:frame',
 
   // Backgrounds
   wallpaperImport: 'wallpaper:import',
@@ -268,6 +274,23 @@ export interface RemoteInfo {
   error?: string;
 }
 
+/** Whether the OBS overlay page is being served, and where. */
+export interface StreamInfo {
+  enabled: boolean;
+  /** The address to give OBS on this computer; null while off. */
+  url: string | null;
+  /** Serving to the local network as well. */
+  lan: boolean;
+  /** Addresses for a streaming computer on the network, likeliest first. */
+  lanUrls: string[];
+  width: number;
+  height: number;
+  /** Pages (OBS sources) connected right now. */
+  viewers: number;
+  /** Why it could not start, fit to show. */
+  error?: string;
+}
+
 /** A code a new device scans to join. */
 export interface RemotePairing {
   scope: RemoteScope;
@@ -421,6 +444,12 @@ export interface VeaAPI {
   /** Record deletes so the next run carries them to the folder. */
   syncNoteDeleted(deleted: SyncTombstone[]): Promise<void>;
   syncReveal(): Promise<void>;
+  // ── Livestream overlay ────────────────────────────────────────────────────
+  streamInfo(): Promise<StreamInfo>;
+  /** Start or stop serving the OBS page. Remembered in settings by the caller. */
+  setStreamEnabled(enabled: boolean, options?: { lan: boolean; key: string }): Promise<StreamInfo>;
+  /** What the lower third says now. */
+  sendStreamFrame(frame: LowerThirdFrame): void;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;

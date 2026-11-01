@@ -109,6 +109,10 @@ const api: VeaAPI = {
   syncRun: (snapshot) => ipcRenderer.invoke(CH.syncRun, snapshot),
   syncNoteDeleted: (deleted) => ipcRenderer.invoke(CH.syncNoteDeleted, deleted),
   syncReveal: () => ipcRenderer.invoke(CH.syncReveal),
+  // Livestream overlay
+  streamInfo: () => ipcRenderer.invoke(CH.streamInfo),
+  setStreamEnabled: (enabled, options) => ipcRenderer.invoke(CH.streamSetEnabled, enabled, options),
+  sendStreamFrame: (frame) => ipcRenderer.send(CH.streamFrame, frame),
 
   // App
   appInfo: () => ipcRenderer.invoke(CH.appInfo),

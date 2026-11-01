@@ -43,6 +43,7 @@ import {
 } from '../../ui';
 import { t } from '../../lib/i18n';
 import { TickerControl } from './TickerControl';
+import { StreamControl } from './StreamControl';
 
 type Style = Omit<MessageSlideData, 'text'>;
 
@@ -102,10 +103,11 @@ export function MessageComposer() {
       <div className="rule-b flex h-bar shrink-0 items-center gap-2 px-2.5">
         <Segmented
           value={mode}
-          onChange={(value: 'message' | 'ticker') => setPanel('messages', { mode: value })}
+          onChange={(value: 'message' | 'ticker' | 'stream') => setPanel('messages', { mode: value })}
           options={[
             { value: 'message', label: t('messages.modeMessage') },
             { value: 'ticker', label: t('ticker.title') },
+            { value: 'stream', label: t('stream.title') },
           ]}
         />
         {tickerOn && (
@@ -115,7 +117,9 @@ export function MessageComposer() {
           </span>
         )}
       </div>
-      {mode === 'ticker' ? (
+      {mode === 'stream' ? (
+        <StreamControl />
+      ) : mode === 'ticker' ? (
         <TickerControl />
       ) : (
     <div className="flex min-h-0 flex-1">
