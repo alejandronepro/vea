@@ -14,6 +14,7 @@ import { getHymnSyncStatus, syncHymns } from './hymnSync';
 import { setStreamFrame, startStream, stopStream, streamInfo, type StreamOptions } from './stream';
 import { forgetDevice, pairDevice, remoteInfo, renameDevice, setRemoteStatus, startRemote, stopRemote } from './remote';
 import { importWallpaper } from './wallpaper';
+import { chooseSyncFolder, noteDeleted, revealSyncFolder, runSync, stopSync, syncInfo } from './programSync';
 import { commitDeck, convertDeck, openRenderedDeck, writeDeckPage } from './slides';
 import {
   cancelDownload,
@@ -283,6 +284,16 @@ export function registerIpc(): void {
   // close(), not destroy(): the "¿Cerrar Vea?" guard still runs.
   ipcMain.on(CH.windowClose, () => getControlWindow()?.close());
   ipcMain.handle(CH.windowIsMaximized, () => getControlWindow()?.isMaximized() ?? false);
+
+  // ── Program sync ──────────────────────────────────────────────────────────
+  // The folder only ever comes from main's own dialog; the snapshot and the
+  // tombstones are validated in programSync.ts.
+  ipcMain.handle(CH.syncInfo, () => syncInfo());
+  ipcMain.handle(CH.syncChoose, () => chooseSyncFolder());
+  ipcMain.handle(CH.syncStop, () => stopSync());
+  ipcMain.handle(CH.syncRun, (_e, snapshot: unknown) => runSync(snapshot));
+  ipcMain.handle(CH.syncNoteDeleted, (_e, deleted: unknown) => noteDeleted(deleted));
+  ipcMain.handle(CH.syncReveal, () => revealSyncFolder());
 
   // ── App ───────────────────────────────────────────────────────────────────
   ipcMain.handle(CH.appInfo, (): AppInfo => ({

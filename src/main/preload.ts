@@ -102,6 +102,13 @@ const api: VeaAPI = {
   onRemoteCommand: (cb) => subscribe<RemoteCommand>(CH.remoteCommand, cb),
   sendRemoteStatus: (status) => ipcRenderer.send(CH.remoteStatus, status),
 
+  // Program sync
+  syncInfo: () => ipcRenderer.invoke(CH.syncInfo),
+  syncChoose: () => ipcRenderer.invoke(CH.syncChoose),
+  syncStop: () => ipcRenderer.invoke(CH.syncStop),
+  syncRun: (snapshot) => ipcRenderer.invoke(CH.syncRun, snapshot),
+  syncNoteDeleted: (deleted) => ipcRenderer.invoke(CH.syncNoteDeleted, deleted),
+  syncReveal: () => ipcRenderer.invoke(CH.syncReveal),
   // Livestream overlay
   streamInfo: () => ipcRenderer.invoke(CH.streamInfo),
   setStreamEnabled: (enabled, options) => ipcRenderer.invoke(CH.streamSetEnabled, enabled, options),

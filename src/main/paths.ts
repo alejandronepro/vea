@@ -64,8 +64,16 @@ export function isInside(parent: string, child: string): boolean {
  * our bundled resources. A local app has no business reading /etc or another
  * user's home, and an absolute path arriving over IPC is untrusted input.
  */
+const extraRoots = new Set<string>();
+
+/** Let the renderer read a folder the operator chose, e.g. the shared program folder. */
+export function addAllowedRoot(dir: string): void {
+  extraRoots.add(path.resolve(dir));
+}
+
 export function allowedRoots(): string[] {
   const roots = [
+    ...extraRoots,
     resourceRoot(),
     app.getPath('home'),
     app.getPath('desktop'),

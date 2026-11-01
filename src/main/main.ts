@@ -18,6 +18,7 @@ import { startUpdater } from './updater';
 import { startHymnSync } from './hymnSync';
 import { stopDownloads } from './downloader';
 import { startRemote, stopRemote } from './remote';
+import { loadSyncConfig } from './programSync';
 import { startStream, stopStream } from './stream';
 
 // Schemes must be declared before the app is ready.
@@ -69,6 +70,7 @@ if (!app.requestSingleInstanceLock()) {
 
 function start(): void {
   ensureDir(dataDir());
+  loadSyncConfig();
   registerHandlers();
   registerIpc();
   watchDisplays();

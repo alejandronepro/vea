@@ -410,6 +410,8 @@ export interface ServiceFolder {
   /** Parent folder, or null at the top level. */
   parentId: string | null;
   createdAt: string;
+  /** Last rename or move. Absent on folders made before program sync. */
+  updatedAt?: string;
 }
 
 export interface Service {
