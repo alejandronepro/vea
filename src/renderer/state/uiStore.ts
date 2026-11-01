@@ -28,6 +28,10 @@ interface UiState {
   shortcutsOpen: boolean;
   /** The full-window presenter view: current and next slide, notes, timer. */
   presenterOpen: boolean;
+  /** The Transmisión controls in a window of their own, off the tab. */
+  streamWindowOpen: boolean;
+  /** Bumped to bring that window to the front when it is already open. */
+  streamWindowFocus: number;
   toasts: Toast[];
 
   /**
@@ -57,6 +61,7 @@ interface UiState {
   togglePalette(): void;
   setShortcutsOpen(open: boolean): void;
   setPresenterOpen(open: boolean): void;
+  setStreamWindowOpen(open: boolean): void;
 
   toast(message: string, options?: { tone?: Toast['tone']; action?: Toast['action'] }): void;
   dismissToast(id: string): void;
@@ -92,6 +97,8 @@ export const useUi = create<UiState>((set, get) => ({
   paletteOpen: false,
   shortcutsOpen: false,
   presenterOpen: false,
+  streamWindowOpen: false,
+  streamWindowFocus: 0,
   toasts: [],
   panels: DEFAULT_PANELS,
   panelsReady: false,
@@ -132,6 +139,12 @@ export const useUi = create<UiState>((set, get) => ({
   togglePalette: () => set({ paletteOpen: !get().paletteOpen }),
   setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
   setPresenterOpen: (presenterOpen) => set({ presenterOpen }),
+  setStreamWindowOpen: (open) =>
+    set(
+      open && get().streamWindowOpen
+        ? { streamWindowFocus: get().streamWindowFocus + 1 }
+        : { streamWindowOpen: open },
+    ),
 
   toast(message, options) {
     const entry: Toast = {

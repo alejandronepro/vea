@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { clsx } from 'clsx';
 import {
   CornerUpRight,
+  ExternalLink,
   Presentation,
   Image as ImageIcon,
   Radio,
@@ -20,8 +21,9 @@ import { clearScreen, takeToAir } from '../state/actions';
 import { useSettings } from '../state/settingsStore';
 import { useUi } from '../state/uiStore';
 import { Button, IconButton, Kbd, refusePointerFocus } from '../ui';
-import { useObs } from '../state/obs';
-import { SceneButtons, StreamButton, StreamState } from '../features/stream/ObsControl';
+import { useObs, useObsShot } from '../state/obs';
+import { AudioRow, SceneButtons, StreamButton, StreamState, isLive } from '../features/stream/ObsControl';
+import type { ObsStatus } from '../../shared/ipc';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
 
@@ -184,18 +186,22 @@ export function Monitors() {
  * The livestream, beside the projector's own EN VIVO.
  *
  * Shown once OBS has been set up in Ajustes › Transmisión. The stream and the room
- * are separate outputs, so this row reads as its own: lamp, timer, the start
- * and stop button, and the scenes. Anything more (which scene goes with what)
- * is on the Transmisión tab.
+ * are separate outputs, so this strip reads as its own: lamp, timer and Stop;
+ * what the people at home see and hear; and the scenes. That is what one
+ * person running both needs mid-service, so they never have to leave the
+ * hymn to check the stream. Which scene goes with what, and the lower thirds,
+ * are on the Transmisión tab, which can also be opened in its own window.
  */
 function ObsBar() {
   const enabled = useSettings((s) => s.settings.obs?.enabled ?? false);
   const auto = useSettings((s) => s.settings.obs?.auto ?? false);
   const status = useObs((s) => s.status);
   const openSettings = useUi((s) => s.openSettings);
+  const setTab = useUi((s) => s.setTab);
+  const poppedOut = useUi((s) => s.streamWindowOpen);
+  const setStreamWindow = useUi((s) => s.setStreamWindowOpen);
   if (!enabled) return null;
 
-  const openPage = () => openSettings('stream');
   const connected = status.state === 'connected';
 
   return (
@@ -210,14 +216,60 @@ function ObsBar() {
         )}
         <div className="ml-auto flex items-center gap-0.5">
           {!connected && (
-            <Button tone="quiet" size="sm" onClick={openPage}>
+            <Button tone="quiet" size="sm" onClick={() => openSettings('stream')}>
               {t('obs.setup')}
             </Button>
+          )}
+          {connected && (
+            <IconButton
+              label={poppedOut ? t('obs.window.focus') : t('obs.window.open')}
+              size="sm"
+              active={poppedOut}
+              onClick={() => setStreamWindow(true)}
+            >
+              <ExternalLink size={12} />
+            </IconButton>
           )}
           {connected && <StreamButton status={status} size="sm" />}
         </div>
       </div>
+      {connected && <ObsGlance status={status} onOpen={() => setTab('stream')} />}
       {connected && status.scenes.length > 0 && <SceneButtons status={status} size="sm" />}
+    </div>
+  );
+}
+
+/** The stream's picture and its sound, small: enough to see it is right without leaving the slides. */
+function ObsGlance({ status, onOpen }: { status: ObsStatus; onOpen(): void }) {
+  const src = useObsShot();
+  const audio = useObs((s) => s.audio);
+  const live = isLive(status);
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={onOpen}
+        title={t('obs.preview')}
+        aria-label={t('obs.preview')}
+        className={clsx(
+          'relative aspect-video w-[calc(128px*var(--ui-scale))] shrink-0 overflow-hidden border bg-black',
+          live ? 'border-onair-edge' : 'border-ink-600 hover:border-ink-500',
+        )}
+      >
+        {src && <img src={src} alt="" className="absolute inset-0 h-full w-full object-contain" />}
+      </button>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {audio.length === 0 ? (
+          <p className="text-small leading-snug text-stage">{t('obs.audioEmpty')}</p>
+        ) : (
+          audio.slice(0, 3).map((input) => <AudioRow key={input.name} input={input} compact />)
+        )}
+        {audio.length > 3 && (
+          <button type="button" onClick={onOpen} className="self-start text-micro text-bone-faint hover:text-bone">
+            {t('obs.moreAudio').replace('{n}', String(audio.length - 3))}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

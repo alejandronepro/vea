@@ -28,6 +28,11 @@ const useDevServer = process.env.VEA_DEV === '1';
 
 let controlWindow: BrowserWindow | null = null;
 let outputWindow: BrowserWindow | null = null;
+/** The Transmisión controls, popped out of the control window. */
+let streamWindow: BrowserWindow | null = null;
+
+/** The one window the control window may open itself; see StreamWindow.tsx. */
+const STREAM_WINDOW_NAME = 'vea-stream';
 
 /** Preferred output display; 'auto' means "first display that isn't primary". */
 let preferredDisplay: number | 'auto' = 'auto';
@@ -159,9 +164,34 @@ export function createControlWindow(): BrowserWindow {
   controlWindow.on('closed', () => {
     controlWindow = null;
     closeOutputWindow();
+    if (streamWindow && !streamWindow.isDestroyed()) streamWindow.close();
   });
 
-  hardenWindow(controlWindow);
+  hardenWindow(controlWindow, (url, frameName) =>
+    url === 'about:blank' && frameName === STREAM_WINDOW_NAME
+      ? {
+          action: 'allow',
+          overrideBrowserWindowOptions: {
+            title: 'Vea — Transmisión',
+            backgroundColor: '#14110F',
+            minWidth: 720,
+            minHeight: 480,
+            autoHideMenuBar: true,
+          },
+        }
+      : null,
+  );
+  // The popped-out controls are a blank page the control window renders
+  // into. It gets the same guard against navigating away as every window.
+  controlWindow.webContents.on('did-create-window', (child, details) => {
+    if (details.frameName !== STREAM_WINDOW_NAME) return;
+    streamWindow = child;
+    child.setMenuBarVisibility(false);
+    hardenWindow(child);
+    child.on('closed', () => {
+      if (streamWindow === child) streamWindow = null;
+    });
+  });
   return controlWindow;
 }
 
@@ -357,11 +387,16 @@ export function watchDisplays(): void {
 
 /**
  * Nothing in Vea should ever navigate away from its own bundle or spawn a
- * window. External links (a media URL the operator pasted) open in the real
+ * window, except the one the control window names (the popped-out stream
+ * controls). External links (a media URL the operator pasted) open in the real
  * browser instead.
  */
-function hardenWindow(win: BrowserWindow): void {
-  win.webContents.setWindowOpenHandler(({ url }) => {
+type OpenHandlerResult = ReturnType<Parameters<Electron.WebContents['setWindowOpenHandler']>[0]>;
+
+function hardenWindow(win: BrowserWindow, allow?: (url: string, frameName: string) => OpenHandlerResult | null): void {
+  win.webContents.setWindowOpenHandler(({ url, frameName }) => {
+    const allowed = allow?.(url, frameName);
+    if (allowed) return allowed;
     if (/^https?:\/\//i.test(url)) void shell.openExternal(url);
     return { action: 'deny' };
   });

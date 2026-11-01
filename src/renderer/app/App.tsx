@@ -10,6 +10,7 @@ import { BibleBrowser } from '../features/bible/BibleBrowser';
 import { AssetBrowser } from '../features/assets/AssetBrowser';
 import { MessageComposer } from '../features/messages/MessageComposer';
 import { StreamPanel } from '../features/stream/StreamPanel';
+import { StreamWindow } from '../features/stream/StreamWindow';
 import { TimerPanel } from '../features/timer/TimerPanel';
 import { ServiceRundown } from '../features/services/ServiceRundown';
 import { SettingsPanel } from '../features/settings/SettingsPanel';
@@ -95,6 +96,7 @@ export function App() {
       </div>
 
       <PresenterView />
+      <StreamWindow />
       <DeckMediaHost />
       <CommandPalette />
       <ShortcutsDialog />

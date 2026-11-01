@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { Eye, EyeOff, Play, Plug, Settings2, Square, Unplug, Volume2, VolumeX } from 'lucide-react';
-import type { ObsStatus } from '../../../shared/ipc';
+import type { ObsAudioInput, ObsStatus } from '../../../shared/ipc';
 import type { ObsSettings } from '../../../shared/types';
 import { DEFAULT_SETTINGS } from '../../../shared/schema';
-import { OBS_MOMENTS, obsMoment, useObs } from '../../state/obs';
+import { OBS_MOMENTS, obsMoment, useObs, useObsShot } from '../../state/obs';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
@@ -24,7 +24,7 @@ function useObsSettings(): [ObsSettings, (patch: Partial<ObsSettings>) => void] 
  * the one button that starts or stops it. Before OBS is connected it says so
  * and points at the setup, which lives in Ajustes because it is done once.
  */
-export function ObsStatusStrip() {
+export function ObsStatusStrip({ trailing }: { trailing?: ReactNode }) {
   const [obs] = useObsSettings();
   const status = useObs((s) => s.status);
   const openSettings = useUi((s) => s.openSettings);
@@ -52,6 +52,7 @@ export function ObsStatusStrip() {
             {obs.enabled ? t('obs.connection') : t('obs.setup')}
           </Button>
         )}
+        {trailing}
         {connected && <StreamButton status={status} />}
       </div>
     </section>
@@ -448,27 +449,7 @@ export function ObsPreview() {
   const status = useObs((s) => s.status);
   const connected = status.state === 'connected';
   const live = isLive(status);
-  const [src, setSrc] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!connected) {
-      setSrc(null);
-      return;
-    }
-    let alive = true;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const tick = async () => {
-      const image = await window.vea.obsScreenshot().catch(() => null);
-      if (!alive) return;
-      if (image) setSrc(image);
-      timer = setTimeout(() => void tick(), 1000);
-    };
-    void tick();
-    return () => {
-      alive = false;
-      if (timer) clearTimeout(timer);
-    };
-  }, [connected]);
+  const src = useObsShot();
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -507,33 +488,52 @@ export function ObsAudio() {
       ) : (
         <div className="flex flex-col gap-1 rounded-panel border border-ink-600 bg-ink-800 p-2">
           {audio.map((input) => (
-            <div key={input.name} className="flex h-row items-center gap-2">
-              <span className="w-[38%] min-w-0 truncate text-base text-bone-soft" title={input.name}>
-                {input.name}
-              </span>
-              <div className="relative h-1.5 min-w-0 flex-1 bg-ink-700">
-                <div
-                  className={clsx(
-                    'absolute inset-y-0 left-0 transition-[width] duration-75',
-                    input.muted ? 'bg-ink-500' : input.level > 0.9 ? 'bg-stage' : 'bg-bone-dim',
-                  )}
-                  style={{ width: `${Math.round((input.muted ? 0 : input.level) * 100)}%` }}
-                />
-              </div>
-              {input.muted && <span className="shrink-0 text-small font-medium text-onair">{t('obs.muted')}</span>}
-              <Button
-                tone="outline"
-                size="sm"
-                title={input.muted ? t('obs.unmute') : t('obs.mute')}
-                aria-label={input.muted ? t('obs.unmute') : t('obs.mute')}
-                aria-pressed={input.muted}
-                icon={input.muted ? <VolumeX size={12} /> : <Volume2 size={12} />}
-                onClick={() => void window.vea.obsSetMute(input.name, !input.muted)}
-              />
-            </div>
+            <AudioRow key={input.name} input={input} />
           ))}
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * One source with sound. Compact is the strip under the monitors: a thinner
+ * row, the name in small type, and "Silenciado" said by the red name alone.
+ */
+export function AudioRow({ input, compact }: { input: ObsAudioInput; compact?: boolean }) {
+  const label = `${input.muted ? t('obs.unmute') : t('obs.mute')} ${input.name}`;
+  return (
+    <div className={clsx('flex items-center gap-2', compact ? 'h-[22px]' : 'h-row')}>
+      <span
+        className={clsx(
+          'min-w-0 truncate',
+          compact ? 'w-[42%] text-small' : 'w-[38%] text-base',
+          compact && input.muted ? 'font-medium text-onair' : 'text-bone-soft',
+        )}
+        title={input.name}
+      >
+        {input.name}
+      </span>
+      <div className={clsx('relative min-w-0 flex-1 bg-ink-700', compact ? 'h-1' : 'h-1.5')}>
+        <div
+          className={clsx(
+            'absolute inset-y-0 left-0 transition-[width] duration-75',
+            input.muted ? 'bg-ink-500' : input.level > 0.9 ? 'bg-stage' : 'bg-bone-dim',
+          )}
+          style={{ width: `${Math.round((input.muted ? 0 : input.level) * 100)}%` }}
+        />
+      </div>
+      {!compact && input.muted && <span className="shrink-0 text-small font-medium text-onair">{t('obs.muted')}</span>}
+      <Button
+        tone={compact ? 'quiet' : 'outline'}
+        size="sm"
+        title={label}
+        aria-label={label}
+        aria-pressed={input.muted}
+        className={clsx(compact && input.muted && 'text-onair')}
+        icon={input.muted ? <VolumeX size={compact ? 11 : 12} /> : <Volume2 size={compact ? 11 : 12} />}
+        onClick={() => void window.vea.obsSetMute(input.name, !input.muted)}
+      />
+    </div>
   );
 }
