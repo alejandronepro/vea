@@ -24,9 +24,32 @@ export function timecode(seconds: number): string {
 /** "12:05" for a countdown, padding minutes so the display never reflows. */
 export function countdownDigits(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
-  const m = Math.floor(total / 60);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor(total / 60) % 60;
   const s = total % 60;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  const mmss = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  // An hour or more reads as 1:05:00, never 65:00.
+  return h > 0 ? `${h}:${mmss}` : mmss;
+}
+
+/**
+ * When a clock time ("HH:MM") next falls, as epoch ms.
+ *
+ * A time only just gone stays today, so a countdown to the start of a service
+ * that began five minutes ago rests on zero rather than counting to the same
+ * hour tomorrow. Anything more than twelve hours gone means the next day.
+ */
+export function clockTarget(value: string, now = Date.now()): number | null {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) return null;
+
+  const target = new Date(now);
+  target.setHours(hours, minutes, 0, 0);
+  if (target.getTime() < now - 12 * 3_600_000) target.setDate(target.getDate() + 1);
+  return target.getTime();
 }
 
 export function fileSize(bytes: number): string {

@@ -725,6 +725,7 @@ function ColourSection() {
 function BibleSection() {
   const settings = useSettings((s) => s.settings);
   const update = useSettings((s) => s.update);
+  const updateTheme = useSettings((s) => s.updateTheme);
 
   return (
     <Section title={t('settings.bibleVersions')}>
@@ -752,6 +753,18 @@ function BibleSection() {
           );
         })}
       </div>
+      {settings.bibleVersions.length > 1 && (
+        <Field label={t('bible.layout')}>
+          <Segmented
+            value={settings.theme.bibleLayout ?? 'stacked'}
+            onChange={(bibleLayout) => updateTheme({ bibleLayout })}
+            options={[
+              { value: 'stacked', label: t('bible.stacked'), title: t('bible.layoutStacked') },
+              { value: 'columns', label: t('bible.columns'), title: t('bible.layoutColumns') },
+            ]}
+          />
+        </Field>
+      )}
     </Section>
   );
 }
