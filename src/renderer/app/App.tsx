@@ -24,6 +24,7 @@ import { useUpdateStatus } from '../state/updateStatus';
 import { usePhoneRemote } from '../state/phoneRemote';
 import { useProgramSyncEngine } from '../state/programSync';
 import { useStreamOverlay } from '../state/streamOverlay';
+import { useObsLink } from '../state/obs';
 import { baseName } from '../lib/assetUrl';
 import { Dialog, Kbd } from '../ui';
 import { t, useLanguage } from '../lib/i18n';
@@ -57,6 +58,7 @@ export function App() {
   usePhoneRemote();
   useProgramSyncEngine(libraryReady);
   useStreamOverlay();
+  useObsLink();
   useUndoToast();
   useUpdateToast();
 

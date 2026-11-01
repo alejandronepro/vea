@@ -552,6 +552,25 @@ export interface Settings {
   phoneRemote: boolean;
   /** Lower thirds for the livestream. Optional so older files still load. */
   stream?: StreamSettings;
+  /** Remote control of OBS on the streaming computer. Optional so older files still load. */
+  obs?: ObsSettings;
+}
+
+/** What is on the projector, as far as choosing a stream scene goes. */
+export type ObsSceneMoment = 'black' | 'hymn' | 'bible' | 'media' | 'other';
+
+export interface ObsSettings {
+  /** Keep a connection to OBS. */
+  enabled: boolean;
+  /** The streaming computer's address; 'localhost' when OBS runs on this one. */
+  host: string;
+  port: number;
+  /** The password from OBS › Tools › WebSocket Server Settings. */
+  password: string;
+  /** Switch scenes by what is on the projector. */
+  auto: boolean;
+  /** The scene for each moment; '' leaves the scene alone. */
+  scenes: Record<ObsSceneMoment, string>;
 }
 
 /** A name kept for the livestream's name card. */

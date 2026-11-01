@@ -96,6 +96,14 @@ export const CH = {
   streamSetEnabled: 'stream:set-enabled',
   streamFrame: 'stream:frame',
 
+  // OBS remote control
+  obsStatus: 'obs:status',
+  obsGetStatus: 'obs:get-status',
+  obsConnect: 'obs:connect',
+  obsDisconnect: 'obs:disconnect',
+  obsSetScene: 'obs:set-scene',
+  obsSetStreaming: 'obs:set-streaming',
+
   // Backgrounds
   wallpaperImport: 'wallpaper:import',
   templateBackground: 'backgrounds:template',
@@ -292,6 +300,27 @@ export interface StreamInfo {
   error?: string;
 }
 
+export type ObsStreamState = 'stopped' | 'starting' | 'live' | 'reconnecting' | 'stopping';
+
+/** The connection to OBS on the streaming computer, as the panel shows it. */
+export interface ObsStatus {
+  /** 'connecting' also covers waiting to try again after OBS went away. */
+  state: 'off' | 'connecting' | 'connected' | 'error';
+  /** host:port being reached, or null while off. */
+  address: string | null;
+  /** Scene names, in the order OBS lists them. */
+  scenes: string[];
+  /** The scene on the stream now. */
+  scene: string | null;
+  stream: ObsStreamState;
+  /** When the stream started (ms since epoch), for the timer. */
+  streamStartedAt: number | null;
+  /** What went wrong last, as a word the panel turns into a sentence. */
+  error: 'address' | 'unreachable' | 'lost' | 'password' | 'version' | 'stream' | null;
+  /** obs-websocket version, once known. */
+  version: string | null;
+}
+
 /** A code a new device scans to join. */
 export interface RemotePairing {
   scope: RemoteScope;
@@ -453,6 +482,16 @@ export interface VeaAPI {
   setStreamEnabled(enabled: boolean, options?: { lan: boolean; key: string }): Promise<StreamInfo>;
   /** What the lower third says now. */
   sendStreamFrame(frame: LowerThirdFrame): void;
+
+  // ── OBS remote control ────────────────────────────────────────────────────
+  obsStatus(): Promise<ObsStatus>;
+  onObsStatus(cb: (status: ObsStatus) => void): () => void;
+  /** Connect, and keep reconnecting until told to stop. */
+  obsConnect(target: { host: string; port: number; password: string }): Promise<ObsStatus>;
+  obsDisconnect(): Promise<ObsStatus>;
+  /** Switch the stream to a scene. False when OBS is not there or has no such scene. */
+  obsSetScene(scene: string): Promise<boolean>;
+  obsSetStreaming(on: boolean): Promise<ObsStatus>;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;

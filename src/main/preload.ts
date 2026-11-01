@@ -13,6 +13,7 @@ import {
   type FilePickKind,
   type ForwardedKey,
   type HymnSyncStatus,
+  type ObsStatus,
   type RemoteCommand,
   type UpdateStatus,
   type VeaAPI,
@@ -114,6 +115,14 @@ const api: VeaAPI = {
   streamInfo: () => ipcRenderer.invoke(CH.streamInfo),
   setStreamEnabled: (enabled, options) => ipcRenderer.invoke(CH.streamSetEnabled, enabled, options),
   sendStreamFrame: (frame) => ipcRenderer.send(CH.streamFrame, frame),
+
+  // OBS remote control
+  obsStatus: () => ipcRenderer.invoke(CH.obsGetStatus),
+  onObsStatus: (cb) => subscribe<ObsStatus>(CH.obsStatus, cb),
+  obsConnect: (target) => ipcRenderer.invoke(CH.obsConnect, target),
+  obsDisconnect: () => ipcRenderer.invoke(CH.obsDisconnect),
+  obsSetScene: (scene) => ipcRenderer.invoke(CH.obsSetScene, scene),
+  obsSetStreaming: (on) => ipcRenderer.invoke(CH.obsSetStreaming, on),
 
   // App
   appInfo: () => ipcRenderer.invoke(CH.appInfo),
