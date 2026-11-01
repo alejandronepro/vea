@@ -61,8 +61,7 @@ await step('send hymn 246', async () => {
 await shot('2-hymn');
 
 await step('effects gallery', async () => {
-  await control.click('button:has-text("Recursos")');
-  await control.click('button[role="tab"]:has-text("Efectos")', { timeout: 3000 });
+  await control.click('[data-fondo-toggle]', { timeout: 3000 });
 });
 await shot('3-gallery');
 
@@ -85,6 +84,8 @@ for (const [name, file] of [
 
 await step('service background picker', async () => {
   await control.click('button:has-text("Quitar efecto")', { timeout: 3000 }).catch(() => {});
+  // Close the Fondo panel first: it sits over the rundown while open.
+  await control.click('[data-fondo-toggle][aria-expanded="true"]', { timeout: 1000 }).catch(() => {});
   await control.click('[aria-label="Fecha"], [title="Fecha"]', { timeout: 3000 });
   await control.waitForSelector('text=Se pone detrás', { timeout: 3000 });
 });

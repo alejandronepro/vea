@@ -29,6 +29,7 @@ import { addCueToService, sendCue, stageCue } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
 import { useUi } from '../../state/uiStore';
+import { useSettings } from '../../state/settingsStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import {
   Button,
@@ -76,8 +77,14 @@ export function MessageComposer() {
   // The draft survives leaving the tab, and the app closing. Retyping an
   // announcement because you went to look up a hymn number is the single most
   // annoying thing this panel used to do.
-  const { text, style } = useUi((s) => s.panels.messages);
+  const { text, style: storedStyle, mode = 'message' } = useUi((s) => s.panels.messages);
   const setPanel = useUi((s) => s.setPanel);
+  // "Cinta" is the notices ticker and nothing else. A message saved with the
+  // old crawling layout opens as a lower third, the nearest thing that stays
+  // still.
+  const style: Style =
+    storedStyle.layout === 'ticker' ? { ...storedStyle, layout: 'lower-third' } : storedStyle;
+  const tickerOn = useSettings((s) => s.settings.ticker.show);
   const setText = (value: string) => setPanel('messages', { text: value });
   const setStyle = (value: Style) => setPanel('messages', { style: value });
 
@@ -89,7 +96,29 @@ export function MessageComposer() {
   const ready = text.trim().length > 0;
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="flex h-full min-h-0 flex-col">
+      {/* Two things the room can be told, each with its own page: a message
+          that takes the screen, and the notices ticker that crawls over it. */}
+      <div className="rule-b flex h-bar shrink-0 items-center gap-2 px-2.5">
+        <Segmented
+          value={mode}
+          onChange={(value: 'message' | 'ticker') => setPanel('messages', { mode: value })}
+          options={[
+            { value: 'message', label: t('messages.modeMessage') },
+            { value: 'ticker', label: t('ticker.title') },
+          ]}
+        />
+        {tickerOn && (
+          <span className="flex items-center gap-1.5 whitespace-nowrap text-micro font-bold uppercase tracking-[0.06em] text-onair">
+            <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
+            {t('ticker.onAir')}
+          </span>
+        )}
+      </div>
+      {mode === 'ticker' ? (
+        <TickerControl />
+      ) : (
+    <div className="flex min-h-0 flex-1">
       {/* Saved notices sit on the left, where every other panel keeps the list
           you pick from. The thing being made is in the middle. */}
       <aside className="rule-r flex w-[calc(250px*var(--ui-scale))] shrink-0 flex-col">
@@ -105,7 +134,7 @@ export function MessageComposer() {
               // A notice saved before an option existed keeps the look it had.
               const saved: Style = {
                 ...MESSAGE_DEFAULTS,
-                layout: preset.layout,
+                layout: preset.layout === 'ticker' ? 'lower-third' : preset.layout,
                 scale: preset.scale,
                 bold: preset.bold,
                 italic: preset.italic,
@@ -166,8 +195,6 @@ export function MessageComposer() {
           </ul>
         )}
 
-        {presets.length === 0 && <div className="flex-1" />}
-        <TickerControl />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -244,6 +271,8 @@ export function MessageComposer() {
         </PanelBar>
       </div>
     </div>
+      )}
+    </div>
   );
 }
 
@@ -283,7 +312,6 @@ function Ribbon({
             { value: 'full', label: t('messages.full') },
             { value: 'banner', label: t('messages.banner') },
             { value: 'lower-third', label: t('messages.lowerThird') },
-            { value: 'ticker', label: t('messages.ticker') },
           ]}
         />
       </Group>

@@ -40,6 +40,11 @@ interface UiState {
   /** False until the stored panel state has been read, so the shell can wait. */
   panelsReady: boolean;
 
+  /** A Settings section to open on the next visit, then forgotten. */
+  settingsSection: string | null;
+  /** Open Settings, at one section when given. */
+  openSettings(section?: string): void;
+
   setTab(tab: LibraryTab): void;
   /** Merge a patch into one panel's remembered state. */
   setPanel<K extends keyof PanelState>(key: K, patch: Partial<PanelState[K]>): void;
@@ -89,6 +94,12 @@ export const useUi = create<UiState>((set, get) => ({
   toasts: [],
   panels: DEFAULT_PANELS,
   panelsReady: false,
+  settingsSection: null,
+
+  openSettings(section) {
+    set({ settingsSection: section ?? null });
+    get().setTab('settings');
+  },
 
   setTab: (tab) => {
     set({ tab });

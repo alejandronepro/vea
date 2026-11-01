@@ -3,10 +3,11 @@ import { clsx } from 'clsx';
 import {
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   CircleSlash,
+  Image as ImageIcon,
   Pause,
   Play,
-  Presentation,
   Rss,
   Snowflake,
   Sparkles,
@@ -17,13 +18,13 @@ import { useOutput } from '../state/outputStore';
 import { useSettings } from '../state/settingsStore';
 import { setEffect } from '../state/actions';
 import { tickerLines } from '../output/OutputCanvas';
-import { useUi } from '../state/uiStore';
 import { usePlayback } from '../state/playbackStore';
 import { slideMediaOf, useSlideMedia } from '../state/slideMedia';
 import { cueTitle, type ResolvedCue } from '../domain/deck';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
 import { Chip, IconButton, refusePointerFocus } from '../ui';
+import { BackgroundPopover } from '../features/screen/BackgroundPopover';
 
 /**
  * The live control bar.
@@ -48,7 +49,7 @@ export function Transport() {
   const screenSlide = useOutput((s) => s.live.slide.kind !== 'blank');
   const liveLabel = useOutput((s) => s.liveLabel);
   const liveSlide = useOutput((s) => s.live.slide);
-  const setPresenterOpen = useUi((s) => s.setPresenterOpen);
+  const [fondoOpen, setFondoOpen] = useState(false);
   const slideMedia = slideMediaOf(liveSlide);
   const mediaStatus = useSlideMedia();
 
@@ -223,31 +224,45 @@ export function Transport() {
       {live && startedAt && <Elapsed since={startedAt} />}
 
       {/*
-       * The two holds and the stop, kept away from the navigation so they are
-       * never caught while stepping through slides.
+       * Three groups, kept away from the navigation so they are never caught
+       * while stepping through slides:
        *
-       * Black and Freeze are named as well as drawn, because both change what
-       * the room sees without changing anything the operator can see — and an
-       * unlabelled snowflake left switched on is the bug that reads as "the app
-       * stopped working". While either is on the control wears its state
-       * colour, so the bar itself says the screen is being held.
+       * - Layers: what sits around the words (background, effect, ticker).
+       *   Fondo opens the one panel where both background and effect are
+       *   chosen; Efecto and Cinta switch theirs on and off.
+       * - Holds: Black and Freeze, which change what the room sees without
+       *   changing anything the operator can see. Named as well as drawn,
+       *   because an unlabelled snowflake left on reads as "the app stopped
+       *   working". Lit in their state colour while on.
+       * - Stop, on its own at the end.
        */}
       <div className="ml-auto flex shrink-0 items-center gap-1.5 border-l border-ink-600 pl-3">
         <button
           type="button"
-          title={t('presenter.openHint')}
+          data-fondo-toggle
+          title={t('fondo.buttonHint')}
+          aria-expanded={fondoOpen}
           onMouseDown={refusePointerFocus}
-          onClick={() => setPresenterOpen(true)}
+          onClick={() => setFondoOpen(!fondoOpen)}
           className={clsx(
             'flex h-9 items-center gap-1.5 rounded-control border px-2.5 text-small transition-colors duration-100',
-            current?.cue.kind === 'slides'
-              ? 'border-signal-edge bg-signal-soft font-semibold text-signal hover:border-signal'
+            fondoOpen
+              ? 'border-signal-edge bg-signal-soft font-semibold text-signal'
               : 'border-ink-600 text-bone-dim hover:border-ink-500 hover:text-bone',
           )}
         >
-          <Presentation size={14} />
-          {t('presenter.open')}
+          <ImageIcon size={14} />
+          {t('fondo.button')}
+          <ChevronUp size={12} className={clsx('transition-transform', !fondoOpen && 'rotate-180')} />
         </button>
+        <Hold
+          label={t('transport.effect')}
+          title={t('transport.effectHint')}
+          on={effect.show}
+          tone="onair"
+          onClick={() => setEffect({ show: !effect.show })}
+          icon={<Sparkles size={14} />}
+        />
         <Hold
           label={t('transport.ticker')}
           title={t('transport.tickerHint')}
@@ -257,14 +272,9 @@ export function Transport() {
           onClick={() => setTicker({ show: !ticker.show })}
           icon={<Rss size={14} />}
         />
-        <Hold
-          label={t('transport.effect')}
-          title={t('transport.effectHint')}
-          on={effect.show}
-          tone="onair"
-          onClick={() => setEffect({ show: !effect.show })}
-          icon={<Sparkles size={14} />}
-        />
+      </div>
+
+      <div className="flex shrink-0 items-center gap-1.5 border-l border-ink-600 pl-3">
         <Hold
           label={t('transport.black')}
           title={t('transport.blackHint')}
@@ -281,6 +291,9 @@ export function Transport() {
           onClick={() => setFreeze(!freeze)}
           icon={<Snowflake size={14} />}
         />
+      </div>
+
+      <div className="flex shrink-0 items-center border-l border-ink-600 pl-3">
         {/*
          * Stop says Stop.
          *
@@ -302,6 +315,8 @@ export function Transport() {
           {t('transport.stop')}
         </button>
       </div>
+
+      {fondoOpen && <BackgroundPopover onClose={() => setFondoOpen(false)} />}
     </footer>
   );
 }

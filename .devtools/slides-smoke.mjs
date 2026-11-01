@@ -72,7 +72,7 @@ const waitForSlide = async (n, ms = 8000) => {
 
 // Assets → Browse → Documents → the deck → Send.
 await control.click('button:has-text("Recursos"), button:has-text("Assets")');
-await control.click('button:has-text("Explorar el equipo"), button:has-text("Browse this computer")');
+await control.click('button[aria-haspopup="menu"]', { timeout: 3000 }).then(() => control.click('[role="menuitem"]:has-text("Explorar el equipo"), [role="menuitem"]:has-text("Browse this computer")')).catch(() => {});
 await control.click('nav button:has-text("Documentos"), nav button:has-text("Documents")');
 const tile = control.locator('figure', { hasText: 'Vea prueba.pptx' });
 await tile.waitFor({ timeout: 10000 });
@@ -147,7 +147,7 @@ check((await outputSlide()) === 2, 'leaving the presenter keeps the slide on scr
 // Re-sending is instant: the render is cached. Navigate back to the file
 // explicitly rather than trusting the panel to have kept its place.
 await control.click('button:has-text("Recursos"), button:has-text("Assets")');
-await control.click('button:has-text("Explorar el equipo"), button:has-text("Browse this computer")');
+await control.click('button[aria-haspopup="menu"]', { timeout: 3000 }).then(() => control.click('[role="menuitem"]:has-text("Explorar el equipo"), [role="menuitem"]:has-text("Browse this computer")')).catch(() => {});
 await control.click('nav button:has-text("Documentos"), nav button:has-text("Documents")');
 await shot('13-assets-before-resend');
 await tile.waitFor({ timeout: 10000 });

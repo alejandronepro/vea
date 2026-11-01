@@ -7,8 +7,10 @@ import {
   Megaphone,
   Search,
   Settings2,
+  Smartphone,
   Timer,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { useUi, type LibraryTab } from '../state/uiStore';
 import { Kbd } from '../ui';
@@ -117,6 +119,8 @@ export function TitleRail() {
         </button>
       )}
 
+      <RemoteChip />
+
       <button
         type="button"
         onClick={openPalette}
@@ -155,5 +159,58 @@ export function TitleRail() {
 
       {DRAWS_OWN_CONTROLS && <WindowControls />}
     </header>
+  );
+}
+
+/**
+ * The phone remote, at a glance.
+ *
+ * Pairing lives in Ajustes, which is the wrong place to find out on a Saturday
+ * morning whether the phone is still connected. While the remote is switched
+ * on, the rail says so: teal when a phone is talking to Vea, grey while it
+ * waits for one. Pressing it opens the remote's settings.
+ */
+function RemoteChip() {
+  const openSettings = useUi((s) => s.openSettings);
+  const [state, setState] = useState<'off' | 'waiting' | 'online'>('off');
+
+  useEffect(() => {
+    let alive = true;
+    const look = () =>
+      void window.vea
+        .remoteInfo()
+        .then((info) => {
+          if (!alive) return;
+          setState(!info.enabled ? 'off' : info.devices.some((d) => d.online) ? 'online' : 'waiting');
+        })
+        .catch(() => {});
+    look();
+    const id = setInterval(look, 5000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, []);
+
+  if (state === 'off') return null;
+  const online = state === 'online';
+
+  return (
+    <button
+      type="button"
+      onClick={() => openSettings('remote')}
+      title={t('remote.chipHint')}
+      className={clsx(
+        'no-drag mr-1.5 flex h-[calc(30px*var(--ui-scale))] items-center gap-1.5 rounded-control border px-2.5 text-small transition-colors',
+        online
+          ? 'border-signal-edge bg-signal-soft font-medium text-signal hover:border-signal'
+          : 'border-ink-600 text-bone-faint hover:border-ink-500 hover:text-bone-dim',
+      )}
+    >
+      <Smartphone size={13} />
+      <span className={DRAWS_OWN_CONTROLS ? 'hidden min-[1340px]:inline' : 'hidden md:inline'}>
+        {online ? t('remote.chipOnline') : t('remote.chipWaiting')}
+      </span>
+    </button>
   );
 }
