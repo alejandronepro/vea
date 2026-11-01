@@ -195,9 +195,12 @@ ${HEAD}
     .upnext .label { display: -webkit-box; white-space: normal; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 1.4; }
     .upnext { align-items: stretch; }
     .upinfo { flex-direction: column; gap: 6px; padding: 10px 0 2px; border-top: 1px solid var(--ink-600); }
-    .later { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 10px; min-height: 0; overflow: hidden; }
-    .later ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-    .later li { color: var(--bone-faint); font-size: 14px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* The small screen already says "Sigue" and its number; the name only matters when it is another item. */
+    .upnext:not(.staged) .upinfo > .k, .upnext:not(.staged) .label { display: none; }
+    .later { display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; min-height: 0; overflow: hidden; }
+    .upnext.staged .later { margin-top: auto; padding-top: 10px; }
+    .later ol { min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .later li { color: var(--bone-faint); font-size: 15px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .later li.cue { color: var(--bone-soft); }
     .later li.cue::before { content: '↳ '; color: var(--bone-faint); }
   }
@@ -337,9 +340,9 @@ ${HEAD}
     // What comes after the next slide: the following lines, then the next item.
     var later = [];
     if (!staged && s.slides) {
-      for (var li = s.slides.current + 2; li < s.slides.items.length && later.length < 3; li++) later.push({ text: s.slides.items[li] });
+      for (var li = s.slides.current + 2; li < s.slides.items.length && later.length < 6; li++) later.push({ text: s.slides.items[li] });
     }
-    if (!staged && s.order && later.length < 3) {
+    if (!staged && s.order && later.length < 6) {
       for (var oi = s.order.current + 1; oi < s.order.items.length; oi++) {
         if (!s.order.items[oi].skipped) { later.push({ text: s.order.items[oi].title, cue: true }); break; }
       }
