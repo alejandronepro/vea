@@ -21,6 +21,7 @@ import { warmDecks } from '../state/decks';
 import { PresenterView } from '../features/presenter/PresenterView';
 import { DeckMediaHost } from './DeckMediaHost';
 import { useUpdateStatus } from '../state/updateStatus';
+import { usePhoneRemote } from '../state/phoneRemote';
 import { baseName } from '../lib/assetUrl';
 import { Dialog, Kbd } from '../ui';
 import { t, useLanguage } from '../lib/i18n';
@@ -51,6 +52,7 @@ export function App() {
   useLanguage();
 
   useHotkeys();
+  usePhoneRemote();
   useUndoToast();
   useUpdateToast();
 

@@ -11,10 +11,12 @@ import {
   Palette,
   RotateCcw,
   Sliders,
+  Smartphone,
   Type,
 } from 'lucide-react';
+import QRCode from 'qrcode';
 import type { LucideIcon } from 'lucide-react';
-import type { AppInfo, HymnSyncStatus, UpdateStatus } from '../../../shared/ipc';
+import type { AppInfo, HymnSyncStatus, RemoteInfo, UpdateStatus } from '../../../shared/ipc';
 import type { ClockPosition, OutputState } from '../../../shared/types';
 import { DEFAULT_THEME } from '../../../shared/schema';
 import { VERSIONS } from '../../domain/bible';
@@ -52,6 +54,7 @@ const BACKDROPS = ['#080706', '#000000', '#101A2B', '#1B1030', '#2A1410', '#F6F3
 type SectionId =
   | 'general'
   | 'output'
+  | 'remote'
   | 'type'
   | 'colours'
   | 'bible'
@@ -62,6 +65,7 @@ type SectionId =
 const SECTIONS: { id: SectionId; icon: LucideIcon; label(): string }[] = [
   { id: 'general', icon: Sliders, label: () => t('settings.general') },
   { id: 'output', icon: MonitorPlay, label: () => t('settings.output') },
+  { id: 'remote', icon: Smartphone, label: () => t('settings.remote') },
   // The rail says the short name; the heading inside says the long one.
   { id: 'type', icon: Type, label: () => t('settings.navType') },
   { id: 'colours', icon: Palette, label: () => t('settings.navColours') },
@@ -124,6 +128,7 @@ export function SettingsPanel() {
         <div className="w-full max-w-[660px] px-6 py-5">
           {section === 'general' && <GeneralSection />}
           {section === 'output' && <OutputSection />}
+          {section === 'remote' && <RemoteSection />}
           {section === 'type' && <TypeSection />}
           {section === 'colours' && <ColourSection />}
           {section === 'bible' && <BibleSection />}
@@ -281,6 +286,102 @@ function OutputSection() {
             ))}
           </Select>
         </Field>
+      )}
+    </Section>
+  );
+}
+
+function RemoteSection() {
+  const enabled = useSettings((s) => s.settings.phoneRemote);
+  const update = useSettings((s) => s.update);
+  const [info, setInfo] = useState<RemoteInfo | null>(null);
+  const [choice, setChoice] = useState(0);
+  const [qr, setQr] = useState('');
+
+  // Addresses change when the laptop joins the church Wi-Fi after Vea opened,
+  // so they are read again while this page is open.
+  useEffect(() => {
+    let alive = true;
+    const read = () => void window.vea.remoteInfo().then((next) => alive && setInfo(next));
+    read();
+    const timer = setInterval(read, 5000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, []);
+
+  const url = info?.urls[Math.min(choice, info.urls.length - 1)] ?? '';
+
+  useEffect(() => {
+    if (!url) {
+      setQr('');
+      return;
+    }
+    let alive = true;
+    void QRCode.toString(url, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' }).then(
+      (svg) => alive && setQr(svg),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [url]);
+
+  const toggle = async (on: boolean) => {
+    update({ phoneRemote: on });
+    setInfo(await window.vea.setRemoteEnabled(on));
+  };
+
+  return (
+    <Section title={t('settings.remote')} hint={t('settings.remoteHint')}>
+      <Toggle
+        label={t('settings.remoteEnable')}
+        hint={t('settings.remoteEnableHelp')}
+        checked={enabled}
+        onChange={(on) => void toggle(on)}
+      />
+
+      {enabled && info?.error && (
+        <p className="text-small text-bone-dim" role="alert">
+          {t('settings.remoteError')} {info.error}
+        </p>
+      )}
+
+      {enabled && info?.enabled && info.urls.length === 0 && (
+        <p className="text-small text-bone-dim" role="status">
+          {t('settings.remoteNoNetwork')}
+        </p>
+      )}
+
+      {enabled && info?.enabled && url && (
+        <div className="flex items-start gap-5">
+          {/* A code reads as dark on light; the white is the quiet zone a camera needs. */}
+          <div
+            className="h-[188px] w-[188px] shrink-0 overflow-hidden rounded-control bg-white [&>svg]:h-full [&>svg]:w-full"
+            role="img"
+            aria-label={url}
+            dangerouslySetInnerHTML={{ __html: qr }}
+          />
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <p className="text-base leading-relaxed text-bone">{t('settings.remoteScan')}</p>
+            <Field label={t('settings.remoteAddress')}>
+              {info.urls.length > 1 ? (
+                <Select value={String(choice)} onChange={(event) => setChoice(Number(event.target.value))}>
+                  {info.urls.map((address, index) => (
+                    <option key={address} value={index}>
+                      {address}
+                    </option>
+                  ))}
+                </Select>
+              ) : (
+                <code className="selectable block truncate rounded-control border border-ink-600 bg-ink-850 px-2 py-1.5 text-small text-bone-dim">
+                  {url}
+                </code>
+              )}
+            </Field>
+            <p className="text-small leading-relaxed text-bone-faint">{t('settings.remoteTrouble')}</p>
+          </div>
+        </div>
       )}
     </Section>
   );

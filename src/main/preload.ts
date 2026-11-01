@@ -13,6 +13,7 @@ import {
   type FilePickKind,
   type ForwardedKey,
   type HymnSyncStatus,
+  type RemoteCommand,
   type UpdateStatus,
   type VeaAPI,
 } from '../shared/ipc';
@@ -90,6 +91,12 @@ const api: VeaAPI = {
   closeWindow: () => ipcRenderer.send(CH.windowClose),
   isWindowMaximized: () => ipcRenderer.invoke(CH.windowIsMaximized),
   onWindowMaximized: (cb) => subscribe<boolean>(CH.windowMaximized, cb),
+
+  // Phone remote
+  remoteInfo: () => ipcRenderer.invoke(CH.remoteInfo),
+  setRemoteEnabled: (enabled) => ipcRenderer.invoke(CH.remoteSetEnabled, enabled),
+  onRemoteCommand: (cb) => subscribe<RemoteCommand>(CH.remoteCommand, cb),
+  sendRemoteStatus: (status) => ipcRenderer.send(CH.remoteStatus, status),
 
   // App
   appInfo: () => ipcRenderer.invoke(CH.appInfo),

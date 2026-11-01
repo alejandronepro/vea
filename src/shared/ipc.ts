@@ -80,6 +80,12 @@ export const CH = {
   windowIsMaximized: 'window:is-maximized',
   windowMaximized: 'window:maximized',
 
+  // Phone remote
+  remoteInfo: 'remote:info',
+  remoteSetEnabled: 'remote:set-enabled',
+  remoteCommand: 'remote:command',
+  remoteStatus: 'remote:status',
+
   // App
   appInfo: 'app:info',
   appError: 'app:error',
@@ -209,6 +215,30 @@ export interface DownloadJob {
   createdAt: number;
 }
 
+/** What a button on the phone remote asks for. */
+export const REMOTE_COMMANDS = ['next', 'previous', 'nextCue', 'previousCue', 'black'] as const;
+export type RemoteCommand = (typeof REMOTE_COMMANDS)[number];
+
+/** Whether the phone remote is serving, and where a phone can reach it. */
+export interface RemoteInfo {
+  enabled: boolean;
+  /** Addresses on this computer's networks, likeliest first. Empty when off. */
+  urls: string[];
+  /** Why it could not start, fit to show. */
+  error?: string;
+}
+
+/** What the phone shows: the words for the screen and what comes next. */
+export interface RemoteStatus {
+  /** What is on the projector, or '' when nothing is. */
+  live: string;
+  /** What Next would show, when a deck is running. */
+  next: string | null;
+  /** A slide waiting in Preview; the phone's Next sends it. */
+  staged: string | null;
+  black: boolean;
+}
+
 export interface VeaAPI {
   // ── Output ────────────────────────────────────────────────────────────────
   /** Replace the projector state. Main keeps the last one and replays it. */
@@ -298,6 +328,15 @@ export interface VeaAPI {
   closeWindow(): void;
   isWindowMaximized(): Promise<boolean>;
   onWindowMaximized(cb: (maximized: boolean) => void): () => void;
+
+  // ── Phone remote ──────────────────────────────────────────────────────────
+  remoteInfo(): Promise<RemoteInfo>;
+  /** Start or stop serving the phone page. Remembered in settings by the caller. */
+  setRemoteEnabled(enabled: boolean): Promise<RemoteInfo>;
+  /** Buttons pressed on a phone. */
+  onRemoteCommand(cb: (command: RemoteCommand) => void): () => void;
+  /** Tell the phones what is on screen now. */
+  sendRemoteStatus(status: RemoteStatus): void;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;

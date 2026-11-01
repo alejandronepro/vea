@@ -11,6 +11,7 @@ import { dataDir, ensureDir, hymnAudioDir, isAllowedPath } from './paths';
 import { appendErrorLog, didMigrateFromLegacy, load, save } from './store';
 import { checkForUpdates, getUpdateStatus, installNow } from './updater';
 import { getHymnSyncStatus, syncHymns } from './hymnSync';
+import { remoteInfo, setRemoteStatus, startRemote, stopRemote } from './remote';
 import { commitDeck, convertDeck, openRenderedDeck, writeDeckPage } from './slides';
 import {
   cancelDownload,
@@ -83,6 +84,13 @@ export function registerIpc(): void {
   });
 
   ipcMain.on(CH.outputSubscribe, () => replayOutput());
+
+  // ── Phone remote ──────────────────────────────────────────────────────────
+  ipcMain.handle(CH.remoteInfo, () => remoteInfo());
+  ipcMain.handle(CH.remoteSetEnabled, (_e, enabled: unknown) =>
+    enabled === true ? startRemote() : stopRemote(),
+  );
+  ipcMain.on(CH.remoteStatus, (_e, status: unknown) => setRemoteStatus(status));
   ipcMain.on(CH.outputKey, (_e, key: unknown) => forwardOutputKey(key));
 
   ipcMain.handle(CH.outputOpen, () => openOutputWindow());

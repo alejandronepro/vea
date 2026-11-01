@@ -495,6 +495,8 @@ export interface Settings {
   theme: OutputTheme;
   /** Last directory used by the file browser. */
   lastBrowseDir: string | null;
+  /** Serve the phone remote on the local network. */
+  phoneRemote: boolean;
 }
 
 // ── Filesystem browsing ─────────────────────────────────────────────────────
