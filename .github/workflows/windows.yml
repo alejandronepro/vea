@@ -1,6 +1,6 @@
-# Builds Vea for Windows on a real Windows machine and drives the packaged app.
-# The real recordings are not in git, so the build uses a 30-second test tone
-# for hymn 246 (.devtools/fixtures) to prove the audio path end to end.
+# Builds Vea for Windows and for Mac on real machines and drives the packaged
+# apps. The real recordings are not in git, so the builds use a 30-second test
+# tone for hymn 246 (.devtools/fixtures) to prove the audio path end to end.
 name: Windows build
 
 on:
@@ -131,3 +131,46 @@ jobs:
           path: |
             release/Vea-Setup-*.exe
             release/latest.yml
+
+  # The Mac download (electron-builder.mac-download.cjs): one universal, unsigned
+  # .dmg without the recordings. continue-on-error, so a broken Mac build never
+  # holds back a Windows release: the run still succeeds and the Pi publishes
+  # Windows alone, leaving the previous Mac download up.
+  mac:
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Build the dmg
+        run: npx electron-builder --mac -c electron-builder.mac-download.cjs --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Smoke test the packaged app
+        run: |
+          app="$(find release -maxdepth 2 -name Vea.app -type d | head -1)"
+          [ -n "$app" ] || { echo "Vea.app not found in release/"; ls -R release | head -40; exit 1; }
+          lipo -archs "$app/Contents/MacOS/Vea"
+          # The download keeps the recordings in userData/hymnal-audio.
+          profile="${{ runner.temp }}/profile-mac"
+          mkdir -p "$profile"
+          cp -R .devtools/fixtures/hymnal-audio "$profile/hymnal-audio"
+          node .devtools/windows-smoke.mjs "$app/Contents/MacOS/Vea" shots/mac "$profile"
+        env:
+          VEA_SMOKE_SKIP_DOWNLOAD: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-screenshots
+          path: shots/
+      # scripts/publish-from-ci.sh on the Pi picks this up with the Windows build.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vea-Mac
+          path: release/Vea-*-mac.dmg
+          if-no-files-found: error

@@ -115,6 +115,8 @@ await shot('03-bible');
 await control.click('button:has-text("Recursos"), button:has-text("Assets")').catch(() => {});
 await shot('04-assets');
 
+// The Mac build ships without yt-dlp and ffmpeg, so CI skips this there.
+if (process.env.VEA_SMOKE_SKIP_DOWNLOAD !== '1') {
 // Descargar: the bundled yt-dlp and ffmpeg are found, and a download runs end
 // to end into the library. A local server stands in for the web: the runner's
 // address is the kind YouTube asks to sign in, so YouTube is tried but only
@@ -159,6 +161,7 @@ const youtube = await control
   .then((p) => `ok: ${p.title} · ${p.heights.join('/')}p`)
   .catch((e) => `failed: ${String(e).slice(0, 300)}`);
 console.log('youtube probe (informational):', youtube);
+}
 
 console.log('console errors:', errors.length ? JSON.stringify(errors.slice(0, 8), null, 1) : 'none');
 check(errors.length === 0, 'no console errors');
