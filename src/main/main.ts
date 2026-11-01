@@ -20,6 +20,7 @@ import { stopDownloads } from './downloader';
 import { startRemote, stopRemote } from './remote';
 import { loadSyncConfig } from './programSync';
 import { startStream, stopStream } from './stream';
+import { obsConnect, obsDisconnect } from './obs';
 
 // Schemes must be declared before the app is ready.
 registerSchemes();
@@ -93,6 +94,7 @@ function start(): void {
   startHymnSync();
   if (settings.phoneRemote === true) void startRemote();
   if (settings.stream?.enabled === true) void startStream({ lan: settings.stream.lan, key: settings.stream.key });
+  if (settings.obs?.enabled === true && settings.obs.host) obsConnect(settings.obs);
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createControlWindow();
@@ -107,6 +109,7 @@ app.on('will-quit', () => {
   stopDownloads();
   stopRemote();
   stopStream();
+  obsDisconnect();
 });
 
 app.on('window-all-closed', () => {

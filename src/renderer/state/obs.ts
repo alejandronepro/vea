@@ -1,0 +1,83 @@
+/**
+ * OBS on the streaming computer, as the control window sees it.
+ *
+ * Main keeps the connection; this mirrors its status and, with automatic
+ * scenes on, picks the stream's scene from what the projector is showing:
+ * a hymn can bring up "Cámara + letra", black can go back to "Cámara". It
+ * switches only when the kind of thing on screen changes, so a scene the
+ * operator picks by hand stays until the next hymn, passage or video.
+ */
+
+import { useEffect } from 'react';
+import { create } from 'zustand';
+import type { ObsStatus } from '../../shared/ipc';
+import type { ObsSceneMoment, ObsSettings, OutputState } from '../../shared/types';
+import { DEFAULT_SETTINGS } from '../../shared/schema';
+import { useOutput } from './outputStore';
+import { useSettings } from './settingsStore';
+
+export const OBS_MOMENTS: ObsSceneMoment[] = ['black', 'hymn', 'bible', 'media', 'other'];
+
+const OFF: ObsStatus = {
+  state: 'off',
+  address: null,
+  scenes: [],
+  scene: null,
+  stream: 'stopped',
+  streamStartedAt: null,
+  error: null,
+  version: null,
+};
+
+export const useObs = create<{ status: ObsStatus }>(() => ({ status: OFF }));
+
+export function obsSettings(): ObsSettings {
+  return useSettings.getState().settings.obs ?? DEFAULT_SETTINGS.obs!;
+}
+
+/** What kind of thing the projector shows, for choosing a scene. */
+export function obsMoment(live: OutputState): ObsSceneMoment {
+  if (live.black) return 'black';
+  switch (live.slide.kind) {
+    case 'blank':
+      return 'black';
+    case 'hymn':
+      return 'hymn';
+    case 'bible':
+      return 'bible';
+    case 'media':
+    case 'image':
+      return 'media';
+    default:
+      return 'other';
+  }
+}
+
+/** Mounted once, at the App root: mirrors OBS and runs automatic scenes. */
+export function useObsLink(): void {
+  useEffect(() => {
+    const api = window.vea;
+    if (!api?.obsStatus) return;
+    let alive = true;
+    void api.obsStatus().then((status) => alive && useObs.setState({ status }));
+    const stopStatus = api.onObsStatus((status) => useObs.setState({ status }));
+
+    let last = obsMoment(useOutput.getState().live);
+    const stopOutput = useOutput.subscribe((state) => {
+      const moment = obsMoment(state.live);
+      if (moment === last) return;
+      last = moment;
+      const obs = obsSettings();
+      const status = useObs.getState().status;
+      if (!obs.enabled || !obs.auto || status.state !== 'connected') return;
+      const scene = obs.scenes[moment];
+      if (scene && status.scenes.includes(scene) && status.scene !== scene) void api.obsSetScene(scene);
+    });
+
+    return () => {
+      alive = false;
+      stopStatus();
+      stopOutput();
+    };
+  }, []);
+}

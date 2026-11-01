@@ -63,6 +63,11 @@ export const useSettings = create<SettingsState>((set, get) => ({
       effect: { ...DEFAULT_SETTINGS.effect, ...(stored.effect ?? {}), show: false },
       theme: { ...DEFAULT_THEME, ...(stored.theme ?? {}) },
       stream: { ...DEFAULT_SETTINGS.stream!, ...(stored.stream ?? {}) },
+      obs: {
+        ...DEFAULT_SETTINGS.obs!,
+        ...(stored.obs ?? {}),
+        scenes: { ...DEFAULT_SETTINGS.obs!.scenes, ...(stored.obs?.scenes ?? {}) },
+      },
     };
     applyChrome(settings);
     set({ settings, ready: true });

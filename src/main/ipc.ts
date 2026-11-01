@@ -11,6 +11,7 @@ import { dataDir, ensureDir, hymnAudioDir, isAllowedPath } from './paths';
 import { appendErrorLog, didMigrateFromLegacy, load, save } from './store';
 import { checkForUpdates, getUpdateStatus, installNow } from './updater';
 import { getHymnSyncStatus, syncHymns } from './hymnSync';
+import { obsConnect, obsDisconnect, obsSetScene, obsSetStreaming, obsStatus } from './obs';
 import { setStreamFrame, startStream, stopStream, streamInfo, type StreamOptions } from './stream';
 import { forgetDevice, pairDevice, remoteInfo, renameDevice, setRemoteStatus, startRemote, stopRemote } from './remote';
 import { importWallpaper } from './wallpaper';
@@ -105,6 +106,13 @@ export function registerIpc(): void {
     enabled === true ? startStream((options ?? {}) as StreamOptions) : stopStream(),
   );
   ipcMain.on(CH.streamFrame, (_e, frame: unknown) => setStreamFrame(frame));
+
+  // ── OBS remote control ────────────────────────────────────────────────────
+  ipcMain.handle(CH.obsGetStatus, () => obsStatus());
+  ipcMain.handle(CH.obsConnect, (_e, target: unknown) => obsConnect(target));
+  ipcMain.handle(CH.obsDisconnect, () => obsDisconnect());
+  ipcMain.handle(CH.obsSetScene, (_e, scene: unknown) => obsSetScene(scene));
+  ipcMain.handle(CH.obsSetStreaming, (_e, on: unknown) => obsSetStreaming(on));
   ipcMain.on(CH.outputKey, (_e, key: unknown) => forwardOutputKey(key));
 
   ipcMain.handle(CH.outputOpen, () => openOutputWindow());

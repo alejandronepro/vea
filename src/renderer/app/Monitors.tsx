@@ -19,7 +19,9 @@ import { usePlayback } from '../state/playbackStore';
 import { clearScreen, takeToAir } from '../state/actions';
 import { useSettings } from '../state/settingsStore';
 import { useUi } from '../state/uiStore';
-import { IconButton, Kbd, refusePointerFocus } from '../ui';
+import { Button, IconButton, Kbd, refusePointerFocus } from '../ui';
+import { useObs } from '../state/obs';
+import { SceneButtons, StreamButton, StreamState } from '../features/messages/ObsControl';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
 
@@ -141,6 +143,8 @@ export function Monitors() {
         </div>
       </header>
 
+      <ObsBar />
+
       <Monitor
         kind={view}
         slide={slide}
@@ -172,6 +176,52 @@ export function Monitors() {
           )
         }
       />
+    </div>
+  );
+}
+
+/**
+ * The livestream, beside the projector's own EN VIVO.
+ *
+ * Shown once OBS has been set up in Mensajes › OBS. The stream and the room
+ * are separate outputs, so this row reads as its own: lamp, timer, the start
+ * and stop button, and the scenes. Anything more (which scene goes with what)
+ * stays on the OBS page.
+ */
+function ObsBar() {
+  const enabled = useSettings((s) => s.settings.obs?.enabled ?? false);
+  const auto = useSettings((s) => s.settings.obs?.auto ?? false);
+  const status = useObs((s) => s.status);
+  const setTab = useUi((s) => s.setTab);
+  const setPanel = useUi((s) => s.setPanel);
+  if (!enabled) return null;
+
+  const openPage = () => {
+    setPanel('messages', { mode: 'obs' });
+    setTab('messages');
+  };
+  const connected = status.state === 'connected';
+
+  return (
+    <div className="flex shrink-0 flex-col gap-1.5 px-2 pb-1.5 pt-0.5">
+      <div className="flex h-7 items-center gap-2 rounded-control border border-ink-600 bg-ink-850 pl-2 pr-0.5">
+        <span className="text-micro font-bold uppercase tracking-[0.06em] text-bone-faint">OBS</span>
+        <StreamState status={status} />
+        {connected && auto && (
+          <span className="text-micro font-medium text-signal" title={t('obs.auto')}>
+            {t('obs.autoChip')}
+          </span>
+        )}
+        <div className="ml-auto flex items-center gap-0.5">
+          {!connected && (
+            <Button tone="quiet" size="sm" onClick={openPage}>
+              {t('obs.setup')}
+            </Button>
+          )}
+          {connected && <StreamButton status={status} size="sm" />}
+        </div>
+      </div>
+      {connected && status.scenes.length > 0 && <SceneButtons status={status} size="sm" />}
     </div>
   );
 }
