@@ -237,13 +237,31 @@ export function loadMeta(versionId: string): Promise<BibleMeta> {
   return pending;
 }
 
+/**
+ * The KJV source marks translator-supplied words with braces ("{was}") and
+ * carries marginal notes in braces too ("{grass: Heb. tender grass}"). Neither
+ * belongs on a projector: notes go, supplied words stay as plain text.
+ */
+export function cleanVerse(text: string): string {
+  if (!text.includes('{')) return text;
+  return text
+    .replace(/\s*\{[^{}]*:[^{}]*\}/g, '')
+    .replace(/\{([^{}]*)\}/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function cleanBook(book: Book): Book {
+  return book.map((chapter) => chapter.map(cleanVerse));
+}
+
 export function loadBook(versionId: string, book: number): Promise<Book> {
   const key = `${versionId}:${book}`;
   let pending = bookCache.get(key);
   if (!pending) {
     pending = fetch(`${base(versionId)}/${book}.json`).then((r) => {
       if (!r.ok) throw new Error(`No se pudo cargar el libro ${book}`);
-      return r.json() as Promise<Book>;
+      return (r.json() as Promise<Book>).then(cleanBook);
     });
     pending.catch(() => bookCache.delete(key));
     bookCache.set(key, pending);
