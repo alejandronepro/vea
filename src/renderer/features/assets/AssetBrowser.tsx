@@ -6,11 +6,13 @@ import {
   FolderOpen,
   Image as ImageIcon,
   ListPlus,
+  Monitor,
   MonitorUp,
   Music,
   Play,
   Plus,
   Search,
+  Sparkles,
   Star,
   Trash2,
   Video,
@@ -20,19 +22,27 @@ import type { Asset, DirEntry } from '../../../shared/types';
 import { assetUrl, baseName, kindOf } from '../../lib/assetUrl';
 import { fileSize, matches } from '../../lib/util';
 import type { Cue } from '../../../shared/types';
-import { addCueToService, sendCue, stageCue } from '../../state/actions';
+import {
+  addCueToService,
+  applyHouseBackground,
+  sendCue,
+  setEffect,
+  showBackground,
+  stageCue,
+} from '../../state/actions';
 import { cueDragProps, cuesForFiles } from '../../state/cueDrag';
 import { DECK_READY, cueForFile, warmDecks } from '../../state/decks';
 import { cachedDeck } from '../../domain/slides';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
-import { useUi } from '../../state/uiStore';
+import { toast, useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
-import { t } from '../../lib/i18n';
+import { t, type MessageKey } from '../../lib/i18n';
+import { EffectsGallery } from './EffectsGallery';
 import { DownloadPanel } from './DownloadPanel';
 
-type Mode = 'library' | 'browse' | 'download';
+type Mode = 'library' | 'browse' | 'download' | 'effects';
 /** Which kinds the library grid is showing. */
 type Filter = 'all' | 'image' | 'video' | 'document';
 
@@ -74,6 +84,7 @@ export function AssetBrowser() {
             { value: 'library', label: t('assets.library') },
             { value: 'browse', label: t('assets.browse') },
             { value: 'download', label: t('assets.download') },
+            { value: 'effects', label: t('assets.effects') },
           ]}
         />
 
@@ -113,6 +124,8 @@ export function AssetBrowser() {
         <LibraryGrid kind={kind} query={query} />
       ) : mode === 'browse' ? (
         <FileBrowser />
+      ) : mode === 'effects' ? (
+        <EffectsGallery />
       ) : (
         <DownloadPanel />
       )}
@@ -120,9 +133,16 @@ export function AssetBrowser() {
       {/* The same bar as every other panel. What is behind the slides is the
           one piece of state this panel owns, so it is stated here rather than
           being something the operator has to remember setting. */}
-      <PanelBar actions={<AddFilesButton />}>
+      <PanelBar
+        actions={
+          <>
+            <WallpaperButton />
+            <AddFilesButton />
+          </>
+        }
+      >
         <span className="label shrink-0">{t('assets.backdropNow')}</span>
-        <span className="min-w-0 truncate text-base text-bone-soft">
+        <span className="min-w-0 max-w-[180px] truncate text-base text-bone-soft">
           {backdrop ? backdrop.name : t('assets.noBackdrop')}
         </span>
         {backdrop && (
@@ -130,8 +150,83 @@ export function AssetBrowser() {
             {t('assets.clearBackdrop')}
           </Button>
         )}
+        <EffectStatus />
       </PanelBar>
     </div>
+  );
+}
+
+/**
+ * Which effect is up, said beside the background, with the way to take it off.
+ * Choosing one is done in the Efectos gallery.
+ */
+function EffectStatus() {
+  const effect = useSettings((s) => s.settings.effect);
+  const assets = useLibrary((s) => s.assets);
+  const setPanel = useUi((s) => s.setPanel);
+  const name =
+    effect.kind === 'video'
+      ? (assets.find((asset) => asset.id === effect.assetId)?.name ?? t('assets.effectVideo'))
+      : t(`effect.${effect.kind}` as MessageKey);
+
+  return (
+    <div className="flex min-w-0 shrink items-center gap-2 border-l border-ink-600 pl-2">
+      <span className="label shrink-0">{t('assets.effect')}</span>
+      {effect.show ? (
+        <>
+          <span className="flex min-w-0 items-center gap-1.5 truncate text-base text-onair">
+            <span className="lamp h-1.5 w-1.5 shrink-0 rounded-full bg-onair" />
+            <span className="truncate">{name}</span>
+          </span>
+          <Button size="sm" tone="outline" onClick={() => setEffect({ show: false })}>
+            {t('effects.off')}
+          </Button>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setPanel('assets', { mode: 'effects' })}
+          className="truncate text-base text-bone-dim underline-offset-2 hover:text-bone hover:underline"
+        >
+          {t('assets.effectNone')}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Copy the computer's own wallpaper in and make it the house background. */
+function WallpaperButton() {
+  const addAssets = useLibrary((s) => s.addAssets);
+  const updateSettings = useSettings((s) => s.update);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <Button
+      tone="outline"
+      icon={<Monitor size={12} />}
+      title={t('assets.wallpaperHint')}
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          const result = await window.vea.importWallpaper();
+          if (!result.ok) {
+            toast(t('assets.wallpaperMissing'), { tone: 'warn' });
+            return;
+          }
+          const [asset] = addAssets([{ path: result.path, name: t('assets.wallpaper') }]);
+          if (!asset) return;
+          updateSettings({ houseBackgroundId: asset.id });
+          showBackground(asset);
+          toast(t('assets.wallpaperDone'), { tone: 'good' });
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {t('assets.wallpaper')}
+    </Button>
   );
 }
 
@@ -196,11 +291,12 @@ function LibraryGrid({ kind, query }: { kind: Filter; query: string }) {
             asset={asset}
             isHouse={settings.houseBackgroundId === asset.id}
             isBackdrop={backdrop?.src === asset.path}
-            onToggleHouse={() =>
-              updateSettings({
-                houseBackgroundId: settings.houseBackgroundId === asset.id ? null : asset.id,
-              })
-            }
+            onToggleHouse={() => {
+              const becoming = settings.houseBackgroundId !== asset.id;
+              updateSettings({ houseBackgroundId: becoming ? asset.id : null });
+              // Up on the screen at once when nothing else is behind the slides.
+              if (becoming) applyHouseBackground();
+            }}
             onRemove={() => removeAsset(asset.id)}
           />
         ))}
@@ -231,7 +327,9 @@ function AssetTile({
   onToggleHouse(): void;
   onRemove(): void;
 }) {
-  const setBackdrop = useOutput((s) => s.setBackdrop);
+  const effect = useSettings((s) => s.settings.effect);
+  const updateAsset = useLibrary((s) => s.updateAsset);
+  const isEffect = effect.show && effect.kind === 'video' && effect.assetId === asset.id;
 
   return (
     <figure
@@ -279,26 +377,25 @@ function AssetTile({
             size="sm"
             tone="overlay"
             className={clsx(isBackdrop && 'text-signal hover:text-signal')}
-            onClick={() =>
-              setBackdrop(
-                asset.kind === 'video'
-                  ? {
-                      src: asset.path,
-                      name: asset.name,
-                      loop: true,
-                      muted: true,
-                      volume: 0,
-                      commandId: Date.now(),
-                      command: 'play',
-                      seekTo: null,
-                    }
-                  : { src: asset.path, name: asset.name, fit: 'cover' },
-                asset.kind === 'video' ? 'media' : 'image',
-              )
-            }
+            onClick={() => showBackground(asset)}
           >
             <ImageIcon size={12} />
           </IconButton>
+          )}
+          {asset.kind === 'video' && (
+            <IconButton
+              label={t('assets.asEffect')}
+              size="sm"
+              tone="overlay"
+              className={clsx(isEffect && 'text-onair hover:text-onair')}
+              onClick={() => {
+                // Saved to Mis loops as well, so it is there next time.
+                updateAsset(asset.id, { effect: true });
+                setEffect({ show: true, kind: 'video', assetId: asset.id });
+              }}
+            >
+              <Sparkles size={12} />
+            </IconButton>
           )}
           <IconButton
             label={t('service.addTo')}

@@ -12,6 +12,7 @@ import { MessageSlideView } from './slides/MessageSlideView';
 import { CountdownSlideView } from './slides/CountdownSlideView';
 import { ImageSlideView, MediaSlideView } from './slides/MediaSlideView';
 import { DeckSlideView } from './slides/DeckSlideView';
+import { EffectLayer } from './EffectLayer';
 
 /**
  * The projected frame, at a fixed 1280x720.
@@ -77,6 +78,11 @@ export function OutputCanvas({
             background: 'linear-gradient(180deg, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.52) 100%)',
           }}
         />
+      )}
+
+      {/* The effect falls over the background and behind the words. */}
+      {state.effect && (
+        <EffectLayer effect={state.effect} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} />
       )}
 
       <div

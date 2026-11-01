@@ -83,6 +83,7 @@ const api: VeaAPI = {
   listDownloads: () => ipcRenderer.invoke(CH.downloadList),
   onDownloads: (cb) => subscribe<DownloadJob[]>(CH.downloadJobs, cb),
   revealDownloads: () => ipcRenderer.invoke(CH.downloadReveal),
+  importWallpaper: () => ipcRenderer.invoke(CH.wallpaperImport),
 
   // Window frame
   platform: process.platform,

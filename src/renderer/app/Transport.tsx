@@ -9,11 +9,13 @@ import {
   Presentation,
   Rss,
   Snowflake,
+  Sparkles,
   Square,
 } from 'lucide-react';
 import type { Cue } from '../../shared/types';
 import { useOutput } from '../state/outputStore';
 import { useSettings } from '../state/settingsStore';
+import { setEffect } from '../state/actions';
 import { tickerLines } from '../output/OutputCanvas';
 import { useUi } from '../state/uiStore';
 import { usePlayback } from '../state/playbackStore';
@@ -39,6 +41,7 @@ export function Transport() {
   const setBlack = useOutput((s) => s.setBlack);
   const setFreeze = useOutput((s) => s.setFreeze);
   const ticker = useSettings((s) => s.settings.ticker);
+  const effect = useSettings((s) => s.settings.effect);
   const setTicker = useOutput((s) => s.setTicker);
   // A countdown, message or picture sent from its panel is on screen without a
   // deck behind it. End must still reach it, and the bar must still name it.
@@ -253,6 +256,14 @@ export function Transport() {
           disabled={!ticker.show && tickerLines(ticker.text).length === 0}
           onClick={() => setTicker({ show: !ticker.show })}
           icon={<Rss size={14} />}
+        />
+        <Hold
+          label={t('transport.effect')}
+          title={t('transport.effectHint')}
+          on={effect.show}
+          tone="onair"
+          onClick={() => setEffect({ show: !effect.show })}
+          icon={<Sparkles size={14} />}
         />
         <Hold
           label={t('transport.black')}

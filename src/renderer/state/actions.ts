@@ -6,14 +6,14 @@
  * that means: in preview-first mode a send stages, otherwise it goes to air.
  */
 
-import type { Cue } from '../../shared/types';
+import type { Asset, Cue, EffectFrame, EffectSettings, Service } from '../../shared/types';
 import { cueTitle, expandCues } from '../domain/deck';
 import { t } from '../lib/i18n';
 import { stopTrack } from './hymnAudio';
 import { useLibrary } from './libraryStore';
 import { useOutput } from './outputStore';
 import { usePlayback } from './playbackStore';
-import { currentSettings } from './settingsStore';
+import { currentSettings, useSettings } from './settingsStore';
 import { toast } from './uiStore';
 
 /**
@@ -142,25 +142,13 @@ export async function startService(serviceId: string, from = 0): Promise<void> {
   const start = expandCues(service.cues.slice(0, from), library.services).length;
 
   library.noteService(serviceId);
-  applyHouseBackground();
+  applyServiceBackground(service);
   await usePlayback.getState().start(deck, { kind: 'service', serviceId }, start);
 }
 
-/**
- * Put the house background behind the slides, if one is set and nothing else
- * is already there. Lyrics over the church's own image is the look most
- * services want, and forgetting to set it is the commonest opening mistake.
- */
-export function applyHouseBackground(): void {
+/** Put one library image or video behind the slides. */
+export function showBackground(asset: Asset): void {
   const output = useOutput.getState();
-  if (output.live.backdrop) return;
-
-  const { houseBackgroundId } = currentSettings();
-  if (!houseBackgroundId) return;
-
-  const asset = useLibrary.getState().assets.find((item) => item.id === houseBackgroundId);
-  if (!asset) return;
-
   if (asset.kind === 'video') {
     output.setBackdrop(
       {
@@ -178,6 +166,64 @@ export function applyHouseBackground(): void {
   } else if (asset.kind === 'image') {
     output.setBackdrop({ src: asset.path, name: asset.name, fit: 'cover' }, 'image');
   }
+}
+
+function assetById(id: string | null | undefined): Asset | null {
+  if (!id) return null;
+  const asset = useLibrary.getState().assets.find((item) => item.id === id);
+  return asset && (asset.kind === 'image' || asset.kind === 'video') ? asset : null;
+}
+
+/** The background a service brought with it, so the next service can replace it. */
+let serviceBackdropSrc: string | null = null;
+
+/**
+ * Put the house background behind the slides, if one is set and nothing else
+ * is already there.
+ *
+ * It runs at startup too, so the projector opens on the church's picture rather
+ * than on black: an empty screen reads as "something is broken" to the room.
+ * Black stays what the Black button does.
+ */
+export function applyHouseBackground(): void {
+  const output = useOutput.getState();
+  const current = output.live.backdrop;
+  if (current && current.src !== serviceBackdropSrc) return;
+
+  const asset = assetById(currentSettings().houseBackgroundId);
+  if (!asset) return;
+  serviceBackdropSrc = null;
+  showBackground(asset);
+}
+
+/**
+ * The background for a service that is starting: its own when it has one,
+ * otherwise the house background. A service's own background replaces whatever
+ * is up; it is part of how that service was planned to look.
+ */
+function applyServiceBackground(service: Service): void {
+  const own = assetById(service.backgroundId);
+  if (own) {
+    showBackground(own);
+    serviceBackdropSrc = own.path;
+    return;
+  }
+  applyHouseBackground();
+}
+
+/** The overlay effect as the output window paints it, or null when it cannot. */
+function effectFrame(effect: EffectSettings): EffectFrame | null {
+  if (!effect.show) return null;
+  if (effect.kind !== 'video') return { kind: effect.kind };
+  const asset = assetById(effect.assetId);
+  return asset && asset.kind === 'video' ? { kind: 'video', src: asset.path } : null;
+}
+
+/** Change the overlay effect, save the choice, and put it on the screen. */
+export function setEffect(patch: Partial<EffectSettings>): void {
+  const effect = { ...currentSettings().effect, ...patch };
+  useSettings.getState().update({ effect });
+  useOutput.getState().setEffect(effectFrame(effect));
 }
 
 function note(cue: Cue): void {

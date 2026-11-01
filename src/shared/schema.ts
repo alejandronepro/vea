@@ -76,6 +76,7 @@ export const DEFAULT_SETTINGS: Settings = {
   houseBackgroundId: null,
   clock: { show: false, position: 'bottom-right' },
   ticker: { show: false, text: '', label: 'Avisos', position: 'bottom', speed: 'normal' },
+  effect: { show: false, kind: 'snow', assetId: null },
   theme: DEFAULT_THEME,
   lastBrowseDir: null,
   phoneRemote: false,
@@ -159,7 +160,7 @@ export interface PanelState {
     combine: boolean;
     panes: boolean;
   };
-  assets: { mode: 'library' | 'browse' | 'download'; filter: 'all' | 'image' | 'video' | 'document'; query: string };
+  assets: { mode: 'library' | 'browse' | 'download' | 'effects'; filter: 'all' | 'image' | 'video' | 'document'; query: string };
   messages: { text: string; style: Omit<MessageSlideData, 'text'> };
   timer: {
     mode: 'duration' | 'until';

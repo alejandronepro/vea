@@ -24,7 +24,7 @@ import { insertCues, sendCue, startService } from '../../state/actions';
 import { acceptsDrop, cuesFromDrop, endCueDrag } from '../../state/cueDrag';
 import { useLibrary } from '../../state/libraryStore';
 import { usePlayback } from '../../state/playbackStore';
-import { Button, Chip, Dialog, Empty, Field, IconButton, Input, Textarea } from '../../ui';
+import { Button, Chip, Dialog, Empty, Field, IconButton, Input, Select, Textarea } from '../../ui';
 import { t } from '../../lib/i18n';
 
 /**
@@ -780,13 +780,18 @@ function ServiceDetailsDialog({
   const [date, setDate] = useState(service.date ?? '');
   const [time, setTime] = useState(service.time ?? '');
   const [notes, setNotes] = useState(service.notes ?? '');
+  const [background, setBackground] = useState(service.backgroundId ?? '');
+  const backgrounds = useLibrary((s) => s.assets).filter(
+    (asset) => asset.kind === 'image' || asset.kind === 'video',
+  );
 
   useEffect(() => {
     if (!open) return;
     setDate(service.date ?? '');
     setTime(service.time ?? '');
     setNotes(service.notes ?? '');
-  }, [open, service.date, service.time, service.notes]);
+    setBackground(service.backgroundId ?? '');
+  }, [open, service.date, service.time, service.notes, service.backgroundId]);
 
   return (
     <Dialog open={open} onClose={onClose} title={service.name}>
@@ -799,6 +804,16 @@ function ServiceDetailsDialog({
             <Input type="time" value={time} onChange={(event) => setTime(event.target.value)} />
           </Field>
         </div>
+        <Field label={t('service.background')} hint={t('service.backgroundHint')}>
+          <Select value={background} onChange={(event) => setBackground(event.target.value)}>
+            <option value="">{t('service.backgroundHouse')}</option>
+            {backgrounds.map((asset) => (
+              <option key={asset.id} value={asset.id}>
+                {asset.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
         <Field label={t('service.notes')}>
           <Textarea rows={4} value={notes} onChange={(event) => setNotes(event.target.value)} />
         </Field>
@@ -813,6 +828,7 @@ function ServiceDetailsDialog({
                 date: date || undefined,
                 time: time || undefined,
                 notes: notes.trim() || undefined,
+                backgroundId: background || undefined,
               });
               onClose();
             }}

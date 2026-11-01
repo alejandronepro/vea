@@ -3,8 +3,7 @@ import { clsx } from 'clsx';
 import {
   CornerUpRight,
   Image as ImageIcon,
-  MonitorOff,
-  MonitorPlay,
+  Radio,
   Pause,
   Play,
   RotateCcw,
@@ -109,14 +108,6 @@ export function Monitors() {
                   </IconButton>
                 )}
                 <IconButton
-                  label={outputWindow.open ? t('monitor.closeOutput') : t('monitor.openOutput')}
-                  size="sm"
-                  active={outputWindow.open}
-                  onClick={() => void (outputWindow.open ? closeOutput() : openOutput())}
-                >
-                  {outputWindow.open ? <MonitorPlay size={13} /> : <MonitorOff size={13} />}
-                </IconButton>
-                <IconButton
                   label={t('monitor.clear')}
                   size="sm"
                   tone="danger"
@@ -127,6 +118,11 @@ export function Monitors() {
                 </IconButton>
               </>
             )}
+          {/* Outside the tabs: whether the projector is open matters on both. */}
+          <LiveButton
+            open={outputWindow.open}
+            onToggle={() => void (outputWindow.open ? closeOutput() : openOutput())}
+          />
         </div>
       </header>
 
@@ -162,6 +158,35 @@ export function Monitors() {
         }
       />
     </div>
+  );
+}
+
+/**
+ * Whether the projector screen is open, said in words.
+ *
+ * It was a small monitor icon in the same grey as the buttons around it, so
+ * "is the projector on?" took a hover to answer. Now it is the one control in
+ * the header with a name: grey "Ir en vivo" while the projector is closed, red
+ * "En vivo" with a lamp while it is open, because red is on air.
+ */
+function LiveButton({ open, onToggle }: { open: boolean; onToggle(): void }) {
+  return (
+    <button
+      type="button"
+      title={open ? t('live.onHint') : t('live.goHint')}
+      aria-pressed={open}
+      onMouseDown={refusePointerFocus}
+      onClick={onToggle}
+      className={clsx(
+        'ml-1 flex h-7 items-center gap-1.5 rounded-control border px-2.5 text-small font-semibold transition-colors duration-100',
+        open
+          ? 'border-onair bg-onair uppercase tracking-[0.06em] text-white hover:brightness-110'
+          : 'border-ink-500 text-bone-soft hover:border-onair-edge hover:text-onair',
+      )}
+    >
+      {open ? <span className="lamp h-1.5 w-1.5 rounded-full bg-white" /> : <Radio size={13} />}
+      {open ? t('live.on') : t('live.go')}
+    </button>
   );
 }
 

@@ -57,6 +57,38 @@ export interface TickerSettings {
 }
 
 /**
+ * A moving layer between the background and the words: snow falling over the
+ * church picture, say. Like the ticker it is the operator's own overlay,
+ * switched on by hand, and it stays across slides until switched off.
+ *
+ * Every kind but `video` is drawn by the app; `video` loops one of the
+ * operator's own clips, blended so its black parts disappear.
+ */
+export type EffectKind =
+  | 'snow'
+  | 'sparkles'
+  | 'baptism'
+  | 'communion'
+  | 'stars'
+  | 'petals'
+  | 'rays'
+  | 'video';
+
+export interface EffectSettings {
+  show: boolean;
+  kind: EffectKind;
+  /** The library video used when `kind` is `video`. */
+  assetId: string | null;
+}
+
+/** The effect as the output window paints it: nothing to look up. */
+export interface EffectFrame {
+  kind: EffectKind;
+  /** Absolute path of the clip, for `video`. */
+  src?: string;
+}
+
+/**
  * Everything about how a slide is painted, independent of what it says.
  * Travels with every payload so the output window — which shares no React
  * context with the control window — always renders exactly what the operator
@@ -286,6 +318,8 @@ export interface OutputState {
   clock: ClockSettings;
   /** Optional so a frame from an older build still paints. */
   ticker?: TickerSettings;
+  /** Overlay effect over the background. Optional so an older frame still paints. */
+  effect?: EffectFrame | null;
   /** Bumped on every send; lets the output window ignore stale frames. */
   revision: number;
 }
@@ -384,6 +418,11 @@ export interface Service {
   notes?: string;
   pinned?: boolean;
   archived?: boolean;
+  /**
+   * Library image or video put behind the slides when this service starts.
+   * Absent means the house background.
+   */
+  backgroundId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -421,6 +460,8 @@ export interface Asset {
   path: string;
   sizeBytes?: number;
   addedAt: string;
+  /** A video saved to the Efectos gallery as an overlay loop. */
+  effect?: boolean;
 }
 
 export interface MessagePreset {
@@ -492,6 +533,7 @@ export interface Settings {
   houseBackgroundId: string | null;
   clock: ClockSettings;
   ticker: TickerSettings;
+  effect: EffectSettings;
   theme: OutputTheme;
   /** Last directory used by the file browser. */
   lastBrowseDir: string | null;

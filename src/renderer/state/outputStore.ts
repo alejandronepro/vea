@@ -9,6 +9,7 @@
 import { create } from 'zustand';
 import type {
   Cue,
+  EffectFrame,
   ImageSlideData,
   MediaSlideData,
   OutputState,
@@ -48,6 +49,8 @@ interface OutputStore {
   clear(): void;
 
   setBackdrop(backdrop: ImageSlideData | MediaSlideData | null, kind: 'image' | 'media' | null): void;
+  /** Put an overlay effect over the background, or take it off with null. */
+  setEffect(effect: EffectFrame | null): void;
   setBlack(black: boolean): void;
   setFreeze(freeze: boolean): void;
   /** Change the announcements ticker, save it, and put it on the screen. */
@@ -71,6 +74,7 @@ function baseState(): OutputState {
     theme: settings.theme,
     clock: settings.clock,
     ticker: settings.ticker,
+    effect: null,
     revision: 0,
   };
 }
@@ -134,6 +138,11 @@ export const useOutput = create<OutputStore>((set, get) => ({
       backdropKind: kind,
       revision: get().live.revision + 1,
     };
+    set({ live: push(next) });
+  },
+
+  setEffect(effect) {
+    const next: OutputState = { ...get().live, effect, revision: get().live.revision + 1 };
     set({ live: push(next) });
   },
 

@@ -89,10 +89,18 @@ export const CH = {
   remoteCommand: 'remote:command',
   remoteStatus: 'remote:status',
 
+  // Backgrounds
+  wallpaperImport: 'wallpaper:import',
+
   // App
   appInfo: 'app:info',
   appError: 'app:error',
 } as const;
+
+/** The desktop picture, copied into Vea's own folder, or why it could not be. */
+export type WallpaperResult =
+  | { ok: true; path: string }
+  | { ok: false; reason: 'not-found' | 'failed'; message?: string };
 
 export type FilePickKind = 'image' | 'video' | 'audio' | 'media' | 'document';
 
@@ -367,6 +375,8 @@ export interface VeaAPI {
   onDownloads(cb: (jobs: DownloadJob[]) => void): () => void;
   /** Open the downloads folder in the file manager. */
   revealDownloads(): Promise<void>;
+  /** Copy the computer's desktop picture into Vea, to use as a background. */
+  importWallpaper(): Promise<WallpaperResult>;
 
   // ── Window frame ──────────────────────────────────────────────────────────
   /** The OS, known before anything async so the title rail lays out once. */
