@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { Minus, Pause, Play, Plus, RotateCcw, Undo2 } from 'lucide-react';
-import { generatedTimingOf, hymnSlides, type Hymn } from '../../domain/hymnal';
+import { generatedTimingOf, hymnLines, type Hymn } from '../../domain/hymnal';
 import { pauseTrack, playHymn, resumeTrack, seekTrack, stopTrack } from '../../state/hymnAudio';
 import { usePlayback } from '../../state/playbackStore';
 import { useTiming } from '../../state/timingStore';
@@ -47,7 +47,7 @@ function keepOrder(marks: number[], from: number): number[] {
  * marks are always one click away, so there is nothing to lose by trying.
  */
 export function TimingEditor({ hymn, onClose }: { hymn: Hymn; onClose(): void }) {
-  const lines = useMemo(() => hymnSlides(hymn).slice(1), [hymn]);
+  const lines = useMemo(() => hymnLines(hymn).slice(1), [hymn]);
   const save = useTiming((s) => s.save);
   const reset = useTiming((s) => s.reset);
   const edited = useTiming((s) => !!s.overrides[hymn.number]);
