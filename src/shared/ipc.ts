@@ -83,6 +83,9 @@ export const CH = {
   // Phone remote
   remoteInfo: 'remote:info',
   remoteSetEnabled: 'remote:set-enabled',
+  remotePair: 'remote:pair',
+  remoteForget: 'remote:forget',
+  remoteRename: 'remote:rename',
   remoteCommand: 'remote:command',
   remoteStatus: 'remote:status',
 
@@ -219,15 +222,40 @@ export interface DownloadJob {
 export const REMOTE_COMMANDS = ['next', 'previous', 'nextCue', 'previousCue', 'black'] as const;
 export type RemoteCommand = (typeof REMOTE_COMMANDS)[number];
 
-/** Whether the phone remote is serving, and where a phone can reach it. */
+/**
+ * How long a paired device may control Vea: until Vea closes (one service),
+ * until midnight, or until someone removes it (a tablet that lives on stage).
+ */
+export type RemoteScope = 'service' | 'day' | 'always';
+
+/** A phone, tablet or computer that has scanned the code. */
+export interface RemoteDevice {
+  id: string;
+  name: string;
+  kind: 'phone' | 'tablet' | 'computer';
+  scope: RemoteScope;
+  pairedAt: number;
+  /** Epoch ms it stops working; null for 'always' and 'service'. */
+  expiresAt: number | null;
+  /** Has the page open right now. */
+  online: boolean;
+  lastSeen: number;
+}
+
+/** Whether the remote is serving, and the devices allowed to use it. */
 export interface RemoteInfo {
   enabled: boolean;
-  /** Addresses on this computer's networks, likeliest first. Empty when off. */
-  urls: string[];
-  /** Phones with the page open now. */
-  clients: number;
+  devices: RemoteDevice[];
   /** Why it could not start, fit to show. */
   error?: string;
+}
+
+/** A code a new device scans to join. */
+export interface RemotePairing {
+  scope: RemoteScope;
+  /** One address per network this computer is on, likeliest first. Empty when off the network. */
+  urls: string[];
+  expiresAt: number;
 }
 
 /** What the phone shows: the words for the screen and what comes next. */
@@ -339,6 +367,11 @@ export interface VeaAPI {
   remoteInfo(): Promise<RemoteInfo>;
   /** Start or stop serving the phone page. Remembered in settings by the caller. */
   setRemoteEnabled(enabled: boolean): Promise<RemoteInfo>;
+  /** A code for a new device; the same one again while it is fresh. */
+  remotePair(scope: RemoteScope): Promise<RemotePairing | null>;
+  /** Stop a device (or every device) from controlling Vea. */
+  remoteForget(id: string | 'all'): Promise<RemoteInfo>;
+  remoteRename(id: string, name: string): Promise<RemoteInfo>;
   /** Buttons pressed on a phone. */
   onRemoteCommand(cb: (command: RemoteCommand) => void): () => void;
   /** Tell the phones what is on screen now. */

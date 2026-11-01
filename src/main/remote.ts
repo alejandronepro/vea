@@ -1,19 +1,23 @@
 /**
- * The phone remote.
+ * The remote.
  *
- * A small web page, served on the local network, with the buttons a helper
- * needs from the back of the room: next, previous, next item, previous item
- * and black. The page shows what is on the screen and what comes next, so the
- * person holding the phone does not have to look up at the projector to know
- * where they are.
+ * A web page, served on the local network, with the buttons a helper needs
+ * from a phone at the back of the room, a tablet on the platform or a laptop
+ * at the sound desk: next, previous, next item, previous item and black. It
+ * shows what is on the screen and what comes next, so the person holding it
+ * does not have to look up at the projector to know where they are.
  *
  * Off until the operator turns it on in Settings, because listening on the
- * network makes Windows ask about the firewall. Every address carries a
- * random key, kept between launches so a phone that scanned the code once
- * keeps working; anyone else on the church Wi-Fi gets a 404.
+ * network makes Windows ask about the firewall.
+ *
+ * Nobody controls Vea by knowing the address. A device joins by scanning a
+ * short-lived code from Settings, which hands it a cookie of its own, and the
+ * operator chose how long it lasts: until Vea closes, until midnight, or until
+ * someone removes it — a tablet that lives on stage keeps working week after
+ * week. Settings lists every device and can remove any of them.
  *
  * The playback engine lives in the control window, so a button press is handed
- * to it as a command, and the control window sends back what the phone shows.
+ * to it as a command, and the control window sends back what the page shows.
  */
 
 import { app } from 'electron';
@@ -22,41 +26,258 @@ import fs from 'fs';
 import http from 'http';
 import os from 'os';
 import path from 'path';
-import { CH, REMOTE_COMMANDS, type RemoteCommand, type RemoteInfo, type RemoteStatus } from '../shared/ipc';
+import {
+  CH,
+  REMOTE_COMMANDS,
+  type RemoteCommand,
+  type RemoteDevice,
+  type RemoteInfo,
+  type RemotePairing,
+  type RemoteScope,
+  type RemoteStatus,
+} from '../shared/ipc';
 import { appendErrorLog } from './store';
 import { getControlWindow } from './windows';
+import { remotePage, noticePage } from './remotePage';
 
-/** Fixed when free, so the address on a phone's home screen keeps working. */
+/** Fixed when free, so the address saved on a tablet keeps working. */
 const PREFERRED_PORT = 4316;
+/** How long a code on screen lets new devices join. */
+const PAIRING_MS = 10 * 60_000;
+const COOKIE = 'vea_device';
+const SCOPES: RemoteScope[] = ['service', 'day', 'always'];
 
 let server: http.Server | null = null;
 let port: number | null = null;
 let lastError: string | undefined;
 let status: RemoteStatus = { live: '', text: '', position: null, next: null, staged: null, black: false };
-const listeners = new Set<http.ServerResponse>();
 let heartbeat: ReturnType<typeof setInterval> | null = null;
 
-// ── Key ─────────────────────────────────────────────────────────────────────
+// ── Devices ─────────────────────────────────────────────────────────────────
 
-let key: string | null = null;
+interface Device extends Omit<RemoteDevice, 'online'> {
+  /** sha256 of the cookie, so the file on disk cannot be replayed. */
+  tokenHash: string;
+}
 
-function remoteKey(): string {
-  if (key) return key;
-  const file = path.join(app.getPath('userData'), 'remote-key');
+/** Open event streams, by device id. */
+const streams = new Map<http.ServerResponse, string>();
+let devices: Device[] | null = null;
+
+function devicesFile(): string {
+  return path.join(app.getPath('userData'), 'remote-devices.json');
+}
+
+function hash(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+function allDevices(): Device[] {
+  if (devices) return devices;
+  devices = [];
   try {
-    const stored = fs.readFileSync(file, 'utf8').trim();
-    if (/^[a-z0-9]{10,64}$/.test(stored)) return (key = stored);
+    const raw = JSON.parse(fs.readFileSync(devicesFile(), 'utf8')) as unknown;
+    if (Array.isArray(raw)) {
+      for (const d of raw as Partial<Device>[]) {
+        if (
+          typeof d.id === 'string' &&
+          typeof d.tokenHash === 'string' &&
+          typeof d.name === 'string' &&
+          (d.scope === 'day' || d.scope === 'always')
+        ) {
+          devices.push({
+            id: d.id,
+            tokenHash: d.tokenHash,
+            name: d.name.slice(0, 60),
+            kind: d.kind === 'phone' || d.kind === 'tablet' ? d.kind : 'computer',
+            scope: d.scope,
+            pairedAt: Number(d.pairedAt) || Date.now(),
+            expiresAt: typeof d.expiresAt === 'number' ? d.expiresAt : null,
+            lastSeen: Number(d.lastSeen) || 0,
+          });
+        }
+      }
+    }
   } catch {
-    // First run: make one below.
+    // No file yet, or unreadable: start with no devices.
   }
-  key = crypto.randomBytes(8).toString('hex');
+  return devices;
+}
+
+/** 'service' devices end with Vea, so only the others are written down. */
+function saveDevices(): void {
+  const keep = allDevices().filter((d) => d.scope !== 'service');
   try {
-    fs.writeFileSync(file, key + '\n', { mode: 0o600 });
+    const file = devicesFile();
+    fs.writeFileSync(`${file}.tmp`, JSON.stringify(keep, null, 2), { mode: 0o600 });
+    fs.renameSync(`${file}.tmp`, file);
   } catch (err) {
-    // Without the file the key changes each launch; the code still works.
-    appendErrorLog('could not save the phone remote key', String(err));
+    appendErrorLog('could not save remote devices', String(err));
   }
-  return key;
+}
+
+function expired(d: Device, now = Date.now()): boolean {
+  return d.expiresAt !== null && d.expiresAt <= now;
+}
+
+/** Drop expired devices and close their pages. */
+function sweep(): void {
+  const before = allDevices().length;
+  const gone = allDevices().filter((d) => expired(d));
+  if (gone.length === 0) return;
+  devices = allDevices().filter((d) => !expired(d));
+  for (const d of gone) disconnect(d.id, 'expired');
+  if (devices.length !== before) saveDevices();
+}
+
+function disconnect(id: string, reason: 'removed' | 'expired'): void {
+  for (const [res, owner] of streams) {
+    if (owner !== id) continue;
+    res.write(`event: bye\ndata: ${reason}\n\n`);
+    res.end();
+    streams.delete(res);
+  }
+}
+
+function endOfToday(): number {
+  const d = new Date();
+  d.setHours(23, 59, 59, 999);
+  return d.getTime();
+}
+
+/** A name the operator recognises, from what the browser says it is. */
+function describeAgent(agent: string): Pick<Device, 'name' | 'kind'> {
+  const ua = agent.toLowerCase();
+  if (ua.includes('iphone')) return { name: 'iPhone', kind: 'phone' };
+  if (ua.includes('ipad')) return { name: 'iPad', kind: 'tablet' };
+  if (ua.includes('android')) {
+    return ua.includes('mobile')
+      ? { name: 'Teléfono Android', kind: 'phone' }
+      : { name: 'Tableta Android', kind: 'tablet' };
+  }
+  if (ua.includes('cros')) return { name: 'Chromebook', kind: 'computer' };
+  if (ua.includes('windows')) return { name: 'Computadora Windows', kind: 'computer' };
+  // iPads ask for the desktop site and say Macintosh; the page corrects this
+  // once it can count touch points.
+  if (ua.includes('macintosh')) return { name: 'Mac', kind: 'computer' };
+  if (ua.includes('linux')) return { name: 'Computadora Linux', kind: 'computer' };
+  return { name: 'Dispositivo', kind: 'computer' };
+}
+
+function uniqueName(base: string): string {
+  const taken = new Set(allDevices().map((d) => d.name));
+  if (!taken.has(base)) return base;
+  for (let n = 2; ; n++) if (!taken.has(`${base} ${n}`)) return `${base} ${n}`;
+}
+
+function cookieToken(req: http.IncomingMessage): string | null {
+  const header = req.headers.cookie ?? '';
+  for (const part of header.split(';')) {
+    const [k, ...v] = part.trim().split('=');
+    if (k === COOKIE) return v.join('=') || null;
+  }
+  return null;
+}
+
+function deviceFor(req: http.IncomingMessage): Device | null {
+  const token = cookieToken(req);
+  if (!token) return null;
+  const h = hash(token);
+  const device = allDevices().find((d) => d.tokenHash === h);
+  if (!device || expired(device)) return null;
+  device.lastSeen = Date.now();
+  return device;
+}
+
+function publicDevice(d: Device): RemoteDevice {
+  const { tokenHash: _hash, ...rest } = d;
+  return { ...rest, online: [...streams.values()].includes(d.id) };
+}
+
+// ── Pairing ─────────────────────────────────────────────────────────────────
+
+const codes = new Map<string, { scope: RemoteScope; expiresAt: number }>();
+
+function freshCode(scope: RemoteScope): { code: string; expiresAt: number } {
+  const now = Date.now();
+  for (const [code, entry] of codes) {
+    if (entry.expiresAt <= now) codes.delete(code);
+    // Reuse a code with time left, so the one on screen keeps matching.
+    else if (entry.scope === scope && entry.expiresAt - now > 2 * 60_000) return { code, ...entry };
+  }
+  const code = crypto.randomBytes(6).toString('base64url');
+  const expiresAt = now + PAIRING_MS;
+  codes.set(code, { scope, expiresAt });
+  return { code, expiresAt };
+}
+
+export function pairDevice(scope: unknown): RemotePairing | null {
+  if (!server || port === null) return null;
+  if (!SCOPES.includes(scope as RemoteScope)) return null;
+  const s = scope as RemoteScope;
+  const { code, expiresAt } = freshCode(s);
+  return { scope: s, expiresAt, urls: lanAddresses().map((ip) => `http://${ip}:${port}/pair/${code}`) };
+}
+
+function join(req: http.IncomingMessage, res: http.ServerResponse, code: string): void {
+  const entry = codes.get(code);
+  if (!entry || entry.expiresAt <= Date.now()) {
+    page(res, 410, noticePage('Este código ya venció', 'En Vea, abra Configuración › Control remoto y escanee el código nuevo.'));
+    return;
+  }
+
+  // Scanning again from a device that already joined updates it instead of
+  // adding a second copy.
+  const existing = deviceFor(req);
+  if (existing) devices = allDevices().filter((d) => d.id !== existing.id);
+
+  const token = crypto.randomBytes(24).toString('base64url');
+  const described = describeAgent(String(req.headers['user-agent'] ?? ''));
+  const now = Date.now();
+  const device: Device = {
+    id: crypto.randomBytes(6).toString('hex'),
+    tokenHash: hash(token),
+    name: existing?.name ?? uniqueName(described.name),
+    kind: existing?.kind ?? described.kind,
+    scope: entry.scope,
+    pairedAt: now,
+    expiresAt: entry.scope === 'day' ? endOfToday() : null,
+    lastSeen: now,
+  };
+  allDevices().push(device);
+  saveDevices();
+
+  // The cookie outlives the device on purpose for 'service': Vea forgets the
+  // device when it closes, which is what actually ends it.
+  const maxAge =
+    entry.scope === 'day' ? Math.ceil((endOfToday() - now) / 1000) : 400 * 24 * 3600;
+  res.writeHead(303, {
+    'Set-Cookie': `${COOKIE}=${token}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Strict`,
+    Location: '/',
+  });
+  res.end();
+}
+
+export function forgetDevice(id: unknown): RemoteInfo {
+  if (id === 'all') {
+    for (const d of allDevices()) disconnect(d.id, 'removed');
+    devices = [];
+  } else if (typeof id === 'string') {
+    disconnect(id, 'removed');
+    devices = allDevices().filter((d) => d.id !== id);
+  }
+  saveDevices();
+  return remoteInfo();
+}
+
+export function renameDevice(id: unknown, name: unknown): RemoteInfo {
+  const device = allDevices().find((d) => d.id === id);
+  const clean = typeof name === 'string' ? name.trim().slice(0, 60) : '';
+  if (device && clean) {
+    device.name = clean;
+    saveDevices();
+  }
+  return remoteInfo();
 }
 
 // ── Addresses ───────────────────────────────────────────────────────────────
@@ -77,9 +298,11 @@ function lanAddresses(): string[] {
 }
 
 export function remoteInfo(): RemoteInfo {
-  if (!server || port === null) return { enabled: false, urls: [], clients: 0, error: lastError };
-  const urls = lanAddresses().map((ip) => `http://${ip}:${port}/${remoteKey()}`);
-  return { enabled: true, urls, clients: listeners.size };
+  sweep();
+  const list = allDevices()
+    .map(publicDevice)
+    .sort((a, b) => Number(b.online) - Number(a.online) || b.pairedAt - a.pairedAt);
+  return { enabled: !!server, devices: list, error: server ? undefined : lastError };
 }
 
 // ── Commands and status ─────────────────────────────────────────────────────
@@ -110,7 +333,7 @@ export function setRemoteStatus(value: unknown): void {
     black: v.black === true,
   };
   const frame = `data: ${JSON.stringify(status)}\n\n`;
-  for (const res of listeners) res.write(frame);
+  for (const res of streams.keys()) res.write(frame);
 }
 
 // ── Server ──────────────────────────────────────────────────────────────────
@@ -128,6 +351,15 @@ function plexFile(weight: string): string | null {
   }
 }
 
+function page(res: http.ServerResponse, code: number, html: string): void {
+  res.writeHead(code, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Security-Policy':
+      "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; font-src 'self'",
+  });
+  res.end(html);
+}
+
 function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -135,20 +367,11 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
 
   const url = new URL(req.url ?? '/', 'http://vea');
   const parts = url.pathname.split('/').filter(Boolean);
-  const secret = remoteKey();
+  const get = req.method === 'GET';
 
-  if (parts[0] !== secret) {
-    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Escanee de nuevo el código de Vea (Configuración › Control remoto).');
-    return;
-  }
-
-  const route = parts.slice(1).join('/');
-
-  // The control window's own type, so the phone reads like the rest of Vea.
-  const font = /^font\/(400|600)$/.exec(route);
-  if (req.method === 'GET' && font) {
-    const file = plexFile(font[1]);
+  // The control window's own type, so the page reads like the rest of Vea.
+  if (get && parts[0] === 'font' && (parts[1] === '400' || parts[1] === '600') && parts.length === 2) {
+    const file = plexFile(parts[1]);
     if (!file) {
       res.writeHead(404).end();
       return;
@@ -159,35 +382,50 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
     return;
   }
 
-  // The page's own links are relative, so it lives at the key's folder.
-  if (req.method === 'GET' && route === '' && !url.pathname.endsWith('/')) {
-    res.writeHead(302, { Location: `/${secret}/` }).end();
+  if (get && parts[0] === 'pair' && parts.length === 2) {
+    join(req, res, parts[1]);
     return;
   }
 
-  if (req.method === 'GET' && route === '') {
-    res.writeHead(200, {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; font-src 'self'; img-src data:",
-    });
-    res.end(PAGE);
+  const device = deviceFor(req);
+
+  if (get && parts.length === 0) {
+    if (device) page(res, 200, remotePage());
+    else page(res, 401, noticePage('Este dispositivo no está conectado', 'En Vea, abra Configuración › Control remoto y escanee el código con este dispositivo.'));
     return;
   }
 
-  if (req.method === 'GET' && route === 'events') {
+  if (!device) {
+    res.writeHead(401).end();
+    return;
+  }
+
+  if (get && parts[0] === 'events' && parts.length === 1) {
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',
       Connection: 'keep-alive',
     });
-    res.write(`retry: 1500\ndata: ${JSON.stringify(status)}\n\n`);
-    listeners.add(res);
-    req.on('close', () => listeners.delete(res));
+    res.write(`retry: 2000\nevent: hello\ndata: ${JSON.stringify({ name: device.name, scope: device.scope, expiresAt: device.expiresAt })}\n\n`);
+    res.write(`data: ${JSON.stringify(status)}\n\n`);
+    streams.set(res, device.id);
+    req.on('close', () => streams.delete(res));
     return;
   }
 
-  const command = parts[2];
-  if (req.method === 'POST' && parts[1] === 'cmd' && parts.length === 3 && command && isCommand(command)) {
-    // Drain the (empty) body so the connection can be reused.
+  // An iPad that asked for the desktop site said it was a Mac.
+  if (req.method === 'POST' && parts[0] === 'touch' && parts.length === 1) {
+    req.resume();
+    if (device.kind === 'computer' && device.name.startsWith('Mac')) {
+      device.kind = 'tablet';
+      device.name = uniqueName('iPad');
+      saveDevices();
+    }
+    res.writeHead(204).end();
+    return;
+  }
+
+  const command = parts[1];
+  if (req.method === 'POST' && parts[0] === 'cmd' && parts.length === 2 && command && isCommand(command)) {
     req.resume();
     const control = getControlWindow();
     if (!control) {
@@ -233,13 +471,14 @@ export async function startRemote(): Promise<RemoteInfo> {
     server = srv;
     port = bound;
     lastError = undefined;
-    srv.on('error', (err) => appendErrorLog('phone remote server error', String(err)));
+    srv.on('error', (err) => appendErrorLog('remote server error', String(err)));
     heartbeat = setInterval(() => {
-      for (const res of listeners) res.write(': ping\n\n');
+      sweep();
+      for (const res of streams.keys()) res.write(': ping\n\n');
     }, 15_000);
   } catch (err) {
     lastError = err instanceof Error ? err.message : String(err);
-    appendErrorLog('phone remote failed to start', lastError);
+    appendErrorLog('remote failed to start', lastError);
     srv.close();
   }
   return remoteInfo();
@@ -248,187 +487,11 @@ export async function startRemote(): Promise<RemoteInfo> {
 export function stopRemote(): RemoteInfo {
   if (heartbeat) clearInterval(heartbeat);
   heartbeat = null;
-  for (const res of listeners) res.end();
-  listeners.clear();
+  for (const res of streams.keys()) res.end();
+  streams.clear();
+  codes.clear();
   server?.close();
   server = null;
   port = null;
   return remoteInfo();
 }
-
-// ── The page ────────────────────────────────────────────────────────────────
-
-/*
- * One file, no requests beyond its own: the phone may be on a Wi-Fi with no
- * internet. Colour means state as in the control window — red on air, amber
- * staged — and the biggest target is the one pressed most: Next.
- */
-const PAGE = `<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#14110f">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Vea">
-<title>Vea · Control remoto</title>
-<style>
-  @font-face { font-family: 'IBM Plex Sans'; font-weight: 400; font-display: swap; src: url('font/400') format('woff2'); }
-  @font-face { font-family: 'IBM Plex Sans'; font-weight: 600; font-display: swap; src: url('font/600') format('woff2'); }
-  :root {
-    --ink-900:#14110f; --ink-850:#191614; --ink-800:#1f1b19; --ink-750:#272220; --ink-700:#322c28; --ink-600:#3d3632; --ink-500:#564d47;
-    --bone:#efe9e1; --bone-soft:#c2b8ae; --bone-dim:#8d827a; --bone-faint:#645b55;
-    --onair:#ff4a35; --onair-soft:rgba(255,74,53,.14); --onair-edge:rgba(255,74,53,.45);
-    --stage:#f5a623; --stage-soft:rgba(245,166,35,.13); --stage-edge:rgba(245,166,35,.42);
-    --signal:#38c7c0; --signal-soft:rgba(56,199,192,.14); --signal-edge:rgba(56,199,192,.42);
-    --font:'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --mono:ui-monospace, 'SF Mono', Menlo, monospace;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; background: var(--ink-900); color: var(--bone); font: 400 15px/1.35 var(--font); }
-  body { display: flex; flex-direction: column; gap: 12px; padding: max(10px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; }
-
-  header { display: flex; align-items: center; gap: 9px; height: 36px; }
-  header svg { width: 24px; height: 24px; flex: none; }
-  .brand { font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
-  .sub { color: var(--bone-dim); font-size: 14px; }
-  .conn { margin-left: auto; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--ink-600); color: var(--bone-dim); font-size: 12.5px; }
-  .conn i { width: 7px; height: 7px; border-radius: 50%; background: var(--bone-faint); }
-  .conn.ok { border-color: var(--signal-edge); color: var(--signal); }
-  .conn.ok i { background: var(--signal); }
-
-  .monitor { position: relative; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--ink-600); display: flex; align-items: center; justify-content: center; padding: 30px 20px 22px; overflow: hidden; }
-  .monitor.on { border-color: var(--onair-edge); box-shadow: 0 0 0 1px var(--onair-edge); }
-  .screen { color: #f6f3ee; font-weight: 600; font-size: 19px; line-height: 1.3; text-align: center; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-  .screen.empty { color: var(--bone-faint); font-weight: 400; font-size: 15px; }
-  .badge { position: absolute; top: 8px; left: 8px; display: flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: var(--ink-800); color: var(--bone-dim); }
-  .badge i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-  .on .badge { background: var(--onair); color: #fff; }
-  .count { position: absolute; top: 8px; right: 10px; font: 500 12px var(--mono); color: var(--bone-dim); }
-  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ink-750); }
-  .bar b { display: block; height: 100%; width: 0; background: var(--onair); transition: width .2s ease-out; }
-
-  .meta { display: flex; flex-direction: column; gap: 6px; min-height: 22px; }
-  .line { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-  .line .k { flex: none; width: 80px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--bone-faint); }
-  .line .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bone-soft); }
-  .line.live .v { color: var(--bone-soft); font-size: 14px; }
-  .line.staged { padding: 7px 10px; margin: 0 -2px; border: 1px solid var(--stage-edge); background: var(--stage-soft); border-radius: 4px; }
-  .line.staged .k, .line.staged .v { color: var(--stage); }
-  [hidden] { display: none !important; }
-
-  .controls { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(128px, 1fr) 68px 52px 52px; gap: 8px; }
-  button { font: inherit; color: var(--bone); background: var(--ink-750); border: 1px solid var(--ink-600); border-radius: 6px; touch-action: manipulation; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; transition: background .08s, transform .08s; }
-  button:active { background: var(--ink-700); transform: scale(.985); }
-  button:disabled { opacity: .4; }
-  button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-  #next { grid-column: 1 / -1; font-size: 26px; background: var(--signal-soft); border-color: var(--signal-edge); }
-  #next svg { width: 30px; height: 30px; color: var(--signal); }
-  #next:active { background: rgba(56,199,192,.24); }
-  #next.take { background: var(--stage-soft); border-color: var(--stage); color: var(--stage); }
-  #next.take svg { color: var(--stage); }
-  #previous { grid-column: 1 / -1; font-size: 19px; }
-  .item { font-size: 14px; font-weight: 500; color: var(--bone-soft); white-space: nowrap; gap: 5px; }
-  .item svg { width: 18px; height: 18px; }
-  #black { grid-column: 1 / -1; font-size: 15px; background: var(--ink-850); color: var(--bone-soft); }
-  #black.on { background: #000; border-color: var(--onair); color: var(--onair); }
-</style>
-</head>
-<body>
-  <header>
-    <svg viewBox="0 0 1024 1024" aria-hidden="true">
-      <rect x="16" y="16" width="992" height="992" rx="200" fill="#272220"/>
-      <rect x="150" y="170" width="724" height="70" rx="16" fill="#f6f3ee"/>
-      <path d="M170 300 L360 300 L512 650 L664 300 L854 300 L590 840 L434 840 Z" fill="#e6ded5"/>
-      <circle cx="512" cy="852" r="66" fill="#ff4a35"/>
-    </svg>
-    <span class="brand">Vea</span><span class="sub">Control remoto</span>
-    <span class="conn" id="conn"><i></i><span id="connText">Conectando…</span></span>
-  </header>
-
-  <div class="monitor" id="monitor">
-    <span class="badge" id="badge"><i></i><span id="badgeText">Vacía</span></span>
-    <span class="count" id="count"></span>
-    <div class="screen empty" id="screen">Nada en pantalla</div>
-    <div class="bar"><b id="bar"></b></div>
-  </div>
-
-  <div class="meta">
-    <div class="line live" id="liveRow" hidden><span class="v" id="live"></span></div>
-    <div class="line staged" id="stagedRow" hidden><span class="k">Preparado</span><span class="v" id="staged"></span></div>
-    <div class="line" id="nextRow" hidden><span class="k">Sigue</span><span class="v" id="nextLabel"></span></div>
-  </div>
-
-  <div class="controls">
-    <button id="next" data-cmd="next"><span id="nextText">Siguiente</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button id="previous" data-cmd="previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Anterior</button>
-    <button class="item" data-cmd="previousCue"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>Elemento anterior</button>
-    <button class="item" data-cmd="nextCue">Elemento siguiente<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-    <button id="black" data-cmd="black">Pantalla en negro</button>
-  </div>
-
-<script>
-(function () {
-  var base = location.pathname.replace(/\\/+$/, '');
-  var $ = function (id) { return document.getElementById(id); };
-  var connected = false;
-
-  function setConn(ok, label) {
-    connected = ok;
-    $('conn').className = 'conn' + (ok ? ' ok' : '');
-    $('connText').textContent = label;
-    var buttons = document.querySelectorAll('button');
-    for (var i = 0; i < buttons.length; i++) buttons[i].disabled = !ok;
-  }
-
-  function show(s) {
-    var on = !!s.live && !s.black;
-    $('monitor').className = 'monitor' + (on ? ' on' : '');
-    $('badgeText').textContent = s.black ? 'Negro' : on ? 'En pantalla' : 'Vacía';
-    var words = s.black ? 'Pantalla en negro' : (s.live ? (s.text || s.live) : 'Nada en pantalla');
-    $('screen').textContent = words;
-    $('screen').className = 'screen' + (on && s.text ? '' : ' empty');
-    var p = s.position;
-    $('count').textContent = p ? (p.index + 1) + ' / ' + p.total : '';
-    $('bar').style.width = p && on ? ((p.index + 1) / p.total * 100) + '%' : '0';
-
-    $('liveRow').hidden = !s.live;
-    $('live').textContent = s.live || '';
-    $('stagedRow').hidden = !s.staged;
-    $('staged').textContent = s.staged || '';
-    $('nextRow').hidden = !s.next || !!s.staged;
-    $('nextLabel').textContent = s.next || '';
-
-    $('next').className = s.staged ? 'take' : '';
-    $('nextText').textContent = s.staged ? 'Enviar a pantalla' : 'Siguiente';
-    $('black').className = s.black ? 'on' : '';
-    $('black').textContent = s.black ? 'Quitar el negro' : 'Pantalla en negro';
-  }
-
-  function listen() {
-    var source = new EventSource(base + '/events');
-    source.onopen = function () { setConn(true, 'Conectado'); };
-    source.onmessage = function (e) {
-      if (!connected) setConn(true, 'Conectado');
-      try { show(JSON.parse(e.data)); } catch (err) {}
-    };
-    source.onerror = function () { setConn(false, 'Sin conexión'); };
-  }
-
-  document.addEventListener('click', function (e) {
-    var button = e.target.closest && e.target.closest('button[data-cmd]');
-    if (!button || button.disabled) return;
-    if (navigator.vibrate) navigator.vibrate(12);
-    fetch(base + '/cmd/' + button.getAttribute('data-cmd'), { method: 'POST' })
-      .then(function (r) { if (!r.ok) setConn(false, 'Vea no respondió'); })
-      .catch(function () { setConn(false, 'Sin conexión'); });
-  });
-
-  setConn(false, 'Conectando…');
-  listen();
-})();
-</script>
-</body>
-</html>
-`;

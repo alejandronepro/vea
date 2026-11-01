@@ -8,17 +8,28 @@ import {
   Download,
   FolderOpen,
   Keyboard,
+  Laptop,
   ListMusic,
   MonitorPlay,
   Palette,
+  Pencil,
   RotateCcw,
   Sliders,
   Smartphone,
+  Tablet,
   Type,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import type { LucideIcon } from 'lucide-react';
-import type { AppInfo, HymnSyncStatus, RemoteInfo, UpdateStatus } from '../../../shared/ipc';
+import type {
+  AppInfo,
+  HymnSyncStatus,
+  RemoteDevice,
+  RemoteInfo,
+  RemotePairing,
+  RemoteScope,
+  UpdateStatus,
+} from '../../../shared/ipc';
 import type { ClockPosition, OutputState } from '../../../shared/types';
 import { DEFAULT_THEME } from '../../../shared/schema';
 import { VERSIONS } from '../../domain/bible';
@@ -27,7 +38,7 @@ import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { Button, Field, IconButton, Segmented, Select, Toggle } from '../../ui';
-import { t } from '../../lib/i18n';
+import { t, type MessageKey } from '../../lib/i18n';
 
 const CLOCK_POSITIONS: { value: ClockPosition; label: string }[] = [
   { value: 'top-left', label: 'Arriba izq.' },
@@ -297,18 +308,8 @@ function RemoteSection() {
   const enabled = useSettings((s) => s.settings.phoneRemote);
   const update = useSettings((s) => s.update);
   const [info, setInfo] = useState<RemoteInfo | null>(null);
-  const [choice, setChoice] = useState(0);
-  const [qr, setQr] = useState('');
-  const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
-  // Addresses change when the laptop joins the church Wi-Fi after Vea opened,
-  // so they are read again while this page is open.
+  // Devices come and go while this page is open, so it is read again.
   useEffect(() => {
     let alive = true;
     const read = () => void window.vea.remoteInfo().then((next) => alive && setInfo(next));
@@ -320,7 +321,67 @@ function RemoteSection() {
     };
   }, []);
 
-  const url = info?.urls[Math.min(choice, info.urls.length - 1)] ?? '';
+  const toggle = async (on: boolean) => {
+    update({ phoneRemote: on });
+    setInfo(await window.vea.setRemoteEnabled(on));
+  };
+
+  return (
+    <Section title={t('settings.remote')} hint={t('settings.remoteHint')}>
+      <Toggle
+        label={t('settings.remoteEnable')}
+        hint={enabled ? t('settings.remoteEnableHelp') : t('settings.remoteOff')}
+        checked={enabled}
+        onChange={(on) => void toggle(on)}
+      />
+
+      {enabled && info?.error && (
+        <p className="text-small text-bone-dim" role="alert">
+          {t('settings.remoteError')} {info.error}
+        </p>
+      )}
+
+      {enabled && info?.enabled && <PairPanel />}
+
+      {info && (enabled || info.devices.length > 0) && <DeviceList info={info} onChange={setInfo} />}
+    </Section>
+  );
+}
+
+const SCOPE_HELP: Record<RemoteScope, MessageKey> = {
+  service: 'settings.remoteScopeServiceHelp',
+  day: 'settings.remoteScopeDayHelp',
+  always: 'settings.remoteScopeAlwaysHelp',
+};
+
+/** The code a new device scans, for the length of time the operator picks. */
+function PairPanel() {
+  const [scope, setScope] = useState<RemoteScope>('service');
+  const [pairing, setPairing] = useState<RemotePairing | null>(null);
+  const [choice, setChoice] = useState(0);
+  const [qr, setQr] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  // Main hands back the same code while it has time left and a new one after,
+  // so asking often keeps the code on screen valid.
+  useEffect(() => {
+    let alive = true;
+    const read = () => void window.vea.remotePair(scope).then((next) => alive && setPairing(next));
+    read();
+    const timer = setInterval(read, 20_000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [scope]);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const url = pairing?.urls[Math.min(choice, pairing.urls.length - 1)] ?? '';
 
   useEffect(() => {
     if (!url) {
@@ -336,100 +397,182 @@ function RemoteSection() {
     };
   }, [url]);
 
-  const toggle = async (on: boolean) => {
-    update({ phoneRemote: on });
-    setInfo(await window.vea.setRemoteEnabled(on));
+  if (pairing && pairing.urls.length === 0) {
+    return (
+      <p className="text-small text-bone-dim" role="status">
+        {t('settings.remoteNoNetwork')}
+      </p>
+    );
+  }
+
+  const until = pairing
+    ? new Date(pairing.expiresAt).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })
+    : '';
+
+  return (
+    <div className="flex flex-col gap-4 rounded-panel border border-ink-600 bg-ink-800 p-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <h3 className="text-base font-semibold text-bone">{t('settings.remoteAdd')}</h3>
+        <div className="flex-1" />
+        <span className="text-small text-bone-dim">{t('settings.remoteFor')}</span>
+        <Segmented<RemoteScope>
+          value={scope}
+          onChange={setScope}
+          options={[
+            { value: 'service', label: t('settings.remoteScopeService') },
+            { value: 'day', label: t('settings.remoteScopeDay') },
+            { value: 'always', label: t('settings.remoteScopeAlways') },
+          ]}
+        />
+      </div>
+
+      <div className="flex gap-5">
+        {/* A code reads as dark on light; the white is the quiet zone a camera needs. */}
+        <div
+          className="h-[164px] w-[164px] shrink-0 overflow-hidden rounded-control bg-white p-1 [&>svg]:h-full [&>svg]:w-full"
+          role="img"
+          aria-label={url}
+          dangerouslySetInnerHTML={{ __html: qr }}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <p className="text-small leading-snug text-signal">{t(SCOPE_HELP[scope])}</p>
+          <ol className="flex flex-col gap-2">
+            {[t('settings.remoteStep1'), t('settings.remoteStep2'), t('settings.remoteStep3')].map((step, index) => (
+              <li key={index} className="flex items-start gap-2.5 text-small leading-snug text-bone-soft">
+                <span className="num flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-ink-700 text-micro text-bone-dim">
+                  {index + 1}
+                </span>
+                <span className="pt-px">{step}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-auto flex items-center gap-2">
+            {pairing && pairing.urls.length > 1 ? (
+              <Select
+                aria-label={t('settings.remoteAddress')}
+                value={String(choice)}
+                onChange={(event) => setChoice(Number(event.target.value))}
+              >
+                {pairing.urls.map((address, index) => (
+                  <option key={address} value={index}>
+                    {address}
+                  </option>
+                ))}
+              </Select>
+            ) : (
+              <code className="selectable num min-w-0 flex-1 truncate rounded-control border border-ink-600 bg-ink-850 px-2 py-1.5 text-small text-bone-dim">
+                {url || '…'}
+              </code>
+            )}
+            <Button
+              tone="outline"
+              disabled={!url}
+              icon={copied ? <Check size={12} /> : <Copy size={12} />}
+              onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true))}
+            >
+              {copied ? t('settings.remoteCopied') : t('settings.remoteCopy')}
+            </Button>
+          </div>
+          {until && (
+            <p className="text-micro text-bone-faint">
+              {t('settings.remoteCodeUntil')} {until}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const DEVICE_ICON = { phone: Smartphone, tablet: Tablet, computer: Laptop } as const;
+
+/** Every device allowed to control Vea, and a way to stop each one. */
+function DeviceList({ info, onChange }: { info: RemoteInfo; onChange(info: RemoteInfo): void }) {
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
+
+  const until = (device: RemoteDevice) =>
+    device.scope === 'always'
+      ? t('settings.remoteForever')
+      : device.scope === 'day'
+        ? t('settings.remoteUntilMidnight')
+        : t('settings.remoteUntilClose');
+
+  const commitRename = async (id: string) => {
+    setRenaming(null);
+    if (draft.trim()) onChange(await window.vea.remoteRename(id, draft));
   };
 
   return (
-    <Section title={t('settings.remote')} hint={t('settings.remoteHint')}>
-      <Toggle
-        label={t('settings.remoteEnable')}
-        hint={t('settings.remoteEnableHelp')}
-        checked={enabled}
-        onChange={(on) => void toggle(on)}
-      />
+    <div className="flex flex-col gap-2">
+      <div className="flex items-baseline gap-2.5">
+        <h3 className="text-base font-semibold text-bone">{t('settings.remoteDevices')}</h3>
+        <div className="flex-1" />
+        {info.devices.length > 1 && (
+          <Button tone="quiet" size="sm" onClick={() => void window.vea.remoteForget('all').then(onChange)}>
+            {t('settings.remoteRemoveAll')}
+          </Button>
+        )}
+      </div>
 
-      {enabled && info?.error && (
-        <p className="text-small text-bone-dim" role="alert">
-          {t('settings.remoteError')} {info.error}
-        </p>
-      )}
-
-      {enabled && info?.enabled && info.urls.length === 0 && (
-        <p className="text-small text-bone-dim" role="status">
-          {t('settings.remoteNoNetwork')}
-        </p>
-      )}
-
-      {enabled && info?.enabled && url && (
-        <div className="flex gap-5 rounded-panel border border-ink-600 bg-ink-800 p-4">
-          {/* A code reads as dark on light; the white is the quiet zone a camera needs. */}
-          <div
-            className="h-[172px] w-[172px] shrink-0 overflow-hidden rounded-control bg-white p-1 [&>svg]:h-full [&>svg]:w-full"
-            role="img"
-            aria-label={url}
-            dangerouslySetInnerHTML={{ __html: qr }}
-          />
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <p className="flex items-center gap-2 text-base font-medium" role="status">
-              <span
-                className={clsx('h-2 w-2 shrink-0 rounded-full', info.clients > 0 ? 'bg-signal' : 'bg-bone-faint')}
-              />
-              <span className={info.clients > 0 ? 'text-signal' : 'text-bone'}>
-                {info.clients === 0
-                  ? t('settings.remoteWaiting')
-                  : info.clients === 1
-                    ? t('settings.remoteOnePhone')
-                    : `${info.clients} ${t('settings.remotePhones')}`}
-              </span>
-            </p>
-            <ol className="flex flex-col gap-2">
-              {[t('settings.remoteStep1'), t('settings.remoteStep2'), t('settings.remoteStep3')].map((step, index) => (
-                <li key={index} className="flex items-start gap-2.5 text-small leading-snug text-bone-soft">
-                  <span className="num flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-ink-700 text-micro text-bone-dim">
-                    {index + 1}
-                  </span>
-                  <span className="pt-px">{step}</span>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-auto flex items-center gap-2">
-              {info.urls.length > 1 ? (
-                <Select
-                  aria-label={t('settings.remoteAddress')}
-                  value={String(choice)}
-                  onChange={(event) => setChoice(Number(event.target.value))}
-                >
-                  {info.urls.map((address, index) => (
-                    <option key={address} value={index}>
-                      {address}
-                    </option>
-                  ))}
-                </Select>
-              ) : (
-                <code className="selectable num min-w-0 flex-1 truncate rounded-control border border-ink-600 bg-ink-850 px-2 py-1.5 text-small text-bone-dim">
-                  {url}
-                </code>
-              )}
-              <Button
-                tone="outline"
-                icon={copied ? <Check size={12} /> : <Copy size={12} />}
-                onClick={() => {
-                  void navigator.clipboard.writeText(url).then(() => setCopied(true));
-                }}
+      {info.devices.length === 0 ? (
+        <p className="text-small text-bone-faint">{t('settings.remoteNoDevices')}</p>
+      ) : (
+        <ul className="flex flex-col overflow-hidden rounded-panel border border-ink-600">
+          {info.devices.map((device) => {
+            const Icon = DEVICE_ICON[device.kind];
+            return (
+              <li
+                key={device.id}
+                className="flex h-[calc(44px*var(--ui-scale))] items-center gap-3 border-b border-ink-600 bg-ink-850 px-3 last:border-b-0"
               >
-                {copied ? t('settings.remoteCopied') : t('settings.remoteCopy')}
-              </Button>
-            </div>
-          </div>
-        </div>
+                <Icon size={16} className={device.online ? 'shrink-0 text-signal' : 'shrink-0 text-bone-dim'} />
+                <div className="min-w-0 flex-1">
+                  {renaming === device.id ? (
+                    <input
+                      autoFocus
+                      value={draft}
+                      maxLength={60}
+                      aria-label={t('settings.remoteRename')}
+                      onChange={(event) => setDraft(event.target.value)}
+                      onBlur={() => void commitRename(device.id)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') void commitRename(device.id);
+                        if (event.key === 'Escape') setRenaming(null);
+                      }}
+                      className="h-6 w-full rounded-control border border-signal-edge bg-ink-750 px-1.5 text-base text-bone outline-none"
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      title={t('settings.remoteRename')}
+                      onClick={() => {
+                        setDraft(device.name);
+                        setRenaming(device.id);
+                      }}
+                      className="group flex max-w-full items-center gap-1.5 text-left text-base text-bone"
+                    >
+                      <span className="truncate">{device.name}</span>
+                      <Pencil size={11} className="shrink-0 text-bone-faint opacity-0 group-hover:opacity-100" />
+                    </button>
+                  )}
+                </div>
+                <span className="flex w-[130px] shrink-0 items-center gap-1.5 text-small">
+                  <span className={clsx('h-1.5 w-1.5 rounded-full', device.online ? 'bg-signal' : 'bg-ink-500')} />
+                  <span className={device.online ? 'text-signal' : 'text-bone-faint'}>
+                    {device.online ? t('settings.remoteOnline') : t('settings.remoteOffline')}
+                  </span>
+                </span>
+                <span className="w-[130px] shrink-0 text-small text-bone-dim">{until(device)}</span>
+                <Button tone="outline" size="sm" onClick={() => void window.vea.remoteForget(device.id).then(onChange)}>
+                  {t('settings.remoteRemove')}
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
       )}
-
-      {enabled && info?.enabled && url && (
-        <p className="-mt-1 text-small leading-relaxed text-bone-faint">{t('settings.remoteTrouble')}</p>
-      )}
-    </Section>
+    </div>
   );
 }
 

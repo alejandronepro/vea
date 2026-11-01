@@ -1,67 +1,112 @@
+// Drives the remote end to end: pairing with each scope, a phone, a tablet and
+// a laptop, keyboard control, removing a device, and a restart that keeps the
+// "always" and "today" devices but drops the one paired for this service.
+//   node .devtools/remote-smoke.mjs <shots dir> <profile dir>
+// Set PHONE_CHROME to a Chromium binary when Playwright's own is not installed.
 import { _electron as electron, chromium } from 'playwright-core';
-const out = process.argv[2];
-const profile = process.argv[3];
-const app = await electron.launch({ args: ['.', `--user-data-dir=${profile}`] });
-await app.firstWindow();
-await new Promise((r) => setTimeout(r, 2500));
-const windows = app.windows();
-const control = windows.find((w) => !w.url().includes('#/output'));
-const output = windows.find((w) => w.url().includes('#/output'));
-const errors = [];
-for (const win of windows) {
-  win.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  win.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-}
-await control.click('[aria-label="Ajustes"]');
-await control.click('button:has-text("Control remoto")');
-await control.waitForTimeout(300);
-await control.click('[role="switch"][aria-label="Permitir el control desde el teléfono"]');
-await control.waitForTimeout(1200);
-await control.screenshot({ path: `${out}/settings-remote.png` });
-const info = await control.evaluate(() => window.vea.remoteInfo());
-console.log('info', JSON.stringify(info));
-const url = info.urls[0].replace(/\/\/[^:]+:/, '//127.0.0.1:');
-// wrong key
-console.log('bad key', (await fetch(url.replace(/\/[^/]+$/, '/nope'))).status);
 
-// Send hymn 246 to air
+const [out, profile] = process.argv.slice(2);
+const failures = [];
+const check = (ok, what) => {
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${what}`);
+  if (!ok) failures.push(what);
+};
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function launch() {
+  const app = await electron.launch({ args: ['.', `--user-data-dir=${profile}`] });
+  await app.firstWindow();
+  await wait(2500);
+  const control = app.windows().find((w) => !w.url().includes('#/output'));
+  return { app, control };
+}
+const local = (url) => url.replace(/\/\/[^:/]+:/, '//127.0.0.1:');
+
+let { app, control } = await launch();
+await control.click('[aria-label="Ajustes"]');
+await control.click('nav button:has-text("Control remoto")');
+const on = await control.locator('[role="switch"][aria-label="Permitir el control remoto"]').getAttribute('aria-checked');
+if (on !== 'true') await control.click('[role="switch"][aria-label="Permitir el control remoto"]');
+await wait(1200);
+await control.screenshot({ path: `${out}/settings-empty.png` });
+
+const pair = async (scope) => local((await control.evaluate((s) => window.vea.remotePair(s), scope)).urls[0]);
+const base = new URL(await pair('service')).origin;
+check((await fetch(base + '/')).status === 401, 'an unpaired browser is refused');
+check((await fetch(base + '/cmd/next', { method: 'POST' })).status === 401, 'an unpaired command is refused');
+check((await fetch(base + '/pair/nope', { redirect: 'manual' })).status === 410, 'a wrong code is refused');
+
+// Something on screen: hymn 246.
 await control.click('button:has-text("Himnario")');
 await control.locator('input').first().fill('246');
 await control.click('button:has-text("Enviar")');
-await control.waitForTimeout(1500);
+await wait(1200);
 
 const browser = await chromium.launch({ executablePath: process.env.PHONE_CHROME || undefined });
-const phone = await browser.newPage({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-phone.on('pageerror', (e) => errors.push('phone: ' + e.message));
-phone.on('console', (m) => m.type() === 'error' && errors.push('phone: ' + m.text()));
-await phone.goto(url);
-await phone.waitForTimeout(1000);
-await phone.screenshot({ path: `${out}/phone-1.png` });
-const before = await control.evaluate(() => document.title);
-const label = () => phone.locator('#live').textContent();
-console.log('live1', await label());
-await phone.click('#next'); await phone.waitForTimeout(800);
-console.log('live2', await label());
-await phone.click('#next'); await phone.waitForTimeout(800);
-console.log('live3', await label());
-await phone.click('#previous'); await phone.waitForTimeout(800);
-console.log('live4', await label());
-await phone.click('#black'); await phone.waitForTimeout(800);
-console.log('black', await label(), await output.evaluate(() => document.body.innerText.slice(0,50)));
-await phone.screenshot({ path: `${out}/phone-black.png` });
-await phone.click('#black'); await phone.waitForTimeout(800);
-await phone.screenshot({ path: `${out}/phone-2.png` });
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const IPAD = 'Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const phoneCtx = await browser.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: IPHONE });
+const tabletCtx = await browser.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: IPAD });
+const laptopCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+
+const phone = await phoneCtx.newPage();
+await phone.goto(await pair('service'));
+await wait(1000);
+const live = () => phone.locator('#live').textContent();
+const first = await live();
+await phone.click('#next'); await wait(700);
+check((await live()) !== first, 'phone Next advances');
+await phone.click('#next'); await wait(700);
+await phone.screenshot({ path: `${out}/phone.png` });
+await phone.setViewportSize({ width: 844, height: 390 });
+await wait(400);
+await phone.screenshot({ path: `${out}/phone-landscape.png` });
+
+const tablet = await tabletCtx.newPage();
+await tablet.goto(await pair('always'));
+await wait(1000);
+await tablet.screenshot({ path: `${out}/tablet.png` });
+
+const laptop = await laptopCtx.newPage();
+await laptop.goto(await pair('day'));
+await wait(1000);
+const before = await laptop.locator('#live').textContent();
+await laptop.keyboard.press('ArrowRight'); await wait(700);
+check((await laptop.locator('#live').textContent()) !== before, 'laptop arrow key advances');
+await laptop.keyboard.press('b'); await wait(700);
+check((await laptop.locator('#badgeText').textContent()) === 'Negro', 'laptop B blacks the screen');
+await laptop.screenshot({ path: `${out}/laptop-black.png` });
+await laptop.keyboard.press('b'); await wait(700);
+await laptop.screenshot({ path: `${out}/laptop.png` });
+
 await control.click('[aria-label="Ajustes"]');
-await control.click('button:has-text("Control remoto")');
-await control.waitForTimeout(2500);
-await control.screenshot({ path: `${out}/settings-connected.png` });
-await output.screenshot({ path: `${out}/output.png` });
-// turn off
-await control.click('[role="switch"][aria-label="Permitir el control desde el teléfono"]');
-await control.waitForTimeout(800);
-try { const r = await fetch(url); console.log('after off', r.status); } catch (e) { console.log('after off: refused'); }
-await phone.waitForTimeout(2000);
-await phone.screenshot({ path: `${out}/phone-off.png` });
-console.log('errors', JSON.stringify(errors));
+await control.click('nav button:has-text("Control remoto")');
+await control.click('[role="tab"]:has-text("Siempre")');
+await wait(2500);
+await control.screenshot({ path: `${out}/settings-devices.png` });
+
+let info = await control.evaluate(() => window.vea.remoteInfo());
+check(info.devices.length === 3, `three devices listed (${info.devices.map((d) => `${d.name}/${d.scope}/${d.online}`).join(', ')})`);
+const iphone = info.devices.find((d) => d.name === 'iPhone');
+await control.evaluate((id) => window.vea.remoteForget(id), iphone.id);
+await wait(1200);
+check((await phone.locator('#connText').textContent()) === 'Desconectado', 'a removed phone is told so');
+await phone.setViewportSize({ width: 390, height: 780 });
+await phone.screenshot({ path: `${out}/phone-removed.png` });
+
+// Restart: the tablet (always) and laptop (today) come back on their own.
+await app.close();
+await wait(1500);
+({ app, control } = await launch());
+await wait(4000);
+info = await control.evaluate(() => window.vea.remoteInfo());
+check(info.enabled, 'the remote starts with Vea');
+check(info.devices.some((d) => d.scope === 'always' && d.online), 'the tablet reconnects after a restart');
+check(info.devices.some((d) => d.scope === 'day' && d.online), 'the laptop reconnects after a restart');
+check(!info.devices.some((d) => d.scope === 'service'), 'nothing paired for the service survives a restart');
+await tablet.screenshot({ path: `${out}/tablet-after-restart.png` });
+
 await browser.close();
 await app.close();
+console.log(failures.length ? `${failures.length} check(s) failed` : 'all checks passed');
+process.exit(failures.length ? 1 : 0);

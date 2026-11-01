@@ -11,7 +11,7 @@ import { dataDir, ensureDir, hymnAudioDir, isAllowedPath } from './paths';
 import { appendErrorLog, didMigrateFromLegacy, load, save } from './store';
 import { checkForUpdates, getUpdateStatus, installNow } from './updater';
 import { getHymnSyncStatus, syncHymns } from './hymnSync';
-import { remoteInfo, setRemoteStatus, startRemote, stopRemote } from './remote';
+import { forgetDevice, pairDevice, remoteInfo, renameDevice, setRemoteStatus, startRemote, stopRemote } from './remote';
 import { commitDeck, convertDeck, openRenderedDeck, writeDeckPage } from './slides';
 import {
   cancelDownload,
@@ -90,6 +90,9 @@ export function registerIpc(): void {
   ipcMain.handle(CH.remoteSetEnabled, (_e, enabled: unknown) =>
     enabled === true ? startRemote() : stopRemote(),
   );
+  ipcMain.handle(CH.remotePair, (_e, scope: unknown) => pairDevice(scope));
+  ipcMain.handle(CH.remoteForget, (_e, id: unknown) => forgetDevice(id));
+  ipcMain.handle(CH.remoteRename, (_e, id: unknown, name: unknown) => renameDevice(id, name));
   ipcMain.on(CH.remoteStatus, (_e, status: unknown) => setRemoteStatus(status));
   ipcMain.on(CH.outputKey, (_e, key: unknown) => forwardOutputKey(key));
 
