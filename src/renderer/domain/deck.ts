@@ -129,9 +129,6 @@ function buildHymn(cue: Cue): ResolvedCue {
   if (!hymn) return { cue, slides: EMPTY };
 
   const source = hymnSlides(hymn);
-  const lines = [
-    ...new Set(source.flatMap((slide) => (slide.variant === 'title' ? [] : slide.content.split('\n')))),
-  ];
   const slides: SlidePayload[] = source.map((slide, index) => ({
     kind: 'hymn',
     data: {
@@ -143,7 +140,6 @@ function buildHymn(cue: Cue): ResolvedCue {
       marker: slide.marker,
       index,
       total: source.length,
-      lines,
     },
   }));
 

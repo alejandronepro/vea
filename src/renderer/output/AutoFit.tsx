@@ -13,6 +13,11 @@ interface AutoFitProps {
    */
   mode: 'lines' | 'wrap';
   align?: 'center' | 'left' | 'right';
+  /**
+   * How lines align with each other inside the block, when that differs from
+   * where the block sits: hymns centre a flush-left stanza.
+   */
+  textAlign?: 'center' | 'left' | 'right';
   /** Overrides the mode's own line spacing. */
   lineHeight?: number;
   className?: string;
@@ -47,6 +52,7 @@ export function AutoFit({
   min = 0.8,
   mode,
   align = 'center',
+  textAlign,
   lineHeight,
   className,
   style,
@@ -147,7 +153,7 @@ export function AutoFit({
         style={{
           fontSize: `${resolved}rem`,
           lineHeight: lineHeight ?? (mode === 'lines' ? 1.28 : 1.34),
-          textAlign: align,
+          textAlign: textAlign ?? align,
           maxWidth: '100%',
         }}
       >

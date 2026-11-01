@@ -140,12 +140,6 @@ export interface HymnSlideData {
   marker: string;
   index: number;
   total: number;
-  /**
-   * Every distinct lyric line of the hymn. The slides set their text from one
-   * left edge, placed so the hymn's widest line is centred, so each stanza
-   * starts where the last one did.
-   */
-  lines?: string[];
 }
 
 export interface BibleVerseColumn {
