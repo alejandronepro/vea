@@ -1,0 +1,464 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { clsx } from 'clsx';
+import { Check, Copy, Play, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import type { StreamInfo } from '../../../shared/ipc';
+import type { StreamSettings } from '../../../shared/types';
+import {
+  LOWER_THIRD_STYLES,
+  LOWER_THIRD_CSS,
+  LOWER_THIRD_HEIGHT,
+  LOWER_THIRD_WIDTH,
+  lowerThirdMarkup,
+  type LowerThirdFrame,
+} from '../../../shared/lowerThird';
+import { DEFAULT_SETTINGS } from '../../../shared/schema';
+import { useOutput } from '../../state/outputStore';
+import { useSettings } from '../../state/settingsStore';
+import { streamFrame, useStreamCard, useStreamFrame } from '../../state/streamOverlay';
+import { uid } from '../../lib/util';
+import { Button, Chip, IconButton, Input, Toggle } from '../../ui';
+import { t } from '../../lib/i18n';
+
+/** Shown in each design tile. */
+const SAMPLE = { kind: 'card' as const, title: 'Pr. Daniel Rodríguez', subtitle: 'Predicador' };
+
+/** Roles a church puts under a name most weeks. */
+const ROLES = [
+  'Predicador',
+  'Primer anciano',
+  'Anciano de turno',
+  'Director de cantos',
+  'Música especial',
+  'Lectura bíblica',
+  'Oración',
+  'Escuela Sabática',
+  'Historia para los niños',
+  'Diáconos',
+];
+
+/** Cards that need no name, for the moments around the sermon. */
+const IDEAS: { title: string; subtitle: string }[] = [
+  { title: 'Bienvenidos', subtitle: 'Iglesia Adventista del Séptimo Día' },
+  { title: 'Feliz sábado', subtitle: 'Gracias por adorar con nosotros' },
+  { title: 'Escuela Sabática', subtitle: 'Estudio de la lección' },
+  { title: 'Culto divino', subtitle: 'Sermón: «Una esperanza viva»' },
+  { title: 'Diezmos y ofrendas', subtitle: '«Honra a Jehová con tus bienes» · Proverbios 3:9' },
+  { title: 'Momento de oración', subtitle: 'Escriba su petición en el chat' },
+  { title: 'Música especial', subtitle: 'Coro de jóvenes' },
+  { title: 'Santa Cena', subtitle: '«Haced esto en memoria de mí» · Lucas 22:19' },
+  { title: 'Bautismo', subtitle: 'Bienvenido a la familia de Dios' },
+  { title: 'Gracias por acompañarnos', subtitle: 'Le esperamos el próximo sábado' },
+];
+
+/**
+ * Lower thirds for the livestream.
+ *
+ * The stream sees the camera, not the projector, so it gets a band instead of
+ * a full screen: a name card the operator puts up, or — while "follow" is on —
+ * the hymn and the passage the room is reading. OBS loads the band as a
+ * Browser source from this computer; this page is where it is set up and run.
+ */
+export function StreamControl() {
+  const stream = useSettings((s) => s.settings.stream ?? DEFAULT_SETTINGS.stream!);
+  const update = useSettings((s) => s.update);
+  const setStream = (patch: Partial<StreamSettings>) => update({ stream: { ...stream, ...patch } });
+
+  const card = useStreamCard((s) => s.card);
+  const showCard = useStreamCard((s) => s.showCard);
+  const hideCard = useStreamCard((s) => s.hideCard);
+  const [name, setName] = useState(card?.title ?? '');
+  const [role, setRole] = useState(card?.subtitle ?? '');
+
+  const live = useOutput((s) => s.live);
+  const onStream = useStreamFrame();
+  const typed = name.trim() || role.trim();
+  const changed = !!card && (card.title !== name.trim() || card.subtitle !== role.trim());
+  // While a name is being typed and not yet up, the preview shows it, marked as not shown.
+  const draft = !card && typed ? streamFrame(live, { title: name, subtitle: role }, false, stream.style) : null;
+
+  const save = () => {
+    if (!typed) return;
+    const exists = stream.names.some((n) => n.name === name.trim() && n.role === role.trim());
+    if (exists) return;
+    setStream({ names: [...stream.names, { id: uid('n'), name: name.trim(), role: role.trim() }] });
+  };
+
+  return (
+    <div className="flex min-h-0 flex-1 gap-4 overflow-y-auto p-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <header className="flex h-5 items-center gap-2">
+          <h2 className="label">{t('messages.preview')}</h2>
+          {draft ? (
+            <Chip tone="stage">{t('stream.draft')}</Chip>
+          ) : onStream.kind !== 'none' ? (
+            <Chip tone="live">{t('stream.onAir')}</Chip>
+          ) : null}
+        </header>
+        <LowerThirdPreview frame={draft ?? onStream} />
+        {!draft && onStream.kind === 'none' && <p className="text-small text-bone-faint">{t('stream.empty')}</p>}
+        <p className="text-small text-bone-faint">{t('stream.intro')}</p>
+
+        <section className="mt-2 flex flex-col gap-2">
+          <h2 className="label">{t('stream.design')}</h2>
+          <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
+            {LOWER_THIRD_STYLES.map((style) => {
+              const picked = (stream.style ?? 'clasico') === style;
+              return (
+                <button
+                  key={style}
+                  type="button"
+                  aria-pressed={picked}
+                  onClick={() => setStream({ style })}
+                  className={clsx(
+                    'overflow-hidden rounded-panel border bg-ink-850 text-left transition-colors',
+                    picked ? 'border-signal shadow-[0_0_0_1px_var(--signal)]' : 'border-ink-600 hover:border-ink-500',
+                  )}
+                >
+                  <LowerThirdPreview
+                    frame={{ ...SAMPLE, accent: live.theme.accentColor, style }}
+                    bare
+                  />
+                  <span className={clsx('block px-2 py-1.5 text-small', picked ? 'font-semibold text-signal' : 'text-bone-soft')}>
+                    {t(`stream.style.${style}` as const)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="mt-2 flex flex-col gap-2">
+          <div className="flex items-baseline gap-2">
+            <h2 className="label">{t('stream.ideas')}</h2>
+            <span className="text-small text-bone-faint">{t('stream.ideasHint')}</span>
+          </div>
+          <div className="grid grid-cols-1 gap-1 lg:grid-cols-2">
+            {IDEAS.map((idea) => (
+              <button
+                key={idea.title}
+                type="button"
+                onClick={() => {
+                  setName(idea.title);
+                  setRole(idea.subtitle);
+                }}
+                className="flex min-h-[var(--row)] flex-col justify-center rounded-control border border-ink-600 px-2.5 py-1.5 text-left transition-colors hover:border-ink-500 hover:bg-ink-800"
+              >
+                <span className="truncate text-base text-bone">{idea.title}</span>
+                <span className="truncate text-small text-bone-faint">{idea.subtitle}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <div className="flex w-[calc(340px*var(--ui-scale))] shrink-0 flex-col gap-3">
+        <OutputBox stream={stream} onChange={setStream} />
+
+        <section
+          className={clsx(
+            'flex flex-col gap-2.5 rounded-panel border p-2.5 transition-colors duration-150',
+            card ? 'border-onair-edge bg-onair-soft' : 'border-ink-600 bg-ink-800',
+          )}
+        >
+          <header className="flex h-5 items-center gap-2">
+            <h2 className="label truncate">{t('stream.card')}</h2>
+            {card && (
+              <span className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap text-micro font-bold uppercase tracking-[0.06em] text-onair">
+                <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
+                {t('stream.onAir')}
+              </span>
+            )}
+          </header>
+          <Input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder={t('stream.namePlaceholder')}
+            aria-label={t('stream.name')}
+            title={t('stream.name')}
+            maxLength={80}
+            className="font-semibold"
+          />
+          <Input
+            value={role}
+            onChange={(event) => setRole(event.target.value)}
+            placeholder={t('stream.rolePlaceholder')}
+            aria-label={t('stream.role')}
+            title={t('stream.role')}
+            maxLength={120}
+          />
+          <div className="flex flex-wrap gap-1" aria-label={t('stream.roles')}>
+            {ROLES.map((suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                onClick={() => setRole(suggestion)}
+                className={clsx(
+                  'h-6 rounded-full border px-2 text-small transition-colors',
+                  role.trim() === suggestion
+                    ? 'border-signal-edge bg-signal-soft text-signal'
+                    : 'border-ink-600 text-bone-dim hover:border-ink-500 hover:text-bone',
+                )}
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
+          {card ? (
+            <div className="flex flex-col gap-1.5">
+              {changed && (
+                <Button
+                  tone="live"
+                  block
+                  icon={<Check size={12} />}
+                  disabled={!typed}
+                  onClick={() => showCard({ title: name.trim(), subtitle: role.trim() })}
+                >
+                  {t('stream.update')}
+                </Button>
+              )}
+              <Button tone="outline" block icon={<X size={12} />} onClick={hideCard}>
+                {t('stream.hide')}
+              </Button>
+            </div>
+          ) : (
+            <div className="flex gap-1.5">
+              <Button
+                tone="live"
+                className="flex-1"
+                icon={<Play size={11} />}
+                disabled={!typed}
+                onClick={() => showCard({ title: name.trim(), subtitle: role.trim() })}
+              >
+                {t('stream.show')}
+              </Button>
+              <Button tone="outline" icon={<Plus size={12} />} disabled={!typed} onClick={save}>
+                {t('stream.save')}
+              </Button>
+            </div>
+          )}
+        </section>
+
+        <section className="flex flex-col gap-1">
+          <h2 className="label px-0.5">{t('stream.saved')}</h2>
+          {stream.names.length === 0 ? (
+            <p className="px-0.5 text-small leading-snug text-bone-faint">{t('stream.savedEmpty')}</p>
+          ) : (
+            <ul className="flex flex-col">
+              {stream.names.map((entry) => {
+                const up = card?.title === entry.name && card?.subtitle === entry.role;
+                const picked = name.trim() === entry.name && role.trim() === entry.role;
+                return (
+                  <li key={entry.id} className="group relative">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setName(entry.name);
+                        setRole(entry.role);
+                      }}
+                      className={clsx(
+                        'flex h-row w-full items-center gap-2 rounded-control px-2 pr-8 text-left transition-colors',
+                        picked ? 'bg-signal-soft' : 'hover:bg-ink-700',
+                      )}
+                    >
+                      {up && <span className="lamp h-1.5 w-1.5 shrink-0 rounded-full bg-onair" />}
+                      <span className={clsx('truncate text-base', picked ? 'text-signal' : 'text-bone')}>{entry.name}</span>
+                      {entry.role && <span className="truncate text-small text-bone-faint">{entry.role}</span>}
+                    </button>
+                    <IconButton
+                      label={t('common.delete')}
+                      size="sm"
+                      tone="danger"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+                      onClick={() => setStream({ names: stream.names.filter((n) => n.id !== entry.id) })}
+                    >
+                      <Trash2 size={12} />
+                    </IconButton>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <div className="rounded-panel border border-ink-600 bg-ink-800 px-2.5 py-1.5">
+          <Toggle
+            checked={stream.follow}
+            onChange={(follow) => setStream({ follow })}
+            label={t('stream.follow')}
+            hint={t('stream.followHint')}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Turning the OBS page on, and the addresses to give OBS. */
+function OutputBox({ stream, onChange }: { stream: StreamSettings; onChange(patch: Partial<StreamSettings>): void }) {
+  const [info, setInfo] = useState<StreamInfo | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    const look = () =>
+      void window.vea
+        .streamInfo()
+        .then((next) => alive && setInfo(next))
+        .catch(() => {});
+    look();
+    const id = setInterval(look, 3000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(null), 1600);
+    return () => clearTimeout(id);
+  }, [copied]);
+
+  const apply = async (patch: Partial<StreamSettings>) => {
+    const next = { ...stream, ...patch };
+    // The network address needs a key; make one the first time it is asked for.
+    if (next.lan && !next.key) next.key = freshKey();
+    onChange({ enabled: next.enabled, lan: next.lan, key: next.key });
+    setInfo(await window.vea.setStreamEnabled(next.enabled, { lan: !!next.lan, key: next.key ?? '' }));
+  };
+
+  const connected = (info?.viewers ?? 0) > 0;
+
+  const address = (label: string, url: string) => (
+    <div className="flex flex-col gap-1">
+      <span className="text-micro text-bone-faint">{label}</span>
+      <div className="flex items-center gap-2">
+        <code className="selectable num min-w-0 flex-1 truncate rounded-control border border-ink-600 bg-ink-850 px-2 py-1.5 text-small text-bone" title={url}>
+          {url}
+        </code>
+        <Button
+          tone="outline"
+          icon={copied === url ? <Check size={12} /> : <Copy size={12} />}
+          onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(url))}
+        >
+          {copied === url ? t('stream.copied') : t('stream.copy')}
+        </Button>
+      </div>
+    </div>
+  );
+
+  return (
+    <section className="flex flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+      <header className="flex h-5 items-center gap-2">
+        <h2 className="label truncate">{t('stream.output')}</h2>
+        {info?.enabled && (
+          <Chip tone={connected ? 'signal' : 'quiet'} className="ml-auto">
+            {connected ? t('stream.connected') : t('stream.waiting')}
+          </Chip>
+        )}
+      </header>
+      <Toggle checked={stream.enabled} onChange={(enabled) => void apply({ enabled })} label={t('stream.enable')} />
+      {stream.enabled && (
+        <Toggle
+          checked={!!stream.lan}
+          onChange={(lan) => void apply({ lan })}
+          label={t('stream.lan')}
+          hint={t('stream.lanHint')}
+        />
+      )}
+      {info?.enabled && info.url && (
+        <>
+          {address(t('stream.thisPc'), info.url)}
+          {info.lan &&
+            (info.lanUrls.length > 0 ? (
+              <>
+                {address(t('stream.otherPc'), info.lanUrls[0])}
+                <Button
+                  tone="quiet"
+                  size="sm"
+                  className="self-start"
+                  icon={<RefreshCw size={11} />}
+                  title={t('stream.newKeyHint')}
+                  onClick={() => void apply({ key: freshKey() })}
+                >
+                  {t('stream.newKey')}
+                </Button>
+              </>
+            ) : (
+              <p className="text-small text-stage">{t('stream.noNetwork')}</p>
+            ))}
+          <p className="text-small leading-snug text-bone-faint">{t('stream.outputHint')}</p>
+        </>
+      )}
+      {stream.enabled && info && !info.enabled && (
+        <p className="text-small leading-snug text-onair">
+          {t('stream.failed')}
+          {info.error ? `: ${info.error}` : ''}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** Ten random letters and digits: enough that nobody on the church Wi-Fi guesses it. */
+function freshKey(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(10));
+  const abc = 'abcdefghijkmnpqrstuvwxyz23456789';
+  return Array.from(bytes, (b) => abc[b % abc.length]).join('');
+}
+
+/**
+ * The band as OBS paints it, over a checkerboard that stands for the camera:
+ * the same markup and CSS as the page OBS loads, scaled down.
+ */
+/**
+ * `bare` is the design tile: no frame, and closer in on the bottom of the
+ * picture, where the band is, so the template can be told apart at that size.
+ */
+function LowerThirdPreview({ frame, bare }: { frame: LowerThirdFrame; bare?: boolean }) {
+  const zoom = bare ? 1.8 : 1;
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.3);
+
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => setScale((entry.contentRect.width / LOWER_THIRD_WIDTH) * zoom));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [zoom]);
+
+  const html = lowerThirdMarkup(frame);
+
+  return (
+    <div
+      ref={ref}
+      className={clsx('relative w-full shrink-0 overflow-hidden', !bare && 'shadow-[inset_0_0_0_1px_var(--ink-600)]')}
+      style={{
+        aspectRatio: bare ? '16 / 6' : '16 / 9',
+        backgroundColor: '#2a2624',
+        backgroundImage:
+          'linear-gradient(45deg,#34302d 25%,transparent 25%),linear-gradient(-45deg,#34302d 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#34302d 75%),linear-gradient(-45deg,transparent 75%,#34302d 75%)',
+        backgroundSize: '24px 24px',
+        backgroundPosition: '0 0,0 12px,12px -12px,-12px 0',
+      }}
+    >
+      <style>{LOWER_THIRD_CSS}</style>
+      <div
+        className="lt-stage"
+        style={{
+          width: LOWER_THIRD_WIDTH,
+          height: LOWER_THIRD_HEIGHT,
+          transform: `scale(${scale})`,
+          position: 'absolute',
+          left: 0,
+          bottom: 0,
+          transformOrigin: 'bottom left',
+          pointerEvents: 'none',
+        }}
+      >
+        {html && <div className="lt-layer lt-on" dangerouslySetInnerHTML={{ __html: html }} />}
+      </div>
+    </div>
+  );
+}

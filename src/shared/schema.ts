@@ -81,6 +81,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: DEFAULT_THEME,
   lastBrowseDir: null,
   phoneRemote: false,
+  stream: { enabled: false, follow: true, names: [], style: 'clasico', lan: false, key: '' },
 };
 
 /** Recently used items, surfaced by the command palette. */
@@ -162,7 +163,7 @@ export interface PanelState {
     panes: boolean;
   };
   assets: { mode: 'library' | 'browse' | 'download' | 'effects'; filter: 'all' | 'image' | 'video' | 'document'; query: string };
-  messages: { text: string; style: Omit<MessageSlideData, 'text'>; mode?: 'message' | 'ticker' };
+  messages: { text: string; style: Omit<MessageSlideData, 'text'>; mode?: 'message' | 'ticker' | 'stream' };
   timer: {
     mode: 'duration' | 'until';
     /** The clock time an "until" countdown ends at, "HH:MM". Empty until set. */
