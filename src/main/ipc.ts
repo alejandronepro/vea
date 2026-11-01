@@ -13,6 +13,7 @@ import { checkForUpdates, getUpdateStatus, installNow } from './updater';
 import { getHymnSyncStatus, syncHymns } from './hymnSync';
 import { forgetDevice, pairDevice, remoteInfo, renameDevice, setRemoteStatus, startRemote, stopRemote } from './remote';
 import { importWallpaper } from './wallpaper';
+import { installTemplateBackground } from './backgrounds';
 import { commitDeck, convertDeck, openRenderedDeck, writeDeckPage } from './slides';
 import {
   cancelDownload,
@@ -263,6 +264,7 @@ export function registerIpc(): void {
   ipcMain.handle(CH.downloadList, () => listJobs());
   ipcMain.handle(CH.downloadReveal, () => revealDownloads());
   ipcMain.handle(CH.wallpaperImport, () => importWallpaper());
+  ipcMain.handle(CH.templateBackground, (_e, id: unknown) => installTemplateBackground(id));
 
   // ── Window frame ──────────────────────────────────────────────────────────
   ipcMain.on(CH.windowMinimize, () => getControlWindow()?.minimize());
