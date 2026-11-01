@@ -115,7 +115,14 @@ export interface OutputTheme {
   showSlideLabel: boolean;
   /** Show the reference line under Bible verses. */
   showReference: boolean;
+  /**
+   * How two or more Bible versions share a slide: one above the other (the
+   * whole width each, so the type stays large) or side by side.
+   */
+  bibleLayout: BibleLayout;
 }
+
+export type BibleLayout = 'stacked' | 'columns';
 
 // ── Slide payloads ──────────────────────────────────────────────────────────
 
@@ -145,6 +152,8 @@ export interface HymnSlideData {
 export interface BibleVerseColumn {
   versionId: string;
   versionLabel: string;
+  /** The reference in this version's own language ("Juan 3:16", "John 3:16"). */
+  reference?: string;
   text: string;
 }
 

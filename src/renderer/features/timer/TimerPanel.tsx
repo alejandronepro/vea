@@ -10,7 +10,7 @@ import type {
   OutputState,
 } from '../../../shared/types';
 import { DEFAULT_COUNTDOWN_STYLE } from '../../../shared/schema';
-import { countdownCue } from '../../domain/deck';
+import { countdownCue, countdownUntilCue } from '../../domain/deck';
 import { addCueToService } from '../../state/actions';
 import { stopTrack } from '../../state/hymnAudio';
 import { useOutput } from '../../state/outputStore';
@@ -19,7 +19,7 @@ import { useUi } from '../../state/uiStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { Button, IconButton, Input, PanelBar, refusePointerFocus, Segmented } from '../../ui';
 import { t, type MessageKey } from '../../lib/i18n';
-import { countdownDigits } from '../../lib/util';
+import { clockTarget, countdownDigits } from '../../lib/util';
 
 const PRESETS = [1, 3, 5, 10, 15, 30];
 
@@ -94,10 +94,22 @@ export function TimerPanel() {
     setPanel('timer', { minutes: next.slice(0, 2), seconds: next.slice(2, 4) });
 
   const [caret, setCaret] = useState(0);
-  const [until, setUntil] = useState(() => clockValue(Date.now() + 15 * 60_000));
+  // The start of the service is the same hour every week, so it is kept.
+  const [fallbackUntil] = useState(() => clockValue(Date.now() + 15 * 60_000));
+  const until = stored.until || fallbackUntil;
+  const setUntil = (value: string) => setPanel('timer', { until: value });
 
   const running = live.slide.kind === 'countdown' ? live.slide.data : null;
   const paused = running !== null && running.frozenMs !== null;
+
+  // An "until" clock counts down on its own, so the panel has to repaint while
+  // it waits to be started.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (mode !== 'until' || running) return;
+    const id = setInterval(() => setTick((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, [mode, running]);
 
   const typed = parseInt(digits.slice(0, 2), 10) * 60 + parseInt(digits.slice(2), 10);
   const seconds = mode === 'until' ? secondsUntil(until) : typed;
@@ -235,7 +247,13 @@ export function TimerPanel() {
             </div>
 
             <p className="mt-2 text-center text-small text-bone-faint">
-              {running ? (paused ? t('transport.pause') : t('timer.running')) : t('timer.hint')}
+              {running
+                ? paused
+                  ? t('transport.pause')
+                  : t('timer.running')
+                : mode === 'until'
+                  ? t('timer.untilHint')
+                  : t('timer.hint')}
             </p>
 
             <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
@@ -442,15 +460,22 @@ export function TimerPanel() {
             <IconButton
               label={t('service.addTo')}
               tone="outline"
-              disabled={seconds <= 0}
+              disabled={mode === 'until' ? clockTarget(until) === null : seconds <= 0}
               onClick={() =>
-                addCueToService(
-                  countdownCue(seconds, undefined, {
+                {
+                  const options = {
                     countdownMessage: message.trim() || undefined,
                     countdownDone: doneMessage.trim() || undefined,
                     countdownStyle: style,
-                  }),
-                )
+                  };
+                  // An "until" countdown keeps its hour in the service, not
+                  // the minutes left at the moment it was added.
+                  addCueToService(
+                    mode === 'until'
+                      ? countdownUntilCue(until, options)
+                      : countdownCue(seconds, undefined, options),
+                  );
+                }
               }
             >
               <ListPlus size={14} />
@@ -830,13 +855,8 @@ function clockValue(epochMs: number): string {
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
-/** Seconds from now until "HH:MM" today, rolling into tomorrow if it has passed. */
+/** Seconds from now until "HH:MM" next falls; zero once it has just gone. */
 function secondsUntil(value: string): number {
-  const [hours, minutes] = value.split(':').map((part) => parseInt(part, 10));
-  if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return 0;
-
-  const target = new Date();
-  target.setHours(hours, minutes, 0, 0);
-  if (target.getTime() <= Date.now()) target.setDate(target.getDate() + 1);
-  return Math.round((target.getTime() - Date.now()) / 1000);
+  const target = clockTarget(value);
+  return target === null ? 0 : Math.max(0, Math.round((target - Date.now()) / 1000));
 }
