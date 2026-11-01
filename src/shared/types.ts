@@ -50,6 +50,8 @@ export interface TickerSettings {
   show: boolean;
   /** One announcement per line; the lines crawl one after another. */
   text: string;
+  /** Short heading held still at the strip's left edge. Empty hides it. */
+  label?: string;
   position: TickerPosition;
   speed: TickerSpeed;
 }

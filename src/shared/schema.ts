@@ -75,7 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   openOutputOnLaunch: true,
   houseBackgroundId: null,
   clock: { show: false, position: 'bottom-right' },
-  ticker: { show: false, text: '', position: 'bottom', speed: 'normal' },
+  ticker: { show: false, text: '', label: 'Avisos', position: 'bottom', speed: 'normal' },
   theme: DEFAULT_THEME,
   lastBrowseDir: null,
 };

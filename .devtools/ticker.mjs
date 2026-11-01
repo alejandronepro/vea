@@ -31,7 +31,7 @@ await control.waitForTimeout(400);
 await control.click('button:has-text("Enviar")');
 
 await control.click('button:has-text("Mensajes")');
-const box = control.locator('textarea[aria-label="Cinta de anuncios"]');
+const box = control.locator('textarea[aria-label="Cinta de avisos"]');
 await box.fill('Reunión de oración el miércoles a las 19:00\nCena de confraternidad el sábado');
 await shot('t1-draft');
 expect((await strip().count()) === 0, 'ticker stays off while drafting');

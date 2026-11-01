@@ -188,19 +188,22 @@ export function tickerLines(text: string): string[] {
 
 function TickerStrip({ ticker, theme }: { ticker: TickerSettings; theme: OutputTheme }) {
   const lines = tickerLines(ticker.text);
-  const text = lines.join('   •   ');
-  const ref = useRef<HTMLSpanElement>(null);
+  const key = lines.join('\n');
+  const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
 
   useLayoutEffect(() => {
     setWidth(ref.current?.offsetWidth ?? 0);
-  }, [text]);
+  }, [key]);
 
   // One pass is the strip's width plus the words' own: the text enters at the
   // right edge and leaves fully past the left before the next pass starts.
   const pps = TICKER_SPEED[ticker.speed] ?? TICKER_SPEED.normal;
   const seconds = Math.max(4, (CANVAS_WIDTH + width) / pps);
   const top = ticker.position === 'top';
+  const label = ticker.label?.trim();
+  const accent = theme.accentColor;
+  const shadow = theme.textShadow ? '0 2px 8px rgba(0,0,0,0.55)' : undefined;
 
   return (
     <div
@@ -210,31 +213,99 @@ function TickerStrip({ ticker, theme }: { ticker: TickerSettings; theme: OutputT
         right: 0,
         top: top ? 0 : undefined,
         bottom: top ? undefined : 0,
-        overflow: 'hidden',
-        whiteSpace: 'nowrap',
-        background: 'rgba(0,0,0,0.8)',
-        borderTop: top ? undefined : `3px solid ${theme.accentColor}`,
-        borderBottom: top ? `3px solid ${theme.accentColor}` : undefined,
-        padding: '0.7rem 0',
-        fontSize: '2.1rem',
-        fontWeight: 600,
-        lineHeight: 1.2,
+        height: 68,
+        display: 'flex',
+        alignItems: 'stretch',
+        background: top
+          ? 'linear-gradient(0deg, rgba(10,10,12,0.82), rgba(10,10,12,0.94))'
+          : 'linear-gradient(180deg, rgba(10,10,12,0.82), rgba(10,10,12,0.94))',
+        boxShadow: `${top ? 'inset 0 -2px 0' : 'inset 0 2px 0'} ${accent}`,
+        backdropFilter: 'blur(6px)',
         color: theme.textColor,
       }}
     >
+      {/* The heading holds still while the notices move, so the room knows
+          what the moving words are before reading them. */}
+      {label && (
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 1,
+            display: 'flex',
+            alignItems: 'center',
+            padding: '0 28px 0 34px',
+            background: accent,
+            color: '#0b0b0d',
+            fontSize: '1.35rem',
+            fontWeight: 800,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            whiteSpace: 'nowrap',
+            clipPath: 'polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%)',
+          }}
+        >
+          {label}
+        </div>
+      )}
+
       <div
-        // Keyed on the words so a change restarts the crawl from the edge
-        // instead of jumping mid-pass.
-        key={text}
-        className="ticker-crawl"
         style={{
-          display: 'inline-block',
-          paddingLeft: CANVAS_WIDTH,
-          animation: `vea-crawl ${seconds}s linear infinite`,
-          ['--crawl' as string]: `${seconds}s`,
+          position: 'relative',
+          flex: 1,
+          overflow: 'hidden',
+          display: 'flex',
+          alignItems: 'center',
+          // The words fade in and out at the ends rather than being cut off.
+          maskImage: 'linear-gradient(90deg, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(90deg, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%)',
         }}
       >
-        <span ref={ref}>{text}</span>
+        <div
+          // Keyed on the words so a change restarts the crawl from the edge
+          // instead of jumping mid-pass.
+          key={key}
+          className="ticker-crawl"
+          style={{
+            display: 'inline-block',
+            whiteSpace: 'nowrap',
+            // Padded by the strip's own width, so the words enter at its edge.
+            paddingLeft: '100%',
+            animation: `vea-crawl ${seconds}s linear infinite`,
+            ['--crawl' as string]: `${seconds}s`,
+          }}
+        >
+          <div
+            ref={ref}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              fontSize: '2rem',
+              fontWeight: 600,
+              lineHeight: 1,
+              textShadow: shadow,
+            }}
+          >
+            {lines.map((line, index) => (
+              <span key={index} style={{ display: 'inline-flex', alignItems: 'center' }}>
+                {index > 0 && (
+                  <span
+                    aria-hidden
+                    style={{
+                      display: 'inline-block',
+                      width: 10,
+                      height: 10,
+                      margin: '0 34px',
+                      background: accent,
+                      transform: 'rotate(45deg)',
+                    }}
+                  />
+                )}
+                {line}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
