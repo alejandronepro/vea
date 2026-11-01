@@ -6,11 +6,13 @@ import {
   FolderOpen,
   Image as ImageIcon,
   ListPlus,
+  Monitor,
   MonitorUp,
   Music,
   Play,
   Plus,
   Search,
+  Sparkles,
   Star,
   Trash2,
   Video,
@@ -20,13 +22,20 @@ import type { Asset, DirEntry } from '../../../shared/types';
 import { assetUrl, baseName, kindOf } from '../../lib/assetUrl';
 import { fileSize, matches } from '../../lib/util';
 import type { Cue } from '../../../shared/types';
-import { addCueToService, sendCue, stageCue } from '../../state/actions';
+import {
+  addCueToService,
+  applyHouseBackground,
+  sendCue,
+  setEffect,
+  showBackground,
+  stageCue,
+} from '../../state/actions';
 import { DECK_READY, cueForFile, warmDecks } from '../../state/decks';
 import { cachedDeck } from '../../domain/slides';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
-import { useUi } from '../../state/uiStore';
+import { toast, useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
 import { t } from '../../lib/i18n';
 import { DownloadPanel } from './DownloadPanel';
@@ -119,9 +128,16 @@ export function AssetBrowser() {
       {/* The same bar as every other panel. What is behind the slides is the
           one piece of state this panel owns, so it is stated here rather than
           being something the operator has to remember setting. */}
-      <PanelBar actions={<AddFilesButton />}>
+      <PanelBar
+        actions={
+          <>
+            <WallpaperButton />
+            <AddFilesButton />
+          </>
+        }
+      >
         <span className="label shrink-0">{t('assets.backdropNow')}</span>
-        <span className="min-w-0 truncate text-base text-bone-soft">
+        <span className="min-w-0 max-w-[180px] truncate text-base text-bone-soft">
           {backdrop ? backdrop.name : t('assets.noBackdrop')}
         </span>
         {backdrop && (
@@ -129,8 +145,80 @@ export function AssetBrowser() {
             {t('assets.clearBackdrop')}
           </Button>
         )}
+        <EffectPicker />
       </PanelBar>
     </div>
+  );
+}
+
+/**
+ * The effect over the background, chosen and switched on in one press.
+ *
+ * Picking one puts it on the screen; Ninguno takes it off. The video choice
+ * appears once a clip has been picked with "Usar como efecto" on its tile.
+ */
+function EffectPicker() {
+  const effect = useSettings((s) => s.settings.effect);
+  const assets = useLibrary((s) => s.assets);
+  const clip = assets.find((asset) => asset.id === effect.assetId && asset.kind === 'video');
+
+  type Choice = 'none' | 'snow' | 'sparkles' | 'video';
+  const value: Choice = effect.show ? effect.kind : 'none';
+  const options: { value: Choice; label: string; title?: string }[] = [
+    { value: 'none', label: t('assets.effectNone') },
+    { value: 'snow', label: t('assets.effectSnow') },
+    { value: 'sparkles', label: t('assets.effectSparkles') },
+  ];
+  if (clip) options.push({ value: 'video', label: t('assets.effectVideo'), title: clip.name });
+
+  return (
+    <div className="flex shrink-0 items-center gap-2 border-l border-ink-600 pl-2">
+      <span className="label shrink-0">{t('assets.effect')}</span>
+      <Segmented
+        size="sm"
+        value={value}
+        options={options}
+        onChange={(choice) =>
+          setEffect(choice === 'none' ? { show: false } : { show: true, kind: choice })
+        }
+        className={clsx(effect.show && 'border-onair-edge')}
+      />
+    </div>
+  );
+}
+
+/** Copy the computer's own wallpaper in and make it the house background. */
+function WallpaperButton() {
+  const addAssets = useLibrary((s) => s.addAssets);
+  const updateSettings = useSettings((s) => s.update);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <Button
+      tone="outline"
+      icon={<Monitor size={12} />}
+      title={t('assets.wallpaperHint')}
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          const result = await window.vea.importWallpaper();
+          if (!result.ok) {
+            toast(t('assets.wallpaperMissing'), { tone: 'warn' });
+            return;
+          }
+          const [asset] = addAssets([{ path: result.path, name: t('assets.wallpaper') }]);
+          if (!asset) return;
+          updateSettings({ houseBackgroundId: asset.id });
+          showBackground(asset);
+          toast(t('assets.wallpaperDone'), { tone: 'good' });
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {t('assets.wallpaper')}
+    </Button>
   );
 }
 
@@ -195,11 +283,12 @@ function LibraryGrid({ kind, query }: { kind: Filter; query: string }) {
             asset={asset}
             isHouse={settings.houseBackgroundId === asset.id}
             isBackdrop={backdrop?.src === asset.path}
-            onToggleHouse={() =>
-              updateSettings({
-                houseBackgroundId: settings.houseBackgroundId === asset.id ? null : asset.id,
-              })
-            }
+            onToggleHouse={() => {
+              const becoming = settings.houseBackgroundId !== asset.id;
+              updateSettings({ houseBackgroundId: becoming ? asset.id : null });
+              // Up on the screen at once when nothing else is behind the slides.
+              if (becoming) applyHouseBackground();
+            }}
             onRemove={() => removeAsset(asset.id)}
           />
         ))}
@@ -230,7 +319,8 @@ function AssetTile({
   onToggleHouse(): void;
   onRemove(): void;
 }) {
-  const setBackdrop = useOutput((s) => s.setBackdrop);
+  const effect = useSettings((s) => s.settings.effect);
+  const isEffect = effect.show && effect.kind === 'video' && effect.assetId === asset.id;
 
   return (
     <figure
@@ -277,26 +367,21 @@ function AssetTile({
             size="sm"
             tone="overlay"
             className={clsx(isBackdrop && 'text-signal hover:text-signal')}
-            onClick={() =>
-              setBackdrop(
-                asset.kind === 'video'
-                  ? {
-                      src: asset.path,
-                      name: asset.name,
-                      loop: true,
-                      muted: true,
-                      volume: 0,
-                      commandId: Date.now(),
-                      command: 'play',
-                      seekTo: null,
-                    }
-                  : { src: asset.path, name: asset.name, fit: 'cover' },
-                asset.kind === 'video' ? 'media' : 'image',
-              )
-            }
+            onClick={() => showBackground(asset)}
           >
             <ImageIcon size={12} />
           </IconButton>
+          )}
+          {asset.kind === 'video' && (
+            <IconButton
+              label={t('assets.asEffect')}
+              size="sm"
+              tone="overlay"
+              className={clsx(isEffect && 'text-onair hover:text-onair')}
+              onClick={() => setEffect({ show: true, kind: 'video', assetId: asset.id })}
+            >
+              <Sparkles size={12} />
+            </IconButton>
           )}
           <IconButton
             label={t('service.addTo')}

@@ -76,6 +76,7 @@ export const DEFAULT_SETTINGS: Settings = {
   houseBackgroundId: null,
   clock: { show: false, position: 'bottom-right' },
   ticker: { show: false, text: '', label: 'Avisos', position: 'bottom', speed: 'normal' },
+  effect: { show: false, kind: 'snow', assetId: null },
   theme: DEFAULT_THEME,
   lastBrowseDir: null,
   phoneRemote: false,

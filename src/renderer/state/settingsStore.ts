@@ -59,6 +59,8 @@ export const useSettings = create<SettingsState>((set, get) => ({
       // notice from last week reappearing over this week's service is the
       // kind of surprise the operator cannot see coming.
       ticker: { ...DEFAULT_SETTINGS.ticker, ...(stored.ticker ?? {}), show: false },
+      // The same for the effect: chosen once, switched on by hand each time.
+      effect: { ...DEFAULT_SETTINGS.effect, ...(stored.effect ?? {}), show: false },
       theme: { ...DEFAULT_THEME, ...(stored.theme ?? {}) },
     };
     applyChrome(settings);

@@ -8,6 +8,7 @@ import { useSettings } from './state/settingsStore';
 import { useTiming } from './state/timingStore';
 import { useUi } from './state/uiStore';
 import { useDownloads } from './state/downloadStore';
+import { applyHouseBackground } from './state/actions';
 import './styles/base.css';
 
 /**
@@ -40,6 +41,8 @@ if (isOutput) {
         useTiming.getState().init(),
       ]),
     )
+    // The projector opens on the house background rather than on black.
+    .then(() => applyHouseBackground())
     // After the library, which finished downloads are added to.
     .then(() => useDownloads.getState().init())
     .catch((error) => {
