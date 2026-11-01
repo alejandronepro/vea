@@ -55,6 +55,8 @@ const shot = async (name) => {
 await shot('01-start');
 
 // The rail is the title bar on Windows: Vea's own minimize / maximize / close.
+// macOS keeps its own traffic lights, so there are none to check there.
+if (info.platform === 'win32') {
 const controls = control.locator('[data-window-controls] button');
 check((await controls.count()) === 3, 'title rail draws minimize, maximize and close');
 const maximized = () => app.evaluate(({ BrowserWindow }) =>
@@ -68,6 +70,7 @@ await controls.nth(1).click();
 await control.waitForTimeout(800);
 check((await maximized()) === before, 'maximize button restores the window');
 await control.screenshot({ path: `${out}/01-titlebar.png`, clip: { x: 0, y: 0, width: 1600, height: 60 } }).catch(() => {});
+}
 const rootText = await control.evaluate(() => document.getElementById('root')?.innerText ?? '');
 check(rootText.trim().length > 0, 'control surface rendered');
 
@@ -115,6 +118,8 @@ await shot('03-bible');
 await control.click('button:has-text("Recursos"), button:has-text("Assets")').catch(() => {});
 await shot('04-assets');
 
+// The Mac build ships without yt-dlp and ffmpeg, so CI skips this there.
+if (process.env.VEA_SMOKE_SKIP_DOWNLOAD !== '1') {
 // Descargar: the bundled yt-dlp and ffmpeg are found, and a download runs end
 // to end into the library. A local server stands in for the web: the runner's
 // address is the kind YouTube asks to sign in, so YouTube is tried but only
@@ -159,6 +164,7 @@ const youtube = await control
   .then((p) => `ok: ${p.title} · ${p.heights.join('/')}p`)
   .catch((e) => `failed: ${String(e).slice(0, 300)}`);
 console.log('youtube probe (informational):', youtube);
+}
 
 console.log('console errors:', errors.length ? JSON.stringify(errors.slice(0, 8), null, 1) : 'none');
 check(errors.length === 0, 'no console errors');
