@@ -39,6 +39,21 @@ export interface ClockSettings {
   position: ClockPosition;
 }
 
+export type TickerPosition = 'top' | 'bottom';
+export type TickerSpeed = 'slow' | 'normal' | 'fast';
+
+/**
+ * The announcements ticker: a strip that crawls over whatever is on screen,
+ * independent of the slide, until the operator takes it off.
+ */
+export interface TickerSettings {
+  show: boolean;
+  /** One announcement per line; the lines crawl one after another. */
+  text: string;
+  position: TickerPosition;
+  speed: TickerSpeed;
+}
+
 /**
  * Everything about how a slide is painted, independent of what it says.
  * Travels with every payload so the output window — which shares no React
@@ -267,6 +282,8 @@ export interface OutputState {
   freeze: boolean;
   theme: OutputTheme;
   clock: ClockSettings;
+  /** Optional so a frame from an older build still paints. */
+  ticker?: TickerSettings;
   /** Bumped on every send; lets the output window ignore stale frames. */
   revision: number;
 }
@@ -472,6 +489,7 @@ export interface Settings {
   /** Asset id painted behind slides when nothing else is set. */
   houseBackgroundId: string | null;
   clock: ClockSettings;
+  ticker: TickerSettings;
   theme: OutputTheme;
   /** Last directory used by the file browser. */
   lastBrowseDir: string | null;

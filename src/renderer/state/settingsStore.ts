@@ -55,6 +55,10 @@ export const useSettings = create<SettingsState>((set, get) => ({
       ...DEFAULT_SETTINGS,
       ...stored,
       clock: { ...DEFAULT_SETTINGS.clock, ...(stored.clock ?? {}) },
+      // The words are kept, but the strip never comes back on by itself: a
+      // notice from last week reappearing over this week's service is the
+      // kind of surprise the operator cannot see coming.
+      ticker: { ...DEFAULT_SETTINGS.ticker, ...(stored.ticker ?? {}), show: false },
       theme: { ...DEFAULT_THEME, ...(stored.theme ?? {}) },
     };
     applyChrome(settings);

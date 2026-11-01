@@ -1,5 +1,11 @@
-import { useEffect, useState } from 'react';
-import type { ImageSlideData, MediaSlideData, OutputState } from '../../shared/types';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type {
+  ImageSlideData,
+  MediaSlideData,
+  OutputState,
+  OutputTheme,
+  TickerSettings,
+} from '../../shared/types';
 import { HymnSlideView } from './slides/HymnSlideView';
 import { BibleSlideView } from './slides/BibleSlideView';
 import { MessageSlideView } from './slides/MessageSlideView';
@@ -86,6 +92,12 @@ export function OutputCanvas({
       {/* A presentation is the speaker's own design; nothing is drawn over it. */}
       {clock.show && slide.kind !== 'blank' && slide.kind !== 'deck' && <WallClock state={state} />}
 
+      {/* The ticker is the operator's own overlay, switched on by hand, so it
+          rides over every kind of slide — a presentation included. */}
+      {state.ticker?.show && tickerLines(state.ticker.text).length > 0 && (
+        <TickerStrip ticker={state.ticker} theme={theme} />
+      )}
+
       {/* Black is a hard cut over everything, including video and the clock. */}
       <div
         style={{
@@ -158,6 +170,72 @@ function WallClock({ state }: { state: OutputState }) {
       }}
     >
       {now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}
+    </div>
+  );
+}
+
+/** Pixels per second the ticker crawls at. Speed, not a time per pass, so a
+ *  long list of notices reads at the same pace as a short one. */
+const TICKER_SPEED = { slow: 70, normal: 110, fast: 160 } as const;
+
+/** The ticker's notices, one per non-empty line. */
+export function tickerLines(text: string): string[] {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+function TickerStrip({ ticker, theme }: { ticker: TickerSettings; theme: OutputTheme }) {
+  const lines = tickerLines(ticker.text);
+  const text = lines.join('   •   ');
+  const ref = useRef<HTMLSpanElement>(null);
+  const [width, setWidth] = useState(0);
+
+  useLayoutEffect(() => {
+    setWidth(ref.current?.offsetWidth ?? 0);
+  }, [text]);
+
+  // One pass is the strip's width plus the words' own: the text enters at the
+  // right edge and leaves fully past the left before the next pass starts.
+  const pps = TICKER_SPEED[ticker.speed] ?? TICKER_SPEED.normal;
+  const seconds = Math.max(4, (CANVAS_WIDTH + width) / pps);
+  const top = ticker.position === 'top';
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: top ? 0 : undefined,
+        bottom: top ? undefined : 0,
+        overflow: 'hidden',
+        whiteSpace: 'nowrap',
+        background: 'rgba(0,0,0,0.8)',
+        borderTop: top ? undefined : `3px solid ${theme.accentColor}`,
+        borderBottom: top ? `3px solid ${theme.accentColor}` : undefined,
+        padding: '0.7rem 0',
+        fontSize: '2.1rem',
+        fontWeight: 600,
+        lineHeight: 1.2,
+        color: theme.textColor,
+      }}
+    >
+      <div
+        // Keyed on the words so a change restarts the crawl from the edge
+        // instead of jumping mid-pass.
+        key={text}
+        className="ticker-crawl"
+        style={{
+          display: 'inline-block',
+          paddingLeft: CANVAS_WIDTH,
+          animation: `vea-crawl ${seconds}s linear infinite`,
+          ['--crawl' as string]: `${seconds}s`,
+        }}
+      >
+        <span ref={ref}>{text}</span>
+      </div>
     </div>
   );
 }

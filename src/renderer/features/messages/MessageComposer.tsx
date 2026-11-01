@@ -41,6 +41,7 @@ import {
   Textarea,
 } from '../../ui';
 import { t } from '../../lib/i18n';
+import { TickerControl } from './TickerControl';
 
 type Style = Omit<MessageSlideData, 'text'>;
 
@@ -164,6 +165,9 @@ export function MessageComposer() {
             })}
           </ul>
         )}
+
+        {presets.length === 0 && <div className="flex-1" />}
+        <TickerControl />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">

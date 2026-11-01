@@ -11,6 +11,7 @@ const INITIAL: OutputState = {
   freeze: false,
   theme: DEFAULT_SETTINGS.theme,
   clock: DEFAULT_SETTINGS.clock,
+  ticker: DEFAULT_SETTINGS.ticker,
   revision: 0,
 };
 

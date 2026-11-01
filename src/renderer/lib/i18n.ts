@@ -82,6 +82,8 @@ const dict = {
   'transport.freezeHint':['Mantiene la imagen en pantalla mientras preparas lo siguiente', 'Holds the picture on screen while you set up what comes next'],
   'transport.stopHint':  ['Termina el programa y vacía la pantalla', 'Ends the service and empties the screen'],
   'transport.blackHint': ['Deja la pantalla en negro sin perder la diapositiva', 'Blacks the screen without losing the slide'],
+  'transport.ticker':    ['Cinta', 'Ticker'],
+  'transport.tickerHint':['Muestra u oculta la cinta de anuncios sobre la pantalla. Se escribe en Mensajes.', 'Shows or hides the announcements ticker over the screen. Write it in Messages.'],
 
   // ── Hymnal ────────────────────────────────────────────────────────────────
   'hymnal.search':       ['Número, título o letra', 'Number, title or lyrics'],
@@ -261,6 +263,18 @@ const dict = {
   'messages.caps':       ['Mayúsculas', 'Capitals'],
   'messages.more':       ['Más opciones', 'More options'],
   'messages.fewer':      ['Menos opciones', 'Fewer options'],
+  'ticker.title':        ['Cinta de anuncios', 'Announcements ticker'],
+  'ticker.hint':         ['Corre sobre lo que esté en pantalla hasta que la quites.', 'Crawls over whatever is on screen until you take it off.'],
+  'ticker.placeholder':  ['Un aviso por línea…', 'One notice per line…'],
+  'ticker.onAir':        ['En pantalla', 'On screen'],
+  'ticker.show':         ['Mostrar cinta', 'Show ticker'],
+  'ticker.hide':         ['Quitar cinta', 'Take ticker off'],
+  'ticker.update':       ['Actualizar', 'Update'],
+  'ticker.top':          ['Arriba', 'Top'],
+  'ticker.bottom':       ['Abajo', 'Bottom'],
+  'ticker.slow':         ['Lenta', 'Slow'],
+  'ticker.normal':       ['Normal', 'Normal'],
+  'ticker.fast':         ['Rápida', 'Fast'],
 
   // ── Countdown ─────────────────────────────────────────────────────────────
   'timer.minutes':       ['Minutos', 'Minutes'],
