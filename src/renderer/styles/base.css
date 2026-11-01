@@ -318,6 +318,14 @@
   to   { transform: translateX(-100%); }
 }
 
+/* The announcements ticker. Its element is padded by the frame's width, so
+   moving it by its whole width brings the words in at the right edge and
+   takes them fully out past the left. */
+@keyframes vea-crawl {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -328,4 +336,10 @@
   }
   .lamp { animation: none; opacity: 1; }
   .shimmer { animation: none; }
+  /* A ticker that cannot move cannot be read, and the projector is not the
+     operator's own screen. */
+  .ticker-crawl {
+    animation-duration: var(--crawl) !important;
+    animation-iteration-count: infinite !important;
+  }
 }

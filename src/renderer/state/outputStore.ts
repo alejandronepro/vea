@@ -13,9 +13,10 @@ import type {
   MediaSlideData,
   OutputState,
   SlidePayload,
+  TickerSettings,
 } from '../../shared/types';
 import { DEFAULT_SETTINGS } from '../../shared/schema';
-import { currentSettings } from './settingsStore';
+import { currentSettings, useSettings } from './settingsStore';
 
 /** A slide plus the words the operator would use for it. */
 export interface Staged {
@@ -49,6 +50,8 @@ interface OutputStore {
   setBackdrop(backdrop: ImageSlideData | MediaSlideData | null, kind: 'image' | 'media' | null): void;
   setBlack(black: boolean): void;
   setFreeze(freeze: boolean): void;
+  /** Change the announcements ticker, save it, and put it on the screen. */
+  setTicker(patch: Partial<TickerSettings>): void;
   /** Re-send with the current theme and clock after a settings change. */
   refreshTheme(): void;
   /** Label of whatever is live, for the transport and the program monitor. */
@@ -67,6 +70,7 @@ function baseState(): OutputState {
     freeze: false,
     theme: settings.theme,
     clock: settings.clock,
+    ticker: settings.ticker,
     revision: 0,
   };
 }
@@ -92,6 +96,7 @@ export const useOutput = create<OutputStore>((set, get) => ({
       black: false,
       theme: settings.theme,
       clock: settings.clock,
+      ticker: settings.ticker,
       revision: get().live.revision + 1,
     };
     set({ live: push(next), liveLabel: label });
@@ -142,12 +147,20 @@ export const useOutput = create<OutputStore>((set, get) => ({
     set({ live: push(next) });
   },
 
+  setTicker(patch) {
+    const ticker = { ...currentSettings().ticker, ...patch };
+    useSettings.getState().update({ ticker });
+    const next: OutputState = { ...get().live, ticker, revision: get().live.revision + 1 };
+    set({ live: push(next) });
+  },
+
   refreshTheme() {
     const settings = currentSettings();
     const next: OutputState = {
       ...get().live,
       theme: settings.theme,
       clock: settings.clock,
+      ticker: settings.ticker,
       revision: get().live.revision + 1,
     };
     set({ live: push(next) });

@@ -7,11 +7,14 @@ import {
   Pause,
   Play,
   Presentation,
+  Rss,
   Snowflake,
   Square,
 } from 'lucide-react';
 import type { Cue } from '../../shared/types';
 import { useOutput } from '../state/outputStore';
+import { useSettings } from '../state/settingsStore';
+import { tickerLines } from '../output/OutputCanvas';
 import { useUi } from '../state/uiStore';
 import { usePlayback } from '../state/playbackStore';
 import { slideMediaOf, useSlideMedia } from '../state/slideMedia';
@@ -35,6 +38,8 @@ export function Transport() {
   const freeze = useOutput((s) => s.live.freeze);
   const setBlack = useOutput((s) => s.setBlack);
   const setFreeze = useOutput((s) => s.setFreeze);
+  const ticker = useSettings((s) => s.settings.ticker);
+  const setTicker = useOutput((s) => s.setTicker);
   // A countdown, message or picture sent from its panel is on screen without a
   // deck behind it. End must still reach it, and the bar must still name it.
   const screenSlide = useOutput((s) => s.live.slide.kind !== 'blank');
@@ -241,6 +246,15 @@ export function Transport() {
           {t('presenter.open')}
         </button>
         <Hold
+          label={t('transport.ticker')}
+          title={t('transport.tickerHint')}
+          on={ticker.show}
+          tone="onair"
+          disabled={!ticker.show && tickerLines(ticker.text).length === 0}
+          onClick={() => setTicker({ show: !ticker.show })}
+          icon={<Rss size={14} />}
+        />
+        <Hold
           label={t('transport.black')}
           title={t('transport.blackHint')}
           on={black}
@@ -315,11 +329,13 @@ function Hold({
   on,
   tone,
   icon,
+  disabled,
   onClick,
 }: {
   label: string;
   title: string;
   on: boolean;
+  disabled?: boolean;
   tone: 'onair' | 'stage';
   icon: React.ReactNode;
   onClick(): void;
@@ -329,10 +345,11 @@ function Hold({
       type="button"
       title={title}
       aria-pressed={on}
+      disabled={disabled}
       onMouseDown={refusePointerFocus}
       onClick={onClick}
       className={clsx(
-        'flex h-9 items-center gap-1.5 rounded-control border px-2.5 text-small transition-colors duration-100',
+        'flex h-9 items-center gap-1.5 rounded-control border px-2.5 text-small transition-colors duration-100 disabled:pointer-events-none disabled:opacity-35',
         on
           ? tone === 'onair'
             ? 'border-onair-edge bg-onair-soft font-semibold text-onair'
