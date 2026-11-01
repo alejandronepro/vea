@@ -20,7 +20,8 @@ import {
 } from 'lucide-react';
 import type { Cue, Service, ServiceFolder } from '../../../shared/types';
 import { cueCount, cueTitle, estimateSlideCount, serviceCue } from '../../domain/deck';
-import { sendCue, startService } from '../../state/actions';
+import { insertCues, sendCue, startService } from '../../state/actions';
+import { acceptsDrop, cuesFromDrop, endCueDrag } from '../../state/cueDrag';
 import { useLibrary } from '../../state/libraryStore';
 import { usePlayback } from '../../state/playbackStore';
 import { Button, Chip, Dialog, Empty, Field, IconButton, Input, Select, Textarea } from '../../ui';
@@ -435,9 +436,12 @@ function CueList({ service }: { service: Service }) {
   const runningHere =
     playback.live && playback.source.kind === 'service' && playback.source.serviceId === service.id;
 
-  const [dragging, setDragging] = useState(false);
+  // One drag model for both kinds of drop: a row being moved within the
+  // programa, and a hymn, verse or file dragged in from the library. Either
+  // way, `insertAt` is the gap the line is drawn in (0 = above the first row,
+  // length = below the last), which is where the item lands.
   const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [dropTarget, setDropTarget] = useState<number | null>(null);
+  const [insertAt, setInsertAt] = useState<number | null>(null);
   const [editing, setEditing] = useState<Cue | null>(null);
 
   /**
@@ -456,16 +460,70 @@ function CueList({ service }: { service: Service }) {
     });
   }, [service.cues, services]);
 
-  if (service.cues.length === 0) {
-    return (
-      <div className="flex-1">
-        <Empty icon={<ListChecks size={22} />}>{t('service.empty')}</Empty>
-      </div>
-    );
+  const count = service.cues.length;
+  // Dropping a row next to itself changes nothing, so no line is drawn there.
+  const line =
+    insertAt !== null && dragIndex !== null && (insertAt === dragIndex || insertAt === dragIndex + 1)
+      ? null
+      : insertAt;
+
+  function resetDrag() {
+    setDragIndex(null);
+    setInsertAt(null);
+  }
+
+  function canDrop(event: React.DragEvent) {
+    return dragIndex !== null || acceptsDrop(event);
+  }
+
+  function drop(event: React.DragEvent) {
+    event.preventDefault();
+    // The window-wide drop zone would otherwise add the files a second time.
+    event.stopPropagation();
+    const at = insertAt ?? count;
+    const from = dragIndex;
+    resetDrag();
+
+    if (from !== null) {
+      const to = at > from ? at - 1 : at;
+      if (to !== from) moveCue(service.id, from, to);
+      return;
+    }
+    void cuesFromDrop(event).then((cues) => insertCues(service.id, cues, Math.min(at, count)));
   }
 
   return (
     <>
+      <div
+        data-cue-drop
+        className="flex min-h-0 flex-1 flex-col"
+        // Over the rows, each row places the line; anywhere else in the
+        // list (the space under the last row) means "at the end".
+        onDragOver={(event) => {
+          if (!canDrop(event)) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = dragIndex !== null ? 'move' : 'copy';
+          if (!(event.target as Element).closest?.('li')) setInsertAt(count);
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node)) setInsertAt(null);
+        }}
+        onDrop={(event) => {
+          if (canDrop(event)) drop(event);
+        }}
+      >
+      {count === 0 ? (
+        <div
+          className={clsx(
+            'm-2 flex-1 rounded-panel border border-dashed transition-colors',
+            insertAt !== null ? 'border-signal bg-signal-soft' : 'border-transparent',
+          )}
+        >
+          <Empty icon={<ListChecks size={22} />}>
+            {insertAt !== null ? t('service.dropHere') : t('service.empty')}
+          </Empty>
+        </div>
+      ) : (
       <ol className="min-h-0 flex-1 overflow-y-auto py-1">
         {service.cues.map((cue, index) => {
           const span = spans[index];
@@ -480,33 +538,30 @@ function CueList({ service }: { service: Service }) {
               key={cue.id}
               draggable
               onDragStart={(event) => {
-                setDragging(true);
                 setDragIndex(index);
                 event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', cueTitle(cue));
               }}
               onDragOver={(event) => {
+                if (!canDrop(event)) return;
                 event.preventDefault();
-                setDropTarget(index);
+                event.dataTransfer.dropEffect = dragIndex !== null ? 'move' : 'copy';
+                const box = event.currentTarget.getBoundingClientRect();
+                setInsertAt(event.clientY < box.top + box.height / 2 ? index : index + 1);
               }}
               onDragEnd={() => {
-                setDragging(false);
-                setDragIndex(null);
-                setDropTarget(null);
-              }}
-              onDrop={(event) => {
-                event.preventDefault();
-                if (dragIndex !== null && dragIndex !== index) moveCue(service.id, dragIndex, index);
-                setDragging(false);
-                setDragIndex(null);
-                setDropTarget(null);
+                resetDrag();
+                endCueDrag();
               }}
               className={clsx(
                 'group relative flex items-center gap-2 px-2 py-[5px] transition-colors',
                 isLive && 'bg-onair-soft',
                 !isLive && 'hover:bg-ink-800',
                 dragIndex === index && 'opacity-35',
-                dropTarget === index && dragging && dragIndex !== index &&
+                line === index &&
                   'before:absolute before:inset-x-2 before:top-0 before:h-[2px] before:bg-signal',
+                line === count && index === count - 1 &&
+                  'after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-signal',
                 cue.skipped && 'opacity-45',
               )}
             >
@@ -587,6 +642,8 @@ function CueList({ service }: { service: Service }) {
           );
         })}
       </ol>
+      )}
+      </div>
 
       {editing && (
         <CueDialog

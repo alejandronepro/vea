@@ -375,7 +375,7 @@ const dict = {
   // ── Services ──────────────────────────────────────────────────────────────
   'service.new':         ['Nuevo programa', 'New service'],
   'service.rundown':     ['Orden del culto', 'Rundown'],
-  'service.empty':       ['Añade himnos, lecturas y avisos desde la biblioteca.', 'Add hymns, readings and notices from the library.'],
+  'service.empty':       ['Añade himnos, lecturas y avisos desde la biblioteca, o arrástralos aquí.', 'Add hymns, readings and notices from the library, or drag them here.'],
   'service.noneSelected':['Elige o crea un programa para armar el orden del culto.', 'Pick or create a service to build a rundown.'],
   'service.listEmpty':   ['Aún no hay programas. Crea el primero.', 'No services yet. Create the first one.'],
   'service.rename':      ['Cambiar el nombre', 'Rename'],
@@ -391,6 +391,8 @@ const dict = {
   'service.notes':       ['Notas', 'Notes'],
   'service.addTo':       ['Añadir al programa', 'Add to service'],
   'service.added':       ['Añadido al programa', 'Added to the service'],
+  'service.items':       ['elementos', 'items'],
+  'service.dropHere':    ['Suelta aquí para añadir al programa', 'Drop here to add to the service'],
   'service.skip':        ['Saltar', 'Skip'],
   'service.unskip':      ['No saltar', "Don't skip"],
   'service.removeCue':   ['Quitar', 'Remove'],

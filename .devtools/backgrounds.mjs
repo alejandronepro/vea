@@ -86,7 +86,7 @@ for (const [name, file] of [
 await step('service background picker', async () => {
   await control.click('button:has-text("Quitar efecto")', { timeout: 3000 }).catch(() => {});
   await control.click('[aria-label="Fecha"], [title="Fecha"]', { timeout: 3000 });
-  await control.waitForSelector('text=Fondo de casa', { timeout: 3000 });
+  await control.waitForSelector('text=Se pone detrás', { timeout: 3000 });
 });
 await shot('5-service-dialog');
 await control.keyboard.press('Escape');

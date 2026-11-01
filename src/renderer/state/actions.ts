@@ -97,23 +97,32 @@ export async function stageCue(cue: Cue, slideIndex = 0): Promise<void> {
 
 /** Append to the open service, telling the operator which one received it. */
 export function addCueToService(cue: Cue): boolean {
-  const library = useLibrary.getState();
-  const serviceId = library.activeServiceId;
-
+  const serviceId = useLibrary.getState().activeServiceId;
   if (!serviceId) {
     toast(t('service.noneSelected'), { tone: 'warn' });
     return false;
   }
+  insertCues(serviceId, [cue]);
+  return true;
+}
 
-  library.addCues(serviceId, [cue]);
-  toast(`${cueTitle(cue)} → ${t('service.added')}`, {
+/**
+ * Put cues into a service at a position (the end when none is given), with the
+ * same confirmation and undo as the button. Dragging onto the rundown uses it.
+ */
+export function insertCues(serviceId: string, cues: Cue[], at?: number): void {
+  if (cues.length === 0) return;
+  const library = useLibrary.getState();
+  library.addCues(serviceId, cues, at);
+
+  const what = cues.length === 1 ? cueTitle(cues[0]) : `${cues.length} ${t('service.items')}`;
+  toast(`${what} → ${t('service.added')}`, {
     tone: 'good',
     action: {
       label: t('common.undo'),
-      run: () => library.removeCue(serviceId, cue.id),
+      run: () => cues.forEach((cue) => library.removeCue(serviceId, cue.id)),
     },
   });
-  return true;
 }
 
 /**

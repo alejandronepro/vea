@@ -4,6 +4,7 @@ import { History, ListMusic, ListPlus, MonitorUp, Play, Search, Timer, X } from 
 import { getHymn, hymnal, hymnSlides, searchHymns, type Hymn, type HymnSlide } from '../../domain/hymnal';
 import { hymnCue } from '../../domain/deck';
 import { addCueToService, sendCue, sendCueSlide, stageCue } from '../../state/actions';
+import { cueDragProps } from '../../state/cueDrag';
 import { useLibrary } from '../../state/libraryStore';
 import { usePlayback } from '../../state/playbackStore';
 import { useSettings } from '../../state/settingsStore';
@@ -183,6 +184,7 @@ function HymnalStart({ onPick }: { onPick(number: number): void }) {
               {recent.map((item) => (
                 <div
                   key={item.number}
+                  {...dragHymn(item)}
                   className="group flex items-center gap-3 rounded-panel border border-ink-600 bg-ink-850 px-3 py-2.5 transition-colors hover:border-signal-edge"
                 >
                   <button
@@ -235,6 +237,7 @@ function HymnalStart({ onPick }: { onPick(number: number): void }) {
               <button
                 key={item.number}
                 type="button"
+                {...dragHymn(item)}
                 onClick={() => onPick(item.number)}
                 onDoubleClick={() => void sendCue(hymnCue(item.number))}
                 title={item.title}
@@ -281,6 +284,7 @@ function HymnRow({
       <div
         role="button"
         tabIndex={0}
+        {...dragHymn(hymn)}
         onClick={onSelect}
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') {
@@ -396,7 +400,7 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
        * title sits beside it rather than under it, so the header stays one line
        * tall and the lyrics keep the pane.
        */}
-      <header className="rule-b flex shrink-0 items-center gap-4 px-5 py-3.5">
+      <header {...dragHymn(hymn)} className="rule-b flex shrink-0 cursor-grab items-center gap-4 px-5 py-3.5">
         <span className="num shrink-0 text-[52px] font-medium leading-[0.85] tracking-tight text-signal">
           {hymn.number}
         </span>
@@ -634,4 +638,9 @@ function lyricSnippet(hymn: Hymn, query: string): string {
       .includes(needle),
   );
   return hit?.trim().replace(/\*/g, '') ?? '';
+}
+
+/** A hymn picked up from any list drops into the programa as its own item. */
+function dragHymn(hymn: Pick<Hymn, 'number' | 'title'>) {
+  return cueDragProps(() => [hymnCue(hymn.number)], `${hymn.number} ${hymn.title}`);
 }

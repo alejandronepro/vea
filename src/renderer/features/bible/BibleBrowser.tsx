@@ -32,6 +32,7 @@ import {
 } from '../../domain/bible';
 import { bibleCue } from '../../domain/deck';
 import { addCueToService, clearScreen, sendCue, stageCue } from '../../state/actions';
+import { cueDragProps } from '../../state/cueDrag';
 import { useOutput } from '../../state/outputStore';
 import { usePlayback } from '../../state/playbackStore';
 import { useSettings } from '../../state/settingsStore';
@@ -475,6 +476,18 @@ export function BibleBrowser() {
                           text={text}
                           active={active}
                           onClick={(event) => toggle(number, event)}
+                          // Picking up a selected verse carries the whole
+                          // selection; any other verse goes on its own.
+                          drag={cueDragProps(
+                            () => [
+                              bibleCue(
+                                { book, chapter, verses: active ? selected : [number] },
+                                language,
+                                { versions: settings.bibleVersions, combineVerses: combine },
+                              ),
+                            ],
+                            `${books[book]} ${chapter}:${active ? compactVerses(selected) : number}`,
+                          )}
                           onSend={() => {
                             setSelected([number]);
                             send({ book, chapter, verses: [number] });
@@ -952,10 +965,12 @@ function VerseRow({
   onClick,
   onSend,
   onStage,
+  drag,
 }: {
   number: number;
   text: string;
   active: boolean;
+  drag: ReturnType<typeof cueDragProps>;
   onClick(event: React.MouseEvent): void;
   onSend(): void;
   onStage(): void;
@@ -990,6 +1005,7 @@ function VerseRow({
   return (
     <div
       ref={ref}
+      {...drag}
       className={clsx(
         // Verses are picked, not copied: a drag across two of them was
         // selecting their text instead of extending the selection.
