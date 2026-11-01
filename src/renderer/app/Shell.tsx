@@ -5,6 +5,7 @@ import {
   Image,
   ListMusic,
   Megaphone,
+  Radio,
   Search,
   Settings2,
   Smartphone,
@@ -17,6 +18,8 @@ import { Kbd } from '../ui';
 import { t } from '../lib/i18n';
 import { MOD_KEY } from '../lib/util';
 import { useUpdateStatus } from '../state/updateStatus';
+import { useObs } from '../state/obs';
+import { isLive } from '../features/stream/ObsControl';
 import { DRAWS_OWN_CONTROLS, VeaMark, WindowControls } from './WindowControls';
 
 const TABS: { id: LibraryTab; icon: LucideIcon; key: keyof typeof LABELS }[] = [
@@ -24,6 +27,7 @@ const TABS: { id: LibraryTab; icon: LucideIcon; key: keyof typeof LABELS }[] = [
   { id: 'bible', icon: BookOpen, key: 'bible' },
   { id: 'assets', icon: Image, key: 'assets' },
   { id: 'messages', icon: Megaphone, key: 'messages' },
+  { id: 'stream', icon: Radio, key: 'stream' },
   { id: 'timer', icon: Timer, key: 'timer' },
 ];
 
@@ -32,6 +36,7 @@ const LABELS = {
   bible: 'nav.bible',
   assets: 'nav.assets',
   messages: 'nav.messages',
+  stream: 'nav.stream',
   timer: 'nav.timer',
 } as const;
 
@@ -49,6 +54,9 @@ export function TitleRail() {
   const setTab = useUi((s) => s.setTab);
   const openPalette = useUi((s) => s.openPalette);
   const update = useUpdateStatus();
+  // The stream is a second output: while it is up, its tab carries a red lamp
+  // so the operator can see it from any other tab.
+  const streaming = useObs((s) => isLive(s.status));
 
   return (
     <header
@@ -96,6 +104,9 @@ export function TitleRail() {
             >
               <Icon size={16} strokeWidth={active ? 2.2 : 1.8} />
               {t(LABELS[key])}
+              {id === 'stream' && streaming && (
+                <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" aria-label={t('obs.stream.live')} />
+              )}
             </button>
           );
         })}

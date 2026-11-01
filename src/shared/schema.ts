@@ -161,7 +161,7 @@ export const DEFAULT_COUNTDOWN_STYLE: Required<CountdownStyle> = {
  * screen.
  */
 export interface PanelState {
-  tab: 'hymnal' | 'bible' | 'assets' | 'messages' | 'timer' | 'settings';
+  tab: 'hymnal' | 'bible' | 'assets' | 'messages' | 'stream' | 'timer' | 'settings';
   hymnal: { query: string; selected: number | null };
   bible: {
     book: number;
@@ -171,7 +171,8 @@ export interface PanelState {
     panes: boolean;
   };
   assets: { mode: 'library' | 'browse' | 'download' | 'effects'; filter: 'all' | 'image' | 'video' | 'document'; query: string };
-  messages: { text: string; style: Omit<MessageSlideData, 'text'>; mode?: 'message' | 'ticker' | 'stream' | 'obs' };
+  messages: { text: string; style: Omit<MessageSlideData, 'text'>; /** 'stream' and 'obs' are read from files written before Transmisión had its own tab. */
+    mode?: 'message' | 'ticker' | 'stream' | 'obs' };
   timer: {
     mode: 'duration' | 'until';
     /** The clock time an "until" countdown ends at, "HH:MM". Empty until set. */

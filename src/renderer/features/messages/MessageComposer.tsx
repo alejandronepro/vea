@@ -43,8 +43,6 @@ import {
 } from '../../ui';
 import { t } from '../../lib/i18n';
 import { TickerControl } from './TickerControl';
-import { StreamControl } from './StreamControl';
-import { ObsControl } from './ObsControl';
 
 type Style = Omit<MessageSlideData, 'text'>;
 
@@ -79,7 +77,9 @@ export function MessageComposer() {
   // The draft survives leaving the tab, and the app closing. Retyping an
   // announcement because you went to look up a hymn number is the single most
   // annoying thing this panel used to do.
-  const { text, style: storedStyle, mode = 'message' } = useUi((s) => s.panels.messages);
+  const { text, style: storedStyle, mode: storedMode = 'message' } = useUi((s) => s.panels.messages);
+  // Transmisión and OBS were pages here before the stream had its own tab.
+  const mode = storedMode === 'ticker' ? 'ticker' : 'message';
   const setPanel = useUi((s) => s.setPanel);
   // "Cinta" is the notices ticker and nothing else. A message saved with the
   // old crawling layout opens as a lower third, the nearest thing that stays
@@ -104,12 +104,10 @@ export function MessageComposer() {
       <div className="rule-b flex h-bar shrink-0 items-center gap-2 px-2.5">
         <Segmented
           value={mode}
-          onChange={(value: 'message' | 'ticker' | 'stream' | 'obs') => setPanel('messages', { mode: value })}
+          onChange={(value: 'message' | 'ticker') => setPanel('messages', { mode: value })}
           options={[
             { value: 'message', label: t('messages.modeMessage') },
             { value: 'ticker', label: t('ticker.title') },
-            { value: 'stream', label: t('stream.title') },
-            { value: 'obs', label: t('obs.title') },
           ]}
         />
         {tickerOn && (
@@ -119,11 +117,7 @@ export function MessageComposer() {
           </span>
         )}
       </div>
-      {mode === 'obs' ? (
-        <ObsControl />
-      ) : mode === 'stream' ? (
-        <StreamControl />
-      ) : mode === 'ticker' ? (
+      {mode === 'ticker' ? (
         <TickerControl />
       ) : (
     <div className="flex min-h-0 flex-1">

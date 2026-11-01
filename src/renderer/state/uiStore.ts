@@ -9,6 +9,7 @@ export type LibraryTab =
   | 'bible'
   | 'assets'
   | 'messages'
+  | 'stream'
   | 'timer'
   | 'services'
   | 'settings';

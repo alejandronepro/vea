@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { Check, Copy, Play, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import { Check, Copy, Play, Plus, RefreshCw, Settings2, Trash2, X } from 'lucide-react';
 import type { StreamInfo } from '../../../shared/ipc';
 import type { StreamSettings } from '../../../shared/types';
 import {
@@ -14,6 +14,7 @@ import {
 import { DEFAULT_SETTINGS } from '../../../shared/schema';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
+import { useUi } from '../../state/uiStore';
 import { streamFrame, useStreamCard, useStreamFrame } from '../../state/streamOverlay';
 import { uid } from '../../lib/util';
 import { Button, Chip, IconButton, Input, Toggle } from '../../ui';
@@ -51,17 +52,21 @@ const IDEAS: { title: string; subtitle: string }[] = [
 ];
 
 /**
- * Lower thirds for the livestream.
+ * Transmisión, left column: lower thirds for the livestream.
  *
  * The stream sees the camera, not the projector, so it gets a band instead of
  * a full screen: a name card the operator puts up, or — while "follow" is on —
  * the hymn and the passage the room is reading. OBS loads the band as a
- * Browser source from this computer; this page is where it is set up and run.
+ * Browser source from this computer; turning that on is in Ajustes ›
+ * Transmisión, and everything used during a service is here, top to bottom in
+ * the order it is reached for: what the stream shows, the name to put up, the
+ * names saved from last week, then the look.
  */
-export function StreamControl() {
+export function LowerThirds() {
   const stream = useSettings((s) => s.settings.stream ?? DEFAULT_SETTINGS.stream!);
   const update = useSettings((s) => s.update);
   const setStream = (patch: Partial<StreamSettings>) => update({ stream: { ...stream, ...patch } });
+  const openSettings = useUi((s) => s.openSettings);
 
   const card = useStreamCard((s) => s.card);
   const showCard = useStreamCard((s) => s.showCard);
@@ -75,6 +80,7 @@ export function StreamControl() {
   const changed = !!card && (card.title !== name.trim() || card.subtitle !== role.trim());
   // While a name is being typed and not yet up, the preview shows it, marked as not shown.
   const draft = !card && typed ? streamFrame(live, { title: name, subtitle: role }, false, stream.style) : null;
+  const show = () => showCard({ title: name.trim(), subtitle: role.trim() });
 
   const save = () => {
     if (!typed) return;
@@ -84,91 +90,53 @@ export function StreamControl() {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 gap-4 overflow-y-auto p-4">
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <header className="flex h-5 items-center gap-2">
-          <h2 className="label">{t('messages.preview')}</h2>
-          {draft ? (
-            <Chip tone="stage">{t('stream.draft')}</Chip>
-          ) : onStream.kind !== 'none' ? (
-            <Chip tone="live">{t('stream.onAir')}</Chip>
-          ) : null}
-        </header>
-        <LowerThirdPreview frame={draft ?? onStream} />
-        {!draft && onStream.kind === 'none' && <p className="text-small text-bone-faint">{t('stream.empty')}</p>}
-        <p className="text-small text-bone-faint">{t('stream.intro')}</p>
+    <div className="flex flex-col gap-3">
+      <header className="flex h-5 items-center gap-2">
+        <h2 className="text-mid font-semibold text-bone">{t('stream.lowerThirds')}</h2>
+        <span className="hidden truncate text-small text-bone-faint xl:inline">{t('stream.lowerThirdsHint')}</span>
+        {draft ? (
+          <Chip tone="stage">{t('stream.draft')}</Chip>
+        ) : onStream.kind !== 'none' ? (
+          <Chip tone="live">{t('stream.onAir')}</Chip>
+        ) : null}
+      </header>
 
-        <section className="mt-2 flex flex-col gap-2">
-          <h2 className="label">{t('stream.design')}</h2>
-          <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
-            {LOWER_THIRD_STYLES.map((style) => {
-              const picked = (stream.style ?? 'clasico') === style;
-              return (
-                <button
-                  key={style}
-                  type="button"
-                  aria-pressed={picked}
-                  onClick={() => setStream({ style })}
-                  className={clsx(
-                    'overflow-hidden rounded-panel border bg-ink-850 text-left transition-colors',
-                    picked ? 'border-signal shadow-[0_0_0_1px_var(--signal)]' : 'border-ink-600 hover:border-ink-500',
-                  )}
-                >
-                  <LowerThirdPreview
-                    frame={{ ...SAMPLE, accent: live.theme.accentColor, style }}
-                    bare
-                  />
-                  <span className={clsx('block px-2 py-1.5 text-small', picked ? 'font-semibold text-signal' : 'text-bone-soft')}>
-                    {t(`stream.style.${style}` as const)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+      <LowerThirdPreview frame={draft ?? onStream} />
+      {!draft && onStream.kind === 'none' && <p className="text-small text-bone-faint">{t('stream.empty')}</p>}
+      {!stream.enabled && (
+        <div className="flex flex-wrap items-center gap-2 rounded-control border border-dashed border-ink-600 px-2.5 py-1.5">
+          <p className="min-w-0 flex-1 text-small text-bone-dim">{t('stream.outputOff')}</p>
+          <Button tone="outline" size="sm" icon={<Settings2 size={11} />} onClick={() => openSettings('stream')}>
+            {t('stream.turnOn')}
+          </Button>
+        </div>
+      )}
 
-        <section className="mt-2 flex flex-col gap-2">
-          <div className="flex items-baseline gap-2">
-            <h2 className="label">{t('stream.ideas')}</h2>
-            <span className="text-small text-bone-faint">{t('stream.ideasHint')}</span>
-          </div>
-          <div className="grid grid-cols-1 gap-1 lg:grid-cols-2">
-            {IDEAS.map((idea) => (
-              <button
-                key={idea.title}
-                type="button"
-                onClick={() => {
-                  setName(idea.title);
-                  setRole(idea.subtitle);
-                }}
-                className="flex min-h-[var(--row)] flex-col justify-center rounded-control border border-ink-600 px-2.5 py-1.5 text-left transition-colors hover:border-ink-500 hover:bg-ink-800"
-              >
-                <span className="truncate text-base text-bone">{idea.title}</span>
-                <span className="truncate text-small text-bone-faint">{idea.subtitle}</span>
-              </button>
-            ))}
-          </div>
-        </section>
+      <div className="rounded-panel border border-ink-600 bg-ink-800 px-2.5 py-1">
+        <Toggle
+          checked={stream.follow}
+          onChange={(follow) => setStream({ follow })}
+          label={t('stream.follow')}
+          hint={t('stream.followHint')}
+        />
       </div>
 
-      <div className="flex w-[calc(340px*var(--ui-scale))] shrink-0 flex-col gap-3">
-        <OutputBox stream={stream} onChange={setStream} />
-
-        <section
-          className={clsx(
-            'flex flex-col gap-2.5 rounded-panel border p-2.5 transition-colors duration-150',
-            card ? 'border-onair-edge bg-onair-soft' : 'border-ink-600 bg-ink-800',
+      <section
+        className={clsx(
+          'flex flex-col gap-2 rounded-panel border p-2.5 transition-colors duration-150',
+          card ? 'border-onair-edge bg-onair-soft' : 'border-ink-600 bg-ink-800',
+        )}
+      >
+        <header className="flex h-5 items-center gap-2">
+          <h3 className="label truncate">{t('stream.card')}</h3>
+          {card && (
+            <span className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap text-micro font-bold uppercase tracking-[0.06em] text-onair">
+              <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
+              {t('stream.onAir')}
+            </span>
           )}
-        >
-          <header className="flex h-5 items-center gap-2">
-            <h2 className="label truncate">{t('stream.card')}</h2>
-            {card && (
-              <span className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap text-micro font-bold uppercase tracking-[0.06em] text-onair">
-                <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
-                {t('stream.onAir')}
-              </span>
-            )}
-          </header>
+        </header>
+        <div className="flex gap-1.5">
           <Input
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -176,7 +144,7 @@ export function StreamControl() {
             aria-label={t('stream.name')}
             title={t('stream.name')}
             maxLength={80}
-            className="font-semibold"
+            className="min-w-0 flex-1 font-semibold"
           />
           <Input
             value={role}
@@ -185,115 +153,156 @@ export function StreamControl() {
             aria-label={t('stream.role')}
             title={t('stream.role')}
             maxLength={120}
+            className="min-w-0 flex-1"
           />
-          <div className="flex flex-wrap gap-1" aria-label={t('stream.roles')}>
-            {ROLES.map((suggestion) => (
-              <button
-                key={suggestion}
-                type="button"
-                onClick={() => setRole(suggestion)}
-                className={clsx(
-                  'h-6 rounded-full border px-2 text-small transition-colors',
-                  role.trim() === suggestion
-                    ? 'border-signal-edge bg-signal-soft text-signal'
-                    : 'border-ink-600 text-bone-dim hover:border-ink-500 hover:text-bone',
-                )}
-              >
-                {suggestion}
-              </button>
-            ))}
-          </div>
+        </div>
+        <div className="flex flex-wrap gap-1" aria-label={t('stream.roles')}>
+          {ROLES.map((suggestion) => (
+            <button
+              key={suggestion}
+              type="button"
+              onClick={() => setRole(suggestion)}
+              className={clsx(
+                'h-6 rounded-full border px-2 text-small transition-colors',
+                role.trim() === suggestion
+                  ? 'border-signal-edge bg-signal-soft text-signal'
+                  : 'border-ink-600 text-bone-dim hover:border-ink-500 hover:text-bone',
+              )}
+            >
+              {suggestion}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-1.5">
           {card ? (
-            <div className="flex flex-col gap-1.5">
+            <>
               {changed && (
-                <Button
-                  tone="live"
-                  block
-                  icon={<Check size={12} />}
-                  disabled={!typed}
-                  onClick={() => showCard({ title: name.trim(), subtitle: role.trim() })}
-                >
+                <Button tone="live" icon={<Check size={12} />} disabled={!typed} onClick={show}>
                   {t('stream.update')}
                 </Button>
               )}
-              <Button tone="outline" block icon={<X size={12} />} onClick={hideCard}>
+              <Button tone="outline" icon={<X size={12} />} onClick={hideCard}>
                 {t('stream.hide')}
               </Button>
-            </div>
+            </>
           ) : (
-            <div className="flex gap-1.5">
-              <Button
-                tone="live"
-                className="flex-1"
-                icon={<Play size={11} />}
-                disabled={!typed}
-                onClick={() => showCard({ title: name.trim(), subtitle: role.trim() })}
-              >
-                {t('stream.show')}
-              </Button>
-              <Button tone="outline" icon={<Plus size={12} />} disabled={!typed} onClick={save}>
-                {t('stream.save')}
-              </Button>
-            </div>
+            <Button tone="live" icon={<Play size={11} />} disabled={!typed} onClick={show}>
+              {t('stream.show')}
+            </Button>
           )}
-        </section>
-
-        <section className="flex flex-col gap-1">
-          <h2 className="label px-0.5">{t('stream.saved')}</h2>
-          {stream.names.length === 0 ? (
-            <p className="px-0.5 text-small leading-snug text-bone-faint">{t('stream.savedEmpty')}</p>
-          ) : (
-            <ul className="flex flex-col">
-              {stream.names.map((entry) => {
-                const up = card?.title === entry.name && card?.subtitle === entry.role;
-                const picked = name.trim() === entry.name && role.trim() === entry.role;
-                return (
-                  <li key={entry.id} className="group relative">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setName(entry.name);
-                        setRole(entry.role);
-                      }}
-                      className={clsx(
-                        'flex h-row w-full items-center gap-2 rounded-control px-2 pr-8 text-left transition-colors',
-                        picked ? 'bg-signal-soft' : 'hover:bg-ink-700',
-                      )}
-                    >
-                      {up && <span className="lamp h-1.5 w-1.5 shrink-0 rounded-full bg-onair" />}
-                      <span className={clsx('truncate text-base', picked ? 'text-signal' : 'text-bone')}>{entry.name}</span>
-                      {entry.role && <span className="truncate text-small text-bone-faint">{entry.role}</span>}
-                    </button>
-                    <IconButton
-                      label={t('common.delete')}
-                      size="sm"
-                      tone="danger"
-                      className="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
-                      onClick={() => setStream({ names: stream.names.filter((n) => n.id !== entry.id) })}
-                    >
-                      <Trash2 size={12} />
-                    </IconButton>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-
-        <div className="rounded-panel border border-ink-600 bg-ink-800 px-2.5 py-1.5">
-          <Toggle
-            checked={stream.follow}
-            onChange={(follow) => setStream({ follow })}
-            label={t('stream.follow')}
-            hint={t('stream.followHint')}
-          />
+          <Button tone="outline" className="ml-auto" icon={<Plus size={12} />} disabled={!typed} onClick={save}>
+            {t('stream.save')}
+          </Button>
         </div>
-      </div>
+      </section>
+
+      <section className="flex flex-col gap-1.5">
+        <h3 className="label">{t('stream.saved')}</h3>
+        {stream.names.length === 0 ? (
+          <p className="text-small leading-snug text-bone-faint">{t('stream.savedEmpty')}</p>
+        ) : (
+          <ul className="flex flex-wrap gap-1.5">
+            {stream.names.map((entry) => {
+              const up = card?.title === entry.name && card?.subtitle === entry.role;
+              const picked = name.trim() === entry.name && role.trim() === entry.role;
+              return (
+                <li key={entry.id} className="group relative max-w-full">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setName(entry.name);
+                      setRole(entry.role);
+                    }}
+                    className={clsx(
+                      'flex h-row max-w-full items-center gap-1.5 rounded-control border pl-2.5 pr-7 text-left transition-colors',
+                      up
+                        ? 'border-onair-edge bg-onair-soft'
+                        : picked
+                          ? 'border-signal-edge bg-signal-soft'
+                          : 'border-ink-600 hover:border-ink-500 hover:bg-ink-800',
+                    )}
+                  >
+                    {up && <span className="lamp h-1.5 w-1.5 shrink-0 rounded-full bg-onair" />}
+                    <span className={clsx('truncate text-base', up ? 'text-onair' : picked ? 'text-signal' : 'text-bone')}>
+                      {entry.name}
+                    </span>
+                    {entry.role && <span className="truncate text-small text-bone-faint">{entry.role}</span>}
+                  </button>
+                  <IconButton
+                    label={t('common.delete')}
+                    size="sm"
+                    tone="danger"
+                    className="absolute right-0.5 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+                    onClick={() => setStream({ names: stream.names.filter((n) => n.id !== entry.id) })}
+                  >
+                    <Trash2 size={12} />
+                  </IconButton>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-1 flex flex-col gap-2">
+        <h3 className="label">{t('stream.design')}</h3>
+        <div className="grid grid-cols-4 gap-2">
+          {LOWER_THIRD_STYLES.map((style) => {
+            const picked = (stream.style ?? 'clasico') === style;
+            return (
+              <button
+                key={style}
+                type="button"
+                aria-pressed={picked}
+                onClick={() => setStream({ style })}
+                className={clsx(
+                  'overflow-hidden rounded-panel border bg-ink-850 text-left transition-colors',
+                  picked ? 'border-signal shadow-[0_0_0_1px_var(--signal)]' : 'border-ink-600 hover:border-ink-500',
+                )}
+              >
+                <LowerThirdPreview frame={{ ...SAMPLE, accent: live.theme.accentColor, style }} bare />
+                <span className={clsx('block truncate px-2 py-1 text-small', picked ? 'font-semibold text-signal' : 'text-bone-soft')}>
+                  {t(`stream.style.${style}` as const)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="mt-1 flex flex-col gap-2">
+        <div className="flex items-baseline gap-2">
+          <h3 className="label">{t('stream.ideas')}</h3>
+          <span className="truncate text-small text-bone-faint">{t('stream.ideasHint')}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-1">
+          {IDEAS.map((idea) => (
+            <button
+              key={idea.title}
+              type="button"
+              onClick={() => {
+                setName(idea.title);
+                setRole(idea.subtitle);
+              }}
+              className="flex min-h-[var(--row)] min-w-0 flex-col justify-center rounded-control border border-ink-600 px-2.5 py-1.5 text-left transition-colors hover:border-ink-500 hover:bg-ink-800"
+            >
+              <span className="truncate text-base text-bone">{idea.title}</span>
+              <span className="truncate text-small text-bone-faint">{idea.subtitle}</span>
+            </button>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
 
-/** Turning the OBS page on, and the addresses to give OBS. */
+/** Ajustes › Transmisión: turning the OBS page on, and the addresses to give OBS. */
+export function LowerThirdsOutput() {
+  const stream = useSettings((s) => s.settings.stream ?? DEFAULT_SETTINGS.stream!);
+  const update = useSettings((s) => s.update);
+  return <OutputBox stream={stream} onChange={(patch) => update({ stream: { ...stream, ...patch } })} />;
+}
+
 function OutputBox({ stream, onChange }: { stream: StreamSettings; onChange(patch: Partial<StreamSettings>): void }) {
   const [info, setInfo] = useState<StreamInfo | null>(null);
   const [copied, setCopied] = useState<string | null>(null);

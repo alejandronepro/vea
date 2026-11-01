@@ -1,124 +1,158 @@
 import { useEffect, useState } from 'react';
 import { clsx } from 'clsx';
-import { Eye, EyeOff, Play, Plug, Square, Unplug } from 'lucide-react';
+import { Eye, EyeOff, Play, Plug, Settings2, Square, Unplug } from 'lucide-react';
 import type { ObsStatus } from '../../../shared/ipc';
 import type { ObsSettings } from '../../../shared/types';
 import { DEFAULT_SETTINGS } from '../../../shared/schema';
 import { OBS_MOMENTS, obsMoment, useObs } from '../../state/obs';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
+import { useUi } from '../../state/uiStore';
 import { Button, Field, Input, Select, Toggle } from '../../ui';
 import { t } from '../../lib/i18n';
 
-/**
- * Mensajes › OBS: the streaming computer, run from here.
- *
- * The left side is what is used during the service (the stream button, the
- * scenes, which scene goes with what). The right side is set up once: where
- * OBS is, and how to prepare it.
- */
-export function ObsControl() {
+/** The OBS settings, and a setter that merges a patch into them. */
+function useObsSettings(): [ObsSettings, (patch: Partial<ObsSettings>) => void] {
   const obs = useSettings((s) => s.settings.obs ?? DEFAULT_SETTINGS.obs!);
   const update = useSettings((s) => s.update);
-  const setObs = (patch: Partial<ObsSettings>) => update({ obs: { ...obs, ...patch } });
+  return [obs, (patch) => update({ obs: { ...obs, ...patch } })];
+}
+
+/**
+ * Transmisión, top of the page: is the church on the stream, for how long, and
+ * the one button that starts or stops it. Before OBS is connected it says so
+ * and points at the setup, which lives in Ajustes because it is done once.
+ */
+export function ObsStatusStrip() {
+  const [obs] = useObsSettings();
   const status = useObs((s) => s.status);
-  const moment = useOutput((s) => obsMoment(s.live));
+  const openSettings = useUi((s) => s.openSettings);
+  const live = isLive(status);
   const connected = status.state === 'connected';
 
   return (
-    <div className="flex min-h-0 flex-1 gap-4 overflow-y-auto p-4">
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <p className="text-small text-bone-faint">{t('obs.intro')}</p>
-
-        <section
-          className={clsx(
-            'flex items-center gap-3 rounded-panel border p-3 transition-colors duration-150',
-            isLive(status) ? 'border-onair-edge bg-onair-soft' : 'border-ink-600 bg-ink-800',
-          )}
-        >
-          <StreamState status={status} large />
-          <StreamButton status={status} className="ml-auto" />
-        </section>
-
-        <section className="flex flex-col gap-2">
-          <div className="flex items-baseline gap-2">
-            <h2 className="label">{t('obs.scenes')}</h2>
-            {connected && status.scenes.length > 0 && (
-              <span className="text-small text-bone-faint">{t('obs.scenesHint')}</span>
-            )}
-          </div>
-          {connected ? (
-            status.scenes.length > 0 ? (
-              <SceneButtons status={status} />
-            ) : (
-              <p className="text-small text-bone-faint">{t('obs.scenesEmpty')}</p>
-            )
-          ) : (
-            <p className="text-small text-bone-faint">{t('obs.scenesOffline')}</p>
-          )}
-        </section>
-
-        <section className="flex flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
-          <Toggle
-            checked={obs.auto}
-            onChange={(auto) => setObs({ auto })}
-            label={t('obs.auto')}
-            hint={t('obs.autoHint')}
-          />
-          <div className={clsx('flex flex-col gap-1', !obs.auto && 'opacity-50')}>
-            {OBS_MOMENTS.map((m) => {
-              const picked = obs.scenes[m];
-              const missing = connected && picked && !status.scenes.includes(picked);
-              return (
-                <label key={m} className="flex h-row items-center gap-2">
-                  <span className="flex w-[45%] min-w-0 items-center gap-1.5 text-base text-bone-soft">
-                    {/* The moment the projector is in now, so the rule that applies is readable. */}
-                    <span
-                      className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', m === moment ? 'bg-signal' : 'bg-transparent')}
-                    />
-                    <span className="truncate">{t(`obs.moment.${m}` as const)}</span>
-                  </span>
-                  <Select
-                    className="min-w-0 flex-1"
-                    value={picked}
-                    disabled={!obs.auto}
-                    onChange={(event) => setObs({ scenes: { ...obs.scenes, [m]: event.target.value } })}
-                  >
-                    <option value="">{t('obs.keep')}</option>
-                    {status.scenes.map((scene) => (
-                      <option key={scene} value={scene}>
-                        {scene}
-                      </option>
-                    ))}
-                    {picked && !status.scenes.includes(picked) && (
-                      <option value={picked}>
-                        {picked} {missing ? t('obs.missing') : ''}
-                      </option>
-                    )}
-                  </Select>
-                </label>
-              );
-            })}
-          </div>
-        </section>
+    <section
+      className={clsx(
+        'flex min-h-[calc(56px*var(--ui-scale))] shrink-0 flex-wrap items-center gap-x-4 gap-y-1 rounded-panel border px-4 py-2 transition-colors duration-150',
+        live ? 'border-onair-edge bg-onair-soft' : 'border-ink-600 bg-ink-800',
+      )}
+    >
+      <StreamState status={status} large />
+      {connected && status.scene && (
+        <span className="min-w-0 truncate text-small text-bone-dim">
+          {t('obs.sceneNow')} <span className="font-medium text-bone">{status.scene}</span>
+        </span>
+      )}
+      {!connected && <ObsError status={status} className="min-w-0 flex-1" />}
+      <div className="ml-auto flex items-center gap-1.5">
+        {!connected && (
+          <Button tone="outline" icon={<Settings2 size={12} />} onClick={() => openSettings('stream')}>
+            {obs.enabled ? t('obs.connection') : t('obs.setup')}
+          </Button>
+        )}
+        {connected && <StreamButton status={status} />}
       </div>
+    </section>
+  );
+}
 
-      <div className="flex w-[calc(340px*var(--ui-scale))] shrink-0 flex-col gap-3">
-        <ConnectionBox obs={obs} status={status} onChange={setObs} />
-        <section className="flex flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
-          <h2 className="label">{t('obs.guide')}</h2>
-          <ol className="flex list-decimal flex-col gap-1.5 pl-4 text-small leading-snug text-bone-soft">
-            <li>{t('obs.guide1')}</li>
-            <li>{t('obs.guide2')}</li>
-            <li>{t('obs.guide3')}</li>
-            <li>{t('obs.guide4')}</li>
-            <li>{t('obs.guide5')}</li>
-            <li>{t('obs.guide6')}</li>
-          </ol>
-        </section>
-      </div>
+/** Transmisión, right column: the scenes, and which scene goes with what. */
+export function ObsScenes() {
+  const [obs, setObs] = useObsSettings();
+  const status = useObs((s) => s.status);
+  const moment = useOutput((s) => obsMoment(s.live));
+  const openSettings = useUi((s) => s.openSettings);
+  const connected = status.state === 'connected';
+
+  return (
+    <div className="flex flex-col gap-3">
+      <header className="flex h-5 items-baseline gap-2">
+        <h2 className="text-mid font-semibold text-bone">{t('obs.scenes')}</h2>
+        {connected && status.scenes.length > 0 && (
+          <span className="truncate text-small text-bone-faint">{t('obs.scenesHint')}</span>
+        )}
+      </header>
+      {connected ? (
+        status.scenes.length > 0 ? (
+          <SceneButtons status={status} size="lg" />
+        ) : (
+          <p className="text-small text-bone-faint">{t('obs.scenesEmpty')}</p>
+        )
+      ) : (
+        <div className="flex flex-col items-start gap-2 rounded-panel border border-dashed border-ink-600 p-3">
+          <p className="text-small text-bone-faint">{t('obs.scenesOffline')}</p>
+          <Button tone="outline" size="sm" icon={<Settings2 size={11} />} onClick={() => openSettings('stream')}>
+            {t('obs.openSetup')}
+          </Button>
+        </div>
+      )}
+
+      <section className="flex flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+        <Toggle
+          checked={obs.auto}
+          onChange={(auto) => setObs({ auto })}
+          label={t('obs.auto')}
+          hint={t('obs.autoHint')}
+        />
+        <div className={clsx('flex flex-col gap-1', !obs.auto && 'opacity-50')}>
+          {OBS_MOMENTS.map((m) => {
+            const picked = obs.scenes[m];
+            const missing = connected && picked && !status.scenes.includes(picked);
+            return (
+              <label key={m} className="flex h-row items-center gap-2">
+                <span className="flex w-[45%] min-w-0 items-center gap-1.5 text-base text-bone-soft">
+                  {/* The moment the projector is in now, so the rule that applies is readable. */}
+                  <span
+                    className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', m === moment ? 'bg-signal' : 'bg-transparent')}
+                  />
+                  <span className="truncate">{t(`obs.moment.${m}` as const)}</span>
+                </span>
+                <Select
+                  className="min-w-0 flex-1"
+                  value={picked}
+                  disabled={!obs.auto}
+                  onChange={(event) => setObs({ scenes: { ...obs.scenes, [m]: event.target.value } })}
+                >
+                  <option value="">{t('obs.keep')}</option>
+                  {status.scenes.map((scene) => (
+                    <option key={scene} value={scene}>
+                      {scene}
+                    </option>
+                  ))}
+                  {picked && !status.scenes.includes(picked) && (
+                    <option value={picked}>
+                      {picked} {missing ? t('obs.missing') : ''}
+                    </option>
+                  )}
+                </Select>
+              </label>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
+}
+
+/** Ajustes › Transmisión: the six steps that make OBS answer Vea. */
+export function ObsGuide() {
+  return (
+    <ol className="flex list-decimal flex-col gap-1.5 pl-4 text-small leading-snug text-bone-soft">
+      <li>{t('obs.guide1')}</li>
+      <li>{t('obs.guide2')}</li>
+      <li>{t('obs.guide3')}</li>
+      <li>{t('obs.guide4')}</li>
+      <li>{t('obs.guide5')}</li>
+      <li>{t('obs.guide6')}</li>
+    </ol>
+  );
+}
+
+/** Ajustes › Transmisión: where OBS is, and the button that connects to it. */
+export function ObsConnection() {
+  const [obs, setObs] = useObsSettings();
+  const status = useObs((s) => s.status);
+  return <ConnectionBox obs={obs} status={status} onChange={setObs} />;
 }
 
 function ConnectionBox({
@@ -347,9 +381,11 @@ export function StreamButton({
 }
 
 /** One button per OBS scene. The one on the stream is red, because it is on air. */
-export function SceneButtons({ status, size = 'md' }: { status: ObsStatus; size?: 'sm' | 'md' }) {
+export function SceneButtons({ status, size = 'md' }: { status: ObsStatus; size?: 'sm' | 'md' | 'lg' }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    // On the Transmisión page the scenes are the main thing to hit during a
+    // service, so they are large targets in a grid rather than a row of chips.
+    <div className={size === 'lg' ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-1.5'}>
       {status.scenes.map((scene) => {
         const current = status.scene === scene;
         return (
@@ -360,7 +396,12 @@ export function SceneButtons({ status, size = 'md' }: { status: ObsStatus; size?
             onClick={() => void window.vea.obsSetScene(scene)}
             className={clsx(
               'flex max-w-full items-center gap-1.5 rounded-control border transition-colors duration-100',
-              size === 'sm' ? 'h-6 px-2 text-small' : 'h-row px-3 text-base',
+              size === 'sm'
+                ? 'h-6 px-2 text-small'
+                : size === 'lg'
+                  ? 'h-[calc(56px*var(--ui-scale))] justify-center px-3 text-mid'
+                  : 'h-row px-3 text-base',
+              size === 'lg' && !current && 'bg-ink-800',
               current
                 ? 'border-onair-edge bg-onair-soft font-semibold text-onair'
                 : 'border-ink-600 text-bone-soft hover:border-ink-500 hover:bg-ink-800 hover:text-bone',
