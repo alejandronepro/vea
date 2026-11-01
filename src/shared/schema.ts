@@ -165,6 +165,8 @@ export interface PanelState {
   messages: { text: string; style: Omit<MessageSlideData, 'text'>; mode?: 'message' | 'ticker' };
   timer: {
     mode: 'duration' | 'until';
+    /** The clock time an "until" countdown ends at, "HH:MM". Empty until set. */
+    until: string;
     minutes: string;
     seconds: string;
     message: string;
@@ -182,6 +184,7 @@ export const DEFAULT_PANELS: PanelState = {
   messages: { text: '', style: DEFAULT_MESSAGE_STYLE },
   timer: {
     mode: 'duration',
+    until: '',
     minutes: '05',
     seconds: '00',
     message: '',

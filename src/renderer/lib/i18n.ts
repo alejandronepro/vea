@@ -371,6 +371,7 @@ const dict = {
   'timer.shorten':       ['Un minuto menos', 'One minute less'],
   'timer.setTime':       ['Escribe los minutos y los segundos', 'Type the minutes and seconds'],
   'timer.hint':          ['Toca cualquier cifra y escríbela, o escribe de corrido de izquierda a derecha.', 'Click any digit and type over it, or type straight through from the left.'],
+  'timer.untilHint':     ['Cuenta hasta esa hora. Añadido a un programa, cuenta hasta esa hora el día del culto.', 'Counts to that time. Added to a service, it counts to that time on the day.'],
   'timer.suggestStart':  ['El culto comienza en', 'The service begins in'],
   'timer.suggestReturn': ['Regresamos en', 'We are back in'],
   'timer.suggestEnds':   ['Terminamos en', 'We finish in'],
