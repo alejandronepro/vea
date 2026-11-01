@@ -18,6 +18,8 @@ import { startUpdater } from './updater';
 import { startHymnSync } from './hymnSync';
 import { stopDownloads } from './downloader';
 import { startRemote, stopRemote } from './remote';
+import { loadSyncConfig } from './programSync';
+import { startStream, stopStream } from './stream';
 
 // Schemes must be declared before the app is ready.
 registerSchemes();
@@ -68,6 +70,7 @@ if (!app.requestSingleInstanceLock()) {
 
 function start(): void {
   ensureDir(dataDir());
+  loadSyncConfig();
   registerHandlers();
   registerIpc();
   watchDisplays();
@@ -89,6 +92,7 @@ function start(): void {
   startUpdater();
   startHymnSync();
   if (settings.phoneRemote === true) void startRemote();
+  if (settings.stream?.enabled === true) void startStream({ lan: settings.stream.lan, key: settings.stream.key });
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createControlWindow();
@@ -102,6 +106,7 @@ function start(): void {
 app.on('will-quit', () => {
   stopDownloads();
   stopRemote();
+  stopStream();
 });
 
 app.on('window-all-closed', () => {

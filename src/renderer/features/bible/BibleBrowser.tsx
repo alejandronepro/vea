@@ -6,11 +6,13 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Columns2,
   ListPlus,
   MonitorUp,
   PanelLeftClose,
   PanelLeftOpen,
   Play,
+  Rows2,
   Search,
   X,
 } from 'lucide-react';
@@ -1082,9 +1084,38 @@ function BookRow({
 function VersionPicker() {
   const settings = useSettings((s) => s.settings);
   const update = useSettings((s) => s.update);
+  const updateTheme = useSettings((s) => s.updateTheme);
+  const layout = settings.theme.bibleLayout ?? 'stacked';
+  // The layout is part of the theme, so a verse already on the screen re-sets
+  // at once rather than on the next verse.
+  const setLayout = (bibleLayout: 'stacked' | 'columns') => {
+    updateTheme({ bibleLayout });
+    useOutput.getState().refreshTheme();
+  };
 
   return (
     <div className="flex shrink-0 items-center gap-1">
+      {/* Only meaningful once two versions share a slide. */}
+      {settings.bibleVersions.length > 1 && (
+        <div className="mr-1 flex items-center gap-0.5">
+          <IconButton
+            label={t('bible.layoutStacked')}
+            tone="outline"
+            active={layout === 'stacked'}
+            onClick={() => setLayout('stacked')}
+          >
+            <Rows2 size={14} />
+          </IconButton>
+          <IconButton
+            label={t('bible.layoutColumns')}
+            tone="outline"
+            active={layout === 'columns'}
+            onClick={() => setLayout('columns')}
+          >
+            <Columns2 size={14} />
+          </IconButton>
+        </div>
+      )}
       {VERSIONS.map((version) => {
         const on = settings.bibleVersions.includes(version.id);
         return (

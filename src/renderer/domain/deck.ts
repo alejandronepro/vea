@@ -23,6 +23,7 @@ import {
   formatRef,
   loadChapter,
   superscript,
+  versionById,
   versionLabel,
   type BibleRef,
 } from './bible';
@@ -180,6 +181,10 @@ async function buildBible(
         .map((column) => ({
           versionId: column.versionId,
           versionLabel: column.versionLabel,
+          reference: formatRef(
+            { ...ref, verses: group },
+            versionById(column.versionId)?.language ?? language,
+          ),
           text: renderVerses(group, column.verses),
         }))
         .filter((column) => column.text.length > 0),

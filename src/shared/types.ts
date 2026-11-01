@@ -115,7 +115,14 @@ export interface OutputTheme {
   showSlideLabel: boolean;
   /** Show the reference line under Bible verses. */
   showReference: boolean;
+  /**
+   * How two or more Bible versions share a slide: one above the other (the
+   * whole width each, so the type stays large) or side by side.
+   */
+  bibleLayout: BibleLayout;
 }
+
+export type BibleLayout = 'stacked' | 'columns';
 
 // ── Slide payloads ──────────────────────────────────────────────────────────
 
@@ -145,6 +152,8 @@ export interface HymnSlideData {
 export interface BibleVerseColumn {
   versionId: string;
   versionLabel: string;
+  /** The reference in this version's own language ("Juan 3:16", "John 3:16"). */
+  reference?: string;
   text: string;
 }
 
@@ -401,6 +410,8 @@ export interface ServiceFolder {
   /** Parent folder, or null at the top level. */
   parentId: string | null;
   createdAt: string;
+  /** Last rename or move. Absent on folders made before program sync. */
+  updatedAt?: string;
 }
 
 export interface Service {
@@ -539,7 +550,33 @@ export interface Settings {
   lastBrowseDir: string | null;
   /** Serve the phone remote on the local network. */
   phoneRemote: boolean;
+  /** Lower thirds for the livestream. Optional so older files still load. */
+  stream?: StreamSettings;
 }
+
+/** A name kept for the livestream's name card. */
+export interface StreamName {
+  id: string;
+  name: string;
+  /** "Predicador", "Primer anciano", a sermon title… */
+  role: string;
+}
+
+export interface StreamSettings {
+  /** Serve the OBS overlay page on this computer. */
+  enabled: boolean;
+  /** Carry the hymn lyrics and Bible passages on the projector into the stream. */
+  follow: boolean;
+  names: StreamName[];
+  /** Look of the band. Optional so older files still load. */
+  style?: LowerThirdStyle;
+  /** Also serve the page to a streaming computer on the local network. */
+  lan?: boolean;
+  /** Secret part of the network address, so only who has it can load the page. */
+  key?: string;
+}
+
+export type LowerThirdStyle = 'clasico' | 'claro' | 'franja' | 'minimo';
 
 // ── Filesystem browsing ─────────────────────────────────────────────────────
 

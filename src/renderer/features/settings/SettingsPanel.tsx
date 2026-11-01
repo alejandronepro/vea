@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import {
   BookOpen,
   Check,
+  Cloud,
   Copy,
   Database,
   Download,
@@ -36,6 +37,8 @@ import { VERSIONS } from '../../domain/bible';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
+import { useProgramSync } from '../../state/programSync';
+import { useLibrary } from '../../state/libraryStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { Button, Field, IconButton, Segmented, Select, Toggle } from '../../ui';
 import { t, type MessageKey } from '../../lib/i18n';
@@ -73,6 +76,7 @@ type SectionId =
   | 'bible'
   | 'hymnal'
   | 'updates'
+  | 'sync'
   | 'data';
 
 const SECTIONS: { id: SectionId; icon: LucideIcon; label(): string }[] = [
@@ -85,6 +89,7 @@ const SECTIONS: { id: SectionId; icon: LucideIcon; label(): string }[] = [
   { id: 'bible', icon: BookOpen, label: () => t('settings.navBible') },
   { id: 'hymnal', icon: ListMusic, label: () => t('settings.hymnal') },
   { id: 'updates', icon: Download, label: () => t('settings.updates') },
+  { id: 'sync', icon: Cloud, label: () => t('settings.navSync') },
   { id: 'data', icon: Database, label: () => t('settings.data') },
 ];
 
@@ -152,6 +157,7 @@ export function SettingsPanel() {
           {section === 'bible' && <BibleSection />}
           {section === 'hymnal' && <HymnalSection />}
           {section === 'updates' && <UpdatesSection />}
+          {section === 'sync' && <SyncSection />}
           {section === 'data' && <DataSection />}
         </div>
       </div>
@@ -719,6 +725,7 @@ function ColourSection() {
 function BibleSection() {
   const settings = useSettings((s) => s.settings);
   const update = useSettings((s) => s.update);
+  const updateTheme = useSettings((s) => s.updateTheme);
 
   return (
     <Section title={t('settings.bibleVersions')}>
@@ -746,6 +753,18 @@ function BibleSection() {
           );
         })}
       </div>
+      {settings.bibleVersions.length > 1 && (
+        <Field label={t('bible.layout')}>
+          <Segmented
+            value={settings.theme.bibleLayout ?? 'stacked'}
+            onChange={(bibleLayout) => updateTheme({ bibleLayout })}
+            options={[
+              { value: 'stacked', label: t('bible.stacked'), title: t('bible.layoutStacked') },
+              { value: 'columns', label: t('bible.columns'), title: t('bible.layoutColumns') },
+            ]}
+          />
+        </Field>
+      )}
     </Section>
   );
 }
@@ -944,6 +963,91 @@ function describeUpdate(status: UpdateStatus): string {
     default:
       return `Vea ${status.current}`;
   }
+}
+
+/**
+ * Program sync. One folder, picked once on each computer; after that it runs by
+ * itself, so this pane mostly answers "did my program get there?".
+ */
+function SyncSection() {
+  const info = useProgramSync((s) => s.info);
+  const busy = useProgramSync((s) => s.busy);
+  const choose = useProgramSync((s) => s.choose);
+  const stop = useProgramSync((s) => s.stop);
+  const syncNow = useProgramSync((s) => s.syncNow);
+  const count = useLibrary((s) => s.services.length);
+  // Re-render once a minute so "hace 2 min" keeps telling the truth.
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => tick((n) => n + 1), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const on = !!info?.dir;
+
+  return (
+    <Section title={t('settings.sync')} hint={t('settings.syncHint')}>
+      <Field label={t('settings.syncFolder')} hint={on ? undefined : t('settings.syncFolderHelp')}>
+        <div className="flex items-center gap-2.5">
+          <code
+            title={info?.root ?? undefined}
+            className={clsx(
+              'selectable min-w-0 flex-1 truncate rounded-control border border-ink-600 bg-ink-850 px-2 py-1.5 text-small',
+              on ? 'text-bone-dim' : 'font-sans text-bone-faint',
+            )}
+          >
+            {info?.root ?? t('settings.syncNone')}
+          </code>
+          {on && (
+            <Button tone="outline" icon={<FolderOpen size={12} />} onClick={() => void window.vea.syncReveal()}>
+              {t('settings.revealData')}
+            </Button>
+          )}
+          <Button tone={on ? 'outline' : 'solid'} onClick={() => void choose()}>
+            {on ? t('settings.syncChange') : t('settings.syncChoose')}
+          </Button>
+        </div>
+      </Field>
+
+      {on && (
+        <>
+          <div className="flex items-center gap-2.5">
+            <p
+              className={clsx('min-w-0 flex-1 text-small', info?.error ? 'text-warn' : 'text-bone-dim')}
+              role="status"
+            >
+              {busy ? t('settings.syncBusy') : describeSync(info, count)}
+            </p>
+            <Button tone="outline" size="sm" disabled={busy} onClick={() => void syncNow()}>
+              {t('settings.syncNow')}
+            </Button>
+          </div>
+
+          <p className="text-small leading-relaxed text-bone-faint">{t('settings.syncHow')}</p>
+
+          <div className="rule-t flex items-center gap-2.5 pt-3.5">
+            <span className="min-w-0 flex-1 text-small text-bone-faint">{t('settings.syncStopHint')}</span>
+            <Button tone="outline" size="sm" onClick={() => void stop()}>
+              {t('settings.syncStop')}
+            </Button>
+          </div>
+        </>
+      )}
+    </Section>
+  );
+}
+
+function describeSync(info: { lastSync: string | null; error: string | null } | null, count: number): string {
+  if (info?.error) return info.error;
+  if (!info?.lastSync) return t('settings.syncWaiting');
+  const minutes = Math.round((Date.now() - Date.parse(info.lastSync)) / 60_000);
+  const when =
+    minutes < 1
+      ? t('settings.syncJustNow')
+      : minutes < 60
+        ? `${t('settings.syncAgo')} ${minutes} min`
+        : new Date(info.lastSync).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  return `${t('settings.syncDone')} ${when} · ${count} ${count === 1 ? t('settings.syncProgram') : t('settings.syncPrograms')}`;
 }
 
 function DataSection() {

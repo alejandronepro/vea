@@ -22,6 +22,8 @@ import { PresenterView } from '../features/presenter/PresenterView';
 import { DeckMediaHost } from './DeckMediaHost';
 import { useUpdateStatus } from '../state/updateStatus';
 import { usePhoneRemote } from '../state/phoneRemote';
+import { useProgramSyncEngine } from '../state/programSync';
+import { useStreamOverlay } from '../state/streamOverlay';
 import { baseName } from '../lib/assetUrl';
 import { Dialog, Kbd } from '../ui';
 import { t, useLanguage } from '../lib/i18n';
@@ -53,6 +55,8 @@ export function App() {
 
   useHotkeys();
   usePhoneRemote();
+  useProgramSyncEngine(libraryReady);
+  useStreamOverlay();
   useUndoToast();
   useUpdateToast();
 
