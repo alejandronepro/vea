@@ -32,7 +32,7 @@ const PREFERRED_PORT = 4316;
 let server: http.Server | null = null;
 let port: number | null = null;
 let lastError: string | undefined;
-let status: RemoteStatus = { live: '', next: null, staged: null, black: false };
+let status: RemoteStatus = { live: '', text: '', position: null, next: null, staged: null, black: false };
 const listeners = new Set<http.ServerResponse>();
 let heartbeat: ReturnType<typeof setInterval> | null = null;
 
@@ -77,9 +77,9 @@ function lanAddresses(): string[] {
 }
 
 export function remoteInfo(): RemoteInfo {
-  if (!server || port === null) return { enabled: false, urls: [], error: lastError };
+  if (!server || port === null) return { enabled: false, urls: [], clients: 0, error: lastError };
   const urls = lanAddresses().map((ip) => `http://${ip}:${port}/${remoteKey()}`);
-  return { enabled: true, urls };
+  return { enabled: true, urls, clients: listeners.size };
 }
 
 // ── Commands and status ─────────────────────────────────────────────────────
@@ -96,8 +96,15 @@ function text(value: unknown, max = 200): string {
 export function setRemoteStatus(value: unknown): void {
   if (!value || typeof value !== 'object') return;
   const v = value as Record<string, unknown>;
+  const p = v.position as Record<string, unknown> | null | undefined;
+  const position =
+    p && Number.isInteger(p.index) && Number.isInteger(p.total)
+      ? { index: p.index as number, total: p.total as number }
+      : null;
   status = {
     live: text(v.live),
+    text: text(v.text, 600),
+    position,
     next: typeof v.next === 'string' ? text(v.next) : null,
     staged: typeof v.staged === 'string' ? text(v.staged) : null,
     black: v.black === true,
@@ -107,6 +114,19 @@ export function setRemoteStatus(value: unknown): void {
 }
 
 // ── Server ──────────────────────────────────────────────────────────────────
+
+/** IBM Plex Sans as Vite bundled it, found by name since the file is hashed. */
+function plexFile(weight: string): string | null {
+  const dir = path.join(__dirname, '..', 'renderer', 'assets');
+  try {
+    const name = fs
+      .readdirSync(dir)
+      .find((f) => f.startsWith(`ibm-plex-sans-latin-${weight}-normal-`) && f.endsWith('.woff2'));
+    return name ? path.join(dir, name) : null;
+  } catch {
+    return null;
+  }
+}
 
 function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
   res.setHeader('Cache-Control', 'no-store');
@@ -125,10 +145,30 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
 
   const route = parts.slice(1).join('/');
 
+  // The control window's own type, so the phone reads like the rest of Vea.
+  const font = /^font\/(400|600)$/.exec(route);
+  if (req.method === 'GET' && font) {
+    const file = plexFile(font[1]);
+    if (!file) {
+      res.writeHead(404).end();
+      return;
+    }
+    res.setHeader('Cache-Control', 'max-age=604800');
+    res.writeHead(200, { 'Content-Type': 'font/woff2' });
+    fs.createReadStream(file).pipe(res);
+    return;
+  }
+
+  // The page's own links are relative, so it lives at the key's folder.
+  if (req.method === 'GET' && route === '' && !url.pathname.endsWith('/')) {
+    res.writeHead(302, { Location: `/${secret}/` }).end();
+    return;
+  }
+
   if (req.method === 'GET' && route === '') {
     res.writeHead(200, {
       'Content-Type': 'text/html; charset=utf-8',
-      'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'",
+      'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; font-src 'self'; img-src data:",
     });
     res.end(PAGE);
     return;
@@ -228,58 +268,105 @@ const PAGE = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#14110F">
+<meta name="theme-color" content="#14110f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vea">
 <title>Vea · Control remoto</title>
 <style>
-  :root { --ink:#14110F; --ink2:#1E1A17; --ink3:#2A2521; --line:#3A332E; --bone:#F6F3EE; --dim:#B5ADA4; --faint:#7D746B; --live:#FF4A35; --staged:#F5A623; --signal:#35C6C0; }
+  @font-face { font-family: 'IBM Plex Sans'; font-weight: 400; font-display: swap; src: url('font/400') format('woff2'); }
+  @font-face { font-family: 'IBM Plex Sans'; font-weight: 600; font-display: swap; src: url('font/600') format('woff2'); }
+  :root {
+    --ink-900:#14110f; --ink-850:#191614; --ink-800:#1f1b19; --ink-750:#272220; --ink-700:#322c28; --ink-600:#3d3632; --ink-500:#564d47;
+    --bone:#efe9e1; --bone-soft:#c2b8ae; --bone-dim:#8d827a; --bone-faint:#645b55;
+    --onair:#ff4a35; --onair-soft:rgba(255,74,53,.14); --onair-edge:rgba(255,74,53,.45);
+    --stage:#f5a623; --stage-soft:rgba(245,166,35,.13); --stage-edge:rgba(245,166,35,.42);
+    --signal:#38c7c0; --signal-soft:rgba(56,199,192,.14); --signal-edge:rgba(56,199,192,.42);
+    --font:'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono:ui-monospace, 'SF Mono', Menlo, monospace;
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; background: var(--ink); color: var(--bone); font: 16px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-  body { display: flex; flex-direction: column; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; }
-  header { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
-  #conn { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 400; color: var(--faint); }
-  #conn i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
-  #conn.ok i { background: var(--signal); }
-  .card { background: var(--ink2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; }
-  .row { min-width: 0; }
-  .row + .row { margin-top: 8px; }
-  .tag { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); }
-  .val { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-  #live { font-weight: 600; font-size: 18px; }
-  .on #live::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--live); margin-right: 7px; vertical-align: 2px; }
-  #stagedRow .val { color: var(--staged); }
-  #stagedRow, #nextRow { display: none; }
-  button { font: inherit; color: var(--bone); background: var(--ink3); border: 1px solid var(--line); border-radius: 4px; touch-action: manipulation; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; }
-  button:active { background: var(--line); }
-  button:disabled { opacity: .45; }
-  #next { flex: 1 1 auto; min-height: 140px; font-size: 26px; background: #233A38; border-color: var(--signal); }
-  #next:active { background: #2E4E4B; }
-  #next.take { background: #3D2E12; border-color: var(--staged); }
-  #previous { height: 76px; font-size: 20px; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .pair button { height: 56px; font-size: 14px; font-weight: 500; color: var(--dim); white-space: nowrap; gap: 4px; }
-  #black { height: 56px; font-size: 16px; }
-  #black.on { background: #000; border-color: var(--live); color: var(--live); }
-  svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  html, body { margin: 0; height: 100%; background: var(--ink-900); color: var(--bone); font: 400 15px/1.35 var(--font); }
+  body { display: flex; flex-direction: column; gap: 12px; padding: max(10px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; }
+
+  header { display: flex; align-items: center; gap: 9px; height: 36px; }
+  header svg { width: 24px; height: 24px; flex: none; }
+  .brand { font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
+  .sub { color: var(--bone-dim); font-size: 14px; }
+  .conn { margin-left: auto; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--ink-600); color: var(--bone-dim); font-size: 12.5px; }
+  .conn i { width: 7px; height: 7px; border-radius: 50%; background: var(--bone-faint); }
+  .conn.ok { border-color: var(--signal-edge); color: var(--signal); }
+  .conn.ok i { background: var(--signal); }
+
+  .monitor { position: relative; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--ink-600); display: flex; align-items: center; justify-content: center; padding: 30px 20px 22px; overflow: hidden; }
+  .monitor.on { border-color: var(--onair-edge); box-shadow: 0 0 0 1px var(--onair-edge); }
+  .screen { color: #f6f3ee; font-weight: 600; font-size: 19px; line-height: 1.3; text-align: center; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .screen.empty { color: var(--bone-faint); font-weight: 400; font-size: 15px; }
+  .badge { position: absolute; top: 8px; left: 8px; display: flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: var(--ink-800); color: var(--bone-dim); }
+  .badge i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .on .badge { background: var(--onair); color: #fff; }
+  .count { position: absolute; top: 8px; right: 10px; font: 500 12px var(--mono); color: var(--bone-dim); }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ink-750); }
+  .bar b { display: block; height: 100%; width: 0; background: var(--onair); transition: width .2s ease-out; }
+
+  .meta { display: flex; flex-direction: column; gap: 6px; min-height: 22px; }
+  .line { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .line .k { flex: none; width: 80px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--bone-faint); }
+  .line .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bone-soft); }
+  .line.live .v { color: var(--bone-soft); font-size: 14px; }
+  .line.staged { padding: 7px 10px; margin: 0 -2px; border: 1px solid var(--stage-edge); background: var(--stage-soft); border-radius: 4px; }
+  .line.staged .k, .line.staged .v { color: var(--stage); }
+  [hidden] { display: none !important; }
+
+  .controls { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(128px, 1fr) 68px 52px 52px; gap: 8px; }
+  button { font: inherit; color: var(--bone); background: var(--ink-750); border: 1px solid var(--ink-600); border-radius: 6px; touch-action: manipulation; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; transition: background .08s, transform .08s; }
+  button:active { background: var(--ink-700); transform: scale(.985); }
+  button:disabled { opacity: .4; }
+  button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  #next { grid-column: 1 / -1; font-size: 26px; background: var(--signal-soft); border-color: var(--signal-edge); }
+  #next svg { width: 30px; height: 30px; color: var(--signal); }
+  #next:active { background: rgba(56,199,192,.24); }
+  #next.take { background: var(--stage-soft); border-color: var(--stage); color: var(--stage); }
+  #next.take svg { color: var(--stage); }
+  #previous { grid-column: 1 / -1; font-size: 19px; }
+  .item { font-size: 14px; font-weight: 500; color: var(--bone-soft); white-space: nowrap; gap: 5px; }
+  .item svg { width: 18px; height: 18px; }
+  #black { grid-column: 1 / -1; font-size: 15px; background: var(--ink-850); color: var(--bone-soft); }
+  #black.on { background: #000; border-color: var(--onair); color: var(--onair); }
 </style>
 </head>
 <body>
-  <header><span>Vea</span><span id="conn"><i></i><span id="connText">Conectando…</span></span></header>
+  <header>
+    <svg viewBox="0 0 1024 1024" aria-hidden="true">
+      <rect x="16" y="16" width="992" height="992" rx="200" fill="#272220"/>
+      <rect x="150" y="170" width="724" height="70" rx="16" fill="#f6f3ee"/>
+      <path d="M170 300 L360 300 L512 650 L664 300 L854 300 L590 840 L434 840 Z" fill="#e6ded5"/>
+      <circle cx="512" cy="852" r="66" fill="#ff4a35"/>
+    </svg>
+    <span class="brand">Vea</span><span class="sub">Control remoto</span>
+    <span class="conn" id="conn"><i></i><span id="connText">Conectando…</span></span>
+  </header>
 
-  <div class="card" id="card">
-    <div class="row"><span class="tag">En pantalla</span><span class="val" id="live">—</span></div>
-    <div class="row" id="stagedRow"><span class="tag">Preparado</span><span class="val" id="staged"></span></div>
-    <div class="row" id="nextRow"><span class="tag">Sigue</span><span class="val" id="nextLabel"></span></div>
+  <div class="monitor" id="monitor">
+    <span class="badge" id="badge"><i></i><span id="badgeText">Vacía</span></span>
+    <span class="count" id="count"></span>
+    <div class="screen empty" id="screen">Nada en pantalla</div>
+    <div class="bar"><b id="bar"></b></div>
   </div>
 
-  <button id="next" data-cmd="next"><span id="nextText">Siguiente</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-  <button id="previous" data-cmd="previous"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Anterior</button>
-  <div class="pair">
-    <button data-cmd="previousCue"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>Elemento anterior</button>
-    <button data-cmd="nextCue">Elemento siguiente<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div class="meta">
+    <div class="line live" id="liveRow" hidden><span class="v" id="live"></span></div>
+    <div class="line staged" id="stagedRow" hidden><span class="k">Preparado</span><span class="v" id="staged"></span></div>
+    <div class="line" id="nextRow" hidden><span class="k">Sigue</span><span class="v" id="nextLabel"></span></div>
   </div>
-  <button id="black" data-cmd="black">Pantalla en negro</button>
+
+  <div class="controls">
+    <button id="next" data-cmd="next"><span id="nextText">Siguiente</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="previous" data-cmd="previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Anterior</button>
+    <button class="item" data-cmd="previousCue"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>Elemento anterior</button>
+    <button class="item" data-cmd="nextCue">Elemento siguiente<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button id="black" data-cmd="black">Pantalla en negro</button>
+  </div>
 
 <script>
 (function () {
@@ -289,21 +376,32 @@ const PAGE = `<!doctype html>
 
   function setConn(ok, label) {
     connected = ok;
-    $('conn').className = ok ? 'ok' : '';
+    $('conn').className = 'conn' + (ok ? ' ok' : '');
     $('connText').textContent = label;
     var buttons = document.querySelectorAll('button');
     for (var i = 0; i < buttons.length; i++) buttons[i].disabled = !ok;
   }
 
   function show(s) {
-    $('live').textContent = s.black ? 'Pantalla en negro' : (s.live || 'Nada en pantalla');
-    $('card').className = 'card' + (s.live && !s.black ? ' on' : '');
-    $('stagedRow').style.display = s.staged ? 'block' : 'none';
+    var on = !!s.live && !s.black;
+    $('monitor').className = 'monitor' + (on ? ' on' : '');
+    $('badgeText').textContent = s.black ? 'Negro' : on ? 'En pantalla' : 'Vacía';
+    var words = s.black ? 'Pantalla en negro' : (s.live ? (s.text || s.live) : 'Nada en pantalla');
+    $('screen').textContent = words;
+    $('screen').className = 'screen' + (on && s.text ? '' : ' empty');
+    var p = s.position;
+    $('count').textContent = p ? (p.index + 1) + ' / ' + p.total : '';
+    $('bar').style.width = p && on ? ((p.index + 1) / p.total * 100) + '%' : '0';
+
+    $('liveRow').hidden = !s.live;
+    $('live').textContent = s.live || '';
+    $('stagedRow').hidden = !s.staged;
     $('staged').textContent = s.staged || '';
-    $('nextRow').style.display = s.next && !s.staged ? 'block' : 'none';
+    $('nextRow').hidden = !s.next || !!s.staged;
     $('nextLabel').textContent = s.next || '';
+
     $('next').className = s.staged ? 'take' : '';
-    $('nextText').textContent = s.staged ? 'Enviar' : 'Siguiente';
+    $('nextText').textContent = s.staged ? 'Enviar a pantalla' : 'Siguiente';
     $('black').className = s.black ? 'on' : '';
     $('black').textContent = s.black ? 'Quitar el negro' : 'Pantalla en negro';
   }
@@ -315,7 +413,7 @@ const PAGE = `<!doctype html>
       if (!connected) setConn(true, 'Conectado');
       try { show(JSON.parse(e.data)); } catch (err) {}
     };
-    source.onerror = function () { setConn(false, 'Sin conexión con Vea'); };
+    source.onerror = function () { setConn(false, 'Sin conexión'); };
   }
 
   document.addEventListener('click', function (e) {
@@ -324,7 +422,7 @@ const PAGE = `<!doctype html>
     if (navigator.vibrate) navigator.vibrate(12);
     fetch(base + '/cmd/' + button.getAttribute('data-cmd'), { method: 'POST' })
       .then(function (r) { if (!r.ok) setConn(false, 'Vea no respondió'); })
-      .catch(function () { setConn(false, 'Sin conexión con Vea'); });
+      .catch(function () { setConn(false, 'Sin conexión'); });
   });
 
   setConn(false, 'Conectando…');

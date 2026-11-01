@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import {
   BookOpen,
+  Check,
+  Copy,
   Database,
   Download,
   FolderOpen,
@@ -297,6 +299,13 @@ function RemoteSection() {
   const [info, setInfo] = useState<RemoteInfo | null>(null);
   const [choice, setChoice] = useState(0);
   const [qr, setQr] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   // Addresses change when the laptop joins the church Wi-Fi after Vea opened,
   // so they are read again while this page is open.
@@ -304,7 +313,7 @@ function RemoteSection() {
     let alive = true;
     const read = () => void window.vea.remoteInfo().then((next) => alive && setInfo(next));
     read();
-    const timer = setInterval(read, 5000);
+    const timer = setInterval(read, 2000);
     return () => {
       alive = false;
       clearInterval(timer);
@@ -354,19 +363,44 @@ function RemoteSection() {
       )}
 
       {enabled && info?.enabled && url && (
-        <div className="flex items-start gap-5">
+        <div className="flex gap-5 rounded-panel border border-ink-600 bg-ink-800 p-4">
           {/* A code reads as dark on light; the white is the quiet zone a camera needs. */}
           <div
-            className="h-[188px] w-[188px] shrink-0 overflow-hidden rounded-control bg-white [&>svg]:h-full [&>svg]:w-full"
+            className="h-[172px] w-[172px] shrink-0 overflow-hidden rounded-control bg-white p-1 [&>svg]:h-full [&>svg]:w-full"
             role="img"
             aria-label={url}
             dangerouslySetInnerHTML={{ __html: qr }}
           />
           <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <p className="text-base leading-relaxed text-bone">{t('settings.remoteScan')}</p>
-            <Field label={t('settings.remoteAddress')}>
+            <p className="flex items-center gap-2 text-base font-medium" role="status">
+              <span
+                className={clsx('h-2 w-2 shrink-0 rounded-full', info.clients > 0 ? 'bg-signal' : 'bg-bone-faint')}
+              />
+              <span className={info.clients > 0 ? 'text-signal' : 'text-bone'}>
+                {info.clients === 0
+                  ? t('settings.remoteWaiting')
+                  : info.clients === 1
+                    ? t('settings.remoteOnePhone')
+                    : `${info.clients} ${t('settings.remotePhones')}`}
+              </span>
+            </p>
+            <ol className="flex flex-col gap-2">
+              {[t('settings.remoteStep1'), t('settings.remoteStep2'), t('settings.remoteStep3')].map((step, index) => (
+                <li key={index} className="flex items-start gap-2.5 text-small leading-snug text-bone-soft">
+                  <span className="num flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-ink-700 text-micro text-bone-dim">
+                    {index + 1}
+                  </span>
+                  <span className="pt-px">{step}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-auto flex items-center gap-2">
               {info.urls.length > 1 ? (
-                <Select value={String(choice)} onChange={(event) => setChoice(Number(event.target.value))}>
+                <Select
+                  aria-label={t('settings.remoteAddress')}
+                  value={String(choice)}
+                  onChange={(event) => setChoice(Number(event.target.value))}
+                >
                   {info.urls.map((address, index) => (
                     <option key={address} value={index}>
                       {address}
@@ -374,14 +408,26 @@ function RemoteSection() {
                   ))}
                 </Select>
               ) : (
-                <code className="selectable block truncate rounded-control border border-ink-600 bg-ink-850 px-2 py-1.5 text-small text-bone-dim">
+                <code className="selectable num min-w-0 flex-1 truncate rounded-control border border-ink-600 bg-ink-850 px-2 py-1.5 text-small text-bone-dim">
                   {url}
                 </code>
               )}
-            </Field>
-            <p className="text-small leading-relaxed text-bone-faint">{t('settings.remoteTrouble')}</p>
+              <Button
+                tone="outline"
+                icon={copied ? <Check size={12} /> : <Copy size={12} />}
+                onClick={() => {
+                  void navigator.clipboard.writeText(url).then(() => setCopied(true));
+                }}
+              >
+                {copied ? t('settings.remoteCopied') : t('settings.remoteCopy')}
+              </Button>
+            </div>
           </div>
         </div>
+      )}
+
+      {enabled && info?.enabled && url && (
+        <p className="-mt-1 text-small leading-relaxed text-bone-faint">{t('settings.remoteTrouble')}</p>
       )}
     </Section>
   );

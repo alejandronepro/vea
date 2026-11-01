@@ -224,6 +224,8 @@ export interface RemoteInfo {
   enabled: boolean;
   /** Addresses on this computer's networks, likeliest first. Empty when off. */
   urls: string[];
+  /** Phones with the page open now. */
+  clients: number;
   /** Why it could not start, fit to show. */
   error?: string;
 }
@@ -232,6 +234,10 @@ export interface RemoteInfo {
 export interface RemoteStatus {
   /** What is on the projector, or '' when nothing is. */
   live: string;
+  /** What the slide says (a lyric, a verse), or a word for it (Video, Imagen). */
+  text: string;
+  /** Where the live slide sits in its cue, when it has more than one. */
+  position: { index: number; total: number } | null;
   /** What Next would show, when a deck is running. */
   next: string | null;
   /** A slide waiting in Preview; the phone's Next sends it. */

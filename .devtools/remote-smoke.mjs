@@ -51,10 +51,12 @@ console.log('black', await label(), await output.evaluate(() => document.body.in
 await phone.screenshot({ path: `${out}/phone-black.png` });
 await phone.click('#black'); await phone.waitForTimeout(800);
 await phone.screenshot({ path: `${out}/phone-2.png` });
+await control.click('[aria-label="Ajustes"]');
+await control.click('button:has-text("Control remoto")');
+await control.waitForTimeout(2500);
+await control.screenshot({ path: `${out}/settings-connected.png` });
 await output.screenshot({ path: `${out}/output.png` });
 // turn off
-await control.click('button:has-text("Ajustes"), [aria-label="Ajustes"]');
-await control.click('button:has-text("Control remoto")');
 await control.click('[role="switch"][aria-label="Permitir el control desde el teléfono"]');
 await control.waitForTimeout(800);
 try { const r = await fetch(url); console.log('after off', r.status); } catch (e) { console.log('after off: refused'); }
