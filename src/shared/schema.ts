@@ -89,6 +89,8 @@ export const DEFAULT_SETTINGS: Settings = {
     password: '',
     auto: false,
     scenes: { black: '', hymn: '', bible: '', media: '', other: '' },
+    youtubeKey: '',
+    facebookKey: '',
   },
 };
 

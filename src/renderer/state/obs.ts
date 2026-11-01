@@ -10,7 +10,7 @@
 
 import { useEffect } from 'react';
 import { create } from 'zustand';
-import type { ObsStatus } from '../../shared/ipc';
+import type { ObsAudioInput, ObsStatus } from '../../shared/ipc';
 import type { ObsSceneMoment, ObsSettings, OutputState } from '../../shared/types';
 import { DEFAULT_SETTINGS } from '../../shared/schema';
 import { useOutput } from './outputStore';
@@ -27,9 +27,11 @@ const OFF: ObsStatus = {
   streamStartedAt: null,
   error: null,
   version: null,
+  bitrateKbps: null,
+  dropped: null,
 };
 
-export const useObs = create<{ status: ObsStatus }>(() => ({ status: OFF }));
+export const useObs = create<{ status: ObsStatus; audio: ObsAudioInput[] }>(() => ({ status: OFF, audio: [] }));
 
 export function obsSettings(): ObsSettings {
   return useSettings.getState().settings.obs ?? DEFAULT_SETTINGS.obs!;
@@ -60,7 +62,10 @@ export function useObsLink(): void {
     if (!api?.obsStatus) return;
     let alive = true;
     void api.obsStatus().then((status) => alive && useObs.setState({ status }));
-    const stopStatus = api.onObsStatus((status) => useObs.setState({ status }));
+    const stopStatus = api.onObsStatus((status) =>
+      useObs.setState(status.state === 'connected' ? { status } : { status, audio: [] }),
+    );
+    const stopAudio = api.onObsAudio?.((audio) => useObs.setState({ audio })) ?? (() => {});
 
     let last = obsMoment(useOutput.getState().live);
     const stopOutput = useOutput.subscribe((state) => {
@@ -77,6 +82,7 @@ export function useObsLink(): void {
     return () => {
       alive = false;
       stopStatus();
+      stopAudio();
       stopOutput();
     };
   }, []);

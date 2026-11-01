@@ -44,6 +44,7 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCa
 import { Button, Field, IconButton, Segmented, Select, Toggle } from '../../ui';
 import { t, type MessageKey } from '../../lib/i18n';
 import { ObsConnection, ObsGuide } from '../stream/ObsControl';
+import { ObsOverlayScenes, ObsSetupTool, ObsStreamKeys } from '../stream/ObsSetup';
 import { LowerThirdsOutput } from '../stream/StreamControl';
 
 const CLOCK_POSITIONS: { value: ClockPosition; label: string }[] = [
@@ -336,10 +337,13 @@ function OutputSection() {
 function StreamSection() {
   return (
     <Section title={t('nav.stream')} hint={t('stream.settingsHint')}>
+      <ObsStreamKeys />
+      <ObsSetupTool />
       <ObsConnection />
+      <ObsOverlayScenes />
       <LowerThirdsOutput />
       <section className="flex flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
-        <h3 className="label">{t('obs.guide')}</h3>
+        <h3 className="label">{t('obs.manual')}</h3>
         <ObsGuide />
       </section>
     </Section>

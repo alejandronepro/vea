@@ -1,6 +1,6 @@
 import { useUi } from '../../state/uiStore';
 import { t } from '../../lib/i18n';
-import { ObsScenes, ObsStatusStrip } from './ObsControl';
+import { ObsAudio, ObsPreview, ObsScenes, ObsStatusStrip } from './ObsControl';
 import { LowerThirds } from './StreamControl';
 
 /**
@@ -24,6 +24,8 @@ export function StreamPanel() {
           <LowerThirds />
         </div>
         <div className="flex min-w-[calc(280px*var(--ui-scale))] flex-1 flex-col gap-4">
+          <ObsPreview />
+          <ObsAudio />
           <ObsScenes />
           <p className="text-small text-bone-faint">
             {t('stream.setupWhere')}{' '}

@@ -6,8 +6,28 @@ import http from 'http';
 
 const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 
-export function startFakeObs({ port = 0, password = '', scenes = ['Cámara'] } = {}) {
-  const state = { scenes: [...scenes], scene: scenes[0], streaming: false, startedAt: 0, log: [] };
+export function startFakeObs({
+  port = 0,
+  password = '',
+  scenes = ['Cámara'],
+  audio = ['Mic/Aux', 'Audio del escritorio'],
+  service = { type: 'rtmp_common', settings: { service: 'YouTube - RTMPS', server: 'auto', key: 'old-key-7f2a' } },
+} = {}) {
+  let nextItem = 1;
+  const state = {
+    scenes: [...scenes],
+    scene: scenes[0],
+    streaming: false,
+    startedAt: 0,
+    log: [],
+    // Each scene starts with a camera, so adding the lower thirds has something to sit on.
+    items: Object.fromEntries(scenes.map((s) => [s, [{ sceneItemId: nextItem++, sourceName: 'Cámara principal' }]])),
+    inputs: { 'Cámara principal': { kind: 'dshow_input', settings: {} } },
+    transforms: {},
+    service: structuredClone(service),
+    audio: audio.map((name) => ({ name, muted: false })),
+    bytes: 0,
+  };
   const clients = new Set();
   const server = http.createServer((_req, res) => res.writeHead(426).end());
 
@@ -50,7 +70,64 @@ export function startFakeObs({ port = 0, password = '', scenes = ['Cámara'] } =
 
   const onRequest = (c, d) => {
     state.log.push(d.requestType + (d.requestData?.sceneName ? `:${d.requestData.sceneName}` : ''));
+    const r = d.requestData ?? {};
     switch (d.requestType) {
+      case 'GetStreamServiceSettings':
+        return reply(c, d, { streamServiceType: state.service.type, streamServiceSettings: state.service.settings });
+      case 'SetStreamServiceSettings':
+        state.service = { type: r.streamServiceType, settings: r.streamServiceSettings };
+        return reply(c, d);
+      case 'GetSceneItemList':
+        if (!state.items[r.sceneName]) return reply(c, d, {}, false, 'No source was found');
+        return reply(c, d, {
+          sceneItems: state.items[r.sceneName].map((i, n) => ({ ...i, sceneItemIndex: n, inputKind: state.inputs[i.sourceName]?.kind })),
+        });
+      case 'GetInputSettings':
+        if (!state.inputs[r.inputName]) return reply(c, d, {}, false, 'No source was found');
+        return reply(c, d, { inputKind: state.inputs[r.inputName].kind, inputSettings: state.inputs[r.inputName].settings });
+      case 'SetInputSettings':
+        if (!state.inputs[r.inputName]) return reply(c, d, {}, false, 'No source was found');
+        Object.assign(state.inputs[r.inputName].settings, r.inputSettings);
+        return reply(c, d);
+      case 'CreateInput': {
+        if (state.inputs[r.inputName]) return reply(c, d, {}, false, 'already exists');
+        state.inputs[r.inputName] = { kind: r.inputKind, settings: { ...r.inputSettings } };
+        const item = { sceneItemId: nextItem++, sourceName: r.inputName };
+        state.items[r.sceneName].push(item);
+        return reply(c, d, { inputUuid: 'x', sceneItemId: item.sceneItemId });
+      }
+      case 'CreateSceneItem': {
+        if (!state.inputs[r.sourceName]) return reply(c, d, {}, false, 'No source was found');
+        const item = { sceneItemId: nextItem++, sourceName: r.sourceName };
+        state.items[r.sceneName].push(item);
+        return reply(c, d, { sceneItemId: item.sceneItemId });
+      }
+      case 'RemoveSceneItem':
+        state.items[r.sceneName] = state.items[r.sceneName].filter((i) => i.sceneItemId !== r.sceneItemId);
+        return reply(c, d);
+      case 'RemoveInput':
+        delete state.inputs[r.inputName];
+        for (const s of Object.keys(state.items)) state.items[s] = state.items[s].filter((i) => i.sourceName !== r.inputName);
+        return reply(c, d);
+      case 'SetSceneItemTransform':
+        state.transforms[r.sceneItemId] = r.sceneItemTransform;
+        return reply(c, d);
+      case 'GetVideoSettings':
+        return reply(c, d, { baseWidth: 1920, baseHeight: 1080, outputWidth: 1280, outputHeight: 720 });
+      case 'GetInputMute': {
+        const a = state.audio.find((x) => x.name === r.inputName);
+        if (!a) return reply(c, d, {}, false, 'No source was found');
+        return reply(c, d, { inputMuted: a.muted });
+      }
+      case 'SetInputMute': {
+        const a = state.audio.find((x) => x.name === r.inputName);
+        if (!a) return reply(c, d, {}, false, 'No source was found');
+        a.muted = !!r.inputMuted;
+        reply(c, d);
+        return broadcast('InputMuteStateChanged', { inputName: a.name, inputMuted: a.muted });
+      }
+      case 'GetSourceScreenshot':
+        return reply(c, d, { imageData: picture(r.sourceName, state) });
       case 'GetSceneList':
         return reply(c, d, {
           currentProgramSceneName: state.scene,
@@ -67,6 +144,10 @@ export function startFakeObs({ port = 0, password = '', scenes = ['Cámara'] } =
           outputActive: state.streaming,
           outputReconnecting: false,
           outputDuration: state.streaming ? Date.now() - state.startedAt : 0,
+          // About 4.5 Mbps, with a few frames lost.
+          outputBytes: state.streaming ? Math.round(((Date.now() - state.startedAt) / 1000) * 562_500) : 0,
+          outputTotalFrames: state.streaming ? Math.round(((Date.now() - state.startedAt) / 1000) * 30) : 0,
+          outputSkippedFrames: state.streaming ? Math.round(((Date.now() - state.startedAt) / 1000) * 0.06) : 0,
         });
       case 'StartStream':
         if (state.streaming) return reply(c, d, {}, false, 'already active');
@@ -149,16 +230,44 @@ export function startFakeObs({ port = 0, password = '', scenes = ['Cámara'] } =
     });
   });
 
+  // Sound levels, as OBS sends them: about twenty times a second.
+  let t = 0;
+  const meters = setInterval(() => {
+    t += 1;
+    broadcast('InputVolumeMeters', {
+      inputs: state.audio.map((a, i) => {
+        const peak = a.muted ? 0 : (i === 0 ? 0.35 : 0.08) * (0.75 + 0.25 * Math.sin(t / 3 + i));
+        return { inputName: a.name, inputLevelsMul: [[peak * 0.6, peak, peak], [peak * 0.6, peak * 0.9, peak]] };
+      }),
+    });
+  }, 50);
+
   return new Promise((resolve) =>
     server.listen(port, '127.0.0.1', () =>
       resolve({
         port: server.address().port,
         state,
         stop: () => {
+          clearInterval(meters);
           for (const c of clients) c.sock.destroy();
           server.close();
         },
       }),
     ),
   );
+}
+
+/** A stand-in for OBS's screenshot of a scene: a dim "camera" with the band if the scene carries it. */
+function picture(scene, state) {
+  const band = (state.items[scene] ?? []).some((i) => i.sourceName === 'Vea · Rótulos');
+  const esc = (x) => String(x).replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3a36"/><stop offset="1" stop-color="#1c1b19"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<rect x="250" y="70" width="140" height="180" rx="60" fill="#5a5650"/>
+<rect x="210" y="210" width="220" height="150" rx="40" fill="#4a4741"/>
+<text x="20" y="34" font-family="sans-serif" font-size="18" fill="#d8d4cc">${esc(scene)}</text>
+${band ? '<rect x="40" y="285" width="560" height="50" fill="#16233a" opacity="0.92"/><text x="60" y="317" font-family="sans-serif" font-size="20" fill="#fff">Pr. Juan Pérez · Predicador</text>' : ''}
+</svg>`;
+  return 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
 }

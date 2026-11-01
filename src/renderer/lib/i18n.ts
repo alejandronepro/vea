@@ -457,6 +457,51 @@ const dict = {
   'obs.guide4':          ['Si Windows pregunta por el firewall, permita Redes privadas.', 'If Windows asks about the firewall, allow Private networks.'],
   'obs.guide5':          ['Para YouTube y Facebook a la vez: ponga YouTube en Ajustes › Emisión, instale el complemento gratuito «Multiple RTMP outputs» (obs-multi-rtmp) y añada Facebook allí con la opción de iniciar junto con la transmisión.', 'For YouTube and Facebook at once: set YouTube in Settings › Stream, install the free “Multiple RTMP outputs” plugin (obs-multi-rtmp) and add Facebook there, set to start with the stream.'],
   'obs.guide6':          ['Cree las escenas en OBS (por ejemplo «Cámara» y «Cámara + letra») y elija en «Cambiar de escena automáticamente» cuál usar en cada momento.', 'Make the scenes in OBS (for example “Camera” and “Camera + lyrics”) and pick under “Switch scenes automatically” which one to use for each moment.'],
+  'obs.manual':          ['Hacerlo a mano en OBS', 'Doing it by hand in OBS'],
+  'obs.pc':              ['Computadora de transmisión', 'Streaming computer'],
+  'obs.pcHint':          ['Se prepara una vez con la herramienta de Vea. Después, en esa computadora solo hay que abrir OBS.', 'Set it up once with Vea’s tool. After that, all it needs is OBS open.'],
+  'obs.toolDoes':        ['La herramienta instala el complemento para YouTube y Facebook a la vez solo si falta, activa el servidor WebSocket con la contraseña de Vea, abre el firewall y guarda las claves. También puede hacer que OBS se abra al encender.', 'The tool installs the YouTube-and-Facebook plugin only if it is missing, turns on the WebSocket server with Vea’s password, opens the firewall and saves the keys. It can also make OBS open at start-up.'],
+  'obs.saveTool':        ['Guardar herramienta de preparación', 'Save setup tool'],
+  'obs.toolSaved':       ['Guardada en {path}. Cópiela a la computadora de transmisión, cierre OBS y abra «Preparar OBS». Luego pulse «Buscar OBS en la red».', 'Saved in {path}. Copy it to the streaming computer, close OBS and open “Preparar OBS”. Then press “Find OBS on the network”.'],
+  'obs.toolKeysNote':    ['La carpeta lleva las claves: bórrela del USB al terminar.', 'The folder holds the keys: delete it from the USB stick when done.'],
+  'obs.keys':            ['Claves de transmisión', 'Stream keys'],
+  'obs.youtube':         ['YouTube', 'YouTube'],
+  'obs.facebook':        ['Facebook', 'Facebook'],
+  'obs.keyHint':         ['En YouTube Studio › Emitir en directo y en Facebook › Video en vivo, use la clave persistente para no cambiarla cada semana.', 'In YouTube Studio › Go live and Facebook › Live video, use the persistent key so it does not change every week.'],
+  'obs.showKey':         ['Mostrar clave', 'Show key'],
+  'obs.inObs':           ['En OBS ahora:', 'In OBS now:'],
+  'obs.platform.youtube':['YouTube', 'YouTube'],
+  'obs.platform.facebook':['Facebook', 'Facebook'],
+  'obs.platform.other':  ['otro servicio', 'another service'],
+  'obs.platform.none':   ['sin clave', 'no key'],
+  'obs.sendYoutube':     ['Poner YouTube en OBS', 'Set YouTube in OBS'],
+  'obs.sentYoutube':     ['YouTube listo en OBS', 'YouTube set in OBS'],
+  'obs.keyErr.live':     ['No se puede cambiar la clave mientras transmite.', 'The key cannot change while streaming.'],
+  'obs.keyErr.key':      ['Esa clave no parece correcta. Cópiela de nuevo.', 'That key does not look right. Copy it again.'],
+  'obs.keyErr.failed':   ['OBS no aceptó la clave. Inténtelo de nuevo.', 'OBS did not take the key. Try again.'],
+  'obs.facebookWhere':   ['Facebook va por el complemento de la computadora de transmisión, así que se guarda con la herramienta.', 'Facebook goes through the plugin on the streaming computer, so it is saved with the tool.'],
+  'obs.find':            ['Buscar OBS en la red', 'Find OBS on the network'],
+  'obs.finding':         ['Buscando…', 'Searching…'],
+  'obs.foundNone':       ['No se encontró OBS. Revise que esté abierto en la computadora de transmisión y que se haya ejecutado la herramienta.', 'OBS was not found. Check that it is open on the streaming computer and that the tool was run.'],
+  'obs.foundMany':       ['OBS responde en varias computadoras. Elija una:', 'OBS answers on several computers. Pick one:'],
+  'obs.overlay':         ['Rótulos en las escenas', 'Lower thirds in scenes'],
+  'obs.overlayHint':     ['Marque las escenas que llevan la banda de Vea. Va encima de lo demás y nada más de la escena cambia.', 'Tick the scenes that carry Vea’s band. It goes on top, and nothing else in the scene changes.'],
+  'obs.overlayApply':    ['Aplicar en OBS', 'Apply in OBS'],
+  'obs.overlayDone':     ['Listo en OBS', 'Done in OBS'],
+  'obs.overlayHas':      ['tiene rótulos', 'has lower thirds'],
+  'obs.overlayErr.serve':['Vea no pudo dar los rótulos a la computadora de transmisión. Revise que las dos estén en la misma red.', 'Vea could not reach the streaming computer with the lower thirds. Check both are on the same network.'],
+  'obs.overlayErr.failed':['OBS no aceptó el cambio. Inténtelo de nuevo.', 'OBS did not take the change. Try again.'],
+  'obs.overlayOffline':  ['Conecte OBS para elegir las escenas.', 'Connect OBS to pick the scenes.'],
+  'obs.preview':         ['En la transmisión', 'On the stream'],
+  'obs.previewOff':      ['Conecte OBS para ver lo que sale en la transmisión.', 'Connect OBS to see what the stream shows.'],
+  'obs.audio':           ['Sonido de la transmisión', 'Stream sound'],
+  'obs.audioEmpty':      ['OBS no envía sonido. Revise que el micrófono esté en la escena.', 'OBS sends no sound. Check the microphone is in the scene.'],
+  'obs.mute':            ['Silenciar', 'Mute'],
+  'obs.unmute':          ['Activar sonido', 'Unmute'],
+  'obs.muted':           ['Silenciado', 'Muted'],
+  'obs.kbps':            ['{n} kbps', '{n} kbps'],
+  'obs.dropped':         ['{n} % de cuadros perdidos', '{n}% frames dropped'],
+  'obs.weak':            ['Conexión débil', 'Weak connection'],
   'ticker.hint':         ['Corre sobre lo que esté en pantalla hasta que la quites.', 'Crawls over whatever is on screen until you take it off.'],
   'ticker.placeholder':  ['Un aviso por línea…', 'One notice per line…'],
   'ticker.label':        ['Encabezado fijo a la izquierda de la cinta', 'Heading held still at the left of the ticker'],
@@ -742,6 +787,11 @@ export function setLanguage(language: Language): void {
   current = language;
   document.documentElement.lang = language;
   listeners.forEach((listener) => listener());
+}
+
+/** The language now, for number formatting. */
+export function getLanguage(): Language {
+  return current;
 }
 
 export function t(key: MessageKey): string {
