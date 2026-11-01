@@ -141,21 +141,46 @@ export function HymnalBrowser() {
       </div>
 
       {/* Detail */}
-      {hymn ? <HymnDetail hymn={hymn} /> : <HymnalStart onPick={setSelected} />}
+      {hymn ? (
+        <HymnDetail hymn={hymn} />
+      ) : (
+        <HymnalStart
+          onPick={setSelected}
+          onJump={(number) => {
+            // The whole list, scrolled so the section starts at the top.
+            if (query) setQuery('');
+            requestAnimationFrame(() =>
+              document
+                .querySelector(`[data-hymn="${number}"]`)
+                ?.scrollIntoView({ block: 'start' }),
+            );
+          }}
+        />
+      )}
     </div>
   );
 }
 
+/** The hymnal's own sections, in order, with the numbers each one spans. */
+const HYMNAL_SECTIONS: { name: string; first: number; last: number }[] = hymnal.reduce(
+  (out, hymn) => {
+    const last = out[out.length - 1];
+    if (last && last.name === hymn.category) last.last = hymn.number;
+    else out.push({ name: hymn.category, first: hymn.number, last: hymn.number });
+    return out;
+  },
+  [] as { name: string; first: number; last: number }[],
+);
+
 /**
- * What fills the pane before a hymn is chosen.
+ * What fills the pane before a hymn is chosen: recents, and the hymnal's
+ * sections as a table of contents for the list beside it.
  *
- * It used to be a short row of recents floating in the top-left of an otherwise
- * empty window, with an instruction underneath. Now the recents keep their
- * place at the top and the whole hymnal follows them as a dense grid, so the
- * pane is full at any window height and the operator can browse their way to a
- * hymn they only half remember instead of being told to search for it.
+ * It once repeated all 613 hymns as a second list beside the first. The
+ * sections do the browsing job without the repeat: pick one and the list on
+ * the left scrolls to it.
  */
-function HymnalStart({ onPick }: { onPick(number: number): void }) {
+function HymnalStart({ onPick, onJump }: { onPick(number: number): void; onJump(number: number): void }) {
   const recentHymns = useLibrary((s) => s.recents.hymns);
   const recent = useMemo(
     () =>
@@ -226,27 +251,30 @@ function HymnalStart({ onPick }: { onPick(number: number): void }) {
         </section>
 
         <section>
-          <header className="mb-2 flex items-center gap-2">
-            <ListMusic size={13} className="text-bone-faint" />
-            <h2 className="label">{t('hymnal.browseAll')}</h2>
-            <span className="num text-micro text-bone-faint">{hymnal.length}</span>
+          <header className="mb-2 flex flex-col gap-0.5">
+            <div className="flex items-center gap-2">
+              <ListMusic size={13} className="text-bone-faint" />
+              <h2 className="label">{t('hymnal.sections')}</h2>
+            </div>
+            <p className="text-small text-bone-faint">{t('hymnal.sectionsHint')}</p>
           </header>
 
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(230px*var(--ui-scale)),1fr))] gap-x-3">
-            {hymnal.map((item) => (
+          {/* The list on the left already holds all 613. This is its table of
+              contents: the hymnal's own sections, with their numbers, so a
+              hymn half remembered as "one of the Hogar ones" is two clicks
+              away instead of a long scroll. */}
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(210px*var(--ui-scale)),1fr))] gap-2">
+            {HYMNAL_SECTIONS.map((section) => (
               <button
-                key={item.number}
+                key={section.name}
                 type="button"
-                {...dragHymn(item)}
-                onClick={() => onPick(item.number)}
-                onDoubleClick={() => void sendCue(hymnCue(item.number))}
-                title={item.title}
-                className="flex items-baseline gap-2.5 rounded-control px-1.5 py-1 text-left transition-colors hover:bg-ink-800"
+                onClick={() => onJump(section.first)}
+                className="flex items-baseline justify-between gap-3 rounded-panel border border-ink-600 bg-ink-850 px-3 py-2.5 text-left transition-colors hover:border-signal-edge"
               >
-                <span className="num w-[34px] shrink-0 text-right text-small text-bone-faint">
-                  {item.number}
+                <span className="min-w-0 truncate text-base text-bone">{section.name}</span>
+                <span className="num shrink-0 text-small text-bone-faint">
+                  {section.first}–{section.last}
                 </span>
-                <span className="min-w-0 truncate text-base text-bone-soft">{item.title}</span>
               </button>
             ))}
           </div>
@@ -280,7 +308,7 @@ function HymnRow({
   }, [active]);
 
   return (
-    <li ref={ref}>
+    <li ref={ref} data-hymn={hymn.number}>
       <div
         role="button"
         tabIndex={0}

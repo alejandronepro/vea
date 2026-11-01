@@ -88,7 +88,7 @@ const dict = {
   'transport.blackHint': ['Deja la pantalla en negro sin perder la diapositiva', 'Blacks the screen without losing the slide'],
   'transport.ticker':    ['Cinta', 'Ticker'],
   'transport.effect':    ['Efecto', 'Effect'],
-  'transport.effectHint':['Muestra u oculta el efecto sobre el fondo. Se elige en Recursos.', 'Shows or hides the effect over the background. Choose it in Assets.'],
+  'transport.effectHint':['Muestra u oculta el efecto sobre el fondo. Se elige en Fondo.', 'Shows or hides the effect over the background. Choose it under Background.'],
   'transport.tickerHint':['Muestra u oculta la cinta de anuncios sobre la pantalla. Se escribe en Mensajes.', 'Shows or hides the announcements ticker over the screen. Write it in Messages.'],
 
   // ── Hymnal ────────────────────────────────────────────────────────────────
@@ -189,7 +189,7 @@ const dict = {
   'effects.builtInHint': ['Se dibujan sobre el fondo y debajo de la letra. Toca uno para ponerlo; tócalo otra vez para quitarlo.', 'Drawn over the background and under the words. Click one to put it on; click it again to take it off.'],
   'effects.mine':        ['Mis loops', 'My loops'],
   'effects.mineHint':    ['Tus videos en bucle. Lo negro del video se vuelve transparente, así que los loops de nieve o luces sobre fondo negro quedan sobre tu fondo.', 'Your looping videos. Black in the video turns transparent, so snow or light loops on black sit over your background.'],
-  'effects.mineEmpty':   ['Añade un video en bucle, o guarda uno de Mis recursos con el botón de destellos.', 'Add a looping video, or save one from My assets with the sparkles button.'],
+  'effects.mineEmpty':   ['Añade un video en bucle con Añadir loop.', 'Add a looping video with Add loop.'],
   'effects.addLoop':     ['Añadir loop', 'Add loop'],
   'effects.removeLoop':  ['Quitar de Mis loops', 'Remove from My loops'],
   'effects.onAir':       ['En pantalla', 'On screen'],
@@ -232,6 +232,29 @@ const dict = {
   'assets.addToService': ['Añadir al programa', 'Add to service'],
   'assets.missing':      ['El archivo ya no está en esa ubicación.', 'That file is no longer at that location.'],
   'assets.download':     ['Descargar', 'Download'],
+  'assets.downloadTitle':['Descargar de internet', 'Download from the web'],
+  'assets.addMenu':      ['Añadir', 'Add'],
+  'assets.addFiles':     ['Archivos de este equipo…', 'Files from this computer…'],
+
+  // ── Fondo: what sits behind the words ─────────────────────────────────────
+  'fondo.title':         ['Fondo y efecto', 'Background and effect'],
+  'fondo.button':        ['Fondo', 'Background'],
+  'fondo.buttonHint':    ['Elige el fondo y el efecto que se ven detrás de la letra', 'Choose the background and effect behind the words'],
+  'fondo.background':    ['Fondo', 'Background'],
+  'fondo.backgroundHint':['Toca una imagen para ponerla ahora. La estrella la deja como fondo de casa, el que aparece cuando no hay otro.', 'Click a picture to put it up now. The star makes it the house background, shown when nothing else is.'],
+  'fondo.addPicture':    ['Añadir imagen', 'Add picture'],
+  'fondo.none':          ['Sin fondo', 'No background'],
+  'fondo.now':           ['Ahora', 'Now'],
+  'fondo.house':         ['De casa', 'House'],
+  'fondo.effect':        ['Efecto', 'Effect'],
+  'transport.layers':    ['Capas', 'Layers'],
+  'transport.holds':     ['Emergencia', 'Emergency'],
+  'messages.modeMessage':['Mensaje', 'Message'],
+  'remote.chipOnline':   ['Teléfono conectado', 'Phone connected'],
+  'remote.chipWaiting':  ['Control remoto', 'Phone remote'],
+  'remote.chipHint':     ['Abre Ajustes › Control remoto', 'Opens Settings › Phone remote'],
+  'hymnal.sections':     ['Secciones del himnario', 'Hymnal sections'],
+  'hymnal.sectionsHint': ['Toca una sección para ir a ella en la lista.', 'Click a section to jump to it in the list.'],
 
   // ── Downloads from the web ────────────────────────────────────────────────
   'download.terms':      ['Descarga solo lo que tengas permiso de usar. Se aplican los términos de cada plataforma (YouTube, Facebook…) y los derechos de autor.', 'Only download what you have permission to use. Each platform\'s terms (YouTube, Facebook…) and copyright apply.'],

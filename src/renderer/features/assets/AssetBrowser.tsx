@@ -1,19 +1,20 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import {
+  ChevronDown,
+  ChevronLeft,
   ChevronRight,
+  Download,
   FileText,
+  FileUp,
   FolderOpen,
   Image as ImageIcon,
   ListPlus,
-  Monitor,
   MonitorUp,
   Music,
   Play,
   Plus,
   Search,
-  Sparkles,
-  Star,
   Trash2,
   Video,
   X,
@@ -22,27 +23,19 @@ import type { Asset, DirEntry } from '../../../shared/types';
 import { assetUrl, baseName, kindOf } from '../../lib/assetUrl';
 import { fileSize, matches } from '../../lib/util';
 import type { Cue } from '../../../shared/types';
-import {
-  addCueToService,
-  applyHouseBackground,
-  sendCue,
-  setEffect,
-  showBackground,
-  stageCue,
-} from '../../state/actions';
+import { addCueToService, sendCue, showBackground, stageCue } from '../../state/actions';
 import { cueDragProps, cuesForFiles } from '../../state/cueDrag';
 import { DECK_READY, cueForFile, warmDecks } from '../../state/decks';
 import { cachedDeck } from '../../domain/slides';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
-import { toast, useUi } from '../../state/uiStore';
-import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
-import { t, type MessageKey } from '../../lib/i18n';
-import { EffectsGallery } from './EffectsGallery';
+import { useUi } from '../../state/uiStore';
+import { Button, Chip, Empty, IconButton, Segmented } from '../../ui';
+import { t } from '../../lib/i18n';
 import { DownloadPanel } from './DownloadPanel';
 
-type Mode = 'library' | 'browse' | 'download' | 'effects';
+type Mode = 'library' | 'browse' | 'download';
 /** Which kinds the library grid is showing. */
 type Filter = 'all' | 'image' | 'video' | 'document';
 
@@ -56,39 +49,28 @@ function withCue(path: string, name: string | undefined, act: (cue: Cue) => unkn
 /**
  * Images, video and slides.
  *
- * Two modes, because an operator has two habits: the handful of backgrounds
- * they reuse every week, and the one file someone emailed them this morning.
- * The library is for the first; the browser reaches the second without making
- * them import it first. A third, Descargar, fetches a video or song from the
- * web straight into the library.
+ * One library. Exploring the computer's folders and downloading from the web
+ * are ways of getting a file *into* it, so they open from the Añadir menu and
+ * come back here, instead of standing beside the library as if they were other
+ * libraries. What sits behind the words (background, effect) is not a file
+ * question at all; it lives under Fondo on the bar at the bottom.
  */
 export function AssetBrowser() {
-  // Which half of the panel is open, what it is filtered to and what was typed
-  // are remembered: coming back from the hymnal to a reset search and a folder
-  // you had navigated three levels into is the same work done twice.
-  const { mode, filter: kind, query } = useUi((s) => s.panels.assets);
+  // Which view is open, what it is filtered to and what was typed are
+  // remembered: coming back from the hymnal to a reset search and a folder you
+  // had navigated three levels into is the same work done twice.
+  const { mode: stored, filter: kind, query } = useUi((s) => s.panels.assets);
+  // Efectos used to be a view here; a stored 'effects' opens the library.
+  const mode: Mode = stored === 'browse' || stored === 'download' ? stored : 'library';
   const setPanel = useUi((s) => s.setPanel);
   const setMode = (value: Mode) => setPanel('assets', { mode: value });
   const setKind = (value: Filter) => setPanel('assets', { filter: value });
   const setQuery = (value: string) => setPanel('assets', { query: value });
-  const backdrop = useOutput((s) => s.live.backdrop);
-  const setBackdrop = useOutput((s) => s.setBackdrop);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="rule-b flex h-bar shrink-0 items-center gap-2 px-2.5">
-        <Segmented
-          value={mode}
-          onChange={setMode}
-          options={[
-            { value: 'library', label: t('assets.library') },
-            { value: 'browse', label: t('assets.browse') },
-            { value: 'download', label: t('assets.download') },
-            { value: 'effects', label: t('assets.effects') },
-          ]}
-        />
-
-        {mode === 'library' && (
+        {mode === 'library' ? (
           <>
             {/* A library of one folder needs no filter; a library of eighty
                 backgrounds and four videos needs one every week. */}
@@ -116,6 +98,16 @@ export function AssetBrowser() {
                 </IconButton>
               )}
             </div>
+            <AddMenu onBrowse={() => setMode('browse')} onDownload={() => setMode('download')} />
+          </>
+        ) : (
+          <>
+            <Button tone="outline" icon={<ChevronLeft size={13} />} onClick={() => setMode('library')}>
+              {t('assets.library')}
+            </Button>
+            <h2 className="text-mid font-semibold text-bone">
+              {mode === 'browse' ? t('assets.browse') : t('assets.downloadTitle')}
+            </h2>
           </>
         )}
       </div>
@@ -124,129 +116,100 @@ export function AssetBrowser() {
         <LibraryGrid kind={kind} query={query} />
       ) : mode === 'browse' ? (
         <FileBrowser />
-      ) : mode === 'effects' ? (
-        <EffectsGallery />
       ) : (
         <DownloadPanel />
       )}
-
-      {/* The same bar as every other panel. What is behind the slides is the
-          one piece of state this panel owns, so it is stated here rather than
-          being something the operator has to remember setting. */}
-      <PanelBar
-        actions={
-          <>
-            <WallpaperButton />
-            <AddFilesButton />
-          </>
-        }
-      >
-        <span className="label shrink-0">{t('assets.backdropNow')}</span>
-        <span className="min-w-0 max-w-[180px] truncate text-base text-bone-soft">
-          {backdrop ? backdrop.name : t('assets.noBackdrop')}
-        </span>
-        {backdrop && (
-          <Button size="sm" tone="outline" onClick={() => setBackdrop(null, null)}>
-            {t('assets.clearBackdrop')}
-          </Button>
-        )}
-        <EffectStatus />
-      </PanelBar>
     </div>
   );
 }
 
-/**
- * Which effect is up, said beside the background, with the way to take it off.
- * Choosing one is done in the Efectos gallery.
- */
-function EffectStatus() {
-  const effect = useSettings((s) => s.settings.effect);
-  const assets = useLibrary((s) => s.assets);
-  const setPanel = useUi((s) => s.setPanel);
-  const name =
-    effect.kind === 'video'
-      ? (assets.find((asset) => asset.id === effect.assetId)?.name ?? t('assets.effectVideo'))
-      : t(`effect.${effect.kind}` as MessageKey);
+/** The three ways a file gets into the library, behind one button. */
+function AddMenu({ onBrowse, onDownload }: { onBrowse(): void; onDownload(): void }) {
+  const addAssets = useLibrary((s) => s.addAssets);
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    // Escape closes the menu and goes no further: on its own it clears the
+    // screen, which is not what someone dismissing a menu means.
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        setOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('keydown', onKey, true);
+    };
+  }, [open]);
+
+  const pick = async () => {
+    setOpen(false);
+    const files = await window.vea.pickFiles('media');
+    if (files.length) {
+      addAssets(files.map((file) => ({ path: file.path, name: baseName(file.path) })));
+      warmDecks(files.map((file) => file.path));
+    }
+  };
+
+  const item =
+    'flex w-full items-center gap-2.5 rounded-control px-2.5 py-2 text-left text-base text-bone-soft transition-colors hover:bg-ink-700 hover:text-bone';
 
   return (
-    <div className="flex min-w-0 shrink items-center gap-2 border-l border-ink-600 pl-2">
-      <span className="label shrink-0">{t('assets.effect')}</span>
-      {effect.show ? (
-        <>
-          <span className="flex min-w-0 items-center gap-1.5 truncate text-base text-onair">
-            <span className="lamp h-1.5 w-1.5 shrink-0 rounded-full bg-onair" />
-            <span className="truncate">{name}</span>
-          </span>
-          <Button size="sm" tone="outline" onClick={() => setEffect({ show: false })}>
-            {t('effects.off')}
-          </Button>
-        </>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setPanel('assets', { mode: 'effects' })}
-          className="truncate text-base text-bone-dim underline-offset-2 hover:text-bone hover:underline"
+    <div ref={ref} className="relative shrink-0">
+      <Button
+        tone="solid"
+        icon={<Plus size={13} />}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen(!open)}
+      >
+        {t('assets.addMenu')}
+        <ChevronDown size={12} />
+      </Button>
+      {open && (
+        <div
+          role="menu"
+          className="rise absolute right-0 top-[calc(100%+4px)] z-30 w-[260px] rounded-float border border-ink-600 bg-ink-800 p-1 shadow-lift"
         >
-          {t('assets.effectNone')}
-        </button>
+          <button type="button" role="menuitem" className={item} onClick={() => void pick()}>
+            <FileUp size={14} className="shrink-0 text-bone-faint" />
+            {t('assets.addFiles')}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={item}
+            onClick={() => {
+              setOpen(false);
+              onBrowse();
+            }}
+          >
+            <FolderOpen size={14} className="shrink-0 text-bone-faint" />
+            {t('assets.browse')}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={item}
+            onClick={() => {
+              setOpen(false);
+              onDownload();
+            }}
+          >
+            <Download size={14} className="shrink-0 text-bone-faint" />
+            {t('assets.downloadTitle')}
+          </button>
+        </div>
       )}
     </div>
-  );
-}
-
-/** Copy the computer's own wallpaper in and make it the house background. */
-function WallpaperButton() {
-  const addAssets = useLibrary((s) => s.addAssets);
-  const updateSettings = useSettings((s) => s.update);
-  const [busy, setBusy] = useState(false);
-
-  return (
-    <Button
-      tone="outline"
-      icon={<Monitor size={12} />}
-      title={t('assets.wallpaperHint')}
-      disabled={busy}
-      onClick={async () => {
-        setBusy(true);
-        try {
-          const result = await window.vea.importWallpaper();
-          if (!result.ok) {
-            toast(t('assets.wallpaperMissing'), { tone: 'warn' });
-            return;
-          }
-          const [asset] = addAssets([{ path: result.path, name: t('assets.wallpaper') }]);
-          if (!asset) return;
-          updateSettings({ houseBackgroundId: asset.id });
-          showBackground(asset);
-          toast(t('assets.wallpaperDone'), { tone: 'good' });
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      {t('assets.wallpaper')}
-    </Button>
-  );
-}
-
-function AddFilesButton() {
-  const addAssets = useLibrary((s) => s.addAssets);
-
-  return (
-    <Button
-      tone="outline"
-      icon={<Plus size={12} />}
-      onClick={async () => {
-        const files = await window.vea.pickFiles('media');
-        if (files.length) {
-          addAssets(files.map((file) => ({ path: file.path, name: baseName(file.path) })));
-          warmDecks(files.map((file) => file.path));
-        }
-      }}
-    >
-      {t('assets.add')}
-    </Button>
   );
 }
 
@@ -254,7 +217,6 @@ function LibraryGrid({ kind, query }: { kind: Filter; query: string }) {
   const assets = useLibrary((s) => s.assets);
   const removeAsset = useLibrary((s) => s.removeAsset);
   const settings = useSettings((s) => s.settings);
-  const updateSettings = useSettings((s) => s.update);
   const backdrop = useOutput((s) => s.live.backdrop);
 
   const shown = useMemo(
@@ -291,12 +253,6 @@ function LibraryGrid({ kind, query }: { kind: Filter; query: string }) {
             asset={asset}
             isHouse={settings.houseBackgroundId === asset.id}
             isBackdrop={backdrop?.src === asset.path}
-            onToggleHouse={() => {
-              const becoming = settings.houseBackgroundId !== asset.id;
-              updateSettings({ houseBackgroundId: becoming ? asset.id : null });
-              // Up on the screen at once when nothing else is behind the slides.
-              if (becoming) applyHouseBackground();
-            }}
             onRemove={() => removeAsset(asset.id)}
           />
         ))}
@@ -318,18 +274,13 @@ function AssetTile({
   asset,
   isHouse,
   isBackdrop,
-  onToggleHouse,
   onRemove,
 }: {
   asset: Asset;
   isHouse: boolean;
   isBackdrop: boolean;
-  onToggleHouse(): void;
   onRemove(): void;
 }) {
-  const effect = useSettings((s) => s.settings.effect);
-  const updateAsset = useLibrary((s) => s.updateAsset);
-  const isEffect = effect.show && effect.kind === 'video' && effect.assetId === asset.id;
 
   return (
     <figure
@@ -382,21 +333,6 @@ function AssetTile({
             <ImageIcon size={12} />
           </IconButton>
           )}
-          {asset.kind === 'video' && (
-            <IconButton
-              label={t('assets.asEffect')}
-              size="sm"
-              tone="overlay"
-              className={clsx(isEffect && 'text-onair hover:text-onair')}
-              onClick={() => {
-                // Saved to Mis loops as well, so it is there next time.
-                updateAsset(asset.id, { effect: true });
-                setEffect({ show: true, kind: 'video', assetId: asset.id });
-              }}
-            >
-              <Sparkles size={12} />
-            </IconButton>
-          )}
           <IconButton
             label={t('service.addTo')}
             size="sm"
@@ -406,19 +342,10 @@ function AssetTile({
             <ListPlus size={12} />
           </IconButton>
           <IconButton
-            label={isHouse ? t('assets.houseBackground') : t('assets.setHouse')}
-            size="sm"
-            tone="overlay"
-            className={clsx('ml-auto', isHouse && 'text-stage hover:text-stage')}
-            onClick={onToggleHouse}
-          >
-            <Star size={12} fill={isHouse ? 'currentColor' : 'none'} />
-          </IconButton>
-          <IconButton
             label={t('assets.remove')}
             size="sm"
             tone="overlay"
-            className="hover:bg-onair/70"
+            className="ml-auto hover:bg-onair/70"
             onClick={onRemove}
           >
             <Trash2 size={12} />
@@ -613,7 +540,7 @@ function FileBrowser() {
  * picture over it, which turns the same wait into something that looks like
  * loading rather than like the app misfiring.
  */
-function Thumbnail({ path, kind }: { path: string; kind: Asset['kind'] }) {
+export function Thumbnail({ path, kind }: { path: string; kind: Asset['kind'] }) {
   const deckCover = useDeckCover(kind === 'document' ? path : null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const url = assetUrl(deckCover ?? path);

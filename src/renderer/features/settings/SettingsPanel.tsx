@@ -101,7 +101,12 @@ const SECTIONS: { id: SectionId; icon: LucideIcon; label(): string }[] = [
  * than by reading a number.
  */
 export function SettingsPanel() {
-  const [section, setSection] = useState<SectionId>('general');
+  const [section, setSection] = useState<SectionId>(() => {
+    // Opened at a section from elsewhere (the phone chip in the title rail).
+    const asked = useUi.getState().settingsSection as SectionId | null;
+    if (asked) useUi.setState({ settingsSection: null });
+    return asked ?? 'general';
+  });
   const refreshTheme = useOutput((s) => s.refreshTheme);
   const settings = useSettings((s) => s.settings);
 

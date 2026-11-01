@@ -67,7 +67,8 @@ check(list.length === 2 && /3-5|3–5/.test(list[0]), `selected verses land abov
 // 3. A picture from the computer, dropped between them.
 await press('button:has-text("Recursos")');
 await wait(400);
-await press('button:has-text("Explorar el equipo")');
+await press('button[aria-haspopup="menu"]');
+await press('[role="menuitem"]:has-text("Explorar el equipo")');
 await wait(900);
 await drag(control.locator('figure').first(), rows().first(), { shot: '4-image-held', below: true });
 list = await titles();

@@ -124,7 +124,7 @@ if (process.env.VEA_SMOKE_SKIP_DOWNLOAD !== '1') {
 // to end into the library. A local server stands in for the web: the runner's
 // address is the kind YouTube asks to sign in, so YouTube is tried but only
 // reported.
-await control.click('[role="tab"]:has-text("Descargar"), [role="tab"]:has-text("Download")').catch(() => {});
+await control.click('button[aria-haspopup="menu"]', { timeout: 3000 }).then(() => control.click('[role="menuitem"]:has-text("Descargar de internet"), [role="menuitem"]:has-text("Download from the web")')).catch(() => {});
 await shot('05-download');
 const tools = await control.evaluate(() => window.vea.downloaderInfo());
 console.log('downloader:', JSON.stringify(tools));

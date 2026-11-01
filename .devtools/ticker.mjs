@@ -31,6 +31,7 @@ await control.waitForTimeout(400);
 await control.click('button:has-text("Enviar")');
 
 await control.click('button:has-text("Mensajes")');
+await control.click('button[role="tab"]:has-text("Cinta de avisos")');
 const box = control.locator('textarea[aria-label="Cinta de avisos"]');
 await box.fill('Reunión de oración el miércoles a las 19:00\nCena de confraternidad el sábado');
 await shot('t1-draft');
@@ -49,7 +50,7 @@ await control.click('button[role="tab"]:has-text("Arriba")');
 await shot('t3-updated-top');
 expect((await strip().innerText()).includes('Bautismo'), 'Update changes the ticker');
 
-await control.click('button[title^="Muestra u oculta"]');
+await control.click('footer button[title^="Muestra u oculta la cinta"]');
 await shot('t4-off');
 expect((await strip().count()) === 0, 'transport button takes it off');
 

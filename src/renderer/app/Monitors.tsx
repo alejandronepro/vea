@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { clsx } from 'clsx';
 import {
   CornerUpRight,
+  Presentation,
   Image as ImageIcon,
   Radio,
   Pause,
@@ -17,6 +18,7 @@ import { isOnAir, useOutput } from '../state/outputStore';
 import { usePlayback } from '../state/playbackStore';
 import { clearScreen, takeToAir } from '../state/actions';
 import { useSettings } from '../state/settingsStore';
+import { useUi } from '../state/uiStore';
 import { IconButton, Kbd, refusePointerFocus } from '../ui';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
@@ -53,6 +55,8 @@ export function Monitors() {
   const closeOutput = useSettings((s) => s.closeOutput);
 
   const [view, setView] = useState<View>('program');
+  const setPresenterOpen = useUi((s) => s.setPresenterOpen);
+  const slidesUp = usePlayback((s) => s.current?.cue.kind === 'slides');
 
   const previewSlide = staged?.slide ?? upNext?.slide ?? null;
   const onAir = isOnAir(live);
@@ -118,6 +122,17 @@ export function Monitors() {
                 </IconButton>
               </>
             )}
+          {/* The presenter view opens a window; it changes nothing on the
+              screen, so it sits with the monitors rather than on the bar of
+              screen controls. Lit while a slide deck is up, when it helps. */}
+          <IconButton
+            label={t('presenter.openHint')}
+            size="sm"
+            active={slidesUp}
+            onClick={() => setPresenterOpen(true)}
+          >
+            <Presentation size={13} />
+          </IconButton>
           {/* Outside the tabs: whether the projector is open matters on both. */}
           <LiveButton
             open={outputWindow.open}
