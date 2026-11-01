@@ -29,7 +29,7 @@ import {
 import { getHymn, hymnSections, hymnSlides, type Hymn, type HymnSection } from './hymnal';
 import { DEFAULT_COUNTDOWN_STYLE, DEFAULT_MESSAGE_STYLE } from '../../shared/schema';
 import { baseName, kindOf } from '../lib/assetUrl';
-import { uid } from '../lib/util';
+import { clockTarget, uid } from '../lib/util';
 import { isDeckFile, openDeck } from './slides';
 
 export interface ResolvedCue {
@@ -220,13 +220,16 @@ function buildMessage(text: string, options?: CueOptions): SlidePayload {
 }
 
 function buildCountdown(cue: Cue): SlidePayload {
+  // "@11:00" counts to that hour, worked out when the cue goes on air, so a
+  // service prepared on Friday still starts on time on Saturday.
+  const target = cue.ref.startsWith('@') ? clockTarget(cue.ref.slice(1)) : null;
   const seconds = Math.max(0, parseInt(cue.ref, 10) || 300);
   return {
     kind: 'countdown',
     data: {
       ...DEFAULT_COUNTDOWN_STYLE,
       ...(cue.options?.countdownStyle ?? {}),
-      endsAt: Date.now() + seconds * 1000,
+      endsAt: target ?? Date.now() + seconds * 1000,
       frozenMs: null,
       // What the operator typed under the clock, not the rundown's own label —
       // "Cuenta regresiva 5 min" is how the cue is listed, never what the
@@ -314,6 +317,11 @@ export function bibleCue(ref: BibleRef, language: Language, options?: CueOptions
 export function messageCue(text: string, message?: Partial<MessageSlideData>): Cue {
   const label = text.trim().split('\n')[0].slice(0, 48) || 'Mensaje';
   return cue('message', text, label, { options: message ? { message } : undefined });
+}
+
+/** A countdown to a clock time ("HH:MM"), such as the start of the service. */
+export function countdownUntilCue(time: string, options?: CueOptions): Cue {
+  return cue('countdown', `@${time}`, `Cuenta regresiva hasta las ${time}`, { options });
 }
 
 export function countdownCue(seconds: number, label?: string, options?: CueOptions): Cue {
