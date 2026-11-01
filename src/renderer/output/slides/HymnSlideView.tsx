@@ -9,6 +9,9 @@ import { AutoFit } from '../AutoFit';
  * moment the congregation is hunting for it. Lyric slides then hold a fixed size
  * so consecutive stanzas do not breathe in and out as their line lengths change;
  * only a stanza too long for the frame is allowed to shrink.
+ *
+ * Each stanza is set flush left, as a hymnal prints it, and the block is
+ * centred on the screen, so a short stanza never sits off to one side.
  */
 export function HymnSlideView({ data, theme }: { data: HymnSlideData; theme: OutputTheme }) {
   const shadow = theme.textShadow ? '0 2px 14px rgba(0,0,0,0.62)' : undefined;
@@ -79,6 +82,7 @@ export function HymnSlideView({ data, theme }: { data: HymnSlideData; theme: Out
         size={theme.lyricSize}
         min={theme.lyricSize * 0.52}
         mode="lines"
+        textAlign="left"
         style={{ width: '100%', textShadow: shadow, fontWeight: 500 }}
       />
 

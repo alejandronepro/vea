@@ -14,7 +14,7 @@ export interface Hymn {
   category: string;
   stanzas: string[];
   chorus: string | null;
-  /** Millisecond marks: `timing[i]` is when content slide `i + 1` should appear. */
+  /** Millisecond marks, one per sung line: `timing[i]` is when content line `i` starts. */
   timing: number[] | null;
   slides: number | null;
   bibleReference: string | null;
@@ -32,6 +32,11 @@ export interface HymnSlide {
   /** Corner marker: "2" for a stanza, "Coro" for a chorus. */
   marker: string;
   stanzaIndex?: number;
+  /**
+   * The first sung line on this slide, as an index into `timing` (and into the
+   * content lines of `hymnLines`). Absent on the title slide.
+   */
+  firstLine?: number;
 }
 
 export const hymnal = raw as Hymn[];
@@ -76,14 +81,116 @@ export const HYMN_CATEGORIES: string[] = [...new Set(hymnal.map((h) => h.categor
  * Built sequences are stable for the life of the process, and the auto-advance
  * loop asks for them many times a second, so they are computed once and kept.
  */
-const sequenceCache = new Map<number, HymnSlide[]>();
+const lineCache = new Map<number, HymnSlide[]>();
+const slideCache = new Map<number, HymnSlide[]>();
 
-export function hymnSlides(hymn: Hymn): HymnSlide[] {
-  const cached = sequenceCache.get(hymn.number);
+/**
+ * The hymn line by line: the title, then one entry per sung line. This is the
+ * grain the recordings are timed at, so the timing editor works in it.
+ */
+export function hymnLines(hymn: Hymn): HymnSlide[] {
+  const cached = lineCache.get(hymn.number);
   if (cached) return cached;
   const built = buildSequence(hymn);
-  sequenceCache.set(hymn.number, built);
+  built.forEach((line, index) => {
+    if (index > 0) line.firstLine = index - 1;
+  });
+  lineCache.set(hymn.number, built);
   return built;
+}
+
+/**
+ * The hymn as it is projected: the title, then a whole stanza or chorus per
+ * slide. The congregation can read ahead and sing a phrase as one thought, the
+ * operator presses once per stanza when there is no recording, and the screen
+ * is the same in every mode. A section too long to read at a glance is split
+ * where a phrase ends.
+ */
+export function hymnSlides(hymn: Hymn): HymnSlide[] {
+  const cached = slideCache.get(hymn.number);
+  if (cached) return cached;
+  const built = groupIntoStanzas(hymnLines(hymn));
+  slideCache.set(hymn.number, built);
+  return built;
+}
+
+/** More lines than this and a stanza is split, at the end of a phrase. */
+const MAX_LINES_PER_SLIDE = 6;
+
+function groupIntoStanzas(lines: HymnSlide[]): HymnSlide[] {
+  const out: HymnSlide[] = [lines[0]];
+  let run: HymnSlide[] = [];
+  const flush = () => {
+    if (!run.length) return;
+    for (const part of splitAtPhrases(run)) {
+      out.push({
+        ...part[0],
+        content: part.map((line) => line.content).join('\n'),
+      });
+    }
+    run = [];
+  };
+  for (const line of lines.slice(1)) {
+    const head = run[0];
+    if (head && (head.variant !== line.variant || head.stanzaIndex !== line.stanzaIndex)) flush();
+    run.push(line);
+  }
+  flush();
+  return out;
+}
+
+/** How strongly a line closes a phrase, from its last punctuation mark. */
+function closes(line: string): number {
+  const end = line.replace(/[*\s»”"')]+$/, '').slice(-1);
+  if ('.!?'.includes(end) && end) return 3;
+  if (';:'.includes(end) && end) return 2;
+  if (end === ',') return 1;
+  return 0;
+}
+
+function lineCount(slide: HymnSlide): number {
+  return slide.content.split('\n').length;
+}
+
+/**
+ * Split one section into slides of at most six lines. Every extra slide costs
+ * something, and so does a cut that does not fall where a phrase ends, so the
+ * cheapest split keeps sentences whole without breaking a section into scraps.
+ */
+function splitAtPhrases(run: HymnSlide[]): HymnSlide[][] {
+  const sizes = run.map(lineCount);
+  const total = sizes.reduce((a, b) => a + b, 0);
+  if (total <= MAX_LINES_PER_SLIDE || run.length < 2) return [run];
+
+  const SLIDE = 5;
+  // Indexed by `closes`: a cut after a full stop is free, mid-phrase is dear.
+  const CUT_COST = [12, 8, 2, 0];
+  const partCost = (from: number, to: number): number => {
+    let lines = 0;
+    for (let i = from; i < to; i++) lines += sizes[i];
+    if (lines > MAX_LINES_PER_SLIDE) return Infinity;
+    const end = to === run.length ? 0 : CUT_COST[closes(run[to - 1].content)];
+    return SLIDE + end + (lines === 1 ? 10 : lines === 2 ? 2 : 0);
+  };
+
+  // best[i]: cheapest way to lay out the first i lines; from[i]: where its last slide starts.
+  const best = [0];
+  const from = [0];
+  for (let i = 1; i <= run.length; i++) {
+    best[i] = Infinity;
+    for (let j = Math.max(0, i - MAX_LINES_PER_SLIDE); j < i; j++) {
+      const cost = best[j] + partCost(j, i);
+      if (cost < best[i]) {
+        best[i] = cost;
+        from[i] = j;
+      }
+    }
+  }
+  if (!Number.isFinite(best[run.length])) return [run];
+
+  const parts: HymnSlide[][] = [];
+  for (let i = run.length; i > 0; i = from[i]) parts.unshift(run.slice(from[i], i));
+  return parts;
 }
 
 function markerFor(variant: 'stanza' | 'chorus', stanzaIndex?: number): string {
@@ -231,19 +338,27 @@ export function hymnSections(slides: HymnSlide[]): HymnSection[] {
   return out;
 }
 
+/** When a slide's first line is sung, or null for the title slide. */
+function startOf(hymn: Hymn, slide: HymnSlide | undefined): number | null {
+  if (slide?.firstLine == null) return null;
+  return hymn.timing?.[slide.firstLine] ?? null;
+}
+
 /**
- * Which slide the music is on at `ms`. Slide `i + 1` starts at `timing[i]`, so
- * the title slide holds until the first mark. `leadMs` moves every mark earlier
- * by that much (later, when negative), for a congregation that reads slowly.
+ * Which slide the music is on at `ms`: the last one whose first line has
+ * started, so the title slide holds until the first mark. `leadMs` moves every
+ * mark earlier by that much (later, when negative), for a congregation that
+ * reads slowly.
  */
 export function slideAtTime(hymn: Hymn, ms: number, slideCount: number, leadMs = 0): number {
-  const timing = hymn.timing;
-  if (!timing?.length) return 0;
+  if (!hymn.timing?.length) return 0;
   ms += leadMs;
+  const slides = hymnSlides(hymn);
   let target = 0;
-  for (let i = 0; i < timing.length; i++) {
-    if (ms >= timing[i]) target = i + 1;
-    else break;
+  for (let i = 1; i < slides.length; i++) {
+    const start = startOf(hymn, slides[i]);
+    if (start == null || ms < start) break;
+    target = i;
   }
   return Math.min(target, slideCount - 1);
 }
@@ -255,7 +370,7 @@ export function slideAtTime(hymn: Hymn, ms: number, slideCount: number, leadMs =
  */
 export function timeOfSlide(hymn: Hymn, slideIndex: number, leadMs = 0): number {
   if (slideIndex <= 0 || !hymn.timing?.length) return 0;
-  return Math.max(0, (hymn.timing[slideIndex - 1] ?? 0) - leadMs);
+  return Math.max(0, (startOf(hymn, hymnSlides(hymn)[slideIndex]) ?? 0) - leadMs);
 }
 
 // ── Search ──────────────────────────────────────────────────────────────────
