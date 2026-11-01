@@ -112,6 +112,7 @@ ${HEAD}
   .mini .screen.empty { font-size: clamp(12px, 4.4cqi, 18px); }
   .upnext.staged .mini { border-color: var(--stage); }
   .upnext.staged .mini .badge { background: var(--stage); color: #1a1205; }
+  .later { display: none; }
   [hidden] { display: none !important; }
 
   .controls { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(120px, 1fr) 68px 52px 52px; gap: 8px; }
@@ -192,7 +193,13 @@ ${HEAD}
     .upnext .mini { display: flex; }
     .upnext .words { display: none; }
     .upnext .label { display: -webkit-box; white-space: normal; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 1.4; }
-    .upinfo { flex-direction: column; gap: 6px; padding-top: 4px; }
+    .upnext { align-items: stretch; }
+    .upinfo { flex-direction: column; gap: 6px; padding: 10px 0 2px; border-top: 1px solid var(--ink-600); }
+    .later { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 10px; min-height: 0; overflow: hidden; }
+    .later ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .later li { color: var(--bone-faint); font-size: 14px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .later li.cue { color: var(--bone-soft); }
+    .later li.cue::before { content: '↳ '; color: var(--bone-faint); }
   }
   @media (min-width: 1000px) {
     body { gap: 18px; padding-top: max(18px, env(safe-area-inset-top)); }
@@ -215,7 +222,8 @@ ${HEAD}
     .upnext.staged { background: var(--stage-soft); border-color: var(--stage-edge); }
     .upnext .mini, .upnext .label { display: none; }
     .upnext .words { display: block; }
-    .upinfo { flex-direction: row; padding-top: 0; }
+    .upinfo { flex-direction: row; padding: 0; border-top: 0; }
+    .later { display: none; }
     .line.live { display: none !important; }
   }
   /* A mouse and keyboard: show the keys that do the same thing. */
@@ -254,6 +262,7 @@ ${HEAD}
           <span class="k" id="upKey">Sigue</span>
           <span class="v words" id="upWords"></span>
           <span class="v label" id="upLabel"></span>
+          <div class="later" id="upLater" hidden><span class="k">Después</span><ol id="laterList"></ol></div>
         </div>
       </div>
     </div>
@@ -325,6 +334,20 @@ ${HEAD}
     $('nextScreen').className = 'screen' + (end || !words ? ' empty' : '');
     $('upWords').textContent = end ? 'No hay más diapositivas' : (words || s.staged || s.next || '');
     $('upLabel').textContent = staged ? s.staged : end ? 'Fin de este elemento' : (s.next || s.live || '');
+    // What comes after the next slide: the following lines, then the next item.
+    var later = [];
+    if (!staged && s.slides) {
+      for (var li = s.slides.current + 2; li < s.slides.items.length && later.length < 3; li++) later.push({ text: s.slides.items[li] });
+    }
+    if (!staged && s.order && later.length < 3) {
+      for (var oi = s.order.current + 1; oi < s.order.items.length; oi++) {
+        if (!s.order.items[oi].skipped) { later.push({ text: s.order.items[oi].title, cue: true }); break; }
+      }
+    }
+    var ll = $('laterList');
+    ll.textContent = '';
+    later.forEach(function (x) { var li = document.createElement('li'); li.textContent = x.text; if (x.cue) li.className = 'cue'; ll.appendChild(li); });
+    $('upLater').hidden = !later.length;
     var q = s.nextPosition;
     $('nextCount').textContent = q && !end ? (q.index + 1) + ' / ' + q.total : '';
 
