@@ -11,7 +11,21 @@ import { dataDir, ensureDir, hymnAudioDir, isAllowedPath } from './paths';
 import { appendErrorLog, didMigrateFromLegacy, load, save } from './store';
 import { checkForUpdates, getUpdateStatus, installNow } from './updater';
 import { getHymnSyncStatus, syncHymns } from './hymnSync';
-import { obsConnect, obsDisconnect, obsSetScene, obsSetStreaming, obsStatus } from './obs';
+import {
+  obsConnect,
+  obsDisconnect,
+  obsFind,
+  obsOverlayScenes,
+  obsScreenshot,
+  obsService,
+  obsSetMute,
+  obsSetOverlayScenes,
+  obsSetScene,
+  obsSetStreaming,
+  obsSetYoutubeKey,
+  obsStatus,
+} from './obs';
+import { saveObsSetupTool } from './obsSetup';
 import { setStreamFrame, startStream, stopStream, streamInfo, type StreamOptions } from './stream';
 import { forgetDevice, pairDevice, remoteInfo, renameDevice, setRemoteStatus, startRemote, stopRemote } from './remote';
 import { importWallpaper } from './wallpaper';
@@ -113,6 +127,14 @@ export function registerIpc(): void {
   ipcMain.handle(CH.obsDisconnect, () => obsDisconnect());
   ipcMain.handle(CH.obsSetScene, (_e, scene: unknown) => obsSetScene(scene));
   ipcMain.handle(CH.obsSetStreaming, (_e, on: unknown) => obsSetStreaming(on));
+  ipcMain.handle(CH.obsSetMute, (_e, input: unknown, muted: unknown) => obsSetMute(input, muted));
+  ipcMain.handle(CH.obsScreenshot, () => obsScreenshot());
+  ipcMain.handle(CH.obsFind, (_e, port: unknown) => obsFind(port));
+  ipcMain.handle(CH.obsService, () => obsService());
+  ipcMain.handle(CH.obsSetYoutubeKey, (_e, key: unknown) => obsSetYoutubeKey(key));
+  ipcMain.handle(CH.obsOverlayScenes, () => obsOverlayScenes());
+  ipcMain.handle(CH.obsSetOverlayScenes, (_e, scenes: unknown) => obsSetOverlayScenes(scenes));
+  ipcMain.handle(CH.obsSaveSetupTool, (_e, options: unknown) => saveObsSetupTool(options));
   ipcMain.on(CH.outputKey, (_e, key: unknown) => forwardOutputKey(key));
 
   ipcMain.handle(CH.outputOpen, () => openOutputWindow());

@@ -571,6 +571,9 @@ export interface ObsSettings {
   auto: boolean;
   /** The scene for each moment; '' leaves the scene alone. */
   scenes: Record<ObsSceneMoment, string>;
+  /** Stream keys. Optional so older files still load. */
+  youtubeKey?: string;
+  facebookKey?: string;
 }
 
 /** A name kept for the livestream's name card. */

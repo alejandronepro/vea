@@ -13,6 +13,7 @@ import {
   type FilePickKind,
   type ForwardedKey,
   type HymnSyncStatus,
+  type ObsAudioInput,
   type ObsStatus,
   type RemoteCommand,
   type UpdateStatus,
@@ -123,6 +124,15 @@ const api: VeaAPI = {
   obsDisconnect: () => ipcRenderer.invoke(CH.obsDisconnect),
   obsSetScene: (scene) => ipcRenderer.invoke(CH.obsSetScene, scene),
   obsSetStreaming: (on) => ipcRenderer.invoke(CH.obsSetStreaming, on),
+  onObsAudio: (cb) => subscribe<ObsAudioInput[]>(CH.obsAudio, cb),
+  obsSetMute: (input, muted) => ipcRenderer.invoke(CH.obsSetMute, input, muted),
+  obsScreenshot: () => ipcRenderer.invoke(CH.obsScreenshot),
+  obsFind: (port) => ipcRenderer.invoke(CH.obsFind, port),
+  obsService: () => ipcRenderer.invoke(CH.obsService),
+  obsSetYoutubeKey: (key) => ipcRenderer.invoke(CH.obsSetYoutubeKey, key),
+  obsOverlayScenes: () => ipcRenderer.invoke(CH.obsOverlayScenes),
+  obsSetOverlayScenes: (scenes) => ipcRenderer.invoke(CH.obsSetOverlayScenes, scenes),
+  obsSaveSetupTool: (options) => ipcRenderer.invoke(CH.obsSaveSetupTool, options),
 
   // App
   appInfo: () => ipcRenderer.invoke(CH.appInfo),

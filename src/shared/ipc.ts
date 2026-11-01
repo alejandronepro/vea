@@ -103,6 +103,15 @@ export const CH = {
   obsDisconnect: 'obs:disconnect',
   obsSetScene: 'obs:set-scene',
   obsSetStreaming: 'obs:set-streaming',
+  obsAudio: 'obs:audio',
+  obsSetMute: 'obs:set-mute',
+  obsScreenshot: 'obs:screenshot',
+  obsFind: 'obs:find',
+  obsService: 'obs:service',
+  obsSetYoutubeKey: 'obs:set-youtube-key',
+  obsOverlayScenes: 'obs:overlay-scenes',
+  obsSetOverlayScenes: 'obs:set-overlay-scenes',
+  obsSaveSetupTool: 'obs:save-setup-tool',
 
   // Backgrounds
   wallpaperImport: 'wallpaper:import',
@@ -319,6 +328,33 @@ export interface ObsStatus {
   error: 'address' | 'unreachable' | 'lost' | 'password' | 'version' | 'stream' | null;
   /** obs-websocket version, once known. */
   version: string | null;
+  /** Upload rate while streaming, from OBS's byte count; null until two readings exist. */
+  bitrateKbps: number | null;
+  /** Share of frames OBS dropped on the way out since the stream started, 0 to 1. */
+  dropped: number | null;
+}
+
+/** One OBS source with sound, as the meter shows it. */
+export interface ObsAudioInput {
+  name: string;
+  /** Loudest channel, mapped from −60 dB…0 dB onto 0…1. */
+  level: number;
+  muted: boolean;
+}
+
+/** Where OBS sends its main stream, without the key itself. */
+export interface ObsServiceInfo {
+  platform: 'youtube' | 'facebook' | 'other' | 'none';
+  /** Last four characters of the key, so the operator can tell which one it is. */
+  keyTail: string;
+}
+
+/** What the streaming computer's setup tool carries. */
+export interface ObsSetupOptions {
+  port: number;
+  password: string;
+  youtubeKey: string;
+  facebookKey: string;
 }
 
 /** A code a new device scans to join. */
@@ -492,6 +528,22 @@ export interface VeaAPI {
   /** Switch the stream to a scene. False when OBS is not there or has no such scene. */
   obsSetScene(scene: string): Promise<boolean>;
   obsSetStreaming(on: boolean): Promise<ObsStatus>;
+  /** Sound sources and their levels, about ten times a second while connected. */
+  onObsAudio(cb: (inputs: ObsAudioInput[]) => void): () => void;
+  obsSetMute(input: string, muted: boolean): Promise<boolean>;
+  /** The scene on the stream as a small JPEG data URL, or null. */
+  obsScreenshot(): Promise<string | null>;
+  /** Computers on this network answering on OBS's WebSocket port. */
+  obsFind(port: number): Promise<string[]>;
+  obsService(): Promise<ObsServiceInfo | null>;
+  /** Point OBS's main stream at YouTube with this key. Refused while live. */
+  obsSetYoutubeKey(key: string): Promise<{ ok: boolean; error?: 'live' | 'key' | 'failed'; service?: ObsServiceInfo | null }>;
+  /** Scenes that carry Vea's lower thirds, or null when OBS is not connected. */
+  obsOverlayScenes(): Promise<string[] | null>;
+  /** Put the lower thirds in exactly these scenes. */
+  obsSetOverlayScenes(scenes: string[]): Promise<{ ok: boolean; error?: 'serve' | 'failed'; scenes?: string[] | null }>;
+  /** Ask for a folder and write the streaming computer's setup tool there. Its path, or null. */
+  obsSaveSetupTool(options: ObsSetupOptions): Promise<string | null>;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { clsx } from 'clsx';
-import { Eye, EyeOff, Play, Plug, Settings2, Square, Unplug } from 'lucide-react';
+import { Eye, EyeOff, Play, Plug, Settings2, Square, Unplug, Volume2, VolumeX } from 'lucide-react';
 import type { ObsStatus } from '../../../shared/ipc';
 import type { ObsSettings } from '../../../shared/types';
 import { DEFAULT_SETTINGS } from '../../../shared/schema';
@@ -9,7 +9,8 @@ import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
 import { Button, Field, Input, Select, Toggle } from '../../ui';
-import { t } from '../../lib/i18n';
+import { getLanguage, t } from '../../lib/i18n';
+import { ObsFind } from './ObsSetup';
 
 /** The OBS settings, and a setter that merges a patch into them. */
 function useObsSettings(): [ObsSettings, (patch: Partial<ObsSettings>) => void] {
@@ -38,6 +39,7 @@ export function ObsStatusStrip() {
       )}
     >
       <StreamState status={status} large />
+      {live && <StreamHealth status={status} />}
       {connected && status.scene && (
         <span className="min-w-0 truncate text-small text-bone-dim">
           {t('obs.sceneNow')} <span className="font-medium text-bone">{status.scene}</span>
@@ -167,9 +169,9 @@ function ConnectionBox({
   const [reveal, setReveal] = useState(false);
   const on = obs.enabled && status.state !== 'off';
 
-  const connect = () => {
-    onChange({ enabled: true });
-    void window.vea.obsConnect({ host: obs.host.trim(), port: obs.port, password: obs.password });
+  const connect = (host = obs.host.trim()) => {
+    onChange({ enabled: true, host });
+    void window.vea.obsConnect({ host, port: obs.port, password: obs.password });
   };
   const disconnect = () => {
     onChange({ enabled: false });
@@ -226,7 +228,7 @@ function ConnectionBox({
       </div>
       {on ? (
         <div className="flex gap-1.5">
-          <Button tone="outline" className="flex-1" icon={<Plug size={12} />} disabled={!obs.host.trim()} onClick={connect}>
+          <Button tone="outline" className="flex-1" icon={<Plug size={12} />} disabled={!obs.host.trim()} onClick={() => connect()}>
             {t('obs.connect')}
           </Button>
           <Button tone="outline" icon={<Unplug size={12} />} onClick={disconnect}>
@@ -234,10 +236,11 @@ function ConnectionBox({
           </Button>
         </div>
       ) : (
-        <Button tone="solid" block icon={<Plug size={12} />} disabled={!obs.host.trim()} onClick={connect}>
+        <Button tone="solid" block icon={<Plug size={12} />} disabled={!obs.host.trim()} onClick={() => connect()}>
           {t('obs.connect')}
         </Button>
       )}
+      {status.state !== 'connected' && <ObsFind onPick={(host) => connect(host)} />}
       <ObsError status={status} />
     </section>
   );
@@ -413,5 +416,124 @@ export function SceneButtons({ status, size = 'md' }: { status: ObsStatus; size?
         );
       })}
     </div>
+  );
+}
+
+/** Upload rate and dropped frames, so a weak connection is noticed before the people at home do. */
+export function StreamHealth({ status }: { status: ObsStatus }) {
+  const lang = getLanguage();
+  const kbps = status.bitrateKbps;
+  const dropped = status.dropped ?? 0;
+  const weak = dropped > 0.02 || (kbps !== null && kbps < 500);
+  const parts: string[] = [];
+  if (kbps !== null) parts.push(t('obs.kbps').replace('{n}', kbps.toLocaleString(lang)));
+  if (dropped >= 0.001) {
+    const pct = (dropped * 100).toLocaleString(lang, { maximumFractionDigits: 1 });
+    parts.push(t('obs.dropped').replace('{n}', pct));
+  }
+  if (parts.length === 0) return null;
+  return (
+    <span className={clsx('num shrink-0 text-small', weak ? 'text-stage' : 'text-bone-dim')}>
+      {weak && <span className="font-medium">{t('obs.weak')} · </span>}
+      {parts.join(' · ')}
+    </span>
+  );
+}
+
+/**
+ * What the stream is showing, from OBS itself: one picture a second of the
+ * scene on air. A monitor, so square corners; red edge while live.
+ */
+export function ObsPreview() {
+  const status = useObs((s) => s.status);
+  const connected = status.state === 'connected';
+  const live = isLive(status);
+  const [src, setSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!connected) {
+      setSrc(null);
+      return;
+    }
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tick = async () => {
+      const image = await window.vea.obsScreenshot().catch(() => null);
+      if (!alive) return;
+      if (image) setSrc(image);
+      timer = setTimeout(() => void tick(), 1000);
+    };
+    void tick();
+    return () => {
+      alive = false;
+      if (timer) clearTimeout(timer);
+    };
+  }, [connected]);
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <header className="flex h-5 items-baseline gap-2">
+        <h2 className={clsx('label', live && 'text-onair')}>{t('obs.preview')}</h2>
+        {connected && status.scene && <span className="truncate text-small text-bone-faint">{status.scene}</span>}
+      </header>
+      <div
+        className={clsx(
+          'relative aspect-video w-full overflow-hidden border bg-black',
+          live ? 'border-onair-edge' : 'border-ink-600',
+        )}
+      >
+        {connected && src ? (
+          <img src={src} alt="" className="absolute inset-0 h-full w-full object-contain" />
+        ) : (
+          <p className="absolute inset-0 flex items-center justify-center p-4 text-center text-small text-bone-faint">
+            {connected ? '' : t('obs.previewOff')}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Every OBS source with sound: a meter, and mute. A silent stream is the easiest failure to miss. */
+export function ObsAudio() {
+  const status = useObs((s) => s.status);
+  const audio = useObs((s) => s.audio);
+  if (status.state !== 'connected') return null;
+  return (
+    <section className="flex flex-col gap-1.5">
+      <h2 className="label">{t('obs.audio')}</h2>
+      {audio.length === 0 ? (
+        <p className="text-small text-stage">{t('obs.audioEmpty')}</p>
+      ) : (
+        <div className="flex flex-col gap-1 rounded-panel border border-ink-600 bg-ink-800 p-2">
+          {audio.map((input) => (
+            <div key={input.name} className="flex h-row items-center gap-2">
+              <span className="w-[38%] min-w-0 truncate text-base text-bone-soft" title={input.name}>
+                {input.name}
+              </span>
+              <div className="relative h-1.5 min-w-0 flex-1 bg-ink-700">
+                <div
+                  className={clsx(
+                    'absolute inset-y-0 left-0 transition-[width] duration-75',
+                    input.muted ? 'bg-ink-500' : input.level > 0.9 ? 'bg-stage' : 'bg-bone-dim',
+                  )}
+                  style={{ width: `${Math.round((input.muted ? 0 : input.level) * 100)}%` }}
+                />
+              </div>
+              {input.muted && <span className="shrink-0 text-small font-medium text-onair">{t('obs.muted')}</span>}
+              <Button
+                tone="outline"
+                size="sm"
+                title={input.muted ? t('obs.unmute') : t('obs.mute')}
+                aria-label={input.muted ? t('obs.unmute') : t('obs.mute')}
+                aria-pressed={input.muted}
+                icon={input.muted ? <VolumeX size={12} /> : <Volume2 size={12} />}
+                onClick={() => void window.vea.obsSetMute(input.name, !input.muted)}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

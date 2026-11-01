@@ -12,15 +12,24 @@
  */
 
 import crypto from 'crypto';
-import { CH, type ObsStatus, type ObsStreamState } from '../shared/ipc';
+import net from 'net';
+import { CH, type ObsAudioInput, type ObsServiceInfo, type ObsStatus, type ObsStreamState } from '../shared/ipc';
+import { lanAddresses } from './remote';
 import { appendErrorLog } from './store';
+import { streamInfo } from './stream';
 import { getControlWindow } from './windows';
 
 const RPC_VERSION = 1;
-/** Scenes (1 << 2) and Outputs (1 << 6): enough to follow scene and stream changes. */
-const EVENTS = (1 << 2) | (1 << 6);
+/**
+ * Scenes (1 << 2), Inputs (1 << 3) for mute changes, Outputs (1 << 6) for the
+ * stream, and InputVolumeMeters (1 << 16) for the sound meters.
+ */
+const EVENTS = (1 << 2) | (1 << 3) | (1 << 6) | (1 << 16);
 const RETRY_MS = 4000;
-const POLL_MS = 5000;
+const POLL_MS = 3000;
+/** The lower thirds' Browser source in OBS. Found by this name, so the operator should not rename it. */
+export const OVERLAY_SOURCE = 'Vea · Rótulos';
+const YOUTUBE_SERVER = 'rtmp://a.rtmp.youtube.com/live2';
 const REQUEST_TIMEOUT_MS = 6000;
 
 interface Target {
@@ -54,6 +63,8 @@ function idle(): ObsStatus {
     streamStartedAt: null,
     error: null,
     version: null,
+    bitrateKbps: null,
+    dropped: null,
   };
 }
 
@@ -111,6 +122,8 @@ export function obsDisconnect(): ObsStatus {
 function closeSocket(): void {
   if (poll) clearInterval(poll);
   poll = null;
+  resetAudio();
+  lastBytes = null;
   for (const [, p] of pending) {
     clearTimeout(p.timer);
     p.reject(new Error('closed'));
@@ -295,10 +308,33 @@ async function refreshStream(): Promise<void> {
       stream,
       // From OBS's own clock, so the timer agrees with OBS even if Vea started later.
       streamStartedAt: active ? Date.now() - duration : null,
+      ...health(active, s),
     });
   } catch {
     /* the next poll tries again */
   }
+}
+
+let lastBytes: { bytes: number; at: number } | null = null;
+
+/** Upload rate and dropped frames, from two readings of OBS's counters. */
+function health(active: boolean, s: Record<string, unknown>): Pick<ObsStatus, 'bitrateKbps' | 'dropped'> {
+  if (!active) {
+    lastBytes = null;
+    return { bitrateKbps: null, dropped: null };
+  }
+  const bytes = typeof s.outputBytes === 'number' ? s.outputBytes : null;
+  const skipped = typeof s.outputSkippedFrames === 'number' ? s.outputSkippedFrames : 0;
+  const total = typeof s.outputTotalFrames === 'number' ? s.outputTotalFrames : 0;
+  const now = Date.now();
+  let bitrateKbps = status.bitrateKbps;
+  if (bytes !== null) {
+    if (lastBytes && bytes >= lastBytes.bytes && now > lastBytes.at) {
+      bitrateKbps = Math.round(((bytes - lastBytes.bytes) * 8) / (now - lastBytes.at));
+    }
+    lastBytes = { bytes, at: now };
+  }
+  return { bitrateKbps, dropped: total > 0 ? Math.min(1, skipped / total) : null };
 }
 
 /** Starting and stopping take a few seconds; keep saying so until OBS settles. */
@@ -308,6 +344,21 @@ function busy(current: ObsStreamState): ObsStreamState {
 
 function onEvent(type: string, data: Record<string, unknown>): void {
   switch (type) {
+    case 'InputVolumeMeters':
+      onMeters(data.inputs);
+      break;
+    case 'InputMuteStateChanged': {
+      const entry = audio.get(String(data.inputName ?? ''));
+      if (entry) {
+        entry.muted = data.inputMuted === true;
+        audioDirty = true;
+      }
+      break;
+    }
+    case 'InputNameChanged':
+    case 'InputRemoved':
+      resetAudio();
+      break;
     case 'CurrentProgramSceneChanged':
       publish({ scene: typeof data.sceneName === 'string' ? data.sceneName : null });
       break;
@@ -374,4 +425,335 @@ export async function obsSetStreaming(value: unknown): Promise<ObsStatus> {
     await refreshStream();
   }
   return status;
+}
+
+
+// ── Sound ────────────────────────────────────────────────────────────────────
+// OBS sends every source's level about twenty times a second. The control
+// window gets them at most ten times a second, which is plenty for a meter and
+// keeps IPC quiet.
+
+const AUDIO_MS = 100;
+/** A source that stops sending levels (removed, or hidden from every scene) leaves the list. */
+const AUDIO_STALE_MS = 3000;
+
+interface AudioEntry {
+  level: number;
+  muted: boolean;
+  seen: number;
+}
+
+const audio = new Map<string, AudioEntry>();
+let audioDirty = false;
+let audioTimer: ReturnType<typeof setInterval> | null = null;
+
+function resetAudio(): void {
+  audio.clear();
+  audioDirty = true;
+  flushAudio();
+  if (audioTimer) clearInterval(audioTimer);
+  audioTimer = null;
+}
+
+/** −60 dB and below is silence, 0 dB is full scale. */
+function meterLevel(peak: number): number {
+  if (!(peak > 0)) return 0;
+  const db = 20 * Math.log10(peak);
+  return Math.max(0, Math.min(1, (db + 60) / 60));
+}
+
+function onMeters(value: unknown): void {
+  if (!Array.isArray(value)) return;
+  const now = Date.now();
+  for (const raw of value.slice(0, 40)) {
+    const input = raw as { inputName?: unknown; inputLevelsMul?: unknown };
+    if (typeof input.inputName !== 'string' || !input.inputName) continue;
+    const name = input.inputName.slice(0, 120);
+    let peak = 0;
+    if (Array.isArray(input.inputLevelsMul)) {
+      for (const channel of input.inputLevelsMul) {
+        // [magnitude, peak, input peak]: the second is what OBS's own meter shows.
+        if (Array.isArray(channel) && typeof channel[1] === 'number') peak = Math.max(peak, channel[1]);
+      }
+    }
+    const entry = audio.get(name);
+    if (entry) {
+      entry.level = meterLevel(peak);
+      entry.seen = now;
+    } else {
+      audio.set(name, { level: meterLevel(peak), muted: false, seen: now });
+      void request('GetInputMute', { inputName: name })
+        .then((r) => {
+          const e = audio.get(name);
+          if (e) e.muted = r.inputMuted === true;
+        })
+        .catch(() => {});
+    }
+  }
+  audioDirty = true;
+  if (!audioTimer) audioTimer = setInterval(flushAudio, AUDIO_MS);
+}
+
+function flushAudio(): void {
+  if (!audioDirty) return;
+  audioDirty = false;
+  const now = Date.now();
+  const list: ObsAudioInput[] = [];
+  for (const [name, e] of audio) {
+    if (now - e.seen > AUDIO_STALE_MS) audio.delete(name);
+    else list.push({ name, level: e.level, muted: e.muted });
+  }
+  getControlWindow()?.webContents.send(CH.obsAudio, list);
+}
+
+export async function obsSetMute(input: unknown, muted: unknown): Promise<boolean> {
+  if (typeof input !== 'string' || !audio.has(input)) return false;
+  try {
+    await request('SetInputMute', { inputName: input, inputMuted: muted === true });
+    const e = audio.get(input);
+    if (e) e.muted = muted === true;
+    audioDirty = true;
+    flushAudio();
+    return true;
+  } catch (err) {
+    appendErrorLog('obs mute failed', String(err));
+    return false;
+  }
+}
+
+// ── What the stream shows ────────────────────────────────────────────────────
+
+/** The scene on the stream, small enough to ask for every second. */
+export async function obsScreenshot(): Promise<string | null> {
+  if (status.state !== 'connected' || !status.scene) return null;
+  try {
+    const r = await request('GetSourceScreenshot', {
+      sourceName: status.scene,
+      imageFormat: 'jpg',
+      imageWidth: 640,
+      imageCompressionQuality: 70,
+    });
+    const data = r.imageData;
+    return typeof data === 'string' && data.startsWith('data:image/') && data.length < 4_000_000 ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+// ── Finding OBS ──────────────────────────────────────────────────────────────
+
+const FIND_TIMEOUT_MS = 500;
+const FIND_PARALLEL = 96;
+
+function portOpen(host: string, port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const sock = net.connect({ host, port });
+    const done = (ok: boolean) => {
+      sock.removeAllListeners();
+      sock.destroy();
+      resolve(ok);
+    };
+    sock.setTimeout(FIND_TIMEOUT_MS, () => done(false));
+    sock.once('connect', () => done(true));
+    sock.once('error', () => done(false));
+  });
+}
+
+/**
+ * Every computer on this computer's networks that answers on OBS's port. A
+ * church network is a /24 from the router, so that is what is searched: 254
+ * addresses, a few seconds.
+ */
+export async function obsFind(value: unknown): Promise<string[]> {
+  const port = typeof value === 'number' && Number.isInteger(value) && value > 0 && value < 65536 ? value : 4455;
+  const own = lanAddresses();
+  const hosts: string[] = [];
+  for (const ip of own.slice(0, 3)) {
+    const prefix = ip.split('.').slice(0, 3).join('.');
+    for (let i = 1; i < 255; i++) {
+      const host = `${prefix}.${i}`;
+      if (!own.includes(host) && !hosts.includes(host)) hosts.push(host);
+    }
+  }
+  const found: string[] = [];
+  if (await portOpen('127.0.0.1', port)) found.push('localhost');
+  let next = 0;
+  const worker = async () => {
+    while (next < hosts.length) {
+      const host = hosts[next++];
+      if (await portOpen(host, port)) found.push(host);
+    }
+  };
+  await Promise.all(Array.from({ length: FIND_PARALLEL }, worker));
+  return found.slice(0, 10);
+}
+
+// ── Stream key ───────────────────────────────────────────────────────────────
+
+function describeService(r: Record<string, unknown>): ObsServiceInfo {
+  const settings = (r.streamServiceSettings ?? {}) as Record<string, unknown>;
+  const key = typeof settings.key === 'string' ? settings.key : '';
+  const where = `${String(settings.service ?? '')} ${String(settings.server ?? '')}`.toLowerCase();
+  const platform: ObsServiceInfo['platform'] = !key
+    ? 'none'
+    : where.includes('youtube')
+      ? 'youtube'
+      : where.includes('facebook')
+        ? 'facebook'
+        : 'other';
+  return { platform, keyTail: key.slice(-4) };
+}
+
+export async function obsService(): Promise<ObsServiceInfo | null> {
+  try {
+    return describeService(await request('GetStreamServiceSettings'));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Point the main stream at YouTube. A YouTube service OBS already has (picked
+ * from its list, perhaps with a signed-in account) keeps its settings and only
+ * gets the key; anything else becomes a plain RTMP server.
+ */
+export async function obsSetYoutubeKey(
+  value: unknown,
+): Promise<{ ok: boolean; error?: 'live' | 'key' | 'failed'; service?: ObsServiceInfo | null }> {
+  const key = typeof value === 'string' ? value.trim() : '';
+  if (!/^[A-Za-z0-9_-]{4,120}$/.test(key)) return { ok: false, error: 'key' };
+  if (status.stream !== 'stopped') return { ok: false, error: 'live' };
+  try {
+    const current = await request('GetStreamServiceSettings');
+    const type = String(current.streamServiceType ?? '');
+    const settings = (current.streamServiceSettings ?? {}) as Record<string, unknown>;
+    const youtube = type === 'rtmp_common' && /youtube/i.test(String(settings.service ?? ''));
+    await request('SetStreamServiceSettings', {
+      streamServiceType: youtube ? 'rtmp_common' : 'rtmp_custom',
+      streamServiceSettings: youtube ? { ...settings, key } : { server: YOUTUBE_SERVER, key, use_auth: false },
+    });
+    return { ok: true, service: await obsService() };
+  } catch (err) {
+    appendErrorLog('obs stream key failed', String(err));
+    return { ok: false, error: 'failed' };
+  }
+}
+
+// ── Lower thirds in the scenes ───────────────────────────────────────────────
+
+interface SceneItem {
+  sceneItemId: number;
+  sourceName: string;
+}
+
+async function sceneItems(scene: string): Promise<SceneItem[]> {
+  const r = await request('GetSceneItemList', { sceneName: scene });
+  if (!Array.isArray(r.sceneItems)) return [];
+  return r.sceneItems
+    .map((i) => i as { sceneItemId?: unknown; sourceName?: unknown })
+    .filter((i) => typeof i.sceneItemId === 'number' && typeof i.sourceName === 'string')
+    .map((i) => ({ sceneItemId: i.sceneItemId as number, sourceName: i.sourceName as string }));
+}
+
+export async function obsOverlayScenes(): Promise<string[] | null> {
+  if (status.state !== 'connected') return null;
+  try {
+    const carrying: string[] = [];
+    for (const scene of status.scenes) {
+      if ((await sceneItems(scene)).some((i) => i.sourceName === OVERLAY_SOURCE)) carrying.push(scene);
+    }
+    return carrying;
+  } catch {
+    return null;
+  }
+}
+
+/** The lower-thirds address as the computer running OBS reaches it. */
+function overlayUrl(): string | null {
+  const info = streamInfo();
+  if (!info.url) return null;
+  const host = target?.host ?? '';
+  const local = host === 'localhost' || host === '127.0.0.1' || host === '::1' || lanAddresses().includes(host);
+  if (local) return info.url;
+  if (!info.lan || info.lanUrls.length === 0) return null;
+  // The address on the same network as OBS, when this computer is on several.
+  const prefix = host.split('.').slice(0, 3).join('.') + '.';
+  return info.lanUrls.find((u) => u.startsWith(`http://${prefix}`)) ?? info.lanUrls[0];
+}
+
+/**
+ * Put Vea's lower thirds in exactly these scenes, on top of everything else,
+ * and take them out of the rest. Nothing else in a scene is touched. One
+ * Browser source is shared by every scene, so the band does not reload when
+ * the scene changes.
+ */
+export async function obsSetOverlayScenes(
+  value: unknown,
+): Promise<{ ok: boolean; error?: 'serve' | 'failed'; scenes?: string[] | null }> {
+  const wanted = Array.isArray(value)
+    ? value.filter((v): v is string => typeof v === 'string' && status.scenes.includes(v))
+    : [];
+  const url = overlayUrl();
+  if (wanted.length > 0 && !url) return { ok: false, error: 'serve' };
+  try {
+    let exists = true;
+    try {
+      await request('GetInputSettings', { inputName: OVERLAY_SOURCE });
+    } catch {
+      exists = false;
+    }
+    const video = await request('GetVideoSettings').catch(() => ({}) as Record<string, unknown>);
+    const width = typeof video.baseWidth === 'number' ? video.baseWidth : 1920;
+    const height = typeof video.baseHeight === 'number' ? video.baseHeight : 1080;
+    const browser = { url, width: 1920, height: 1080, reroute_audio: false, shutdown: false };
+
+    for (const scene of status.scenes) {
+      const items = await sceneItems(scene);
+      const here = items.filter((i) => i.sourceName === OVERLAY_SOURCE);
+      const want = wanted.includes(scene);
+      if (!want) {
+        for (const item of here) await request('RemoveSceneItem', { sceneName: scene, sceneItemId: item.sceneItemId });
+        continue;
+      }
+      if (here.length > 0) continue;
+      let id: unknown;
+      if (!exists) {
+        const made = await request('CreateInput', {
+          sceneName: scene,
+          inputName: OVERLAY_SOURCE,
+          inputKind: 'browser_source',
+          inputSettings: browser,
+          sceneItemEnabled: true,
+        });
+        exists = true;
+        id = made.sceneItemId;
+      } else {
+        const made = await request('CreateSceneItem', { sceneName: scene, sourceName: OVERLAY_SOURCE, sceneItemEnabled: true });
+        id = made.sceneItemId;
+      }
+      // The page is 1920 × 1080; fit it to whatever canvas this OBS uses.
+      if (typeof id === 'number') {
+        await request('SetSceneItemTransform', {
+          sceneName: scene,
+          sceneItemId: id,
+          sceneItemTransform: {
+            positionX: 0,
+            positionY: 0,
+            alignment: 5,
+            boundsType: 'OBS_BOUNDS_SCALE_INNER',
+            boundsAlignment: 0,
+            boundsWidth: width,
+            boundsHeight: height,
+          },
+        }).catch(() => {});
+      }
+    }
+    // Vea's address can change (a new key, another network): keep OBS on the current one.
+    if (exists && url) await request('SetInputSettings', { inputName: OVERLAY_SOURCE, inputSettings: browser });
+    if (exists && wanted.length === 0) await request('RemoveInput', { inputName: OVERLAY_SOURCE }).catch(() => {});
+    return { ok: true, scenes: await obsOverlayScenes() };
+  } catch (err) {
+    appendErrorLog('obs lower thirds setup failed', String(err));
+    return { ok: false, error: 'failed', scenes: await obsOverlayScenes() };
+  }
 }

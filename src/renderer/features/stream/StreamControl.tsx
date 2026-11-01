@@ -410,7 +410,7 @@ function OutputBox({ stream, onChange }: { stream: StreamSettings; onChange(patc
 }
 
 /** Ten random letters and digits: enough that nobody on the church Wi-Fi guesses it. */
-function freshKey(): string {
+export function freshKey(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(10));
   const abc = 'abcdefghijkmnpqrstuvwxyz23456789';
   return Array.from(bytes, (b) => abc[b % abc.length]).join('');
