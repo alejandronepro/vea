@@ -57,6 +57,16 @@ const openMessages = async (tab) => {
   await control.click(`button[role="tab"]:has-text("${tab}")`);
   await control.waitForTimeout(400);
 };
+// The Transmisión tab, and its setup in Ajustes.
+const openTab = async () => {
+  await control.click('header nav button:has-text("Transmisión")');
+  await control.waitForTimeout(400);
+};
+const openSetup = async () => {
+  await control.click('[aria-label="Ajustes"]');
+  await control.locator('nav button:has-text("Transmisión")').last().click();
+  await control.waitForTimeout(400);
+};
 
 if (before) {
   await sendHymn(246);
@@ -68,7 +78,9 @@ if (before) {
   process.exit(0);
 }
 
-await openMessages('OBS');
+await openTab();
+await control.screenshot({ path: `${out}/0-tab-empty.png` });
+await openSetup();
 await control.screenshot({ path: `${out}/1-obs-empty.png` });
 
 const field = (label) => control.locator(`label:has-text("${label}") + input, label:has-text("${label}") + div input`).first();
@@ -82,6 +94,8 @@ await control.screenshot({ path: `${out}/2-obs-wrong-password.png` });
 await field('Contraseña').fill(PASSWORD);
 await control.locator('button:has-text("Conectar")').first().click();
 expect(await until(() => control.locator('span:text-is("Conectado")').count()), 'connects with the right password');
+await control.screenshot({ path: `${out}/2b-setup-connected.png` });
+await openTab();
 expect(await until(() => control.locator('button[aria-pressed]:has-text("Cámara + letra")').count()), 'scene buttons listed');
 
 // A scene by hand.
@@ -128,7 +142,8 @@ expect(/^0:00:0[1-9]$/.test(timer), `timer runs (${timer})`);
 await control.locator('button[aria-pressed]:has-text("Cámara + letra")').first().click();
 await control.waitForTimeout(400);
 await control.screenshot({ path: `${out}/4-home-streaming.png` });
-await openMessages('OBS');
+await openTab();
+expect(await until(() => control.locator('header nav button:has-text("Transmisión") .lamp').count()), 'tab shows a lamp while streaming');
 await control.screenshot({ path: `${out}/5-obs-streaming.png` });
 
 // Stop asks twice.

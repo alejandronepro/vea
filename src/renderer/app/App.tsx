@@ -9,6 +9,7 @@ import { HymnalBrowser } from '../features/hymnal/HymnalBrowser';
 import { BibleBrowser } from '../features/bible/BibleBrowser';
 import { AssetBrowser } from '../features/assets/AssetBrowser';
 import { MessageComposer } from '../features/messages/MessageComposer';
+import { StreamPanel } from '../features/stream/StreamPanel';
 import { TimerPanel } from '../features/timer/TimerPanel';
 import { ServiceRundown } from '../features/services/ServiceRundown';
 import { SettingsPanel } from '../features/settings/SettingsPanel';
@@ -79,6 +80,7 @@ export function App() {
             {tab === 'bible' && <BibleBrowser />}
             {tab === 'assets' && <AssetBrowser />}
             {tab === 'messages' && <MessageComposer />}
+            {tab === 'stream' && <StreamPanel />}
             {tab === 'timer' && <TimerPanel />}
             {tab === 'settings' && <SettingsPanel />}
           </main>

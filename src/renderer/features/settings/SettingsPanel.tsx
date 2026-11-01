@@ -13,6 +13,7 @@ import {
   ListMusic,
   MonitorPlay,
   Palette,
+  Radio,
   Pencil,
   RotateCcw,
   Sliders,
@@ -42,6 +43,8 @@ import { useLibrary } from '../../state/libraryStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { Button, Field, IconButton, Segmented, Select, Toggle } from '../../ui';
 import { t, type MessageKey } from '../../lib/i18n';
+import { ObsConnection, ObsGuide } from '../stream/ObsControl';
+import { LowerThirdsOutput } from '../stream/StreamControl';
 
 const CLOCK_POSITIONS: { value: ClockPosition; label: string }[] = [
   { value: 'top-left', label: 'Arriba izq.' },
@@ -71,6 +74,7 @@ type SectionId =
   | 'general'
   | 'output'
   | 'remote'
+  | 'stream'
   | 'type'
   | 'colours'
   | 'bible'
@@ -83,6 +87,7 @@ const SECTIONS: { id: SectionId; icon: LucideIcon; label(): string }[] = [
   { id: 'general', icon: Sliders, label: () => t('settings.general') },
   { id: 'output', icon: MonitorPlay, label: () => t('settings.output') },
   { id: 'remote', icon: Smartphone, label: () => t('settings.remote') },
+  { id: 'stream', icon: Radio, label: () => t('nav.stream') },
   // The rail says the short name; the heading inside says the long one.
   { id: 'type', icon: Type, label: () => t('settings.navType') },
   { id: 'colours', icon: Palette, label: () => t('settings.navColours') },
@@ -114,6 +119,13 @@ export function SettingsPanel() {
   });
   const refreshTheme = useOutput((s) => s.refreshTheme);
   const settings = useSettings((s) => s.settings);
+  // Asked for a section while Settings is already open (the OBS row's button).
+  const asked = useUi((s) => s.settingsSection) as SectionId | null;
+  useEffect(() => {
+    if (!asked) return;
+    setSection(asked);
+    useUi.setState({ settingsSection: null });
+  }, [asked]);
 
   // A typography change is only believable when the screen follows it.
   useEffect(() => {
@@ -152,6 +164,7 @@ export function SettingsPanel() {
           {section === 'general' && <GeneralSection />}
           {section === 'output' && <OutputSection />}
           {section === 'remote' && <RemoteSection />}
+          {section === 'stream' && <StreamSection />}
           {section === 'type' && <TypeSection />}
           {section === 'colours' && <ColourSection />}
           {section === 'bible' && <BibleSection />}
@@ -311,6 +324,24 @@ function OutputSection() {
           </Select>
         </Field>
       )}
+    </Section>
+  );
+}
+
+/**
+ * The livestream, set up once: where OBS is, the address OBS loads the lower
+ * thirds from, and how to prepare OBS. What is used during a service is on the
+ * Transmisión tab.
+ */
+function StreamSection() {
+  return (
+    <Section title={t('nav.stream')} hint={t('stream.settingsHint')}>
+      <ObsConnection />
+      <LowerThirdsOutput />
+      <section className="flex flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+        <h3 className="label">{t('obs.guide')}</h3>
+        <ObsGuide />
+      </section>
     </Section>
   );
 }

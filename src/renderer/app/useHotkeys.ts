@@ -6,7 +6,7 @@ import { useUi, type LibraryTab } from '../state/uiStore';
 import { clearScreen, takeToAir } from '../state/actions';
 import { MOD_KEY } from '../lib/util';
 
-const TAB_ORDER: LibraryTab[] = ['hymnal', 'bible', 'assets', 'messages', 'timer'];
+const TAB_ORDER: LibraryTab[] = ['hymnal', 'bible', 'assets', 'messages', 'stream', 'timer'];
 
 /** True when the key should go to the field the operator is typing in. */
 function isTyping(target: EventTarget | null): boolean {
@@ -46,7 +46,7 @@ export function useHotkeys(): void {
         return;
       }
 
-      if (mod && /^[1-5]$/.test(event.key)) {
+      if (mod && /^[1-6]$/.test(event.key)) {
         event.preventDefault();
         ui.setTab(TAB_ORDER[Number(event.key) - 1]);
         return;

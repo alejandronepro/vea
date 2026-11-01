@@ -21,7 +21,7 @@ import { useSettings } from '../state/settingsStore';
 import { useUi } from '../state/uiStore';
 import { Button, IconButton, Kbd, refusePointerFocus } from '../ui';
 import { useObs } from '../state/obs';
-import { SceneButtons, StreamButton, StreamState } from '../features/messages/ObsControl';
+import { SceneButtons, StreamButton, StreamState } from '../features/stream/ObsControl';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
 
@@ -183,23 +183,19 @@ export function Monitors() {
 /**
  * The livestream, beside the projector's own EN VIVO.
  *
- * Shown once OBS has been set up in Mensajes › OBS. The stream and the room
+ * Shown once OBS has been set up in Ajustes › Transmisión. The stream and the room
  * are separate outputs, so this row reads as its own: lamp, timer, the start
  * and stop button, and the scenes. Anything more (which scene goes with what)
- * stays on the OBS page.
+ * is on the Transmisión tab.
  */
 function ObsBar() {
   const enabled = useSettings((s) => s.settings.obs?.enabled ?? false);
   const auto = useSettings((s) => s.settings.obs?.auto ?? false);
   const status = useObs((s) => s.status);
-  const setTab = useUi((s) => s.setTab);
-  const setPanel = useUi((s) => s.setPanel);
+  const openSettings = useUi((s) => s.openSettings);
   if (!enabled) return null;
 
-  const openPage = () => {
-    setPanel('messages', { mode: 'obs' });
-    setTab('messages');
-  };
+  const openPage = () => openSettings('stream');
   const connected = status.state === 'connected';
 
   return (

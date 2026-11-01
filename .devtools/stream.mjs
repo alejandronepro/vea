@@ -41,10 +41,21 @@ const obsShot = async (name) => {
 };
 const band = () => obs.frameLocator('iframe').locator('.lt-layer.lt-on').last();
 
-await control.click('button:has-text("Mensajes")');
-await control.click('button[role="tab"]:has-text("Transmisión")');
-await control.waitForTimeout(400);
+// The tab and the setup: Transmisión in the title rail, and Ajustes › Transmisión.
+const openTab = async () => {
+  await control.click('header nav button:has-text("Transmisión")');
+  await control.waitForTimeout(400);
+};
+const openSetup = async () => {
+  await control.click('[aria-label="Ajustes"]');
+  await control.locator('nav button:has-text("Transmisión")').last().click();
+  await control.waitForTimeout(400);
+};
+await openTab();
 await control.screenshot({ path: `${out}/1-off.png` });
+expect((await control.locator('text=OBS todavía no recibe los rótulos.').count()) === 1, 'tab says the band is not served yet');
+await openSetup();
+await control.screenshot({ path: `${out}/1b-setup.png` });
 
 await control.click('button[role="switch"][aria-label="Servir los rótulos en esta computadora"]');
 await control.waitForTimeout(800);
@@ -65,8 +76,7 @@ await control.locator('input').first().fill('246');
 await control.waitForTimeout(400);
 await control.click('button:has-text("Enviar")');
 await control.waitForTimeout(1500);
-await control.click('button:has-text("Mensajes")');
-await control.click('button[role="tab"]:has-text("Transmisión")');
+await openTab();
 await obsShot('2-obs-hymn-title');
 const title = await band().innerText().catch(() => '');
 expect(/Himno 246/.test(title), `hymn title card on the stream (${title.replace(/\n/g, ' / ')})`);
@@ -100,8 +110,7 @@ const verse = await band().innerText().catch(() => '');
 expect(/Juan 3:16/i.test(verse), `verse on the stream (${verse.slice(0, 60).replace(/\n/g, ' / ')}…)`);
 
 // A name card wins over the passage.
-await control.click('button:has-text("Mensajes")');
-await control.click('button[role="tab"]:has-text("Transmisión")');
+await openTab();
 await control.fill('input[aria-label="Nombre"]', 'Pr. Daniel Rodríguez');
 await control.fill('input[aria-label="Cargo o tema"]', 'Predicador · “Una esperanza viva”');
 await control.waitForTimeout(400);
@@ -119,6 +128,7 @@ await control.waitForTimeout(800);
 expect(/Juan 3:16/i.test(await band().innerText().catch(() => '')), 'taking the name off goes back to the passage');
 
 // Another computer on the network: a keyed address, and nothing without the key.
+await openSetup();
 await control.click('button[role="switch"][aria-label="Permitir desde otra computadora de la red"]');
 await control.waitForTimeout(1000);
 const codes = await control.locator('code').allInnerTexts();
@@ -138,6 +148,7 @@ if (lanUrl) {
 await control.screenshot({ path: `${out}/7-control-lan.png` });
 
 // Templates.
+await openTab();
 for (const [label, file] of [['Claro', 'claro'], ['Franja', 'franja'], ['Mínimo', 'minimo']]) {
   await control.click(`button[aria-pressed]:has-text("${label}")`);
   await control.click('button:has-text("Momento de oración")');
