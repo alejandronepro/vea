@@ -15,6 +15,7 @@ import { Kbd } from '../ui';
 import { t } from '../lib/i18n';
 import { MOD_KEY } from '../lib/util';
 import { useUpdateStatus } from '../state/updateStatus';
+import { DRAWS_OWN_FRAME, VeaMark, WindowControls } from './WindowControls';
 
 const TABS: { id: LibraryTab; icon: LucideIcon; key: keyof typeof LABELS }[] = [
   { id: 'hymnal', icon: ListMusic, key: 'hymnal' },
@@ -36,8 +37,12 @@ const LABELS = {
  * The title rail.
  *
  * It carries the window drag region, the library tabs and the one global
- * control — search. The app name sits left of the traffic lights' clearance and
+ * control — search. The app name sits right of the traffic lights' clearance and
  * is deliberately quiet: the operator knows which app they are in.
+ *
+ * On Windows there is no system title bar, so the rail is the title bar: the
+ * app mark leads, the minimise, maximise and close buttons end it, and a
+ * double-click on any empty part of it maximises, as the OS bar would.
  */
 export function TitleRail() {
   const tab = useUi((s) => s.tab);
@@ -46,13 +51,26 @@ export function TitleRail() {
   const update = useUpdateStatus();
 
   return (
-    <header className="drag-region rule-b relative flex h-rail shrink-0 items-center bg-ink-850 pr-2.5">
-      {/* Clearance for the macOS window controls. */}
-      <div className="w-[76px] shrink-0" />
-
-      <span className="shrink-0 select-none text-mid font-semibold tracking-tight text-bone-dim">
-        Vea
-      </span>
+    <header
+      className={clsx(
+        'drag-region rule-b relative flex h-rail shrink-0 items-center bg-ink-850',
+        !DRAWS_OWN_FRAME && 'pr-2.5',
+      )}
+    >
+      {DRAWS_OWN_FRAME ? (
+        <div className="flex shrink-0 items-center gap-2 pl-3.5 pr-1">
+          <VeaMark size={20} />
+          <span className="select-none text-mid font-semibold tracking-tight text-bone-dim">Vea</span>
+        </div>
+      ) : (
+        <>
+          {/* Clearance for the macOS window controls. */}
+          <div className="w-[76px] shrink-0" />
+          <span className="shrink-0 select-none text-mid font-semibold tracking-tight text-bone-dim">
+            Vea
+          </span>
+        </>
+      )}
 
       {/*
        * The sections sit in the middle of the rail rather than tucked beside
@@ -125,6 +143,8 @@ export function TitleRail() {
       >
         <Settings2 size={15} />
       </button>
+
+      {DRAWS_OWN_FRAME && <WindowControls />}
     </header>
   );
 }

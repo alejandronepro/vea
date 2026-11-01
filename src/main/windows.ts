@@ -108,8 +108,14 @@ export function createControlWindow(): BrowserWindow {
     title: 'Vea',
     backgroundColor: '#14110F',
     show: false,
+    // macOS keeps its traffic lights over our rail. Windows drops its frame
+    // entirely: the rail draws the logo and the minimise, maximise and close
+    // buttons itself (src/renderer/app/WindowControls.tsx), so the app does
+    // not carry a white system bar above its own dark one. The window stays
+    // resizable from its edges and snaps like any other.
     titleBarStyle: process.platform === 'darwin' ? 'hidden' : 'default',
     trafficLightPosition: { x: 14, y: 14 },
+    frame: process.platform !== 'win32',
     webPreferences: {
       preload: preloadPath(),
       contextIsolation: true,
@@ -124,6 +130,13 @@ export function createControlWindow(): BrowserWindow {
   });
 
   controlWindow.once('ready-to-show', () => controlWindow?.show());
+
+  // The rail's maximise button swaps to "restore" when the window fills the
+  // screen, however it got there (button, double-click, Win+Up, a snap).
+  const sendMaximized = () =>
+    controlWindow?.webContents.send(CH.windowMaximized, controlWindow.isMaximized());
+  controlWindow.on('maximize', sendMaximized);
+  controlWindow.on('unmaximize', sendMaximized);
   void controlWindow.loadURL(rendererURL('/'));
 
   // Closing Vea takes the projector with it, so a stray ⌘Q or a click on the

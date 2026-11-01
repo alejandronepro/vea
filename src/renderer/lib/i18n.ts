@@ -24,6 +24,10 @@ const dict = {
   'nav.services':        ['Programas', 'Services'],
   'nav.settings':        ['Ajustes', 'Settings'],
   'nav.search':          ['Buscar en todo', 'Search everything'],
+  'window.minimize':     ['Minimizar', 'Minimize'],
+  'window.maximize':     ['Maximizar', 'Maximize'],
+  'window.restore':      ['Restaurar', 'Restore'],
+  'window.close':        ['Cerrar', 'Close'],
 
   // ── Monitors ──────────────────────────────────────────────────────────────
   'monitor.preview':     ['Preparado', 'Preview'],

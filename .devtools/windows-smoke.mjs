@@ -51,6 +51,28 @@ const shot = async (name) => {
 };
 
 await shot('01-start');
+
+// Windows has no system title bar: the rail draws the window buttons itself.
+if (info.platform === 'win32') {
+  const isMax = () => app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows().find((w) => !w.webContents.getURL().includes('#/output'))?.isMaximized());
+  const hasFrame = await app.evaluate(({ BrowserWindow }) => {
+    const w = BrowserWindow.getAllWindows().find((w) => !w.webContents.getURL().includes('#/output'));
+    return w ? w.getBounds().height - w.getContentBounds().height : -1;
+  });
+  check(hasFrame === 0, `no native title bar (frame height ${hasFrame})`);
+  for (const label of ['Minimizar', 'Maximizar', 'Cerrar']) {
+    check(await control.locator(`header button[aria-label="${label}"]`).count() === 1, `title rail has ${label}`);
+  }
+  await control.click('header button[aria-label="Maximizar"]');
+  await control.waitForTimeout(800);
+  check(await isMax(), 'maximize button maximizes');
+  check(await control.locator('header button[aria-label="Restaurar"]').count() === 1, 'button turns into restore');
+  await shot('01b-maximized');
+  await control.click('header button[aria-label="Restaurar"]');
+  await control.waitForTimeout(800);
+  check(!(await isMax()), 'restore button restores');
+}
 const rootText = await control.evaluate(() => document.getElementById('root')?.innerText ?? '');
 check(rootText.trim().length > 0, 'control surface rendered');
 

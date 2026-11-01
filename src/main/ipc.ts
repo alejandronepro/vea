@@ -2,7 +2,7 @@
  * IPC handlers. Every handler treats its arguments as untrusted input.
  */
 
-import { app, dialog, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import fs from 'fs';
 import path from 'path';
 import { CH, type AppInfo, type FilePickKind } from '../shared/ipc';
@@ -207,6 +207,21 @@ export function registerIpc(): void {
   ipcMain.handle(CH.updateInstall, () => installNow());
   ipcMain.handle(CH.hymnSyncGetStatus, () => getHymnSyncStatus());
   ipcMain.handle(CH.hymnSyncStart, () => syncHymns());
+
+  // ── Window frame ──────────────────────────────────────────────────────────
+  // Acts on whichever window sent it, which is only ever the control window:
+  // the output window has no title rail.
+  const sender = (e: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent) =>
+    BrowserWindow.fromWebContents(e.sender);
+  ipcMain.on(CH.windowMinimize, (e) => sender(e)?.minimize());
+  ipcMain.on(CH.windowToggleMaximize, (e) => {
+    const win = sender(e);
+    if (!win) return;
+    if (win.isMaximized()) win.unmaximize();
+    else win.maximize();
+  });
+  ipcMain.on(CH.windowClose, (e) => sender(e)?.close());
+  ipcMain.handle(CH.windowIsMaximized, (e) => sender(e)?.isMaximized() ?? false);
 
   // ── App ───────────────────────────────────────────────────────────────────
   ipcMain.handle(CH.appInfo, (): AppInfo => ({

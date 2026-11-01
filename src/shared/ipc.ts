@@ -52,6 +52,13 @@ export const CH = {
   hymnSyncGetStatus: 'hymn-sync:get-status',
   hymnSyncStart: 'hymn-sync:start',
 
+  // Window frame (Windows draws its own title bar)
+  windowMinimize: 'window:minimize',
+  windowToggleMaximize: 'window:toggle-maximize',
+  windowClose: 'window:close',
+  windowIsMaximized: 'window:is-maximized',
+  windowMaximized: 'window:maximized',
+
   // App
   appInfo: 'app:info',
   appError: 'app:error',
@@ -152,6 +159,16 @@ export interface VeaAPI {
   onHymnSyncStatus(cb: (status: HymnSyncStatus) => void): () => void;
   /** Fetch any recordings missing from this computer now. */
   syncHymns(): Promise<HymnSyncStatus>;
+
+  // ── Window frame ──────────────────────────────────────────────────────────
+  /** The OS, known synchronously so the title rail renders right first time. */
+  platform: NodeJS.Platform;
+  minimizeWindow(): void;
+  toggleMaximizeWindow(): void;
+  /** Same as the native close button: asks first while something is on air. */
+  closeWindow(): void;
+  isWindowMaximized(): Promise<boolean>;
+  onWindowMaximized(cb: (maximized: boolean) => void): () => void;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;
