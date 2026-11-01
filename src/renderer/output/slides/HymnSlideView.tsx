@@ -1,4 +1,5 @@
 import type { HymnSlideData, OutputTheme } from '../../../shared/types';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { AutoFit } from '../AutoFit';
 
 /**
@@ -9,6 +10,11 @@ import { AutoFit } from '../AutoFit';
  * moment the congregation is hunting for it. Lyric slides then hold a fixed size
  * so consecutive stanzas do not breathe in and out as their line lengths change;
  * only a stanza too long for the frame is allowed to shrink.
+ *
+ * Lyrics are set flush left from one edge for the whole hymn, placed so the
+ * hymn's widest line sits centred. Every stanza starts in the same place, so
+ * the eye goes back to one spot after each change instead of hunting for a
+ * new centred shape.
  */
 export function HymnSlideView({ data, theme }: { data: HymnSlideData; theme: OutputTheme }) {
   const shadow = theme.textShadow ? '0 2px 14px rgba(0,0,0,0.62)' : undefined;
@@ -73,14 +79,36 @@ export function HymnSlideView({ data, theme }: { data: HymnSlideData; theme: Out
   }
 
   return (
-    <div style={{ position: 'relative', display: 'flex', height: '100%', width: '100%' }}>
-      <AutoFit
-        text={theme.uppercase ? data.content.toUpperCase() : data.content}
-        size={theme.lyricSize}
-        min={theme.lyricSize * 0.52}
-        mode="lines"
-        style={{ width: '100%', textShadow: shadow, fontWeight: 500 }}
-      />
+    <div
+      style={{
+        position: 'relative',
+        display: 'flex',
+        justifyContent: 'center',
+        height: '100%',
+        width: '100%',
+      }}
+    >
+      <HymnMeasure lines={data.lines} size={theme.lyricSize} uppercase={theme.uppercase}>
+        {(width) => (
+          <AutoFit
+            text={theme.uppercase ? data.content.toUpperCase() : data.content}
+            size={theme.lyricSize}
+            min={theme.lyricSize * 0.52}
+            mode="lines"
+            align={width ? 'left' : 'center'}
+            deps={width}
+            style={{
+              width: width ? `${width}px` : '100%',
+              // AutoFit grows to fill its row by default, which would undo the
+              // centring of the measured column.
+              flex: width ? '0 1 auto' : undefined,
+              maxWidth: '100%',
+              textShadow: shadow,
+              fontWeight: 500,
+            }}
+          />
+        )}
+      </HymnMeasure>
 
       {theme.showSlideLabel && data.marker && (
         <span
@@ -99,5 +127,75 @@ export function HymnSlideView({ data, theme }: { data: HymnSlideData; theme: Out
         </span>
       )}
     </div>
+  );
+}
+
+/**
+ * The width of the hymn's widest line at the lyric size, measured in the real
+ * font with the same rules the slide uses. Null until measured, and for slides
+ * sent before lines were carried, which fall back to centred text.
+ */
+function HymnMeasure({
+  lines,
+  size,
+  uppercase,
+  children,
+}: {
+  lines?: string[];
+  size: number;
+  uppercase: boolean;
+  children(width: number | null): React.ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState<number | null>(null);
+  const key = lines?.join('\n') ?? '';
+
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node || !key) {
+      setWidth(null);
+      return;
+    }
+    // A pixel of slack: sub-pixel rounding must not push the widest line
+    // past the box and make AutoFit shrink it.
+    const measure = () => setWidth(Math.ceil(node.scrollWidth) + 2);
+    measure();
+    // The face may still be loading on the first paint after launch.
+    let live = true;
+    void document.fonts?.ready.then(() => live && measure());
+    return () => {
+      live = false;
+    };
+  }, [key, size, uppercase]);
+
+  return (
+    <>
+      {key && (
+        <div
+          ref={ref}
+          aria-hidden
+          style={{
+            position: 'absolute',
+            visibility: 'hidden',
+            pointerEvents: 'none',
+            width: 'max-content',
+            fontSize: `${size}rem`,
+            fontWeight: 500,
+            whiteSpace: 'pre',
+          }}
+        >
+          {lines!.map((line, index) => {
+            const continuation = line.startsWith('\t');
+            const text = (continuation ? line.slice(1) : line).replace(/\*/g, '');
+            return (
+              <div key={index} style={{ paddingLeft: continuation ? '0.7em' : undefined }}>
+                {uppercase ? text.toUpperCase() : text}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {children(width)}
+    </>
   );
 }
