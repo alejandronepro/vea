@@ -21,6 +21,7 @@ import { assetUrl, baseName, kindOf } from '../../lib/assetUrl';
 import { fileSize, matches } from '../../lib/util';
 import type { Cue } from '../../../shared/types';
 import { addCueToService, sendCue, stageCue } from '../../state/actions';
+import { cueDragProps, cuesForFiles } from '../../state/cueDrag';
 import { DECK_READY, cueForFile, warmDecks } from '../../state/decks';
 import { cachedDeck } from '../../domain/slides';
 import { useLibrary } from '../../state/libraryStore';
@@ -234,6 +235,7 @@ function AssetTile({
 
   return (
     <figure
+      {...cueDragProps(() => cuesForFiles([asset]), asset.name)}
       className={clsx(
         'group overflow-hidden rounded-panel border bg-ink-850 transition-colors',
         isBackdrop ? 'border-signal-edge' : 'border-ink-600 hover:border-ink-500',
@@ -436,6 +438,7 @@ function FileBrowser() {
               {files.map((file) => (
                 <figure
                   key={file.path}
+                  {...cueDragProps(() => cuesForFiles([file]), file.name)}
                   className="group overflow-hidden rounded-panel border border-ink-600 bg-ink-850"
                 >
                   <div className="relative aspect-video bg-black">
