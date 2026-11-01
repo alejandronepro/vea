@@ -90,7 +90,7 @@ function start(): void {
   startUpdater();
   startHymnSync();
   if (settings.phoneRemote === true) void startRemote();
-  if (settings.stream?.enabled === true) void startStream();
+  if (settings.stream?.enabled === true) void startStream({ lan: settings.stream.lan, key: settings.stream.key });
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createControlWindow();

@@ -14,6 +14,7 @@ import fs from 'fs';
 import http from 'http';
 import type { StreamInfo } from '../shared/ipc';
 import {
+  LOWER_THIRD_STYLES,
   LOWER_THIRD_CSS,
   LOWER_THIRD_HEIGHT,
   LOWER_THIRD_WIDTH,
@@ -22,12 +23,15 @@ import {
   type LowerThirdFrame,
 } from '../shared/lowerThird';
 import { appendErrorLog } from './store';
-import { plexFile } from './remote';
+import { lanAddresses, plexFile } from './remote';
 
 /** Fixed when free, so the URL typed into OBS keeps working. */
 const PREFERRED_PORT = 4317;
-const HOST = '127.0.0.1';
+const LOCAL = '127.0.0.1';
 
+/** Serving to the network too, and the key a network request must carry. */
+let lan = false;
+let key = '';
 let server: http.Server | null = null;
 let port: number | null = null;
 let lastError: string | undefined;
@@ -43,18 +47,20 @@ function text(value: unknown, max: number): string {
 function clean(value: unknown): LowerThirdFrame {
   const v = (value ?? {}) as Record<string, unknown>;
   const accent = text(v.accent, 16);
+  const style = LOWER_THIRD_STYLES.find((s) => s === v.style);
   switch (v.kind) {
     case 'card':
-      return { kind: 'card', title: text(v.title, 120), subtitle: text(v.subtitle, 160), accent };
+      return { kind: 'card', title: text(v.title, 120), subtitle: text(v.subtitle, 160), accent, style };
     case 'lyrics':
       return {
         kind: 'lyrics',
         lines: Array.isArray(v.lines) ? v.lines.slice(0, 8).map((l) => text(l, 160)) : [],
         caption: text(v.caption, 160),
         accent,
+        style,
       };
     case 'verse':
-      return { kind: 'verse', text: text(v.text, 900), reference: text(v.reference, 120), accent };
+      return { kind: 'verse', text: text(v.text, 900), reference: text(v.reference, 120), accent, style };
     default:
       return NO_LOWER_THIRD;
   }
@@ -69,9 +75,12 @@ export function setStreamFrame(value: unknown): void {
 }
 
 export function streamInfo(): StreamInfo {
+  const on = !!server && port !== null;
   return {
     enabled: !!server,
-    url: server && port !== null ? `http://${HOST}:${port}/` : null,
+    url: on ? `http://${LOCAL}:${port}/` : null,
+    lan: on && lan,
+    lanUrls: on && lan ? lanAddresses().map((ip) => `http://${ip}:${port}/k/${key}/`) : [],
     width: LOWER_THIRD_WIDTH,
     height: LOWER_THIRD_HEIGHT,
     viewers: streams.size,
@@ -82,8 +91,8 @@ export function streamInfo(): StreamInfo {
 const PAGE = `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>Vea · Transmisión</title>
 <style>
-@font-face{font-family:'IBM Plex Sans';font-weight:400;src:url('/font/400') format('woff2')}
-@font-face{font-family:'IBM Plex Sans';font-weight:600;src:url('/font/600') format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:400;src:url('font/400') format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:600;src:url('font/600') format('woff2')}
 html,body{margin:0;background:transparent;overflow:hidden}
 #stage{transform-origin:top left}
 ${LOWER_THIRD_CSS}
@@ -101,7 +110,7 @@ function show(html){
   var el=document.createElement('div');el.className='lt-layer';el.innerHTML=html;stage.appendChild(el);
   requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('lt-on')})});
 }
-var es=new EventSource('/events');
+var es=new EventSource('events');
 es.onmessage=function(e){try{show(JSON.parse(e.data).html)}catch(_){}};
 es.onerror=function(){show('')};
 </script></body></html>`;
@@ -110,7 +119,22 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   const url = new URL(req.url ?? '/', 'http://vea');
-  const parts = url.pathname.split('/').filter(Boolean);
+  let parts = url.pathname.split('/').filter(Boolean);
+  // This computer may load the page at /; another one needs /k/<key>/.
+  const keyed = parts[0] === 'k' && parts.length >= 2 && key.length > 0 && parts[1] === key;
+  if (keyed) parts = parts.slice(2);
+  const address = req.socket.remoteAddress ?? '';
+  const local = address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1';
+  if (!local && !keyed) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Esta dirección no es válida. Copie la dirección de red desde Vea › Mensajes › Transmisión.');
+    return;
+  }
+  // The page asks for its stream and fonts relative to itself, so it needs the slash.
+  if (keyed && parts.length === 0 && !url.pathname.endsWith('/')) {
+    res.writeHead(301, { Location: `${url.pathname}/` }).end();
+    return;
+  }
   if (req.method !== 'GET') {
     res.writeHead(405).end();
     return;
@@ -161,12 +185,25 @@ function listen(srv: http.Server, at: number): Promise<number> {
     };
     srv.once('error', onError);
     srv.once('listening', onListening);
-    srv.listen(at, HOST);
+    srv.listen(at, lan ? '0.0.0.0' : LOCAL);
   });
 }
 
-export async function startStream(): Promise<StreamInfo> {
-  if (server) return streamInfo();
+export interface StreamOptions {
+  lan?: unknown;
+  key?: unknown;
+}
+
+export async function startStream(options: StreamOptions = {}): Promise<StreamInfo> {
+  const wantLan = options.lan === true;
+  const wantKey = typeof options.key === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(options.key) ? options.key : '';
+  // Without a key the network address would be open to anyone, so it stays local.
+  const nextLan = wantLan && wantKey.length > 0;
+  if (server && nextLan === lan && wantKey === key) return streamInfo();
+  // Closing frees the port at once, so the address in OBS stays the same.
+  if (server) stopStream();
+  lan = nextLan;
+  key = wantKey;
   const srv = http.createServer(handle);
   try {
     let bound: number;
@@ -196,7 +233,10 @@ export function stopStream(): StreamInfo {
   heartbeat = null;
   for (const res of streams) res.end();
   streams.clear();
-  server?.close();
+  if (server) {
+    server.close();
+    server.closeAllConnections();
+  }
   server = null;
   port = null;
   return streamInfo();

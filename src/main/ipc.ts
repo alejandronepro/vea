@@ -11,7 +11,7 @@ import { dataDir, ensureDir, hymnAudioDir, isAllowedPath } from './paths';
 import { appendErrorLog, didMigrateFromLegacy, load, save } from './store';
 import { checkForUpdates, getUpdateStatus, installNow } from './updater';
 import { getHymnSyncStatus, syncHymns } from './hymnSync';
-import { setStreamFrame, startStream, stopStream, streamInfo } from './stream';
+import { setStreamFrame, startStream, stopStream, streamInfo, type StreamOptions } from './stream';
 import { forgetDevice, pairDevice, remoteInfo, renameDevice, setRemoteStatus, startRemote, stopRemote } from './remote';
 import { importWallpaper } from './wallpaper';
 import { commitDeck, convertDeck, openRenderedDeck, writeDeckPage } from './slides';
@@ -99,8 +99,8 @@ export function registerIpc(): void {
 
   // ── Livestream overlay ────────────────────────────────────────────────────
   ipcMain.handle(CH.streamInfo, () => streamInfo());
-  ipcMain.handle(CH.streamSetEnabled, (_e, enabled: unknown) =>
-    enabled === true ? startStream() : stopStream(),
+  ipcMain.handle(CH.streamSetEnabled, (_e, enabled: unknown, options: unknown) =>
+    enabled === true ? startStream((options ?? {}) as StreamOptions) : stopStream(),
   );
   ipcMain.on(CH.streamFrame, (_e, frame: unknown) => setStreamFrame(frame));
   ipcMain.on(CH.outputKey, (_e, key: unknown) => forwardOutputKey(key));

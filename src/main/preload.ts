@@ -104,7 +104,7 @@ const api: VeaAPI = {
 
   // Livestream overlay
   streamInfo: () => ipcRenderer.invoke(CH.streamInfo),
-  setStreamEnabled: (enabled) => ipcRenderer.invoke(CH.streamSetEnabled, enabled),
+  setStreamEnabled: (enabled, options) => ipcRenderer.invoke(CH.streamSetEnabled, enabled, options),
   sendStreamFrame: (frame) => ipcRenderer.send(CH.streamFrame, frame),
 
   // App

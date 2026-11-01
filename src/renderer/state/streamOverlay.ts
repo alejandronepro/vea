@@ -11,7 +11,7 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { NO_LOWER_THIRD, type LowerThirdFrame } from '../../shared/lowerThird';
-import type { OutputState, StreamSettings } from '../../shared/types';
+import type { LowerThirdStyle, OutputState, StreamSettings } from '../../shared/types';
 import { DEFAULT_SETTINGS } from '../../shared/schema';
 import { useOutput } from './outputStore';
 import { useSettings } from './settingsStore';
@@ -40,35 +40,46 @@ export function streamSettings(): StreamSettings {
 }
 
 /** What the projector would put in the band, ignoring any name card. */
-export function followFrame(live: OutputState): LowerThirdFrame {
+export function followFrame(live: OutputState, style?: LowerThirdStyle): LowerThirdFrame {
   if (live.black) return NO_LOWER_THIRD;
   const accent = live.theme.accentColor;
   const slide = live.slide;
   if (slide.kind === 'hymn') {
     const d = slide.data;
     if (d.variant === 'title') {
-      return { kind: 'card', title: d.title, subtitle: `${t('stream.hymn')} ${d.number}`, accent };
+      return { kind: 'card', title: d.title, subtitle: `${t('stream.hymn')} ${d.number}`, accent, style };
     }
     const lines = d.content
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean);
     if (lines.length === 0) return NO_LOWER_THIRD;
-    return { kind: 'lyrics', lines, caption: `${d.number} · ${d.title}`, accent };
+    return { kind: 'lyrics', lines, caption: `${d.number} · ${d.title}`, accent, style };
   }
   if (slide.kind === 'bible') {
     const text = slide.data.columns[0]?.text.trim();
     if (!text) return NO_LOWER_THIRD;
-    return { kind: 'verse', text, reference: slide.data.reference, accent };
+    return { kind: 'verse', text, reference: slide.data.reference, accent, style };
   }
   return NO_LOWER_THIRD;
 }
 
-export function streamFrame(live: OutputState, card: NameCard | null, follow: boolean): LowerThirdFrame {
+export function streamFrame(
+  live: OutputState,
+  card: NameCard | null,
+  follow: boolean,
+  style?: LowerThirdStyle,
+): LowerThirdFrame {
   if (card && (card.title.trim() || card.subtitle.trim())) {
-    return { kind: 'card', title: card.title.trim(), subtitle: card.subtitle.trim(), accent: live.theme.accentColor };
+    return {
+      kind: 'card',
+      title: card.title.trim(),
+      subtitle: card.subtitle.trim(),
+      accent: live.theme.accentColor,
+      style,
+    };
   }
-  return follow ? followFrame(live) : NO_LOWER_THIRD;
+  return follow ? followFrame(live, style) : NO_LOWER_THIRD;
 }
 
 /** The band as it is on the stream right now. */
@@ -76,7 +87,8 @@ export function useStreamFrame(): LowerThirdFrame {
   const live = useOutput((s) => s.live);
   const card = useStreamCard((s) => s.card);
   const follow = useSettings((s) => s.settings.stream?.follow ?? true);
-  return streamFrame(live, card, follow);
+  const style = useSettings((s) => s.settings.stream?.style);
+  return streamFrame(live, card, follow, style);
 }
 
 /** Mounted once, at the App root: keeps the OBS page in step. */
@@ -90,6 +102,7 @@ export function useStreamOverlay(): void {
         useOutput.getState().live,
         useStreamCard.getState().card,
         streamSettings().follow,
+        streamSettings().style,
       );
       const key = JSON.stringify(frame);
       if (key === last) return;

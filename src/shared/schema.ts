@@ -80,7 +80,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: DEFAULT_THEME,
   lastBrowseDir: null,
   phoneRemote: false,
-  stream: { enabled: false, follow: true, names: [] },
+  stream: { enabled: false, follow: true, names: [], style: 'clasico', lan: false, key: '' },
 };
 
 /** Recently used items, surfaced by the command palette. */

@@ -557,7 +557,15 @@ export interface StreamSettings {
   /** Carry the hymn lyrics and Bible passages on the projector into the stream. */
   follow: boolean;
   names: StreamName[];
+  /** Look of the band. Optional so older files still load. */
+  style?: LowerThirdStyle;
+  /** Also serve the page to a streaming computer on the local network. */
+  lan?: boolean;
+  /** Secret part of the network address, so only who has it can load the page. */
+  key?: string;
 }
+
+export type LowerThirdStyle = 'clasico' | 'claro' | 'franja' | 'minimo';
 
 // ── Filesystem browsing ─────────────────────────────────────────────────────
 

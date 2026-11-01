@@ -268,8 +268,12 @@ export interface RemoteInfo {
 /** Whether the OBS overlay page is being served, and where. */
 export interface StreamInfo {
   enabled: boolean;
-  /** The address to give OBS; null while off. */
+  /** The address to give OBS on this computer; null while off. */
   url: string | null;
+  /** Serving to the local network as well. */
+  lan: boolean;
+  /** Addresses for a streaming computer on the network, likeliest first. */
+  lanUrls: string[];
   width: number;
   height: number;
   /** Pages (OBS sources) connected right now. */
@@ -424,7 +428,7 @@ export interface VeaAPI {
   // ── Livestream overlay ────────────────────────────────────────────────────
   streamInfo(): Promise<StreamInfo>;
   /** Start or stop serving the OBS page. Remembered in settings by the caller. */
-  setStreamEnabled(enabled: boolean): Promise<StreamInfo>;
+  setStreamEnabled(enabled: boolean, options?: { lan: boolean; key: string }): Promise<StreamInfo>;
   /** What the lower third says now. */
   sendStreamFrame(frame: LowerThirdFrame): void;
 

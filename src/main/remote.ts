@@ -296,7 +296,7 @@ export function renameDevice(id: unknown, name: unknown): RemoteInfo {
 // ── Addresses ───────────────────────────────────────────────────────────────
 
 /** This computer's IPv4 addresses, home and church networks first. */
-function lanAddresses(): string[] {
+export function lanAddresses(): string[] {
   const found: string[] = [];
   for (const list of Object.values(os.networkInterfaces())) {
     for (const entry of list ?? []) {

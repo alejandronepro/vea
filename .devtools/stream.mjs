@@ -118,6 +118,38 @@ await control.click('button:has-text("Quitar nombre")');
 await control.waitForTimeout(800);
 expect(/Juan 3:16/i.test(await band().innerText().catch(() => '')), 'taking the name off goes back to the passage');
 
+// Another computer on the network: a keyed address, and nothing without the key.
+await control.click('button[role="switch"][aria-label="Permitir desde otra computadora de la red"]');
+await control.waitForTimeout(1000);
+const codes = await control.locator('code').allInnerTexts();
+const lanUrl = codes.find((c) => /\/k\/[a-z0-9]+\/$/.test(c.trim()))?.trim();
+expect(!!lanUrl || codes.length === 1, `network address shown (${lanUrl ?? 'no network in this container'})`);
+if (lanUrl) {
+  const ok = await fetch(lanUrl).then((r) => r.status).catch((e) => String(e));
+  expect(ok === 200, `streaming PC loads the keyed address (${ok})`);
+  const bare = lanUrl.replace(/k\/[a-z0-9]+\/$/, '');
+  const denied = await fetch(bare).then((r) => r.status).catch((e) => String(e));
+  expect(denied === 403, `network address without the key is refused (${denied})`);
+  await obs.goto('about:blank');
+  await obs.setContent(`<body style="margin:0;background:linear-gradient(180deg,#4b4038,#2a221d)"><iframe src="${lanUrl}" style="border:0;width:1920px;height:1080px"></iframe></body>`);
+  await obs.waitForTimeout(1500);
+  expect((await band().innerText().catch(() => '')).includes('Juan 3:16') || (await band().count()) > 0, 'band reaches the streaming PC');
+}
+await control.screenshot({ path: `${out}/7-control-lan.png` });
+
+// Templates.
+for (const [label, file] of [['Claro', 'claro'], ['Franja', 'franja'], ['Mínimo', 'minimo']]) {
+  await control.click(`button[aria-pressed]:has-text("${label}")`);
+  await control.click('button:has-text("Momento de oración")');
+  await control.click('button:has-text("Mostrar nombre")');
+  await obsShot(`8-obs-card-${file}`);
+  await control.click('button:has-text("Quitar nombre")');
+  await obsShot(`8-obs-verse-${file}`);
+}
+await control.click('button:has-text("Momento de oración")');
+await control.screenshot({ path: `${out}/9-control-templates.png` });
+await control.click('button[aria-pressed]:has-text("Clásico")');
+
 console.log(errors.length ? `console errors:\n${errors.join('\n')}` : 'no console errors');
 await browser.close();
 await app.close();
