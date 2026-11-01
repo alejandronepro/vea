@@ -116,7 +116,9 @@ function FileDropZone({ children }: { children: React.ReactNode }) {
       onDragOver={(event) => {
         if (!event.dataTransfer.types.includes('Files')) return;
         event.preventDefault();
-        setOver(true);
+        // Over the programa, files go into it (and the library) where they
+        // are dropped, so the "add to your media" cover gets out of the way.
+        setOver(!(event.target as Element).closest?.('[data-cue-drop]'));
       }}
       onDragLeave={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node)) setOver(false);
