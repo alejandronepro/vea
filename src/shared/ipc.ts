@@ -15,6 +15,7 @@ import type {
   SlideDeck,
 } from './types';
 import type { StoreKey } from './schema';
+import type { ProgramSyncInfo, ProgramSyncResult, SyncSnapshot, SyncTombstone } from './programSync';
 
 export const CH = {
   // Output routing
@@ -91,6 +92,14 @@ export const CH = {
 
   // Backgrounds
   wallpaperImport: 'wallpaper:import',
+
+  // Program sync through a shared folder
+  syncInfo: 'sync:info',
+  syncChoose: 'sync:choose',
+  syncStop: 'sync:stop',
+  syncRun: 'sync:run',
+  syncNoteDeleted: 'sync:note-deleted',
+  syncReveal: 'sync:reveal',
 
   // App
   appInfo: 'app:info',
@@ -401,6 +410,17 @@ export interface VeaAPI {
   onRemoteCommand(cb: (command: RemoteCommand) => void): () => void;
   /** Tell the phones what is on screen now. */
   sendRemoteStatus(status: RemoteStatus): void;
+
+  // ── Program sync ──────────────────────────────────────────────────────────
+  syncInfo(): Promise<ProgramSyncInfo>;
+  /** Ask for the shared folder. Unchanged when the operator cancels. */
+  syncChoose(): Promise<ProgramSyncInfo>;
+  syncStop(): Promise<ProgramSyncInfo>;
+  /** Merge everything this window has with the shared folder. */
+  syncRun(snapshot: SyncSnapshot): Promise<ProgramSyncResult>;
+  /** Record deletes so the next run carries them to the folder. */
+  syncNoteDeleted(deleted: SyncTombstone[]): Promise<void>;
+  syncReveal(): Promise<void>;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;

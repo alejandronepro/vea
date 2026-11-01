@@ -9,6 +9,7 @@
 
 import { create } from 'zustand';
 import type { Asset, Cue, MessagePreset, Service, ServiceFolder } from '../../shared/types';
+import type { SyncPull } from '../../shared/programSync';
 import { DEFAULT_RECENTS, type Recents } from '../../shared/schema';
 import { expandCues } from '../domain/deck';
 import { kindOf } from '../lib/assetUrl';
@@ -72,12 +73,19 @@ interface LibraryState {
   noteService(id: string): void;
 
   clearUndo(): void;
+
+  /** Take in what the shared folder had that was newer. Stamps nothing. */
+  applySync(pull: SyncPull): void;
 }
 
 const RECENT_LIMIT = 12;
 
 function stamp(service: Service): Service {
   return { ...service, updatedAt: new Date().toISOString() };
+}
+
+function stampFolder(folder: ServiceFolder): ServiceFolder {
+  return { ...folder, updatedAt: new Date().toISOString() };
 }
 
 function pushFront<T>(list: T[], value: T, limit = RECENT_LIMIT): T[] {
@@ -190,7 +198,8 @@ export const useLibrary = create<LibraryState>((set, get) => {
 
       remember(`Se eliminó "${removed.name}"`, () => {
         const restored = [...get().services];
-        restored.splice(Math.min(index, restored.length), 0, removed);
+        // Stamped, so the undo is newer than the delete it reverses.
+        restored.splice(Math.min(index, restored.length), 0, stamp(removed));
         set({ services: restored, activeServiceId: removed.id, lastUndo: null });
         persist('services', restored);
       });
@@ -226,6 +235,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
         name: name.trim() || 'Carpeta',
         parentId,
         createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       };
       const folders = [...get().folders, folder];
       set({ folders });
@@ -235,7 +245,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
 
     renameFolder(id, name) {
       const folders = get().folders.map((folder) =>
-        folder.id === id ? { ...folder, name: name.trim() || folder.name } : folder,
+        folder.id === id ? stampFolder({ ...folder, name: name.trim() || folder.name }) : folder,
       );
       set({ folders });
       persist('service-folders', folders);
@@ -255,9 +265,9 @@ export const useLibrary = create<LibraryState>((set, get) => {
 
       const folders = get()
         .folders.filter((folder) => folder.id !== id)
-        .map((folder) => (folder.parentId === id ? { ...folder, parentId } : folder));
+        .map((folder) => (folder.parentId === id ? stampFolder({ ...folder, parentId }) : folder));
       const services = get().services.map((service) =>
-        service.folderId === id ? { ...service, folderId: parentId } : service,
+        service.folderId === id ? stamp({ ...service, folderId: parentId }) : service,
       );
 
       set({ folders, services });
@@ -265,7 +275,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
       persist('services', services);
 
       remember(`Se eliminó la carpeta "${removed.name}"`, () => {
-        const back = [...get().folders, removed];
+        const back = [...get().folders, stampFolder(removed)];
         set({ folders: back, lastUndo: null });
         persist('service-folders', back);
       });
@@ -289,7 +299,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
         walk = folders.find((folder) => folder.id === walk)?.parentId ?? null;
       }
 
-      const next = folders.map((folder) => (folder.id === id ? { ...folder, parentId } : folder));
+      const next = folders.map((folder) => (folder.id === id ? stampFolder({ ...folder, parentId }) : folder));
       set({ folders: next });
       persist('service-folders', next);
     },
@@ -415,6 +425,55 @@ export const useLibrary = create<LibraryState>((set, get) => {
 
     clearUndo() {
       set({ lastUndo: null });
+    },
+
+    applySync(pull) {
+      const state = get();
+      const changed = pull.services.length + pull.removeServices.length > 0;
+      const foldersChanged = pull.folders.length + pull.removeFolders.length > 0;
+      if (!changed && !foldersChanged && pull.assets.length === 0) return;
+
+      // The operator may have edited while the run was going: never replace a
+      // program with an older copy of itself.
+      const incoming = new Map(pull.services.map((service) => [service.id, service]));
+      const removed = new Set(pull.removeServices);
+      const services = state.services
+        .filter((service) => !removed.has(service.id))
+        .map((service) => {
+          const next = incoming.get(service.id);
+          if (!next) return service;
+          incoming.delete(service.id);
+          return next.updatedAt > service.updatedAt ? next : service;
+        });
+      services.unshift(...incoming.values());
+
+      const incomingFolders = new Map(pull.folders.map((folder) => [folder.id, folder]));
+      const removedFolders = new Set(pull.removeFolders);
+      const folders = state.folders
+        .filter((folder) => !removedFolders.has(folder.id))
+        .map((folder) => {
+          const next = incomingFolders.get(folder.id);
+          if (!next) return folder;
+          incomingFolders.delete(folder.id);
+          return (next.updatedAt ?? next.createdAt) > (folder.updatedAt ?? folder.createdAt) ? next : folder;
+        });
+      folders.push(...incomingFolders.values());
+
+      const known = new Set(state.assets.map((asset) => asset.id));
+      const assets = [...pull.assets.filter((asset) => !known.has(asset.id)), ...state.assets];
+
+      const activeServiceId =
+        state.activeServiceId && services.some((service) => service.id === state.activeServiceId)
+          ? state.activeServiceId
+          : (services.find((service) => !service.archived)?.id ?? null);
+
+      set({ services, folders, assets, activeServiceId });
+      if (changed) {
+        persist('services', services);
+        resyncLiveDeck(services);
+      }
+      if (foldersChanged) persist('service-folders', folders);
+      if (pull.assets.length) persist('assets', assets);
     },
   };
 });
