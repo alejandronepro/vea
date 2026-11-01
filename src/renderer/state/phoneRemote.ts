@@ -39,13 +39,18 @@ function run(command: RemoteCommand): void {
 }
 
 /** The words on the slide, or a word for it when it has none to read. */
-function describe(slide: SlidePayload): Pick<RemoteStatus, 'text' | 'position'> {
+/** The words on a slide, where it sits in its cue, and a name for it. */
+function describe(slide: SlidePayload): Pick<RemoteStatus, 'text' | 'position'> & { label: string } {
   switch (slide.kind) {
     case 'hymn': {
       const d = slide.data;
       return {
         text: d.variant === 'title' ? `${d.number} · ${d.title}` : d.content,
         position: d.total > 1 ? { index: d.index, total: d.total } : null,
+        label:
+          d.variant === 'title'
+            ? `${d.number} · ${d.title}`
+            : `${d.number} · ${d.title} — ${d.variant === 'chorus' ? 'Coro' : `Estrofa ${d.marker}`}`,
       };
     }
     case 'bible': {
@@ -53,32 +58,53 @@ function describe(slide: SlidePayload): Pick<RemoteStatus, 'text' | 'position'> 
       return {
         text: d.columns[0]?.text ?? d.reference,
         position: d.total > 1 ? { index: d.index, total: d.total } : null,
+        label: d.reference,
       };
     }
     case 'deck': {
       const d = slide.data;
-      return { text: `Diapositiva ${d.index + 1}`, position: d.total > 1 ? { index: d.index, total: d.total } : null };
+      return {
+        text: `Diapositiva ${d.index + 1}`,
+        position: d.total > 1 ? { index: d.index, total: d.total } : null,
+        label: d.name,
+      };
     }
     case 'message':
-      return { text: slide.data.text, position: null };
+      return { text: slide.data.text, position: null, label: 'Mensaje' };
     case 'countdown':
-      return { text: slide.data.message || 'Cuenta regresiva', position: null };
+      return { text: slide.data.message || 'Cuenta regresiva', position: null, label: 'Cuenta regresiva' };
     case 'media':
-      return { text: `Video · ${slide.data.name}`, position: null };
+      return { text: `Video · ${slide.data.name}`, position: null, label: slide.data.name };
     case 'image':
-      return { text: `Imagen · ${slide.data.name}`, position: null };
+      return { text: `Imagen · ${slide.data.name}`, position: null, label: slide.data.name };
     default:
-      return { text: '', position: null };
+      return { text: '', position: null, label: '' };
   }
+}
+
+/** The slide Next would put on screen: what is staged, else the next in the deck. */
+function nextSlide(): SlidePayload | null {
+  const output = useOutput.getState();
+  const playback = usePlayback.getState();
+  if (output.staged) return output.staged.slide;
+  if (playback.upNext) return playback.upNext.slide;
+  // A single pick from the library has no deck behind it, but its own slides still follow.
+  const following = playback.current?.slides[playback.slideIndex + 1];
+  return following && output.live.slide.kind !== 'blank' ? following : null;
 }
 
 function snapshot(): RemoteStatus {
   const output = useOutput.getState();
   const playback = usePlayback.getState();
+  const upcoming = nextSlide();
+  const described = upcoming ? describe(upcoming) : null;
+  const { label: _label, ...now } = describe(output.live.slide);
   return {
-    ...describe(output.live.slide),
+    ...now,
     live: output.live.slide.kind === 'blank' ? '' : output.liveLabel,
-    next: playback.upNext?.label ?? null,
+    next: playback.upNext?.label ?? (described?.label || null),
+    nextText: described ? described.text || ' ' : null,
+    nextPosition: described?.position ?? null,
     staged: output.staged?.label ?? null,
     black: output.live.black,
   };

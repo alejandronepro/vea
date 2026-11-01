@@ -50,7 +50,16 @@ const SCOPES: RemoteScope[] = ['service', 'day', 'always'];
 let server: http.Server | null = null;
 let port: number | null = null;
 let lastError: string | undefined;
-let status: RemoteStatus = { live: '', text: '', position: null, next: null, staged: null, black: false };
+let status: RemoteStatus = {
+  live: '',
+  text: '',
+  position: null,
+  next: null,
+  nextText: null,
+  nextPosition: null,
+  staged: null,
+  black: false,
+};
 let heartbeat: ReturnType<typeof setInterval> | null = null;
 
 // ── Devices ─────────────────────────────────────────────────────────────────
@@ -315,20 +324,24 @@ function text(value: unknown, max = 200): string {
   return typeof value === 'string' ? value.slice(0, max) : '';
 }
 
+function place(value: unknown): { index: number; total: number } | null {
+  const p = value as Record<string, unknown> | null | undefined;
+  return p && Number.isInteger(p.index) && Number.isInteger(p.total)
+    ? { index: p.index as number, total: p.total as number }
+    : null;
+}
+
 /** From the control window, so checked like any other IPC argument. */
 export function setRemoteStatus(value: unknown): void {
   if (!value || typeof value !== 'object') return;
   const v = value as Record<string, unknown>;
-  const p = v.position as Record<string, unknown> | null | undefined;
-  const position =
-    p && Number.isInteger(p.index) && Number.isInteger(p.total)
-      ? { index: p.index as number, total: p.total as number }
-      : null;
   status = {
     live: text(v.live),
     text: text(v.text, 600),
-    position,
+    position: place(v.position),
     next: typeof v.next === 'string' ? text(v.next) : null,
+    nextText: typeof v.nextText === 'string' ? text(v.nextText, 600) : null,
+    nextPosition: place(v.nextPosition),
     staged: typeof v.staged === 'string' ? text(v.staged) : null,
     black: v.black === true,
   };

@@ -268,6 +268,9 @@ export interface RemoteStatus {
   position: { index: number; total: number } | null;
   /** What Next would show, when a deck is running. */
   next: string | null;
+  /** The words of the slide Next would show (the staged one first), or null at the end. */
+  nextText: string | null;
+  nextPosition: { index: number; total: number } | null;
   /** A slide waiting in Preview; the phone's Next sends it. */
   staged: string | null;
   black: boolean;

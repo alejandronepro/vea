@@ -91,13 +91,23 @@ ${HEAD}
   .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ink-750); }
   .bar b { display: block; height: 100%; width: 0; background: var(--onair); transition: width .2s ease-out; }
 
-  .meta { display: flex; flex-direction: column; gap: 6px; }
   .line { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-  .line .k { flex: none; width: 80px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--bone-faint); }
-  .line .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bone-soft); }
-  .line.live .v { font-size: 14px; }
-  .line.staged { padding: 7px 10px; border: 1px solid var(--stage-edge); background: var(--stage-soft); border-radius: 4px; }
-  .line.staged .k, .line.staged .v { color: var(--stage); }
+  .line .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bone-soft); font-size: 14px; }
+
+  /* Up next. On a phone, one line: the words that come next. */
+  .upnext { display: flex; min-width: 0; padding: 8px 10px; border: 1px solid var(--ink-600); border-radius: 4px; background: var(--ink-850); }
+  .upnext .mini, .upnext .label { display: none; }
+  .upinfo { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex: 1; }
+  .upinfo .k { flex: none; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--bone-faint); }
+  .upinfo .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bone-soft); }
+  .upnext.staged { border-color: var(--stage-edge); background: var(--stage-soft); }
+  .upnext.staged .k, .upnext.staged .v { color: var(--stage); }
+  .upnext.end .v { color: var(--bone-faint); }
+  .mini { container-type: inline-size; position: relative; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--ink-600); align-items: center; justify-content: center; padding: 11% 6% 6%; overflow: hidden; }
+  .mini .screen { color: var(--bone-soft); font-size: clamp(12px, 6cqi, 30px); -webkit-line-clamp: 3; }
+  .mini .screen.empty { font-size: clamp(12px, 4.4cqi, 18px); }
+  .upnext.staged .mini { border-color: var(--stage); }
+  .upnext.staged .mini .badge { background: var(--stage); color: #1a1205; }
   [hidden] { display: none !important; }
 
   .controls { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(120px, 1fr) 68px 52px 52px; gap: 8px; }
@@ -123,11 +133,19 @@ ${HEAD}
 
   /* Tablets, laptops, and phones turned sideways. */
   @media (min-width: 720px), (orientation: landscape) and (min-width: 560px) {
-    .app { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr); gap: 18px; align-items: stretch; width: 100%; max-width: 1360px; margin: 0 auto; }
+    .app { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 18px; align-items: stretch; width: 100%; max-width: 1360px; margin: 0 auto; }
     header, footer { width: 100%; max-width: 1360px; margin: 0 auto; }
     .view { justify-content: flex-start; }
     .controls { grid-template-rows: minmax(140px, 1fr) 84px 60px 60px; }
     .line .v { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    /* Room for the slide itself, beside its name: the presenter view's "next". */
+    .view { gap: 12px; }
+    .upnext { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: start; padding: 0; border: 0; background: none; margin-top: auto; }
+    .upnext.staged { background: none; }
+    .upnext .mini { display: flex; }
+    .upnext .words { display: none; }
+    .upnext .label { display: -webkit-box; white-space: normal; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 1.4; }
+    .upinfo { flex-direction: column; gap: 6px; padding-top: 4px; }
   }
   @media (min-width: 1000px) {
     body { gap: 18px; padding-top: max(18px, env(safe-area-inset-top)); }
@@ -141,8 +159,13 @@ ${HEAD}
     footer { display: none; }
     .controls { grid-template-rows: minmax(0, 1fr) 52px 42px 42px; gap: 6px; }
     #next { font-size: 22px; }
-    .meta { gap: 4px; }
-    .line.next { display: none !important; }
+    .view { gap: 8px; }
+    .upnext { display: flex; margin-top: 0; padding: 6px 10px; border: 1px solid var(--ink-600); border-radius: 4px; background: var(--ink-850); }
+    .upnext.staged { background: var(--stage-soft); border-color: var(--stage-edge); }
+    .upnext .mini, .upnext .label { display: none; }
+    .upnext .words { display: block; }
+    .upinfo { flex-direction: row; padding-top: 0; }
+    .line.live { display: none !important; }
   }
   /* A mouse and keyboard: show the keys that do the same thing. */
   @media (hover: hover) and (pointer: fine) {
@@ -167,10 +190,19 @@ ${HEAD}
         <div class="screen empty" id="screen">Nada en pantalla</div>
         <div class="bar"><b id="bar"></b></div>
       </div>
-      <div class="meta">
-        <div class="line live" id="liveRow" hidden><span class="v" id="live"></span></div>
-        <div class="line staged" id="stagedRow" hidden><span class="k">Preparado</span><span class="v" id="staged"></span></div>
-        <div class="line next" id="nextRow" hidden><span class="k">Sigue</span><span class="v" id="nextLabel"></span></div>
+      <div class="line live" id="liveRow" hidden><span class="v" id="live"></span></div>
+      <!-- What Next will show, as the presenter view shows it: the slide itself where there is room, one line on a phone. -->
+      <div class="upnext" id="upnext" hidden>
+        <div class="mini" id="mini">
+          <span class="badge"><span id="upBadge">Sigue</span></span>
+          <span class="count" id="nextCount"></span>
+          <div class="screen" id="nextScreen"></div>
+        </div>
+        <div class="upinfo">
+          <span class="k" id="upKey">Sigue</span>
+          <span class="v words" id="upWords"></span>
+          <span class="v label" id="upLabel"></span>
+        </div>
       </div>
     </div>
 
@@ -212,10 +244,19 @@ ${HEAD}
 
     $('liveRow').hidden = !s.live;
     $('live').textContent = s.live || '';
-    $('stagedRow').hidden = !s.staged;
-    $('staged').textContent = s.staged || '';
-    $('nextRow').hidden = !s.next || !!s.staged;
-    $('nextLabel').textContent = s.next || '';
+    var staged = !!s.staged;
+    var words = s.nextText && s.nextText.trim();
+    var end = !staged && s.nextText === null;
+    $('upnext').hidden = !s.live && !staged;
+    $('upnext').className = 'upnext' + (staged ? ' staged' : end ? ' end' : '');
+    $('upBadge').textContent = staged ? 'Preparado' : 'Sigue';
+    $('upKey').textContent = staged ? 'Preparado' : 'Sigue';
+    $('nextScreen').textContent = end ? 'No hay más diapositivas' : (words || s.next || '');
+    $('nextScreen').className = 'screen' + (end || !words ? ' empty' : '');
+    $('upWords').textContent = end ? 'No hay más diapositivas' : (words || s.staged || s.next || '');
+    $('upLabel').textContent = staged ? s.staged : end ? 'Fin de este elemento' : (s.next || s.live || '');
+    var q = s.nextPosition;
+    $('nextCount').textContent = q && !end ? (q.index + 1) + ' / ' + q.total : '';
 
     $('next').className = s.staged ? 'take' : '';
     $('nextText').textContent = s.staged ? 'Enviar a pantalla' : 'Siguiente';
@@ -242,8 +283,7 @@ ${HEAD}
     $('count').textContent = '';
     $('bar').style.width = '0';
     $('liveRow').hidden = true;
-    $('stagedRow').hidden = true;
-    $('nextRow').hidden = true;
+    $('upnext').hidden = true;
     $('who').textContent = '';
     $('until').textContent = '';
   }
