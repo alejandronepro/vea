@@ -6,6 +6,7 @@ import { ErrorBoundary } from './app/ErrorBoundary';
 import { useLibrary } from './state/libraryStore';
 import { useSettings } from './state/settingsStore';
 import { useTiming } from './state/timingStore';
+import { useHymnImport } from './state/hymnImportStore';
 import { useUi } from './state/uiStore';
 import { useDownloads } from './state/downloadStore';
 import './styles/base.css';
@@ -38,6 +39,7 @@ if (isOutput) {
         useLibrary.getState().init(),
         useUi.getState().initPanels(),
         useTiming.getState().init(),
+        useHymnImport.getState().init(),
       ]),
     )
     // After the library, which finished downloads are added to.

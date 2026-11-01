@@ -173,6 +173,6 @@ export function applyHouseBackground(): void {
 
 function note(cue: Cue): void {
   const library = useLibrary.getState();
-  if (cue.kind === 'hymn') library.noteHymn(parseInt(cue.ref, 10));
+  if (cue.kind === 'hymn') library.noteHymn(cue.ref);
   if (cue.kind === 'bible') library.noteBible(cue.ref);
 }

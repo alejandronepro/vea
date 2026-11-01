@@ -26,7 +26,7 @@ import {
   versionLabel,
   type BibleRef,
 } from './bible';
-import { getHymn, hymnSections, hymnSlides, type Hymn, type HymnSection } from './hymnal';
+import { getHymn, hymnRef, hymnSections, hymnSlides, type Hymn, type HymnSection } from './hymnal';
 import { DEFAULT_COUNTDOWN_STYLE, DEFAULT_MESSAGE_STYLE } from '../../shared/schema';
 import { baseName, kindOf } from '../lib/assetUrl';
 import { uid } from '../lib/util';
@@ -125,7 +125,7 @@ async function build(
 }
 
 function buildHymn(cue: Cue): ResolvedCue {
-  const hymn = getHymn(parseInt(cue.ref, 10));
+  const hymn = getHymn(cue.ref);
   if (!hymn) return { cue, slides: EMPTY };
 
   const source = hymnSlides(hymn);
@@ -298,11 +298,11 @@ function cue(kind: CueKind, ref: string, label: string, extra: Partial<Cue> = {}
   return { id: uid('cue'), kind, ref, label, ...extra };
 }
 
-export function hymnCue(number: number, options?: CueOptions): Cue {
-  const hymn = getHymn(number);
-  return cue('hymn', String(number), hymn ? `${number} · ${hymn.title}` : `Himno ${number}`, {
-    options,
-  });
+/** A Spanish hymn by number, or any hymn. */
+export function hymnCue(which: number | Hymn, options?: CueOptions): Cue {
+  const hymn = typeof which === 'number' ? getHymn(which) : which;
+  if (!hymn) return cue('hymn', String(which), `Himno ${which}`, { options });
+  return cue('hymn', hymnRef(hymn), `${hymn.number} · ${hymn.title}`, { options });
 }
 
 export function bibleCue(ref: BibleRef, language: Language, options?: CueOptions): Cue {
@@ -384,7 +384,7 @@ export function cueTitle(item: Cue): string {
 /** Slide count without resolving text — used by the rundown to show "1/9". */
 export function estimateSlideCount(item: Cue): number {
   if (item.kind === 'hymn') {
-    const hymn = getHymn(parseInt(item.ref, 10));
+    const hymn = getHymn(item.ref);
     return hymn ? hymnSlides(hymn).length : 1;
   }
   if (item.kind === 'slides') return item.options?.slideCount ?? 1;

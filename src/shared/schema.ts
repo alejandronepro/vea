@@ -31,6 +31,7 @@ export const STORE_KEYS = [
   'session',
   'ui',
   'hymn-timing',
+  'hymns-imported',
 ] as const;
 
 export type StoreKey = (typeof STORE_KEYS)[number];
@@ -82,7 +83,8 @@ export const DEFAULT_SETTINGS: Settings = {
 
 /** Recently used items, surfaced by the command palette. */
 export interface Recents {
-  hymns: number[];
+  /** Spanish hymns as numbers (as 1.x and early 2.x stored them), others as refs like "en:246". */
+  hymns: Array<number | string>;
   bible: string[];
   services: string[];
 }
@@ -150,7 +152,8 @@ export const DEFAULT_COUNTDOWN_STYLE: Required<CountdownStyle> = {
  */
 export interface PanelState {
   tab: 'hymnal' | 'bible' | 'assets' | 'messages' | 'timer' | 'settings';
-  hymnal: { query: string; selected: number | null };
+  /** `book` is which hymnal is open; `selected` is a number within it. */
+  hymnal: { book: 'es' | 'en'; query: string; selected: number | null };
   bible: {
     book: number;
     chapter: number;
@@ -172,7 +175,7 @@ export interface PanelState {
 
 export const DEFAULT_PANELS: PanelState = {
   tab: 'hymnal',
-  hymnal: { query: '', selected: null },
+  hymnal: { book: 'es', query: '', selected: null },
   // Psalms 23 — where most readings start.
   bible: { book: 18, chapter: 23, selected: [], combine: false, panes: true },
   assets: { mode: 'library', filter: 'all', query: '' },
@@ -201,6 +204,18 @@ export const DEFAULT_SESSION: SessionState = {
  */
 export type HymnTimingOverrides = Record<string, number[]>;
 
+/**
+ * English hymns a church loaded from its own copy of the SDA Hymnal, for the
+ * numbers Vea does not ship (their words are under copyright). An imported
+ * hymn replaces a shipped one with the same number.
+ */
+export interface ImportedHymn {
+  number: number;
+  title: string;
+  stanzas: string[];
+  chorus: string | null;
+}
+
 export const DEFAULTS: { [K in StoreKey]: unknown } = {
   settings: DEFAULT_SETTINGS,
   services: [] as Service[],
@@ -211,6 +226,7 @@ export const DEFAULTS: { [K in StoreKey]: unknown } = {
   session: DEFAULT_SESSION,
   ui: DEFAULT_PANELS,
   'hymn-timing': {} as HymnTimingOverrides,
+  'hymns-imported': [] as ImportedHymn[],
 };
 
 // ── Migrations ──────────────────────────────────────────────────────────────

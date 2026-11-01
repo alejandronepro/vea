@@ -67,7 +67,8 @@ interface LibraryState {
   removePreset(id: string): void;
 
   // Recents
-  noteHymn(number: number): void;
+  /** A hymn ref: "246" or "en:246". */
+  noteHymn(ref: string): void;
   noteBible(ref: string): void;
   noteService(id: string): void;
 
@@ -395,8 +396,10 @@ export const useLibrary = create<LibraryState>((set, get) => {
     },
 
     // ── Recents ─────────────────────────────────────────────────────────────
-    noteHymn(number) {
-      const recents = { ...get().recents, hymns: pushFront(get().recents.hymns, number) };
+    noteHymn(ref) {
+      // Spanish hymns stay numbers, as recents written before English existed are.
+      const entry = /^\d+$/.test(ref) ? parseInt(ref, 10) : ref;
+      const recents = { ...get().recents, hymns: pushFront(get().recents.hymns, entry) };
       set({ recents });
       persist('recents', recents);
     },

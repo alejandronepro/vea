@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { formatRef, parseQuery } from '../../domain/bible';
 import { bibleCue, fileCue, hymnCue } from '../../domain/deck';
-import { searchHymns } from '../../domain/hymnal';
+import { getHymn, hymnRef, searchAllHymns } from '../../domain/hymnal';
 import { sendCue, startService } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
@@ -74,20 +74,20 @@ export function CommandPalette() {
 
     // Hymns. With no query, the operator's recent picks stand in for results.
     const hymnSource = text
-      ? searchHymns(text, MAX_PER_GROUP).map((hit) => hit.hymn)
+      ? searchAllHymns(text, MAX_PER_GROUP).map((hit) => hit.hymn)
       : recentHymns
-          .map((number) => searchHymns(String(number), 1)[0]?.hymn)
+          .map((ref) => getHymn(ref))
           .filter((hymn): hymn is NonNullable<typeof hymn> => !!hymn)
           .slice(0, MAX_PER_GROUP);
 
     for (const hymn of hymnSource) {
       out.push({
-        id: `hymn-${hymn.number}`,
+        id: `hymn-${hymnRef(hymn)}`,
         group: text ? t('palette.hymns') : t('palette.recent'),
         icon: ListMusic,
         title: `${hymn.number} · ${hymn.title}`,
-        detail: hymn.category,
-        run: () => void sendCue(hymnCue(hymn.number)),
+        detail: hymn.hymnal === 'en' ? `${t('hymnal.book.en')} · ${hymn.category}` : hymn.category,
+        run: () => void sendCue(hymnCue(hymn)),
       });
     }
 

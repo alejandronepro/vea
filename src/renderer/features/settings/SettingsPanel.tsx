@@ -23,6 +23,7 @@ import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { Button, Field, IconButton, Segmented, Select, Toggle } from '../../ui';
+import { HymnImportSettings } from '../hymnal/HymnImport';
 import { t } from '../../lib/i18n';
 
 const CLOCK_POSITIONS: { value: ClockPosition; label: string }[] = [
@@ -501,6 +502,10 @@ function HymnalSection() {
             { value: '2000', label: '+2 s' },
           ]}
         />
+      </Field>
+
+      <Field label={t('settings.englishHymns')}>
+        <HymnImportSettings />
       </Field>
     </Section>
   );

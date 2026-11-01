@@ -191,7 +191,8 @@ export const usePlayback = create<PlaybackState>((set, get) => {
   function beginTrack(resolved: ResolvedCue, slideIndex = 0): void {
     stopFollowing();
     const hymn = resolved.hymn;
-    if (!hymn) {
+    // Only the Spanish hymnal has recordings; an English hymn is lyrics only.
+    if (!hymn || hymn.hymnal !== 'es') {
       stopTrack();
       return;
     }
@@ -236,7 +237,7 @@ export const usePlayback = create<PlaybackState>((set, get) => {
       const snapshot = audioSnapshot();
       if (!snapshot.playing) return;
       const state = get();
-      if (!state.current?.hymn || state.current.hymn.number !== hymn.number) return;
+      if (state.current?.hymn !== hymn) return;
 
       const target = slideAtTime(hymn, snapshot.position, state.current.slides.length, leadMs());
       if (target !== state.slideIndex) {

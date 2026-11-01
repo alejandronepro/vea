@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { History, ListMusic, ListPlus, MonitorUp, Play, Search, Timer, X } from 'lucide-react';
-import { getHymn, hymnal, hymnSlides, searchHymns, type Hymn, type HymnSlide } from '../../domain/hymnal';
+import {
+  getHymn,
+  hymnRef,
+  hymnSlides,
+  hymnsOf,
+  searchHymns,
+  type Hymn,
+  type HymnalId,
+  type HymnSlide,
+} from '../../domain/hymnal';
 import { hymnCue } from '../../domain/deck';
 import { addCueToService, sendCue, sendCueSlide, stageCue } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
@@ -12,6 +21,8 @@ import { useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
 import { t } from '../../lib/i18n';
 import { TimingEditor } from './TimingEditor';
+import { HymnImportButton } from './HymnImport';
+import { useHymnImport } from '../../state/hymnImportStore';
 
 /**
  * The hymnal.
@@ -25,10 +36,19 @@ export function HymnalBrowser() {
   // The search and the open hymn live in the persisted panel state, so walking
   // off to the Bible tab and back returns to the hymn being worked on rather
   // than to an empty field.
-  const { query, selected } = useUi((s) => s.panels.hymnal);
+  const { book, query, selected } = useUi((s) => s.panels.hymnal);
   const setPanel = useUi((s) => s.setPanel);
   const setQuery = (value: string) => setPanel('hymnal', { query: value });
   const setSelected = (value: number | null) => setPanel('hymnal', { selected: value });
+  const other: HymnalId = book === 'es' ? 'en' : 'es';
+  // Switching books keeps the search, so a title typed in the wrong book is
+  // one click from the right one. The open hymn belongs to the old book.
+  const setBook = (value: HymnalId) => {
+    setPanel('hymnal', { book: value, selected: null });
+    inputRef.current?.focus();
+  };
+  /** Open a hymn from either book, switching to its book if need be. */
+  const open = (item: Hymn) => setPanel('hymnal', { book: item.hymnal, selected: item.number });
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -40,14 +60,24 @@ export function HymnalBrowser() {
     inputRef.current?.focus();
   };
 
-  const results = useMemo(() => searchHymns(query), [query]);
-  const picked = useMemo(() => (selected !== null ? getHymn(selected) : null), [selected]);
+  const imported = useHymnImport((s) => s.hymns);
+  const results = useMemo(() => searchHymns(query, book), [query, book, imported]);
+  // The other book is searched too, for words rather than numbers: a number
+  // means a hymn in the open book, but a title may be in either.
+  const otherHits = useMemo(
+    () => (query.trim() && !/^\d+$/.test(query.trim()) ? searchHymns(query, other).length : 0),
+    [query, other, imported],
+  );
+  const picked = useMemo(
+    () => (selected !== null ? getHymn(selected, book) : null),
+    [selected, book, imported],
+  );
 
   // With nothing picked, the pane falls back to whatever hymn is on the screen.
   // Coming back to this tab in the middle of a hymn should show that hymn, not
   // an instruction to go and find one.
-  const liveNumber = usePlayback((s) => s.current?.hymn?.number ?? null);
-  const hymn = picked ?? (liveNumber !== null ? getHymn(liveNumber) : null);
+  const liveHymn = usePlayback((s) => s.current?.hymn ?? null);
+  const hymn = picked ?? liveHymn;
 
   // Typing a number that exactly matches a hymn selects it, so the detail pane
   // is already showing 246 by the time the operator finishes typing it.
@@ -68,7 +98,16 @@ export function HymnalBrowser() {
     <div className="flex h-full min-h-0">
       {/* List */}
       <div className="rule-r flex w-[calc(400px*var(--ui-scale))] shrink-0 flex-col">
-        <div className="rule-b shrink-0 p-2">
+        <div className="rule-b flex shrink-0 flex-col gap-2 p-2">
+          <Segmented
+            value={book}
+            onChange={setBook}
+            className="w-full [&>*]:flex-1"
+            options={[
+              { value: 'es', label: t('hymnal.bookShort.es'), title: t('hymnal.book.es') },
+              { value: 'en', label: t('hymnal.bookShort.en'), title: t('hymnal.book.en') },
+            ]}
+          />
           <div className="searchbar">
             <Search size={14} className="shrink-0 text-bone-faint" />
             <input
@@ -83,7 +122,7 @@ export function HymnalBrowser() {
                 }
                 if (event.key === 'Enter' && results[0]) {
                   setSelected(results[0].hymn.number);
-                  if (event.metaKey || event.ctrlKey) void sendCue(hymnCue(results[0].hymn.number));
+                  if (event.metaKey || event.ctrlKey) void sendCue(hymnCue(results[0].hymn));
                   // Ready for the next number: typing replaces this one.
                   event.currentTarget.select();
                 }
@@ -102,7 +141,7 @@ export function HymnalBrowser() {
               aria-label={t('hymnal.search')}
             />
             <span className="num shrink-0 text-small text-bone-faint">
-              {query.trim() ? results.length : hymnal.length}
+              {query.trim() ? results.length : hymnsOf(book).length}
             </span>
             {(query || selected !== null) && (
               <IconButton
@@ -119,7 +158,7 @@ export function HymnalBrowser() {
 
         <div className="min-h-0 flex-1 overflow-y-auto">
           {results.length === 0 ? (
-            <Empty icon={<ListMusic size={22} />}>{t('hymnal.noResults')}</Empty>
+            otherHits ? null : <Empty icon={<ListMusic size={22} />}>{t('hymnal.noResults')}</Empty>
           ) : (
             <ul>
               {results.map(({ hymn: item, on }) => (
@@ -130,17 +169,30 @@ export function HymnalBrowser() {
                   query={query}
                   active={item.number === selected}
                   onSelect={() => setSelected(item.number)}
-                  onSend={() => void sendCue(hymnCue(item.number))}
-                  onStage={() => void stageCue(hymnCue(item.number))}
+                  onSend={() => void sendCue(hymnCue(item))}
+                  onStage={() => void stageCue(hymnCue(item))}
                 />
               ))}
             </ul>
+          )}
+          {otherHits > 0 && (
+            <button
+              type="button"
+              onClick={() => setBook(other)}
+              className="flex h-row w-full items-center gap-2 border-t border-ink-700 px-3 text-left text-small text-bone-dim transition-colors hover:bg-ink-800 hover:text-bone"
+            >
+              <Search size={12} className="shrink-0 text-bone-faint" />
+              <span className="min-w-0 flex-1 truncate">
+                {t('hymnal.otherBookHits')} · {t(`hymnal.bookShort.${other}`)}
+              </span>
+              <span className="num shrink-0 text-signal">{otherHits}</span>
+            </button>
           )}
         </div>
       </div>
 
       {/* Detail */}
-      {hymn ? <HymnDetail hymn={hymn} /> : <HymnalStart onPick={setSelected} />}
+      {hymn ? <HymnDetail hymn={hymn} /> : <HymnalStart book={book} onPick={open} />}
     </div>
   );
 }
@@ -154,12 +206,15 @@ export function HymnalBrowser() {
  * pane is full at any window height and the operator can browse their way to a
  * hymn they only half remember instead of being told to search for it.
  */
-function HymnalStart({ onPick }: { onPick(number: number): void }) {
+function HymnalStart({ book, onPick }: { book: HymnalId; onPick(hymn: Hymn): void }) {
   const recentHymns = useLibrary((s) => s.recents.hymns);
+  // Re-read the book when an import changes it.
+  useHymnImport((s) => s.hymns);
+  const hymns = hymnsOf(book);
   const recent = useMemo(
     () =>
       recentHymns
-        .map((number) => hymnal.find((item) => item.number === number))
+        .map((ref) => getHymn(ref))
         .filter((item): item is Hymn => !!item)
         .slice(0, 8),
     [recentHymns],
@@ -182,13 +237,13 @@ function HymnalStart({ onPick }: { onPick(number: number): void }) {
             <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(210px*var(--ui-scale)),1fr))] gap-2">
               {recent.map((item) => (
                 <div
-                  key={item.number}
+                  key={hymnRef(item)}
                   className="group flex items-center gap-3 rounded-panel border border-ink-600 bg-ink-850 px-3 py-2.5 transition-colors hover:border-signal-edge"
                 >
                   <button
                     type="button"
-                    onClick={() => onPick(item.number)}
-                    onDoubleClick={() => void sendCue(hymnCue(item.number))}
+                    onClick={() => onPick(item)}
+                    onDoubleClick={() => void sendCue(hymnCue(item))}
                     className="flex min-w-0 flex-1 items-center gap-3 text-left"
                   >
                     <span className="num shrink-0 text-head font-medium leading-none text-signal">
@@ -197,6 +252,7 @@ function HymnalStart({ onPick }: { onPick(number: number): void }) {
                     <span className="min-w-0">
                       <span className="block truncate text-base text-bone">{item.title}</span>
                       <span className="block truncate text-small text-bone-faint">
+                        {item.hymnal === 'en' ? `${t('hymnal.bookShort.en')} · ` : ''}
                         {item.category}
                       </span>
                     </span>
@@ -205,7 +261,7 @@ function HymnalStart({ onPick }: { onPick(number: number): void }) {
                     label={t('common.stage')}
                     size="sm"
                     className="reveal"
-                    onClick={() => void stageCue(hymnCue(item.number))}
+                    onClick={() => void stageCue(hymnCue(item))}
                   >
                     <MonitorUp size={12} />
                   </IconButton>
@@ -213,7 +269,7 @@ function HymnalStart({ onPick }: { onPick(number: number): void }) {
                     label={t('common.send')}
                     size="sm"
                     className="reveal"
-                    onClick={() => void sendCue(hymnCue(item.number))}
+                    onClick={() => void sendCue(hymnCue(item))}
                   >
                     <Play size={11} />
                   </IconButton>
@@ -227,16 +283,26 @@ function HymnalStart({ onPick }: { onPick(number: number): void }) {
           <header className="mb-2 flex items-center gap-2">
             <ListMusic size={13} className="text-bone-faint" />
             <h2 className="label">{t('hymnal.browseAll')}</h2>
-            <span className="num text-micro text-bone-faint">{hymnal.length}</span>
+            <span className="text-micro text-bone-faint">{t(`hymnal.book.${book}`)}</span>
+            <span className="num text-micro text-bone-faint">{hymns.length}</span>
           </header>
 
+          {book === 'en' && hymns.length < 695 && (
+            <div className="mb-3 flex flex-col items-start gap-2.5 rounded-panel border border-dashed border-ink-600 px-3.5 py-3">
+              <p className="max-w-[60ch] text-small text-bone-dim">
+                {t('hymnal.englishNote').replace('{n}', String(hymns.length))}
+              </p>
+              <HymnImportButton />
+            </div>
+          )}
+
           <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(230px*var(--ui-scale)),1fr))] gap-x-3">
-            {hymnal.map((item) => (
+            {hymns.map((item) => (
               <button
                 key={item.number}
                 type="button"
-                onClick={() => onPick(item.number)}
-                onDoubleClick={() => void sendCue(hymnCue(item.number))}
+                onClick={() => onPick(item)}
+                onDoubleClick={() => void sendCue(hymnCue(item))}
                 title={item.title}
                 className="flex items-baseline gap-2.5 rounded-control px-1.5 py-1 text-left transition-colors hover:bg-ink-800"
               >
@@ -368,14 +434,15 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
   const current = usePlayback((s) => s.current);
   const slideIndex = usePlayback((s) => s.slideIndex);
 
-  const liveHere = current?.hymn?.number === hymn.number;
-  const follows = !!hymn.timing?.length && settings.hymnTrack !== 'none';
-  const adjusted = useTiming((s) => !!s.overrides[hymn.number]);
+  const liveHere = current?.hymn === hymn;
+  const recorded = hymn.hymnal === 'es';
+  const follows = recorded && !!hymn.timing?.length && settings.hymnTrack !== 'none';
+  const adjusted = useTiming((s) => recorded && !!s.overrides[hymn.number]);
 
   // The editor plays the recording itself, off air, so it is closed whenever
   // the hymn changes or something goes to the screen.
   const [editing, setEditing] = useState(false);
-  useEffect(() => setEditing(false), [hymn.number]);
+  useEffect(() => setEditing(false), [hymn]);
   useEffect(() => {
     if (current) setEditing(false);
   }, [current]);
@@ -404,6 +471,12 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-head font-semibold leading-tight text-bone">{hymn.title}</h1>
           <p className="mt-1 flex items-center gap-2 text-small text-bone-dim">
+            {!recorded && (
+              <>
+                <span className="shrink-0 text-bone-soft">{t('hymnal.book.en')}</span>
+                <span className="text-bone-faint">·</span>
+              </>
+            )}
             <span className="truncate">{hymn.category}</span>
             {hymn.bibleReference && (
               <>
@@ -454,21 +527,21 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
                 <IconButton
                   label={t('service.addTo')}
                   tone="outline"
-                  onClick={() => addCueToService(hymnCue(hymn.number))}
+                  onClick={() => addCueToService(hymnCue(hymn))}
                 >
                   <ListPlus size={14} />
                 </IconButton>
                 <IconButton
                   label={t('common.stage')}
                   tone="outline"
-                  onClick={() => void stageCue(hymnCue(hymn.number))}
+                  onClick={() => void stageCue(hymnCue(hymn))}
                 >
                   <MonitorUp size={14} />
                 </IconButton>
                 <Button
                   tone="solid"
                   icon={<Play size={12} />}
-                  onClick={() => void sendCue(hymnCue(hymn.number))}
+                  onClick={() => void sendCue(hymnCue(hymn))}
                 >
                   {t('common.send')}
                 </Button>
@@ -482,6 +555,7 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
              * side. The word "Pista" is gone: the three choices say what they are,
              * and a label in front of them only cost width.
              */}
+            {recorded ? (
             <Segmented
               value={settings.hymnTrack}
               onChange={(value) => updateSettings({ hymnTrack: value })}
@@ -491,6 +565,9 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
                 { value: 'sung', label: t('hymnal.sung') },
               ]}
             />
+            ) : (
+              <span className="truncate text-small text-bone-faint">{t('hymnal.englishLyricsOnly')}</span>
+            )}
             {follows && <Chip tone="signal">{t('hymnal.autoplay')}</Chip>}
             {adjusted && <Chip>{t('timing.edited')}</Chip>}
           </PanelBar>
@@ -536,7 +613,7 @@ function SectionBlock({
           label={t('hymnal.sendSection')}
           size="sm"
           className="reveal"
-          onClick={() => void sendCueSlide(hymnCue(hymn.number), first)}
+          onClick={() => void sendCueSlide(hymnCue(hymn), first)}
         >
           <Play size={11} />
         </IconButton>
@@ -549,7 +626,7 @@ function SectionBlock({
             text={slide.variant === 'title' ? hymn.title : slide.content.replace(/\*/g, '')}
             live={liveHere && liveSlide === index}
             scrollerRef={scrollerRef}
-            onSend={() => void sendCueSlide(hymnCue(hymn.number), index)}
+            onSend={() => void sendCueSlide(hymnCue(hymn), index)}
           />
         ))}
       </div>

@@ -1,0 +1,8 @@
+100 Sample Imported Hymn
+
+1
+This is a sample stanza line one
+and here is line two
+
+Chorus
+A sample chorus line
