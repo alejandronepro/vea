@@ -88,10 +88,30 @@ await laptop.screenshot({ path: `${out}/laptop-black.png` });
 await laptop.keyboard.press('b'); await wait(700);
 await laptop.screenshot({ path: `${out}/laptop.png` });
 
+// Guarded buttons: a quick tap on Black only shows the hint; holding it works.
+await phone.click('#black'); await wait(700);
+check((await phone.locator('#badgeText').textContent()) !== 'Negro', 'a quick tap on Black does nothing');
+check(await phone.locator('#toast:not([hidden])').count() === 1, 'a quick tap explains to hold');
+await phone.screenshot({ path: `${out}/phone-hint.png` });
+const box = await phone.locator('#black').boundingBox();
+await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+await phone.mouse.down(); await wait(300);
+await phone.screenshot({ path: `${out}/phone-holding.png` });
+await wait(500); await phone.mouse.up(); await wait(700);
+check((await phone.locator('#badgeText').textContent()) === 'Negro', 'holding Black blacks the screen');
+await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+await phone.mouse.down(); await phone.mouse.up(); await wait(700);
+check((await phone.locator('#badgeText').textContent()) !== 'Negro', 'one tap brings the screen back from black');
+
 // Jumps from the lists: the third item of the service, then a slide of it.
+const nowBefore = await laptop.locator('#list li.now').getAttribute('data-i');
+await laptop.click('#list li[data-i="2"]'); await wait(700);
+check((await laptop.locator('#list li.now').getAttribute('data-i')) === nowBefore, 'one tap on a list row only selects it');
+await laptop.screenshot({ path: `${out}/laptop-pick.png` });
 await laptop.click('#list li[data-i="2"]'); await wait(1200);
 check((await laptop.locator('#list li.now').getAttribute('data-i')) === '2', 'tapping an item of the service goes to it');
 await laptop.click('#tabSlides'); await wait(300);
+await laptop.click('#list li[data-i="3"]'); await wait(200);
 await laptop.click('#list li[data-i="3"]'); await wait(900);
 check((await laptop.locator('#count').textContent()).startsWith('4 /'), 'tapping a slide goes to it');
 check(/\d+:\d\d/.test(await laptop.locator('#elapsed').textContent()), 'the service clock runs');

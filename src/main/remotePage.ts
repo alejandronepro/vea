@@ -130,6 +130,17 @@ ${HEAD}
   .item svg { width: 18px; height: 18px; }
   #black { grid-column: 1 / -1; font-size: 15px; background: var(--ink-850); color: var(--bone-soft); }
   #black.on { background: #000; border-color: var(--onair); color: var(--onair); }
+  /* Buttons that change more than one slide must be held, so a stray thumb cannot fire them. */
+  button.hold { position: relative; overflow: hidden; }
+  button.hold::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--bone-soft); }
+  button.hold.holding::after { width: 100%; transition: width .6s linear; }
+  #black.hold.holding::after { background: var(--onair); }
+  .item { margin-top: 10px; }
+  .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100% - 32px); padding: 10px 14px; border-radius: 6px; background: var(--ink-700); border: 1px solid var(--ink-500); color: var(--bone); font-size: 14px; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.4); z-index: 5; }
+  .list li .go { display: none; flex: none; height: 26px; padding: 0 10px; border-radius: 4px; background: var(--signal); color: #0b1f1e; font-size: 13px; font-weight: 600; align-items: center; }
+  .list li.pick { background: var(--signal-soft); border-left-color: var(--signal); }
+  .list li.pick .go { display: flex; }
+  .list li.pick .kd { display: none; }
   kbd { display: none; font: 500 11px var(--mono); color: var(--bone-faint); border: 1px solid var(--ink-600); border-radius: 3px; padding: 1px 5px; }
 
   .side { display: contents; }
@@ -165,7 +176,8 @@ ${HEAD}
     /* Beside the screens: the service order above, the buttons below. */
     .side { display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; }
     .panel { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 140px; border: 1px solid var(--ink-600); border-radius: 6px; background: var(--ink-850); overflow: hidden; }
-    .controls { flex: none; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 104px 56px; grid-template-areas: "prev next next" "pcue ncue black"; }
+    .item { margin-top: 0; }
+    .controls { flex: none; row-gap: 18px; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 104px 52px; grid-template-areas: "prev next next" "pcue ncue black"; }
     #next { grid-area: next; font-size: 24px; }
     #previous { grid-area: prev; font-size: 17px; }
     .item.pc { grid-area: pcue; }
@@ -185,7 +197,7 @@ ${HEAD}
   @media (min-width: 1000px) {
     body { gap: 18px; padding-top: max(18px, env(safe-area-inset-top)); }
     #next { font-size: 28px; }
-    .controls { grid-template-rows: 120px 60px; }
+    .controls { grid-template-rows: 120px 56px; }
     .line.live .v { font-size: 16px; }
   }
   /* A phone on its side: little height, so everything tightens. */
@@ -197,7 +209,7 @@ ${HEAD}
     .side { gap: 0; }
     .controls { flex: 1 1 auto; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) 52px 42px 42px; grid-template-areas: "next next" "prev prev" "pcue ncue" "black black"; gap: 6px; }
     #next { font-size: 22px; }
-    .item { white-space: nowrap; }
+    .item { white-space: nowrap; margin-top: 4px; }
     .view { gap: 8px; }
     .upnext { display: flex; margin-top: 0; padding: 6px 10px; border: 1px solid var(--ink-600); border-radius: 4px; background: var(--ink-850); }
     .upnext.staged { background: var(--stage-soft); border-color: var(--stage-edge); }
@@ -260,13 +272,14 @@ ${HEAD}
     <div class="controls">
       <button id="next" data-cmd="next"><span id="nextText">Siguiente</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><kbd>→</kbd></button>
       <button id="previous" data-cmd="previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Anterior<kbd>←</kbd></button>
-      <button class="item pc" data-cmd="previousCue"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>Elemento anterior</button>
-      <button class="item nc" data-cmd="nextCue">Elemento siguiente<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-      <button id="black" data-cmd="black"><span id="blackText">Pantalla en negro</span><kbd>B</kbd></button>
+      <button class="item pc hold" data-cmd="previousCue" data-hint="Mantenga presionado para volver al elemento anterior"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>Elemento anterior</button>
+      <button class="item nc hold" data-cmd="nextCue" data-hint="Mantenga presionado para pasar al siguiente elemento">Elemento siguiente<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button id="black" class="hold" data-cmd="black" data-hint="Mantenga presionado para poner la pantalla en negro"><span id="blackText">Pantalla en negro</span><kbd>B</kbd></button>
     </div>
     </div>
   </div>
 
+  <div class="toast" id="toast" role="status" hidden></div>
   <footer><span id="who"></span><span id="until"></span></footer>
 
 <script>
@@ -317,7 +330,7 @@ ${HEAD}
 
     $('next').className = s.staged ? 'take' : '';
     $('nextText').textContent = s.staged ? 'Enviar a pantalla' : 'Siguiente';
-    $('black').className = s.black ? 'on' : '';
+    $('black').classList.toggle('on', !!s.black);
     $('blackText').textContent = s.black ? 'Quitar el negro' : 'Pantalla en negro';
   }
 
@@ -350,7 +363,7 @@ ${HEAD}
         var title = tab === 'order' ? item.title : item;
         var kind = tab === 'order' ? (KIND[item.kind] || '') : '';
         var skip = tab === 'order' && item.skipped;
-        return '<li data-i="' + i + '"' + (skip ? ' class="skip"' : '') + '><span class="n">' + (i + 1) + '</span><span class="t">' + esc(title) + '</span>' + (kind ? '<span class="kd">' + kind + '</span>' : '') + '</li>';
+        return '<li data-i="' + i + '"' + (skip ? ' class="skip"' : '') + '><span class="n">' + (i + 1) + '</span><span class="t">' + esc(title) + '</span>' + (kind ? '<span class="kd">' + kind + '</span>' : '') + '<span class="go">Ir</span></li>';
       }).join('');
     }
     var rows = $('list').children;
@@ -372,11 +385,25 @@ ${HEAD}
     if (last) renderPanel(last);
   });
 
+  // A list scrolls under the thumb, so a tap only picks a row; a second tap on it goes.
+  var pickTimer = null;
+  function clearPick() {
+    var rows = $('list').querySelectorAll('li.pick');
+    for (var i = 0; i < rows.length; i++) rows[i].classList.remove('pick');
+  }
   $('list').addEventListener('click', function (e) {
     var li = e.target.closest('li[data-i]');
-    if (!li || li.classList.contains('skip') || !connected) return;
-    var tab = $('tabOrder').getAttribute('aria-selected') === 'true' ? 'cue' : 'slide';
-    send(tab + '/' + li.getAttribute('data-i'));
+    if (!li || li.classList.contains('skip') || li.classList.contains('now') || !connected) return;
+    if (li.classList.contains('pick')) {
+      clearPick();
+      var tab = $('tabOrder').getAttribute('aria-selected') === 'true' ? 'cue' : 'slide';
+      send(tab + '/' + li.getAttribute('data-i'));
+      return;
+    }
+    clearPick();
+    li.classList.add('pick');
+    clearTimeout(pickTimer);
+    pickTimer = setTimeout(clearPick, 5000);
   });
 
   var offset = 0;
@@ -457,10 +484,51 @@ ${HEAD}
       .catch(function () { setConn(false, 'Sin conexión'); });
   }
 
+  var toastTimer = null;
+  function toast(text) {
+    $('toast').textContent = text;
+    $('toast').hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { $('toast').hidden = true; }, 2200);
+  }
+
   document.addEventListener('click', function (e) {
     var button = e.target.closest && e.target.closest('button[data-cmd]');
-    if (button && !button.disabled) send(button.getAttribute('data-cmd'));
+    if (!button || button.disabled || button.classList.contains('hold')) return;
+    send(button.getAttribute('data-cmd'));
   });
+
+  // Held buttons: next or previous item, and black. Lifting the black is safe,
+  // so that one tap still undoes it.
+  var held = null;
+  var holdTimer = null;
+  function release(fired) {
+    if (!held) return;
+    held.classList.remove('holding');
+    if (!fired) toast(held.getAttribute('data-hint'));
+    held = null;
+    clearTimeout(holdTimer);
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var button = e.target.closest && e.target.closest('button.hold');
+    if (!button || button.disabled) return;
+    if (button.id === 'black' && button.classList.contains('on')) { send('black'); return; }
+    held = button;
+    button.classList.add('holding');
+    holdTimer = setTimeout(function () {
+      var b = held;
+      held = null;
+      if (!b) return;
+      b.classList.remove('holding');
+      if (navigator.vibrate) navigator.vibrate([12, 40, 12]);
+      send(b.getAttribute('data-cmd'));
+    }, 600);
+  });
+  ['pointerup', 'pointercancel'].forEach(function (type) {
+    document.addEventListener(type, function () { if (held) release(false); });
+  });
+  document.addEventListener('pointerout', function (e) { if (held && e.target === held && !held.contains(e.relatedTarget)) release(false); });
+  document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('button.hold')) e.preventDefault(); });
 
   // The same keys as in Vea, for a laptop at the sound desk or a clicker.
   var KEYS = { ArrowRight: 'next', PageDown: 'next', ' ': 'next', Enter: 'next', ArrowLeft: 'previous', PageUp: 'previous', ArrowDown: 'nextCue', ArrowUp: 'previousCue', b: 'black', B: 'black', '.': 'black' };
