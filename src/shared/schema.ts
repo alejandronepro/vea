@@ -160,7 +160,7 @@ export interface PanelState {
     combine: boolean;
     panes: boolean;
   };
-  assets: { mode: 'library' | 'browse' | 'download'; filter: 'all' | 'image' | 'video' | 'document'; query: string };
+  assets: { mode: 'library' | 'browse' | 'download' | 'effects'; filter: 'all' | 'image' | 'video' | 'document'; query: string };
   messages: { text: string; style: Omit<MessageSlideData, 'text'> };
   timer: {
     mode: 'duration' | 'until';

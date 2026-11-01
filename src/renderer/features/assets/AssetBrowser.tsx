@@ -37,10 +37,11 @@ import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
 import { toast, useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
-import { t } from '../../lib/i18n';
+import { t, type MessageKey } from '../../lib/i18n';
+import { EffectsGallery } from './EffectsGallery';
 import { DownloadPanel } from './DownloadPanel';
 
-type Mode = 'library' | 'browse' | 'download';
+type Mode = 'library' | 'browse' | 'download' | 'effects';
 /** Which kinds the library grid is showing. */
 type Filter = 'all' | 'image' | 'video' | 'document';
 
@@ -82,6 +83,7 @@ export function AssetBrowser() {
             { value: 'library', label: t('assets.library') },
             { value: 'browse', label: t('assets.browse') },
             { value: 'download', label: t('assets.download') },
+            { value: 'effects', label: t('assets.effects') },
           ]}
         />
 
@@ -121,6 +123,8 @@ export function AssetBrowser() {
         <LibraryGrid kind={kind} query={query} />
       ) : mode === 'browse' ? (
         <FileBrowser />
+      ) : mode === 'effects' ? (
+        <EffectsGallery />
       ) : (
         <DownloadPanel />
       )}
@@ -145,44 +149,47 @@ export function AssetBrowser() {
             {t('assets.clearBackdrop')}
           </Button>
         )}
-        <EffectPicker />
+        <EffectStatus />
       </PanelBar>
     </div>
   );
 }
 
 /**
- * The effect over the background, chosen and switched on in one press.
- *
- * Picking one puts it on the screen; Ninguno takes it off. The video choice
- * appears once a clip has been picked with "Usar como efecto" on its tile.
+ * Which effect is up, said beside the background, with the way to take it off.
+ * Choosing one is done in the Efectos gallery.
  */
-function EffectPicker() {
+function EffectStatus() {
   const effect = useSettings((s) => s.settings.effect);
   const assets = useLibrary((s) => s.assets);
-  const clip = assets.find((asset) => asset.id === effect.assetId && asset.kind === 'video');
-
-  type Choice = 'none' | 'snow' | 'sparkles' | 'video';
-  const value: Choice = effect.show ? effect.kind : 'none';
-  const options: { value: Choice; label: string; title?: string }[] = [
-    { value: 'none', label: t('assets.effectNone') },
-    { value: 'snow', label: t('assets.effectSnow') },
-    { value: 'sparkles', label: t('assets.effectSparkles') },
-  ];
-  if (clip) options.push({ value: 'video', label: t('assets.effectVideo'), title: clip.name });
+  const setPanel = useUi((s) => s.setPanel);
+  const name =
+    effect.kind === 'video'
+      ? (assets.find((asset) => asset.id === effect.assetId)?.name ?? t('assets.effectVideo'))
+      : t(`effect.${effect.kind}` as MessageKey);
 
   return (
-    <div className="flex shrink-0 items-center gap-2 border-l border-ink-600 pl-2">
+    <div className="flex min-w-0 shrink items-center gap-2 border-l border-ink-600 pl-2">
       <span className="label shrink-0">{t('assets.effect')}</span>
-      <Segmented
-        size="sm"
-        value={value}
-        options={options}
-        onChange={(choice) =>
-          setEffect(choice === 'none' ? { show: false } : { show: true, kind: choice })
-        }
-        className={clsx(effect.show && 'border-onair-edge')}
-      />
+      {effect.show ? (
+        <>
+          <span className="flex min-w-0 items-center gap-1.5 truncate text-base text-onair">
+            <span className="lamp h-1.5 w-1.5 shrink-0 rounded-full bg-onair" />
+            <span className="truncate">{name}</span>
+          </span>
+          <Button size="sm" tone="outline" onClick={() => setEffect({ show: false })}>
+            {t('effects.off')}
+          </Button>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setPanel('assets', { mode: 'effects' })}
+          className="truncate text-base text-bone-dim underline-offset-2 hover:text-bone hover:underline"
+        >
+          {t('assets.effectNone')}
+        </button>
+      )}
     </div>
   );
 }
@@ -320,6 +327,7 @@ function AssetTile({
   onRemove(): void;
 }) {
   const effect = useSettings((s) => s.settings.effect);
+  const updateAsset = useLibrary((s) => s.updateAsset);
   const isEffect = effect.show && effect.kind === 'video' && effect.assetId === asset.id;
 
   return (
@@ -378,7 +386,11 @@ function AssetTile({
               size="sm"
               tone="overlay"
               className={clsx(isEffect && 'text-onair hover:text-onair')}
-              onClick={() => setEffect({ show: true, kind: 'video', assetId: asset.id })}
+              onClick={() => {
+                // Saved to Mis loops as well, so it is there next time.
+                updateAsset(asset.id, { effect: true });
+                setEffect({ show: true, kind: 'video', assetId: asset.id });
+              }}
             >
               <Sparkles size={12} />
             </IconButton>

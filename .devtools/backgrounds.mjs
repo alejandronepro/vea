@@ -60,19 +60,31 @@ await step('send hymn 246', async () => {
 });
 await shot('2-hymn');
 
-await step('snow on', async () => {
+await step('effects gallery', async () => {
   await control.click('button:has-text("Recursos")');
-  await control.click('button[role="tab"]:has-text("Nieve")', { timeout: 3000 });
+  await control.click('button[role="tab"]:has-text("Efectos")', { timeout: 3000 });
 });
-await shot('3-snow');
+await shot('3-gallery');
 
-await step('sparkles on', async () => {
-  await control.click('button[role="tab"]:has-text("Destellos")', { timeout: 3000 });
-});
-await shot('4-sparkles');
+for (const [name, file] of [
+  ['Nieve', '4-snow'],
+  ['Bautismo', '4-baptism'],
+  ['Santa Cena', '4-communion'],
+  ['Estrellas', '4-stars'],
+  ['Pétalos', '4-petals'],
+  ['Luz celestial', '4-rays'],
+  ['Destellos', '4-sparkles'],
+]) {
+  let done = false;
+  await step(`effect ${name}`, async () => {
+    await control.click(`figure button:has-text("${name}")`, { timeout: 3000 });
+    done = true;
+  });
+  if (done) await shot(file);
+}
 
 await step('service background picker', async () => {
-  await control.click('button[role="tab"]:has-text("Ninguno")', { timeout: 3000 }).catch(() => {});
+  await control.click('button:has-text("Quitar efecto")', { timeout: 3000 }).catch(() => {});
   await control.click('[aria-label="Fecha"], [title="Fecha"]', { timeout: 3000 });
   await control.waitForSelector('text=Fondo de casa', { timeout: 3000 });
 });

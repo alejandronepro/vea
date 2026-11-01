@@ -61,10 +61,18 @@ export interface TickerSettings {
  * church picture, say. Like the ticker it is the operator's own overlay,
  * switched on by hand, and it stays across slides until switched off.
  *
- * `snow` and `sparkles` are drawn by the app; `video` loops one of the
+ * Every kind but `video` is drawn by the app; `video` loops one of the
  * operator's own clips, blended so its black parts disappear.
  */
-export type EffectKind = 'snow' | 'sparkles' | 'video';
+export type EffectKind =
+  | 'snow'
+  | 'sparkles'
+  | 'baptism'
+  | 'communion'
+  | 'stars'
+  | 'petals'
+  | 'rays'
+  | 'video';
 
 export interface EffectSettings {
   show: boolean;
@@ -452,6 +460,8 @@ export interface Asset {
   path: string;
   sizeBytes?: number;
   addedAt: string;
+  /** A video saved to the Efectos gallery as an overlay loop. */
+  effect?: boolean;
 }
 
 export interface MessagePreset {
