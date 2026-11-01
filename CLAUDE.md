@@ -48,6 +48,9 @@ app: see **Checking your work** below.
     real HTTP range support. Requests are checked against a directory allowlist
     **and** a media-type allowlist.
   - `ipc.ts` — every handler treats its arguments as untrusted input.
+  - `remote.ts` — the phone remote: an opt-in web page on the local network
+    (Settings › Control remoto). Button presses go to the control window as
+    commands; the control window sends back what the phone shows.
   - `paths.ts` — resource and data locations. 2.x writes to `userData/store`;
     `userData/vea-data` belongs to 1.x and is only ever read.
 - **`src/main/preload.ts`** — the only bridge. Everything the renderer can do is

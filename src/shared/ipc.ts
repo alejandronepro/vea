@@ -80,6 +80,15 @@ export const CH = {
   windowIsMaximized: 'window:is-maximized',
   windowMaximized: 'window:maximized',
 
+  // Phone remote
+  remoteInfo: 'remote:info',
+  remoteSetEnabled: 'remote:set-enabled',
+  remotePair: 'remote:pair',
+  remoteForget: 'remote:forget',
+  remoteRename: 'remote:rename',
+  remoteCommand: 'remote:command',
+  remoteStatus: 'remote:status',
+
   // App
   appInfo: 'app:info',
   appError: 'app:error',
@@ -209,6 +218,76 @@ export interface DownloadJob {
   createdAt: number;
 }
 
+/** What a button on the phone remote asks for. */
+export const REMOTE_COMMANDS = ['next', 'previous', 'nextCue', 'previousCue', 'black'] as const;
+/** A button, or a jump: to an item of the service (`cue:3`) or a slide of the item on screen (`slide:7`). */
+export type RemoteCommand = (typeof REMOTE_COMMANDS)[number] | `cue:${number}` | `slide:${number}`;
+
+/**
+ * How long a paired device may control Vea: until Vea closes (one service),
+ * until midnight, or until someone removes it (a tablet that lives on stage).
+ */
+export type RemoteScope = 'service' | 'day' | 'always';
+
+/** A phone, tablet or computer that has scanned the code. */
+export interface RemoteDevice {
+  id: string;
+  name: string;
+  kind: 'phone' | 'tablet' | 'computer';
+  scope: RemoteScope;
+  pairedAt: number;
+  /** Epoch ms it stops working; null for 'always' and 'service'. */
+  expiresAt: number | null;
+  /** Has the page open right now. */
+  online: boolean;
+  lastSeen: number;
+}
+
+/** Whether the remote is serving, and the devices allowed to use it. */
+export interface RemoteInfo {
+  enabled: boolean;
+  devices: RemoteDevice[];
+  /** Why it could not start, fit to show. */
+  error?: string;
+}
+
+/** A code a new device scans to join. */
+export interface RemotePairing {
+  scope: RemoteScope;
+  /** One address per network this computer is on, likeliest first. Empty when off the network. */
+  urls: string[];
+  expiresAt: number;
+}
+
+/** What the phone shows: the words for the screen and what comes next. */
+export interface RemoteStatus {
+  /** What is on the projector, or '' when nothing is. */
+  live: string;
+  /** What the slide says (a lyric, a verse), or a word for it (Video, Imagen). */
+  text: string;
+  /** Where the live slide sits in its cue, when it has more than one. */
+  position: { index: number; total: number } | null;
+  /** What Next would show, when a deck is running. */
+  next: string | null;
+  /** The words of the slide Next would show (the staged one first), or null at the end. */
+  nextText: string | null;
+  nextPosition: { index: number; total: number } | null;
+  /** A slide waiting in Preview; the phone's Next sends it. */
+  staged: string | null;
+  black: boolean;
+  /** The running service: its name, its items, and which one is on screen. */
+  order: {
+    title: string;
+    items: { title: string; kind: string; skipped: boolean }[];
+    current: number;
+  } | null;
+  /** The slides of the item on screen, as one line each. */
+  slides: { items: string[]; current: number } | null;
+  /** When the service started, by Vea's clock, and Vea's clock now, so a device can correct its own. */
+  startedAt: number | null;
+  now: number;
+}
+
 export interface VeaAPI {
   // ── Output ────────────────────────────────────────────────────────────────
   /** Replace the projector state. Main keeps the last one and replays it. */
@@ -298,6 +377,20 @@ export interface VeaAPI {
   closeWindow(): void;
   isWindowMaximized(): Promise<boolean>;
   onWindowMaximized(cb: (maximized: boolean) => void): () => void;
+
+  // ── Phone remote ──────────────────────────────────────────────────────────
+  remoteInfo(): Promise<RemoteInfo>;
+  /** Start or stop serving the phone page. Remembered in settings by the caller. */
+  setRemoteEnabled(enabled: boolean): Promise<RemoteInfo>;
+  /** A code for a new device; the same one again while it is fresh. */
+  remotePair(scope: RemoteScope): Promise<RemotePairing | null>;
+  /** Stop a device (or every device) from controlling Vea. */
+  remoteForget(id: string | 'all'): Promise<RemoteInfo>;
+  remoteRename(id: string, name: string): Promise<RemoteInfo>;
+  /** Buttons pressed on a phone. */
+  onRemoteCommand(cb: (command: RemoteCommand) => void): () => void;
+  /** Tell the phones what is on screen now. */
+  sendRemoteStatus(status: RemoteStatus): void;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;
