@@ -59,6 +59,7 @@ export const DEFAULT_THEME: OutputTheme = {
   uppercase: false,
   showSlideLabel: true,
   showReference: true,
+  bibleLayout: 'stacked',
 };
 
 export const DEFAULT_SETTINGS: Settings = {
