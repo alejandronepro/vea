@@ -12,6 +12,7 @@ import { toast } from '../../state/uiStore';
 import { Button, Chip, IconButton } from '../../ui';
 import { Thumbnail } from '../assets/AssetBrowser';
 import { EffectsGallery } from '../assets/EffectsGallery';
+import { BACKGROUND_TEMPLATES, templatePreviewUrl } from '../../domain/backgroundTemplates';
 
 /**
  * Everything behind the words, in one place.
@@ -62,6 +63,7 @@ export function BackgroundPopover({ onClose }: { onClose(): void }) {
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <BackgroundSection />
+        <TemplateSection />
         <div className="rule-t" />
         <EffectsGallery compact />
       </div>
@@ -200,4 +202,87 @@ function BackgroundSection() {
       </div>
     </section>
   );
+}
+
+/**
+ * The backgrounds that come with Vea.
+ *
+ * A new church opens the Fondo panel to a library with nothing in it. These
+ * give it something to put up on the first Sabbath, and a picture for the
+ * seasons the year brings round: the cross, Communion, a baptism.
+ */
+function TemplateSection() {
+  const assets = useLibrary((s) => s.assets);
+  const addAssets = useLibrary((s) => s.addAssets);
+  const backdrop = useOutput((s) => s.live.backdrop);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const pick = async (id: string, name: string) => {
+    setBusy(id);
+    try {
+      const result = await window.vea.installTemplateBackground(id);
+      if (!result.ok) {
+        toast(t('fondo.templateFailed'), { tone: 'warn' });
+        return;
+      }
+      const asset =
+        addAssets([{ path: result.path, name }])[0] ??
+        useLibrary.getState().assets.find((a) => a.path === result.path);
+      if (asset) showBackground(asset);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <section className="flex flex-col gap-2 p-3 pt-1">
+      <header className="flex flex-col gap-0.5">
+        <h2 className="label">{t('fondo.templates')}</h2>
+        <p className="text-small text-bone-faint">{t('fondo.templatesHint')}</p>
+      </header>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(110px*var(--ui-scale)),1fr))] gap-2">
+        {BACKGROUND_TEMPLATES.map((template) => {
+          const name = t(template.name);
+          const installed = assets.find((a) => isTemplatePath(a.path, template.id));
+          const now = !!installed && backdrop?.src === installed.path;
+          return (
+            <button
+              key={template.id}
+              type="button"
+              aria-pressed={now}
+              disabled={busy !== null}
+              data-template={template.id}
+              title={name}
+              onClick={() => (installed ? showBackground(installed) : void pick(template.id, name))}
+              className={clsx(
+                'group overflow-hidden rounded-panel border bg-ink-850 text-left transition-colors disabled:cursor-wait',
+                now ? 'border-signal shadow-[0_0_0_1px_var(--signal)]' : 'border-ink-600 hover:border-ink-500',
+              )}
+            >
+              <div className="relative aspect-video bg-black">
+                <img
+                  src={templatePreviewUrl(template.id)}
+                  alt=""
+                  loading="lazy"
+                  draggable={false}
+                  className="h-full w-full object-cover"
+                />
+                {now && (
+                  <Chip tone="signal" className="pointer-events-none absolute left-1 top-1 bg-ink-900/80">
+                    {t('fondo.now')}
+                  </Chip>
+                )}
+              </div>
+              <span className="block truncate px-2 py-1 text-small text-bone-soft">{name}</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** A template's copy lives at `<userData>/backgrounds/<id>.jpg`. */
+function isTemplatePath(path: string, id: string): boolean {
+  return path.replace(/\\/g, '/').endsWith(`/backgrounds/${id}.jpg`);
 }

@@ -98,6 +98,7 @@ export const CH = {
 
   // Backgrounds
   wallpaperImport: 'wallpaper:import',
+  templateBackground: 'backgrounds:template',
 
   // Program sync through a shared folder
   syncInfo: 'sync:info',
@@ -409,6 +410,8 @@ export interface VeaAPI {
   revealDownloads(): Promise<void>;
   /** Copy the computer's desktop picture into Vea, to use as a background. */
   importWallpaper(): Promise<WallpaperResult>;
+  /** Copy one of the bundled template backgrounds into Vea, by its id. */
+  installTemplateBackground(id: string): Promise<WallpaperResult>;
 
   // ── Window frame ──────────────────────────────────────────────────────────
   /** The OS, known before anything async so the title rail lays out once. */

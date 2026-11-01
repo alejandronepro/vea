@@ -14,6 +14,7 @@ import { getHymnSyncStatus, syncHymns } from './hymnSync';
 import { setStreamFrame, startStream, stopStream, streamInfo, type StreamOptions } from './stream';
 import { forgetDevice, pairDevice, remoteInfo, renameDevice, setRemoteStatus, startRemote, stopRemote } from './remote';
 import { importWallpaper } from './wallpaper';
+import { installTemplateBackground } from './backgrounds';
 import { chooseSyncFolder, noteDeleted, revealSyncFolder, runSync, stopSync, syncInfo } from './programSync';
 import { commitDeck, convertDeck, openRenderedDeck, writeDeckPage } from './slides';
 import {
@@ -272,6 +273,7 @@ export function registerIpc(): void {
   ipcMain.handle(CH.downloadList, () => listJobs());
   ipcMain.handle(CH.downloadReveal, () => revealDownloads());
   ipcMain.handle(CH.wallpaperImport, () => importWallpaper());
+  ipcMain.handle(CH.templateBackground, (_e, id: unknown) => installTemplateBackground(id));
 
   // ── Window frame ──────────────────────────────────────────────────────────
   ipcMain.on(CH.windowMinimize, () => getControlWindow()?.minimize());
