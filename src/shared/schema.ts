@@ -161,7 +161,7 @@ export interface PanelState {
     panes: boolean;
   };
   assets: { mode: 'library' | 'browse' | 'download' | 'effects'; filter: 'all' | 'image' | 'video' | 'document'; query: string };
-  messages: { text: string; style: Omit<MessageSlideData, 'text'> };
+  messages: { text: string; style: Omit<MessageSlideData, 'text'>; mode?: 'message' | 'ticker' };
   timer: {
     mode: 'duration' | 'until';
     minutes: string;

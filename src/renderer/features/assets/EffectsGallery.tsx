@@ -21,10 +21,14 @@ const THUMB_H = 216;
  * operator sees what the room would see before choosing. One press puts it on
  * the screen and a second takes it off: the same as Black or the ticker.
  */
-export function EffectsGallery() {
+export function EffectsGallery({ compact = false }: { compact?: boolean }) {
   const effect = useSettings((s) => s.settings.effect);
   const assets = useLibrary((s) => s.assets);
   const loops = assets.filter((asset) => asset.kind === 'video' && asset.effect);
+
+  const grid = compact
+    ? 'grid grid-cols-[repeat(auto-fill,minmax(calc(150px*var(--ui-scale)),1fr))] gap-2.5'
+    : 'grid grid-cols-[repeat(auto-fill,minmax(calc(208px*var(--ui-scale)),1fr))] gap-3';
 
   const isOn = (kind: EffectKind, assetId?: string) =>
     effect.show && effect.kind === kind && (kind !== 'video' || effect.assetId === assetId);
@@ -37,14 +41,14 @@ export function EffectsGallery() {
     );
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-3">
+    <div className={compact ? 'p-3' : 'min-h-0 flex-1 overflow-y-auto p-3'}>
       <div className="flex flex-col gap-5">
         <section className="flex flex-col gap-2">
           <header className="flex flex-col gap-0.5">
-            <h2 className="label">{t('effects.builtIn')}</h2>
+            <h2 className="label">{t(compact ? 'fondo.effect' : 'effects.builtIn')}</h2>
             <p className="text-small text-bone-faint">{t('effects.builtInHint')}</p>
           </header>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(208px*var(--ui-scale)),1fr))] gap-3">
+          <div className={grid}>
             {BUILT_IN_EFFECTS.map((kind) => (
               <EffectTile
                 key={kind}
@@ -72,7 +76,7 @@ export function EffectsGallery() {
               <Empty>{t('effects.mineEmpty')}</Empty>
             </div>
           ) : (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(208px*var(--ui-scale)),1fr))] gap-3">
+            <div className={grid}>
               {loops.map((asset) => (
                 <LoopTile
                   key={asset.id}

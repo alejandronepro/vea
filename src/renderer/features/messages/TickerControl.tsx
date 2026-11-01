@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { Check, Play, X } from 'lucide-react';
 import type { TickerPosition, TickerSpeed } from '../../../shared/types';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
-import { tickerLines } from '../../output/OutputCanvas';
+import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas, tickerLines } from '../../output/OutputCanvas';
+import type { OutputState } from '../../../shared/types';
 import { Button, Input, Segmented, Textarea } from '../../ui';
 import { t } from '../../lib/i18n';
 
@@ -15,6 +16,10 @@ import { t } from '../../lib/i18n';
  * keep a hymn or a sermon deck up and still tell the room about Wednesday's
  * prayer meeting. While it is on air the words are a draft until Update is
  * pressed, so half-typed notices never reach the screen.
+ *
+ * It has the Mensajes tab to itself (beside Mensaje), with the screen as it is
+ * now and the crawl drawn over it, so the operator sees the notices against
+ * the hymn or sermon they will run over.
  */
 export function TickerControl() {
   const ticker = useSettings((s) => s.settings.ticker);
@@ -26,7 +31,11 @@ export function TickerControl() {
   const count = tickerLines(draft).length;
 
   return (
-    <section className="rule-t shrink-0 p-2.5">
+    <div className="flex min-h-0 flex-1 gap-4 overflow-y-auto p-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <TickerPreview text={draft} />
+      </div>
+    <section className="w-[calc(340px*var(--ui-scale))] shrink-0">
       <div
         className={clsx(
           'flex flex-col gap-2.5 rounded-panel border p-2.5 transition-colors duration-150',
@@ -55,7 +64,7 @@ export function TickerControl() {
 
         <div className="relative">
           <Textarea
-            rows={3}
+            rows={6}
             value={draft}
             onChange={(event) => {
               setDraft(event.target.value);
@@ -133,5 +142,51 @@ export function TickerControl() {
         </p>
       </div>
     </section>
+    </div>
+  );
+}
+
+/** The screen as it is now, with the draft crawling over it. */
+function TickerPreview({ text }: { text: string }) {
+  const live = useOutput((s) => s.live);
+  const ticker = useSettings((s) => s.settings.ticker);
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.3);
+
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / CANVAS_WIDTH));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const sample = tickerLines(text).length > 0;
+  const state: OutputState = {
+    ...live,
+    black: false,
+    freeze: false,
+    ticker: { ...ticker, text: sample ? text : t('ticker.placeholder'), show: true },
+  };
+
+  return (
+    <div
+      ref={ref}
+      className="relative w-full shrink-0 overflow-hidden bg-black shadow-[inset_0_0_0_1px_var(--ink-600)]"
+      style={{ aspectRatio: '16 / 9' }}
+    >
+      <div
+        style={{
+          width: CANVAS_WIDTH,
+          height: CANVAS_HEIGHT,
+          transform: `scale(${scale})`,
+          transformOrigin: 'top left',
+          pointerEvents: 'none',
+          opacity: sample ? 1 : 0.45,
+        }}
+      >
+        <OutputCanvas state={state} />
+      </div>
+    </div>
   );
 }
