@@ -383,7 +383,7 @@ export function setRemoteStatus(value: unknown): void {
 // ── Server ──────────────────────────────────────────────────────────────────
 
 /** IBM Plex Sans as Vite bundled it, found by name since the file is hashed. */
-function plexFile(weight: string): string | null {
+export function plexFile(weight: string): string | null {
   const dir = path.join(__dirname, '..', 'renderer', 'assets');
   try {
     const name = fs

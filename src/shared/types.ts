@@ -539,6 +539,24 @@ export interface Settings {
   lastBrowseDir: string | null;
   /** Serve the phone remote on the local network. */
   phoneRemote: boolean;
+  /** Lower thirds for the livestream. Optional so older files still load. */
+  stream?: StreamSettings;
+}
+
+/** A name kept for the livestream's name card. */
+export interface StreamName {
+  id: string;
+  name: string;
+  /** "Predicador", "Primer anciano", a sermon title… */
+  role: string;
+}
+
+export interface StreamSettings {
+  /** Serve the OBS overlay page on this computer. */
+  enabled: boolean;
+  /** Carry the hymn lyrics and Bible passages on the projector into the stream. */
+  follow: boolean;
+  names: StreamName[];
 }
 
 // ── Filesystem browsing ─────────────────────────────────────────────────────

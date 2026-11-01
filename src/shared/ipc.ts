@@ -15,6 +15,7 @@ import type {
   SlideDeck,
 } from './types';
 import type { StoreKey } from './schema';
+import type { LowerThirdFrame } from './lowerThird';
 
 export const CH = {
   // Output routing
@@ -88,6 +89,11 @@ export const CH = {
   remoteRename: 'remote:rename',
   remoteCommand: 'remote:command',
   remoteStatus: 'remote:status',
+
+  // Livestream overlay
+  streamInfo: 'stream:info',
+  streamSetEnabled: 'stream:set-enabled',
+  streamFrame: 'stream:frame',
 
   // Backgrounds
   wallpaperImport: 'wallpaper:import',
@@ -259,6 +265,19 @@ export interface RemoteInfo {
   error?: string;
 }
 
+/** Whether the OBS overlay page is being served, and where. */
+export interface StreamInfo {
+  enabled: boolean;
+  /** The address to give OBS; null while off. */
+  url: string | null;
+  width: number;
+  height: number;
+  /** Pages (OBS sources) connected right now. */
+  viewers: number;
+  /** Why it could not start, fit to show. */
+  error?: string;
+}
+
 /** A code a new device scans to join. */
 export interface RemotePairing {
   scope: RemoteScope;
@@ -401,6 +420,13 @@ export interface VeaAPI {
   onRemoteCommand(cb: (command: RemoteCommand) => void): () => void;
   /** Tell the phones what is on screen now. */
   sendRemoteStatus(status: RemoteStatus): void;
+
+  // ── Livestream overlay ────────────────────────────────────────────────────
+  streamInfo(): Promise<StreamInfo>;
+  /** Start or stop serving the OBS page. Remembered in settings by the caller. */
+  setStreamEnabled(enabled: boolean): Promise<StreamInfo>;
+  /** What the lower third says now. */
+  sendStreamFrame(frame: LowerThirdFrame): void;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;

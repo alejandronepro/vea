@@ -62,6 +62,7 @@ export const useSettings = create<SettingsState>((set, get) => ({
       // The same for the effect: chosen once, switched on by hand each time.
       effect: { ...DEFAULT_SETTINGS.effect, ...(stored.effect ?? {}), show: false },
       theme: { ...DEFAULT_THEME, ...(stored.theme ?? {}) },
+      stream: { ...DEFAULT_SETTINGS.stream!, ...(stored.stream ?? {}) },
     };
     applyChrome(settings);
     set({ settings, ready: true });

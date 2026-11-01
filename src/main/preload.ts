@@ -102,6 +102,11 @@ const api: VeaAPI = {
   onRemoteCommand: (cb) => subscribe<RemoteCommand>(CH.remoteCommand, cb),
   sendRemoteStatus: (status) => ipcRenderer.send(CH.remoteStatus, status),
 
+  // Livestream overlay
+  streamInfo: () => ipcRenderer.invoke(CH.streamInfo),
+  setStreamEnabled: (enabled) => ipcRenderer.invoke(CH.streamSetEnabled, enabled),
+  sendStreamFrame: (frame) => ipcRenderer.send(CH.streamFrame, frame),
+
   // App
   appInfo: () => ipcRenderer.invoke(CH.appInfo),
   reportError: (message: string, stack?: string) => ipcRenderer.send(CH.appError, message, stack),
