@@ -78,6 +78,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ticker: { show: false, text: '', label: 'Avisos', position: 'bottom', speed: 'normal' },
   theme: DEFAULT_THEME,
   lastBrowseDir: null,
+  phoneRemote: false,
 };
 
 /** Recently used items, surfaced by the command palette. */
