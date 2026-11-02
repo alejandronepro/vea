@@ -27,6 +27,7 @@ export function startFakeObs({
     service: structuredClone(service),
     audio: audio.map((name) => ({ name, muted: false })),
     bytes: 0,
+    cpu: 12.4,
   };
   const clients = new Set();
   const server = http.createServer((_req, res) => res.writeHead(426).end());
@@ -168,6 +169,8 @@ export function startFakeObs({
           broadcast('StreamStateChanged', { outputActive: false, outputState: 'OBS_WEBSOCKET_OUTPUT_STOPPED' });
         }, 600);
         return;
+      case 'GetStats':
+        return reply(c, d, { cpuUsage: state.cpu, activeFps: 30, renderSkippedFrames: 0, outputSkippedFrames: 0 });
       default:
         return reply(c, d, {}, false, 'unknown request');
     }

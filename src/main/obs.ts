@@ -65,6 +65,7 @@ function idle(): ObsStatus {
     version: null,
     bitrateKbps: null,
     dropped: null,
+    cpu: null,
   };
 }
 
@@ -211,6 +212,7 @@ function open(): void {
     publish({
       state: 'connecting',
       error: identified ? 'lost' : 'unreachable',
+      cpu: null,
       scenes: [],
       scene: null,
       stream: 'stopped',
@@ -312,6 +314,14 @@ async function refreshStream(): Promise<void> {
     });
   } catch {
     /* the next poll tries again */
+  }
+  try {
+    // Mostly for OBS on this computer, where it shares the processor with Vea's videos.
+    const stats = await request('GetStats');
+    const cpu = typeof stats.cpuUsage === 'number' && Number.isFinite(stats.cpuUsage) ? Math.round(stats.cpuUsage) : null;
+    if (cpu !== status.cpu) publish({ cpu: cpu === null ? null : Math.max(0, Math.min(100, cpu)) });
+  } catch {
+    /* older OBS, or a moment of lag */
   }
 }
 

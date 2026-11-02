@@ -28,7 +28,7 @@ import type {
   RemoteScope,
   UpdateStatus,
 } from '../../../shared/ipc';
-import type { ClockPosition, OutputState } from '../../../shared/types';
+import { obsWhere, type ClockPosition, type OutputState } from '../../../shared/types';
 import { DEFAULT_THEME } from '../../../shared/schema';
 import { VERSIONS } from '../../domain/bible';
 import { useOutput } from '../../state/outputStore';
@@ -39,9 +39,10 @@ import { useLibrary } from '../../state/libraryStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { Button, Field, IconButton, Segmented, Select, Toggle } from '../../ui';
 import { t, type MessageKey } from '../../lib/i18n';
-import { ObsConnection, ObsGuide } from '../stream/ObsControl';
-import { ObsOverlayScenes, ObsSetupTool, ObsStreamKeys } from '../stream/ObsSetup';
+import { ObsConnection, ObsGuide, ObsHere } from '../stream/ObsControl';
+import { ObsOverlayScenes, ObsSetupHere, ObsSetupTool, ObsStreamKeys, ObsWhere } from '../stream/ObsSetup';
 import { LowerThirdsOutput } from '../stream/StreamControl';
+import { DEFAULT_SETTINGS } from '../../../shared/schema';
 
 const CLOCK_POSITIONS: { value: ClockPosition; label: string }[] = [
   { value: 'top-left', label: 'Arriba izq.' },
@@ -354,17 +355,34 @@ function OutputSection() {
  * Transmisión tab.
  */
 function StreamSection() {
+  const where = useSettings((s) => obsWhere(s.settings.obs ?? DEFAULT_SETTINGS.obs!));
   return (
     <Section title={t('nav.stream')} hint={t('stream.settingsHint')}>
-      <ObsStreamKeys />
-      <ObsSetupTool />
-      <ObsConnection />
-      <ObsOverlayScenes />
-      <LowerThirdsOutput />
-      <section className="flex flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
-        <h3 className="label">{t('obs.manual')}</h3>
-        <ObsGuide />
-      </section>
+      <ObsWhere />
+      {where === 'here' && (
+        <>
+          <ObsHere />
+          <ObsSetupHere />
+          <ObsStreamKeys />
+        </>
+      )}
+      {where === 'other' && (
+        <>
+          <ObsStreamKeys />
+          <ObsSetupTool />
+          <ObsConnection />
+        </>
+      )}
+      {where !== null && (
+        <>
+          <ObsOverlayScenes />
+          <LowerThirdsOutput here={where === 'here'} />
+          <section className="flex flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+            <h3 className="label">{t('obs.manual')}</h3>
+            <ObsGuide here={where === 'here'} />
+          </section>
+        </>
+      )}
     </Section>
   );
 }

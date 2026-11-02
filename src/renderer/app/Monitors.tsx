@@ -14,7 +14,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import type { OutputState, SlidePayload } from '../../shared/types';
+import { obsWhere, type OutputState, type SlidePayload } from '../../shared/types';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../output/OutputCanvas';
 import { StillMedia } from '../output/slides/deckMedia';
 import { isOnAir, useOutput } from '../state/outputStore';
@@ -24,7 +24,7 @@ import { useSettings } from '../state/settingsStore';
 import { useUi } from '../state/uiStore';
 import { Button, IconButton, Kbd, refusePointerFocus } from '../ui';
 import { useObs, useObsShot } from '../state/obs';
-import { AudioRow, SceneButtons, StreamButton, StreamState, isLive } from '../features/stream/ObsControl';
+import { AudioRow, ObsCpu, SceneButtons, StreamButton, StreamState, isLive } from '../features/stream/ObsControl';
 import type { ObsStatus } from '../../shared/ipc';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
@@ -189,6 +189,7 @@ export function Monitors() {
 function ObsBar() {
   const enabled = useSettings((s) => s.settings.obs?.enabled ?? false);
   const auto = useSettings((s) => s.settings.obs?.auto ?? false);
+  const here = useSettings((s) => (s.settings.obs ? obsWhere(s.settings.obs) === 'here' : false));
   const status = useObs((s) => s.status);
   const setTab = useUi((s) => s.setTab);
   const poppedOut = useUi((s) => s.streamWindowOpen);
@@ -213,7 +214,13 @@ function ObsBar() {
             {t('obs.autoChip')}
           </span>
         )}
+        <ObsCpu status={status} short className="text-micro" />
         <div className="ml-auto flex items-center gap-0.5">
+          {!connected && here && (
+            <Button tone="quiet" size="sm" onClick={() => void window.vea.obsLaunch()}>
+              {t('obs.open')}
+            </Button>
+          )}
           {!connected && (
             <Button tone="quiet" size="sm" onClick={() => setTab('stream')}>
               {t('obs.setup')}

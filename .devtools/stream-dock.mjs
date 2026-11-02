@@ -54,6 +54,11 @@ const openTab = async () => {
 // Connect OBS once, in Ajustes › Transmisión.
 await control.click('[aria-label="Ajustes"]');
 await control.locator('nav button:has-text("Transmisión")').last().click();
+{
+  // 0.1.34 asks where OBS is first; these tests are about a streaming computer.
+  const other = control.locator('button[role="radio"]:has-text("En otra computadora")');
+  if ((await other.count()) && (await other.getAttribute('aria-checked')) !== 'true') await other.click();
+}
 await control.waitForTimeout(400);
 const field = (label) => control.locator(`label:has-text("${label}") + input, label:has-text("${label}") + div input`).first();
 await field('Dirección de la computadora de transmisión').fill('127.0.0.1');
