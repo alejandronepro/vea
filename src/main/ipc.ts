@@ -30,6 +30,7 @@ import { setStreamFrame, startStream, stopStream, streamInfo, type StreamOptions
 import {
   forgetDevice,
   pairDevice,
+  pairGuest,
   remoteInfo,
   remoteReply,
   renameDevice,
@@ -119,6 +120,7 @@ export function registerIpc(): void {
     enabled === true ? startRemote() : stopRemote(),
   );
   ipcMain.handle(CH.remotePair, (_e, scope: unknown) => pairDevice(scope));
+  ipcMain.handle(CH.remoteShare, (_e, canPage: unknown) => pairGuest(canPage));
   ipcMain.handle(CH.remoteForget, (_e, id: unknown) => forgetDevice(id));
   ipcMain.handle(CH.remoteRename, (_e, id: unknown, name: unknown) => renameDevice(id, name));
   ipcMain.on(CH.remoteStatus, (_e, status: unknown) => setRemoteStatus(status));
