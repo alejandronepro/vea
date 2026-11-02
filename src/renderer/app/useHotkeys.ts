@@ -3,7 +3,7 @@ import { useOutput } from '../state/outputStore';
 import { usePlayback } from '../state/playbackStore';
 import { useSlideMedia } from '../state/slideMedia';
 import { useUi, type LibraryTab } from '../state/uiStore';
-import { clearScreen, takeToAir } from '../state/actions';
+import { takeToAir } from '../state/actions';
 import { MOD_KEY } from '../lib/util';
 
 const TAB_ORDER: LibraryTab[] = ['hymnal', 'bible', 'assets', 'messages', 'stream'];
@@ -150,11 +150,11 @@ export function useHotkeys(): void {
 
         case 'Escape':
           // Escape backs out one step at a time: first the presenter view, then
-          // the staged slide, then the screen. It never stops a running
-          // service — that needs a button.
+          // the staged slide. It never touches the screen: Escape is the key
+          // people press to close things, and one stray press used to empty
+          // the projector mid-service. Emptying it is the monitor's button.
           if (ui.presenterOpen) ui.setPresenterOpen(false);
           else if (output.staged) output.discard();
-          else if (output.live.slide.kind !== 'blank') clearScreen();
           break;
 
         case '?':
@@ -198,10 +198,10 @@ export const SHORTCUTS: { keys: string[]; description: string }[] = [
   { keys: ['Inicio', 'Fin'], description: 'Primera y última diapositiva' },
   { keys: ['N', 'Intro'], description: 'Ir a la diapositiva número N' },
   { keys: ['F5'], description: 'Abrir la vista del presentador' },
-  { keys: ['↑', '↓'], description: 'Elemento anterior y siguiente del programa' },
+  { keys: ['↑', '↓'], description: 'Parte anterior y siguiente del programa' },
   { keys: ['B'], description: 'Poner la pantalla en negro (también el punto)' },
   { keys: ['F'], description: 'Congelar la imagen' },
-  { keys: ['Esc'], description: 'Salir del presentador, descartar lo preparado, luego vaciar la pantalla' },
+  { keys: ['Esc'], description: 'Salir del presentador o descartar lo preparado. Nunca vacía la pantalla' },
   { keys: [MOD_KEY, 'K'], description: 'Buscar en todo' },
   { keys: [MOD_KEY, '1'], description: 'Ir a una pestaña de la biblioteca' },
   { keys: ['?'], description: 'Ver estos atajos' },

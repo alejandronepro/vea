@@ -97,7 +97,13 @@ export function LowerThirds() {
         {draft ? (
           <Chip tone="stage">{t('stream.draft')}</Chip>
         ) : onStream.kind !== 'none' ? (
-          <Chip tone="live">{t('stream.onAir')}</Chip>
+          // Red means the stream has it. Until the band is turned on for OBS
+          // it is only a preview here, and the chip says so in grey.
+          stream.enabled ? (
+            <Chip tone="live">{t('stream.onAir')}</Chip>
+          ) : (
+            <Chip>{t('stream.previewOnly')}</Chip>
+          )
         ) : null}
       </header>
 
@@ -124,12 +130,13 @@ export function LowerThirds() {
       <section
         className={clsx(
           'flex flex-col gap-2 rounded-panel border p-2.5 transition-colors duration-150',
-          card ? 'border-onair-edge bg-onair-soft' : 'border-ink-600 bg-ink-800',
+          card && stream.enabled ? 'border-onair-edge bg-onair-soft' : 'border-ink-600 bg-ink-800',
         )}
       >
         <header className="flex h-5 items-center gap-2">
           <h3 className="label truncate">{t('stream.card')}</h3>
-          {card && (
+          {card && !stream.enabled && <Chip className="ml-auto">{t('stream.previewOnly')}</Chip>}
+          {card && stream.enabled && (
             <span className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap text-micro font-bold uppercase tracking-[0.06em] text-onair">
               <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
               {t('stream.onAir')}
