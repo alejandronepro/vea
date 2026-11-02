@@ -123,6 +123,9 @@ export const CH = {
   obsOverlayScenes: 'obs:overlay-scenes',
   obsSetOverlayScenes: 'obs:set-overlay-scenes',
   obsSaveSetupTool: 'obs:save-setup-tool',
+  obsRunSetupHere: 'obs:run-setup-here',
+  obsLocal: 'obs:local',
+  obsLaunch: 'obs:launch',
 
   // Backgrounds
   wallpaperImport: 'wallpaper:import',
@@ -433,6 +436,14 @@ export interface ObsStatus {
   bitrateKbps: number | null;
   /** Share of frames OBS dropped on the way out since the stream started, 0 to 1. */
   dropped: number | null;
+  /** OBS's own CPU use, 0 to 100, while connected. */
+  cpu: number | null;
+}
+
+/** OBS on this computer: whether it is installed, and whether it is open. */
+export interface ObsLocalInfo {
+  installed: boolean;
+  running: boolean;
 }
 
 /** One OBS source with sound, as the meter shows it. */
@@ -456,6 +467,8 @@ export interface ObsSetupOptions {
   password: string;
   youtubeKey: string;
   facebookKey: string;
+  /** OBS is on this computer: leave the firewall closed and skip the network steps. */
+  local?: boolean;
 }
 
 /** A code a new device scans to join. */
@@ -665,6 +678,11 @@ export interface VeaAPI {
   obsSetOverlayScenes(scenes: string[]): Promise<{ ok: boolean; error?: 'serve' | 'failed'; scenes?: string[] | null }>;
   /** Ask for a folder and write the streaming computer's setup tool there. Its path, or null. */
   obsSaveSetupTool(options: ObsSetupOptions): Promise<string | null>;
+  /** Run the setup tool on this computer, for OBS installed here. */
+  obsRunSetupHere(options: ObsSetupOptions): Promise<'started' | 'unsupported' | 'failed'>;
+  obsLocal(): Promise<ObsLocalInfo>;
+  /** Open OBS on this computer. 'running' when it already was. */
+  obsLaunch(): Promise<'opened' | 'running' | 'missing' | 'failed'>;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;

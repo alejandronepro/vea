@@ -155,6 +155,9 @@ const api: VeaAPI = {
   obsOverlayScenes: () => ipcRenderer.invoke(CH.obsOverlayScenes),
   obsSetOverlayScenes: (scenes) => ipcRenderer.invoke(CH.obsSetOverlayScenes, scenes),
   obsSaveSetupTool: (options) => ipcRenderer.invoke(CH.obsSaveSetupTool, options),
+  obsRunSetupHere: (options) => ipcRenderer.invoke(CH.obsRunSetupHere, options),
+  obsLocal: () => ipcRenderer.invoke(CH.obsLocal),
+  obsLaunch: () => ipcRenderer.invoke(CH.obsLaunch),
 
   // App
   appInfo: () => ipcRenderer.invoke(CH.appInfo),

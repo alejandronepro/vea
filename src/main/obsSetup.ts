@@ -18,10 +18,11 @@
  * its settings when it closes, so the script waits for OBS to be closed.
  */
 
-import { BrowserWindow, dialog, shell } from 'electron';
+import { app, BrowserWindow, dialog, shell } from 'electron';
+import { execFile, spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
-import type { ObsSetupOptions } from '../shared/ipc';
+import type { ObsLocalInfo, ObsSetupOptions } from '../shared/ipc';
 import { appendErrorLog } from './store';
 import { getControlWindow } from './windows';
 
@@ -33,7 +34,16 @@ function clean(value: unknown): ObsSetupOptions | null {
   const password = typeof v.password === 'string' ? v.password.slice(0, 256) : '';
   const key = (k: unknown) => (typeof k === 'string' && /^[A-Za-z0-9_-]{0,120}$/.test(k.trim()) ? k.trim() : '');
   if (password.length < 6) return null;
-  return { port, password, youtubeKey: key(v.youtubeKey), facebookKey: key(v.facebookKey) };
+  return { port, password, youtubeKey: key(v.youtubeKey), facebookKey: key(v.facebookKey), local: v.local === true };
+}
+
+function writeTool(dir: string, options: ObsSetupOptions): void {
+  fs.mkdirSync(dir, { recursive: true });
+  const bom = Buffer.from([0xef, 0xbb, 0xbf]);
+  // Windows PowerShell 5.1 reads a script without a BOM as ANSI, which breaks the accents.
+  fs.writeFileSync(path.join(dir, 'preparar-obs.ps1'), Buffer.concat([bom, Buffer.from(SCRIPT.replace(/\r?\n/g, '\r\n'))]));
+  fs.writeFileSync(path.join(dir, 'Preparar OBS.cmd'), LAUNCHER.replace(/\r?\n/g, '\r\n'));
+  fs.writeFileSync(path.join(dir, 'vea-obs.json'), JSON.stringify(options, null, 2));
 }
 
 export async function saveObsSetupTool(value: unknown): Promise<string | null> {
@@ -49,18 +59,92 @@ export async function saveObsSetupTool(value: unknown): Promise<string | null> {
   if (result.canceled || !result.filePaths[0]) return null;
   const dir = path.join(result.filePaths[0], FOLDER);
   try {
-    fs.mkdirSync(dir, { recursive: true });
-    const bom = Buffer.from([0xef, 0xbb, 0xbf]);
-    // Windows PowerShell 5.1 reads a script without a BOM as ANSI, which breaks the accents.
-    fs.writeFileSync(path.join(dir, 'preparar-obs.ps1'), Buffer.concat([bom, Buffer.from(SCRIPT.replace(/\r?\n/g, '\r\n'))]));
-    fs.writeFileSync(path.join(dir, 'Preparar OBS.cmd'), LAUNCHER.replace(/\r?\n/g, '\r\n'));
-    fs.writeFileSync(path.join(dir, 'vea-obs.json'), JSON.stringify(options, null, 2));
+    writeTool(dir, { ...options, local: false });
     fs.writeFileSync(path.join(dir, 'LEAME.txt'), README.replace(/\r?\n/g, '\r\n'));
     shell.showItemInFolder(path.join(dir, 'Preparar OBS.cmd'));
     return dir;
   } catch (err) {
     appendErrorLog('obs setup tool save failed', String(err));
     return null;
+  }
+}
+
+/**
+ * OBS on this computer: the same tool, run straight away. It is written to
+ * Vea's own data folder and deletes its copy of the keys once it has read them.
+ */
+export async function runObsSetupHere(value: unknown): Promise<'started' | 'unsupported' | 'failed'> {
+  const options = clean(value);
+  if (!options) return 'failed';
+  if (process.platform !== 'win32') return 'unsupported';
+  const dir = path.join(app.getPath('userData'), 'obs-setup');
+  try {
+    writeTool(dir, { ...options, local: true });
+    const error = await shell.openPath(path.join(dir, 'Preparar OBS.cmd'));
+    if (error) throw new Error(error);
+    return 'started';
+  } catch (err) {
+    appendErrorLog('obs setup here failed', String(err));
+    return 'failed';
+  }
+}
+
+// ── OBS on this computer ─────────────────────────────────────────────────────
+
+function run(file: string, args: string[]): Promise<string> {
+  return new Promise((resolve) => {
+    execFile(file, args, { windowsHide: true, timeout: 5000 }, (err, stdout) => resolve(err ? '' : String(stdout)));
+  });
+}
+
+/** Where OBS's program is, or null when it is not installed. */
+async function findObs(): Promise<string | null> {
+  if (process.platform === 'win32') {
+    for (const key of ['HKLM\\SOFTWARE\\OBS Studio', 'HKLM\\SOFTWARE\\WOW6432Node\\OBS Studio']) {
+      const out = await run('reg', ['query', key, '/ve']);
+      const dir = /REG_SZ\s+(.+)/.exec(out)?.[1]?.trim();
+      const exe = dir ? path.join(dir, 'bin', '64bit', 'obs64.exe') : null;
+      if (exe && fs.existsSync(exe)) return exe;
+    }
+    const guess = path.join(process.env.ProgramFiles ?? 'C:\\Program Files', 'obs-studio', 'bin', '64bit', 'obs64.exe');
+    return fs.existsSync(guess) ? guess : null;
+  }
+  if (process.platform === 'darwin') {
+    return fs.existsSync('/Applications/OBS.app') ? '/Applications/OBS.app' : null;
+  }
+  const out = (await run('which', ['obs'])).trim();
+  return out || null;
+}
+
+async function obsRunning(): Promise<boolean> {
+  if (process.platform === 'win32') {
+    return /obs64\.exe/i.test(await run('tasklist', ['/FI', 'IMAGENAME eq obs64.exe', '/NH']));
+  }
+  return (await run('pgrep', ['-ix', 'obs'])).trim().length > 0;
+}
+
+export async function obsLocal(): Promise<ObsLocalInfo> {
+  const [exe, running] = await Promise.all([findObs(), obsRunning()]);
+  return { installed: exe !== null || running, running };
+}
+
+export async function obsLaunch(): Promise<'opened' | 'running' | 'missing' | 'failed'> {
+  if (await obsRunning()) return 'running';
+  const exe = await findObs();
+  if (!exe) return 'missing';
+  try {
+    const child =
+      process.platform === 'darwin'
+        ? spawn('open', ['-a', exe], { detached: true, stdio: 'ignore' })
+        : // OBS looks for its files next to where it starts, so it starts in its own folder.
+          // After a power cut it would ask about safe mode; a volunteer should not have to answer that.
+          spawn(exe, ['--disable-shutdown-check'], { cwd: path.dirname(exe), detached: true, stdio: 'ignore' });
+    child.on('error', (err) => appendErrorLog('obs launch failed', String(err)));
+    child.unref();
+    return 'opened';
+  } catch (err) {
+    appendErrorLog('obs launch failed', String(err));
+    return 'failed';
   }
 }
 
@@ -116,6 +200,10 @@ if (-not (Test-Path $cfgFile)) { Warn 'Falta vea-obs.json junto a este archivo. 
 $cfg = Get-Content -Raw -Encoding UTF8 $cfgFile | ConvertFrom-Json
 $port = [int]$cfg.port
 if ($port -le 0) { $port = 4455 }
+# Vea en esta misma computadora: no hace falta abrir nada a la red.
+$local = ($cfg.local -eq $true)
+# La copia que Vea dejó en su propia carpeta lleva las claves: ya no hace falta.
+if ($local) { Remove-Item -Force $cfgFile -ErrorAction SilentlyContinue }
 
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 function Backup($file) {
@@ -199,13 +287,19 @@ if (-not $ws.PSObject.Properties['alerts_enabled']) { SetProp $ws 'alerts_enable
 WriteJson $wsFile $ws
 Ok ('Servidor WebSocket activado en el puerto ' + $port + ', con la contraseña de Vea.')
 
-try {
-  $rule = 'OBS WebSocket (Vea)'
-  Get-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue | Remove-NetFirewallRule
-  New-NetFirewallRule -DisplayName $rule -Direction Inbound -Protocol TCP -LocalPort $port -Action Allow -Profile Private,Domain | Out-Null
-  Ok 'Firewall de Windows: permitido en redes privadas.'
-} catch {
-  Warn 'No se pudo abrir el firewall. Si Windows pregunta al abrir OBS, permita Redes privadas.'
+if ($local) {
+  # Una regla que dejó una preparación anterior para otra computadora ya no hace falta.
+  Get-NetFirewallRule -DisplayName 'OBS WebSocket (Vea)' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+  Ok 'Firewall de Windows: cerrado. Vea está en esta misma computadora.'
+} else {
+  try {
+    $rule = 'OBS WebSocket (Vea)'
+    Get-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+    New-NetFirewallRule -DisplayName $rule -Direction Inbound -Protocol TCP -LocalPort $port -Action Allow -Profile Private,Domain | Out-Null
+    Ok 'Firewall de Windows: permitido en redes privadas.'
+  } catch {
+    Warn 'No se pudo abrir el firewall. Si Windows pregunta al abrir OBS, permita Redes privadas.'
+  }
 }
 
 # 4. Claves de transmisión, en el perfil que OBS usa
@@ -283,11 +377,16 @@ if ($profileDir -and $facebook) {
   Ok 'Facebook se transmite junto con la transmisión principal (obs-multi-rtmp).'
 }
 
-# 5. Abrir OBS al encender
+# 5. Abrir OBS al encender (con OBS aquí, Vea lo abre: Ajustes > Transmisión)
+$answer = 'N'
+if (-not $local) {
 Say ''
 $answer = Read-Host '¿Abrir OBS automáticamente al encender esta computadora? (S/N)'
+}
 $link = Join-Path ([Environment]::GetFolderPath('Startup')) 'OBS Studio (Vea).lnk'
-if ($answer -match '^[sSyY]') {
+if ($local) {
+  # Vea abre OBS si se le pide; no hace falta el acceso directo.
+} elseif ($answer -match '^[sSyY]') {
   $shell = New-Object -ComObject WScript.Shell
   $shortcut = $shell.CreateShortcut($link)
   $shortcut.TargetPath = $obsExe
@@ -301,6 +400,16 @@ if ($answer -match '^[sSyY]') {
 }
 
 # 6. Listo
+if ($local) {
+  Say ''
+  Say 'Listo. Vea se conecta solo cuando OBS está abierto.'
+  Say ''
+  $open = Read-Host '¿Abrir OBS ahora? (S/N)'
+  if ($open -match '^[sSyY]') {
+    Start-Process -FilePath $obsExe -WorkingDirectory (Split-Path -Parent $obsExe)
+  }
+  Done 0
+}
 $ips = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notmatch '^(127|169\.254)\.' } | ForEach-Object { $_.IPAddress })
 Say ''
 Say 'Listo.'

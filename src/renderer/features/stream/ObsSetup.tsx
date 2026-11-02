@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Check, Eye, EyeOff, FolderDown, Layers, Search, Send } from 'lucide-react';
+import { clsx } from 'clsx';
+import { Check, Eye, EyeOff, FolderDown, Layers, Search, Send, Wrench } from 'lucide-react';
 import type { ObsServiceInfo } from '../../../shared/ipc';
-import type { ObsSettings } from '../../../shared/types';
+import { obsWhere, type ObsSettings } from '../../../shared/types';
 import { DEFAULT_SETTINGS } from '../../../shared/schema';
 import { useObs } from '../../state/obs';
 import { useSettings } from '../../state/settingsStore';
@@ -63,6 +64,7 @@ function KeyInput({ value, onChange, label }: { value: string; onChange(value: s
 /** The YouTube and Facebook keys, and what OBS is set to now. */
 export function ObsStreamKeys() {
   const [obs, setObs] = useObsSettings();
+  const here = obsWhere(obs) === 'here';
   const status = useObs((s) => s.status);
   const connected = status.state === 'connected';
   const [service, setService] = useState<ObsServiceInfo | null>(null);
@@ -124,7 +126,109 @@ export function ObsStreamKeys() {
       {result && result !== 'ok' && (
         <p className="text-small leading-snug text-onair">{t(`obs.keyErr.${result}` as const)}</p>
       )}
-      <p className="text-small leading-snug text-bone-faint">{t('obs.facebookWhere')}</p>
+      <p className="text-small leading-snug text-bone-faint">{t(here ? 'obs.facebookWhereHere' : 'obs.facebookWhere')}</p>
+    </section>
+  );
+}
+
+/**
+ * "¿Dónde está OBS?": on this computer, or on a streaming computer on the
+ * network. Everything below it on the page follows this choice.
+ */
+export function ObsWhere() {
+  const [obs, setObs] = useObsSettings();
+  const where = obsWhere(obs);
+  const local = (host: string) => ['localhost', '127.0.0.1', '::1'].includes(host.trim().toLowerCase());
+
+  const pick = (next: 'here' | 'other') => {
+    if (next === where) return;
+    if (next === 'here') {
+      // Vea keeps trying localhost, so it connects whenever OBS opens.
+      setObs({ where: 'here', host: 'localhost', enabled: true });
+      void window.vea.obsConnect({ host: 'localhost', port: obs.port, password: obs.password });
+    } else {
+      setObs({ where: 'other', ...(local(obs.host) ? { host: '', enabled: false } : {}) });
+      if (local(obs.host)) void window.vea.obsDisconnect();
+    }
+  };
+
+  const option = (value: 'here' | 'other') => {
+    const selected = where === value;
+    return (
+      <button
+        type="button"
+        role="radio"
+        aria-checked={selected}
+        onClick={() => pick(value)}
+        className={clsx(
+          'flex min-w-0 flex-col gap-0.5 rounded-control border px-2.5 py-2 text-left transition-colors duration-100',
+          selected
+            ? 'border-signal-edge bg-signal-soft'
+            : 'border-ink-600 bg-ink-750 hover:border-ink-500 hover:bg-ink-700',
+        )}
+      >
+        <span className={clsx('text-base font-semibold', selected ? 'text-signal' : 'text-bone')}>
+          {t(value === 'here' ? 'obs.whereHere' : 'obs.whereOther')}
+        </span>
+        <span className="text-small leading-snug text-bone-dim">
+          {t(value === 'here' ? 'obs.whereHereHint' : 'obs.whereOtherHint')}
+        </span>
+      </button>
+    );
+  };
+
+  return (
+    <section className="flex flex-col gap-2.5 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+      <header className="flex h-5 items-center gap-2">
+        <h2 className="label truncate">{t('obs.where')}</h2>
+      </header>
+      <div role="radiogroup" aria-label={t('obs.where')} className="grid grid-cols-2 gap-1.5">
+        {option('here')}
+        {option('other')}
+      </div>
+      {where === null && <p className="text-small leading-snug text-bone-faint">{t('obs.wherePick')}</p>}
+    </section>
+  );
+}
+
+/** With OBS on this computer: the same setup tool, run here and now. */
+export function ObsSetupHere() {
+  const [obs, setObs] = useObsSettings();
+  const [result, setResult] = useState<'started' | 'unsupported' | 'failed' | null>(null);
+
+  const run = async () => {
+    let password = obs.password;
+    if (password.length < 6) {
+      password = freshPassword();
+      setObs({ password });
+      // OBS takes the new password when it next opens; keep trying with it.
+      void window.vea.obsConnect({ host: 'localhost', port: obs.port, password });
+    }
+    setResult(
+      await window.vea.obsRunSetupHere({
+        port: obs.port,
+        password,
+        youtubeKey: obs.youtubeKey ?? '',
+        facebookKey: obs.facebookKey ?? '',
+        local: true,
+      }),
+    );
+  };
+
+  return (
+    <section className="flex flex-col gap-2.5 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+      <header className="flex h-5 items-center gap-2">
+        <h2 className="label truncate">{t('obs.prepare')}</h2>
+      </header>
+      <p className="text-small leading-snug text-bone-soft">{t('obs.prepareHere')}</p>
+      <Button tone="solid" block icon={<Wrench size={12} />} onClick={() => void run()}>
+        {t('obs.runHere')}
+      </Button>
+      {result && (
+        <p className={clsx('text-small leading-snug', result === 'started' ? 'text-bone-soft' : result === 'failed' ? 'text-onair' : 'text-stage')}>
+          {t(`obs.runHere.${result}` as const)}
+        </p>
+      )}
     </section>
   );
 }
@@ -251,7 +355,7 @@ export function ObsOverlayScenes() {
     setBusy(true);
     setResult(null);
     // The band has to be served, and to the network when OBS is on another computer.
-    const remote = !['localhost', '127.0.0.1', '::1'].includes(obs.host.trim());
+    const remote = obsWhere(obs) !== 'here' && !['localhost', '127.0.0.1', '::1'].includes(obs.host.trim());
     if (picked.length > 0 && (!stream.enabled || (remote && !stream.lan))) {
       const key = stream.key || freshKey();
       const lan = remote || !!stream.lan;
