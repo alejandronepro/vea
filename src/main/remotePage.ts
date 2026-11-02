@@ -167,6 +167,53 @@ ${HEAD}
   footer { flex: none; display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--bone-faint); }
   footer span:last-child { text-align: right; }
 
+  /* Search: a bar on the phone that opens a sheet; a tab beside the order where there is room. */
+  .find { flex: none; height: 44px; justify-content: flex-start; gap: 9px; padding: 0 13px; background: var(--ink-850); border-color: var(--signal-edge); color: var(--bone-dim); font-size: 15px; font-weight: 400; }
+  .find svg { color: var(--signal); width: 19px; height: 19px; }
+  .sheet { position: fixed; inset: 0; z-index: 4; display: flex; flex-direction: column; background: var(--ink-900); padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .search { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; min-width: 0; }
+  .sbar { display: flex; align-items: center; gap: 6px; flex: none; }
+  .input { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--signal-edge); background: var(--ink-850); }
+  .input:focus-within { border-color: var(--signal); }
+  .input svg { width: 19px; height: 19px; flex: none; fill: none; stroke: var(--signal); stroke-width: 2.2; stroke-linecap: round; }
+  .input input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--bone); font: 400 16px var(--font); -webkit-appearance: none; appearance: none; }
+  .input input::placeholder { color: var(--bone-faint); }
+  .input input::-webkit-search-cancel-button { display: none; }
+  #closeSearch { flex: none; height: 46px; padding: 0 12px; background: none; border: 0; color: var(--bone-soft); font-weight: 500; }
+  .results { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding-bottom: 60px; }
+  .results .group { margin: 6px 2px 0; font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--bone-faint); }
+  .results .pempty { padding: 6px 2px; }
+  .hits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .hits li { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 4px; border-left: 3px solid transparent; cursor: pointer; min-width: 0; }
+  .hits li:active { background: var(--ink-750); }
+  .hits .top { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .hits .n { flex: none; min-width: 30px; text-align: right; font: 500 13px var(--mono); color: var(--bone-dim); font-variant-numeric: tabular-nums; }
+  .hits .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; color: var(--bone); }
+  .hits mark { background: none; color: var(--signal); font-weight: 600; }
+  .hits .s { padding-left: 40px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--bone-dim); }
+  .hits .vh .s { padding-left: 0; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .hits li.pick { background: var(--signal-soft); border-left-color: var(--signal); }
+  .hits li.pick .s { white-space: normal; }
+  .hits .send { display: none; flex-wrap: wrap; gap: 8px; padding: 10px 0 2px 40px; }
+  .hits .vh .send { padding-left: 0; }
+  .hits li.pick .send { display: flex; }
+  .seg { display: flex; flex: 1 1 100%; min-width: 0; padding: 0; border: 1px solid var(--ink-600); border-radius: 4px; overflow: hidden; background: var(--ink-850); }
+  .seg button { flex: 1; min-width: 0; height: 36px; border: 0; border-radius: 0; background: none; color: var(--bone-dim); font-size: 12.5px; font-weight: 500; }
+  .seg button + button { border-left: 1px solid var(--ink-600); }
+  .seg button[aria-pressed="true"] { background: var(--ink-700); color: var(--bone); font-weight: 600; }
+  .go2 { flex: none; height: 38px; padding: 0 14px; border-radius: 4px; border: 0; background: var(--signal); color: #0b1f1e; font-size: 14.5px; }
+  .go2 svg { width: 16px; height: 16px; }
+  .go2:active { background: #2fb0aa; }
+  .hits .go2 { flex: 1; height: 42px; justify-content: center; }
+  .passage { display: flex; flex-direction: column; gap: 9px; padding: 12px; border-radius: 6px; border: 1px solid var(--signal-edge); background: var(--signal-soft); }
+  .passage .ref { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .passage .ref b { font-size: 16px; font-weight: 600; }
+  .chip { font-size: 10.5px; font-weight: 600; letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; border: 1px solid var(--ink-500); color: var(--bone-soft); }
+  .passage p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--bone); display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+  .passage .go2 { height: 42px; }
+  .slot { flex: 1 1 auto; min-height: 0; display: flex; padding: 8px; }
+  .slot #closeSearch { display: none; }
+
   @media (max-width: 420px) { .sub { display: none; } }
 
   /* Tablets, laptops, and phones turned sideways. */
@@ -229,6 +276,13 @@ ${HEAD}
     .later { display: none; }
     .line.live { display: none !important; }
   }
+  /* Where the side panel shows, search is its tab; on a phone on its side, the bar again. */
+  @media (min-width: 720px), (orientation: landscape) and (min-width: 560px) {
+    .find { display: none; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .find { display: flex; height: 38px; margin-bottom: 6px; }
+  }
   /* A mouse and keyboard: show the keys that do the same thing. */
   @media (hover: hover) and (pointer: fine) {
     kbd { display: inline-block; }
@@ -271,15 +325,18 @@ ${HEAD}
     </div>
 
     <div class="side">
+    <button class="find" id="find" type="button"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Buscar himno o versículo</span></button>
     <!-- The service order, or the slides of what is on screen: where the person holding this is in the whole service. -->
     <section class="panel" id="panel">
       <div class="tabs" role="tablist">
         <button role="tab" id="tabOrder" data-tab="order">Programa</button>
         <button role="tab" id="tabSlides" data-tab="slides">Diapositivas</button>
+        <button role="tab" id="tabSearch" data-tab="search">Buscar<kbd>/</kbd></button>
         <span class="ptitle" id="ptitle"></span>
       </div>
       <ol class="list" id="list"></ol>
       <p class="pempty" id="pempty" hidden></p>
+      <div class="slot" id="slot" hidden></div>
     </section>
     <div class="controls">
       <button id="next" data-cmd="next"><span id="nextText">Siguiente</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><kbd>→</kbd></button>
@@ -288,6 +345,16 @@ ${HEAD}
       <button class="item nc hold" data-cmd="nextCue" data-hint="Mantenga presionado para pasar al siguiente elemento">Elemento siguiente<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       <button id="black" class="hold" data-cmd="black" data-hint="Mantenga presionado para poner la pantalla en negro"><span id="blackText">Pantalla en negro</span><kbd>B</kbd></button>
     </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="search" id="searchBox">
+      <div class="sbar">
+        <label class="input"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Número, título o cita" aria-label="Buscar himno o versículo"></label>
+        <button id="closeSearch" type="button">Cerrar</button>
+      </div>
+      <div class="results" id="results"></div>
     </div>
   </div>
 
@@ -373,6 +440,10 @@ ${HEAD}
     if (tab === 'order' && !s.order && !chosenTab) tab = 'slides';
     $('tabOrder').setAttribute('aria-selected', tab === 'order');
     $('tabSlides').setAttribute('aria-selected', tab === 'slides');
+    $('tabSearch').setAttribute('aria-selected', tab === 'search');
+    $('slot').hidden = tab !== 'search';
+    $('list').hidden = tab === 'search';
+    if (tab === 'search') { $('pempty').hidden = true; $('ptitle').textContent = ''; shownTab = tab; return; }
     $('ptitle').textContent = tab === 'order' && s.order ? s.order.title : '';
 
     var data = tab === 'order' ? s.order : s.slides;
@@ -409,6 +480,7 @@ ${HEAD}
     if (!b) return;
     chosenTab = b.getAttribute('data-tab');
     if (last) renderPanel(last);
+    if (chosenTab === 'search') { placeSearch(); $('q').focus(); }
   });
 
   // A list scrolls under the thumb, so a tap only picks a row; a second tap on it goes.
@@ -561,6 +633,12 @@ ${HEAD}
   var BUTTONS = { next: 'next', previous: 'previous', black: 'black' };
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target && e.target.id === 'q') {
+      if (e.key === 'Escape') { e.preventDefault(); if (!$('sheet').hidden) closeSheet(); else $('q').blur(); }
+      if (e.key === 'Enter') { e.preventDefault(); $('q').blur(); }
+      return;
+    }
+    if (e.key === '/') { e.preventDefault(); openSearch(); return; }
     var cmd = KEYS[e.key];
     if (!cmd) return;
     e.preventDefault();
@@ -569,6 +647,168 @@ ${HEAD}
     var b = BUTTONS[cmd] && $(BUTTONS[cmd]);
     if (b) { b.classList.add('hit'); setTimeout(function () { b.classList.remove('hit'); }, 120); }
   });
+
+
+  // ── Search and send ───────────────────────────────────────────────────────
+  // The control window answers, from the same hymnal and Bibles as Vea itself.
+  var WIDE = window.matchMedia('(min-width: 720px), (orientation: landscape) and (min-width: 560px)');
+  var SHORT = window.matchMedia('(orientation: landscape) and (max-height: 520px)');
+  var TRACKS = [['none', 'Solo letra'], ['instrumental', 'Instrumental'], ['sung', 'Cantado']];
+  var ARROW = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+  var searchSeq = 0;
+  var searchTimer = null;
+  var found = null;
+  var track = null;
+
+  function wide() { return WIDE.matches && !SHORT.matches; }
+  function placeSearch() {
+    var home = wide() ? $('slot') : $('sheet');
+    if ($('searchBox').parentNode !== home) home.appendChild($('searchBox'));
+    if (wide()) $('sheet').hidden = true;
+  }
+  function openSearch() {
+    if (wide()) {
+      chosenTab = 'search';
+      if (last) renderPanel(last);
+    } else {
+      $('sheet').hidden = false;
+    }
+    placeSearch();
+    // Focus inside the tap itself, or a phone will not raise its keyboard.
+    $('q').focus();
+    $('q').select();
+    if (!found) renderResults();
+  }
+  function closeSheet() {
+    $('sheet').hidden = true;
+    $('q').blur();
+  }
+  [WIDE, SHORT].forEach(function (m) {
+    var on = function () { placeSearch(); if (!wide() && chosenTab === 'search') { chosenTab = null; if (last) renderPanel(last); } };
+    if (m.addEventListener) m.addEventListener('change', on); else if (m.addListener) m.addListener(on);
+  });
+  $('find').addEventListener('click', openSearch);
+  $('closeSearch').addEventListener('click', closeSheet);
+
+  function post(path, body) {
+    return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
+      if (r.status === 401) { unpaired('Este dispositivo ya no está conectado. Escanee el código en Vea.'); throw new Error('401'); }
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    });
+  }
+
+  $('q').addEventListener('input', function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 180);
+  });
+
+  function runSearch() {
+    var q = $('q').value.trim();
+    var seq = ++searchSeq;
+    if (!q) { found = null; renderResults(); return; }
+    post('/search', { q: q }).then(function (res) {
+      if (seq !== searchSeq) return;
+      found = res; found.query = q;
+      if (track === null) track = res.track;
+      renderResults();
+    }).catch(function (err) {
+      if (seq !== searchSeq || String(err.message) === '401') return;
+      found = { error: true };
+      renderResults();
+    });
+  }
+
+  function mark(text, q) {
+    var i = q && !/^\\d+$/.test(q) ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
+    if (i < 0) return esc(text);
+    return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
+  }
+
+  function segment() {
+    return '<div class="seg" role="group" aria-label="Pista">' + TRACKS.map(function (t) {
+      return '<button type="button" data-track="' + t[0] + '" aria-pressed="' + (t[0] === track) + '">' + t[1] + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function renderResults() {
+    var box = $('results');
+    if (!found) {
+      box.innerHTML = '<p class="pempty">Escriba el número de un himno, unas palabras del título o una cita como Juan 3:16.</p>';
+      return;
+    }
+    if (found.error) {
+      box.innerHTML = '<p class="pempty">Vea no respondió. Revise que siga abierto e intente otra vez.</p>';
+      return;
+    }
+    var q = found.query;
+    var html = '';
+    if (found.passage) {
+      var p = found.passage;
+      html += '<p class="group">Biblia</p><div class="passage" data-ref="' + esc(p.ref) + '"><div class="ref"><b>' + esc(p.label) + '</b>' +
+        found.versions.map(function (v) { return '<span class="chip">' + esc(v) + '</span>'; }).join('') + '</div>' +
+        '<p>' + esc(p.text) + '</p><button type="button" class="go2" data-send="bible">Enviar ' + esc(p.label) + ARROW + '</button></div>';
+    }
+    if (found.hymns.length) {
+      html += '<p class="group">Himnos</p><ul class="hits">' + found.hymns.map(function (h) {
+        return '<li data-number="' + h.number + '"><div class="top"><span class="n">' + h.number + '</span><span class="t">' + mark(h.title, q) + '</span></div>' +
+          (h.line ? '<span class="s">' + mark(h.line, q) + '</span>' : '') +
+          '<div class="send">' + segment() + '<button type="button" class="go2" data-send="hymn">Enviar' + ARROW + '</button></div></li>';
+      }).join('') + '</ul>';
+    }
+    if (found.verses.length) {
+      html += '<p class="group">Versículos</p><ul class="hits">' + found.verses.map(function (v) {
+        return '<li class="vh" data-ref="' + esc(v.ref) + '"><div class="top"><span class="t">' + esc(v.label) + '</span></div><span class="s">' + mark(v.text, q) + '</span>' +
+          '<div class="send"><button type="button" class="go2" data-send="bible">Enviar ' + esc(v.label) + ARROW + '</button></div></li>';
+      }).join('') + '</ul>';
+    }
+    if (!html) html = '<p class="pempty">No se encontró «' + esc(q) + '». Pruebe con el número del himno o una cita como Sal 23.</p>';
+    box.innerHTML = html;
+    box.scrollTop = 0;
+  }
+
+  $('results').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-track]');
+    if (t) {
+      track = t.getAttribute('data-track');
+      var all = $('results').querySelectorAll('[data-track]');
+      for (var i = 0; i < all.length; i++) all[i].setAttribute('aria-pressed', all[i].getAttribute('data-track') === track);
+      return;
+    }
+    var go = e.target.closest('[data-send]');
+    if (go) {
+      if (go.disabled) return;
+      var holder = go.closest('[data-ref], [data-number]');
+      var pick = go.getAttribute('data-send') === 'hymn'
+        ? { kind: 'hymn', number: Number(holder.getAttribute('data-number')), track: track || 'none' }
+        : { kind: 'bible', ref: holder.getAttribute('data-ref') };
+      sendPick(pick, go);
+      return;
+    }
+    // A list scrolls under the thumb, so a tap only picks a row; Enviar sends it.
+    var li = e.target.closest('.hits li');
+    if (!li) return;
+    var was = li.classList.contains('pick');
+    var picked = $('results').querySelectorAll('.hits li.pick');
+    for (var j = 0; j < picked.length; j++) picked[j].classList.remove('pick');
+    if (!was) li.classList.add('pick');
+  });
+
+  function sendPick(pick, button) {
+    if (!connected) return;
+    if (navigator.vibrate) navigator.vibrate(12);
+    button.disabled = true;
+    post('/send', pick).then(function (r) {
+      button.disabled = false;
+      if (r.result === 'failed') { toast('No se pudo enviar. Intente otra vez.'); return; }
+      if (!wide()) closeSheet();
+      toast(r.result === 'staged' ? 'Preparado: ' + r.label + '. Toque Enviar a pantalla.' : 'En pantalla: ' + r.label);
+    }).catch(function (err) {
+      button.disabled = false;
+      if (String(err.message) !== '401') toast('Vea no respondió. Intente otra vez.');
+    });
+  }
+  placeSearch();
 
   // An iPad asking for the desktop site says it is a Mac; touch gives it away.
   if (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) {

@@ -9,13 +9,36 @@
  */
 
 import { useEffect } from 'react';
-import type { RemoteCommand, RemoteStatus } from '../../shared/ipc';
+import type {
+  RemoteCommand,
+  RemoteHymnHit,
+  RemotePick,
+  RemoteRequest,
+  RemoteSearchResult,
+  RemoteSendResult,
+  RemoteStatus,
+  RemoteVerseHit,
+} from '../../shared/ipc';
 import type { SlidePayload } from '../../shared/types';
 import { useOutput } from './outputStore';
 import { usePlayback } from './playbackStore';
-import { takeToAir } from './actions';
+import { sendCue, takeToAir } from './actions';
 import { useLibrary } from './libraryStore';
-import { cueTitle } from '../domain/deck';
+import { currentSettings } from './settingsStore';
+import { bibleCue, cueTitle, hymnCue } from '../domain/deck';
+import { searchHymns, type Hymn } from '../domain/hymnal';
+import {
+  cleanVerse,
+  decodeRef,
+  encodeRef,
+  formatRef,
+  loadChapter,
+  parseQuery,
+  searchText,
+  superscript,
+  versionLabel,
+  type BibleRef,
+} from '../domain/bible';
 
 function run(command: RemoteCommand): void {
   const output = useOutput.getState();
@@ -152,6 +175,96 @@ function snapshot(): RemoteStatus {
   };
 }
 
+// ── Search and send from the phone ──────────────────────────────────────────
+
+function fold(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+/** The line to show under a hymn's title: where the words were found, else the first. */
+function hymnLine(hymn: Hymn, query: string): string {
+  const lines = (hymn.slideTexts ?? hymn.stanzas).flatMap((t) => t.split('\n')).map((l) => l.trim()).filter(Boolean);
+  const q = fold(query.trim());
+  const inTitle = fold(hymn.title).includes(q);
+  const found = q && !inTitle && !/^\d+$/.test(q) ? lines.find((l) => fold(l).includes(q)) : undefined;
+  const line = found ?? lines[0] ?? '';
+  // Many hymns are named for their first line; saying it twice adds nothing.
+  return !found && fold(line).replace(/[^a-z0-9 ]/g, '').startsWith(fold(hymn.title).replace(/[^a-z0-9 ]/g, '')) ? '' : line;
+}
+
+function primaryVersion(): string {
+  return currentSettings().bibleVersions[0] ?? 'rvr1960';
+}
+
+/** The verses of a reference as one paragraph, numbered when there are several. */
+async function passageText(ref: BibleRef): Promise<string> {
+  const chapter = await loadChapter(primaryVersion(), ref.book, ref.chapter);
+  const numbers = ref.verses.length ? ref.verses : chapter.map((_, i) => i + 1);
+  const shown = numbers.filter((n) => n <= chapter.length).slice(0, 12);
+  const parts = shown.map((n) => (numbers.length > 1 ? `${superscript(n)} ` : '') + cleanVerse(chapter[n - 1]));
+  return parts.join(' ') + (numbers.length > shown.length ? ' …' : '');
+}
+
+let searching: AbortController | null = null;
+
+async function search(query: string): Promise<RemoteSearchResult> {
+  const settings = currentSettings();
+  const language = settings.language;
+  const text = query.trim();
+  const result: RemoteSearchResult = {
+    passage: null,
+    hymns: [],
+    verses: [],
+    track: settings.hymnTrack,
+    versions: settings.bibleVersions.map(versionLabel),
+  };
+  if (!text) return result;
+
+  const ref = parseQuery(text);
+  if (ref) {
+    const chapter = await loadChapter(primaryVersion(), ref.book, ref.chapter);
+    const verses = ref.verses.filter((v) => v <= chapter.length);
+    if (chapter.length && (ref.verses.length === 0 || verses.length)) {
+      const fixed = { ...ref, verses };
+      result.passage = { ref: encodeRef(fixed), label: formatRef(fixed, language), text: await passageText(fixed) };
+    }
+  }
+
+  result.hymns = searchHymns(text, ref ? 6 : 30).map(
+    ({ hymn }): RemoteHymnHit => ({ number: hymn.number, title: hymn.title, line: hymnLine(hymn, text) }),
+  );
+
+  // Words that are not a reference or a number may be a verse the person remembers.
+  if (!ref && !/^\d+$/.test(text) && text.length >= 4) {
+    searching?.abort();
+    const controller = new AbortController();
+    searching = controller;
+    const hits = await searchText(primaryVersion(), text, 12, controller.signal);
+    result.verses = hits.map((hit): RemoteVerseHit => {
+      const at: BibleRef = { book: hit.book, chapter: hit.chapter, verses: [hit.verse] };
+      return { ref: encodeRef(at), label: formatRef(at, language), text: cleanVerse(hit.text) };
+    });
+  }
+  return result;
+}
+
+async function send(pick: RemotePick): Promise<RemoteSendResult> {
+  const settings = currentSettings();
+  if (pick.kind === 'hymn') {
+    const cue = hymnCue(pick.number, { track: pick.track });
+    return { result: await sendCue(cue), label: cue.label };
+  }
+  const ref = decodeRef(pick.ref);
+  if (!ref) return { result: 'failed', label: '' };
+  const cue = bibleCue(ref, settings.language, { versions: settings.bibleVersions });
+  return { result: await sendCue(cue), label: cue.label };
+}
+
+function answer(request: RemoteRequest): Promise<unknown> {
+  if (request.type === 'search') return search(request.query);
+  return send(request.pick);
+}
+
 /** Mounted once, at the App root. */
 export function usePhoneRemote(): void {
   useEffect(() => {
@@ -171,10 +284,12 @@ export function usePhoneRemote(): void {
     const stopOutput = useOutput.subscribe(report);
     const stopPlayback = usePlayback.subscribe(report);
     const stopCommands = api.onRemoteCommand(run);
+    const stopRequests = api.onRemoteRequest(answer);
     return () => {
       stopOutput();
       stopPlayback();
       stopCommands();
+      stopRequests();
     };
   }, []);
 }
