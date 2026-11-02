@@ -29,6 +29,7 @@ const OFF: ObsStatus = {
   version: null,
   bitrateKbps: null,
   dropped: null,
+  cpu: null,
 };
 
 export const useObs = create<{ status: ObsStatus; audio: ObsAudioInput[] }>(() => ({ status: OFF, audio: [] }));

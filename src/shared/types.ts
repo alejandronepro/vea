@@ -576,6 +576,21 @@ export interface ObsSettings {
   /** Stream keys. Optional so older files still load. */
   youtubeKey?: string;
   facebookKey?: string;
+  /**
+   * Where OBS runs: on this computer, or on a streaming computer on the
+   * network. Unset in files written before the choice existed; see `obsWhere`.
+   */
+  where?: 'here' | 'other';
+  /** With OBS on this computer: open it when Vea opens. */
+  launchWithVea?: boolean;
+}
+
+/** Where OBS runs, reading settings written before the choice existed from the address. */
+export function obsWhere(obs: Pick<ObsSettings, 'where' | 'host'>): 'here' | 'other' | null {
+  if (obs.where) return obs.where;
+  const host = obs.host.trim().toLowerCase();
+  if (!host) return null;
+  return host === 'localhost' || host === '127.0.0.1' || host === '::1' ? 'here' : 'other';
 }
 
 /** A name kept for the livestream's name card. */

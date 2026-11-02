@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { Eye, EyeOff, Play, Plug, Settings2, Square, Unplug, Volume2, VolumeX } from 'lucide-react';
-import type { ObsAudioInput, ObsStatus } from '../../../shared/ipc';
-import type { ObsSettings } from '../../../shared/types';
+import { Eye, EyeOff, MonitorPlay, Play, Plug, Settings2, Square, Unplug, Volume2, VolumeX } from 'lucide-react';
+import type { ObsAudioInput, ObsLocalInfo, ObsStatus } from '../../../shared/ipc';
+import { obsWhere, type ObsSettings } from '../../../shared/types';
 import { DEFAULT_SETTINGS } from '../../../shared/schema';
 import { OBS_MOMENTS, obsMoment, useObs, useObsShot } from '../../state/obs';
 import { useOutput } from '../../state/outputStore';
@@ -38,6 +38,7 @@ export function ObsStatusStrip({ trailing }: { trailing?: ReactNode }) {
     >
       <StreamState status={status} large />
       {live && <StreamHealth status={status} />}
+      <ObsCpu status={status} />
       {connected && status.scene && (
         <span className="min-w-0 truncate text-small text-bone-dim">
           {t('obs.sceneNow')} <span className="font-medium text-bone">{status.scene}</span>
@@ -131,13 +132,13 @@ export function ObsScenes() {
 }
 
 /** Ajustes › Transmisión: the six steps that make OBS answer Vea. */
-export function ObsGuide() {
+export function ObsGuide({ here = false }: { here?: boolean }) {
   return (
     <ol className="flex list-decimal flex-col gap-1.5 pl-4 text-small leading-snug text-bone-soft">
-      <li>{t('obs.guide1')}</li>
+      <li>{t(here ? 'obs.guide1Here' : 'obs.guide1')}</li>
       <li>{t('obs.guide2')}</li>
-      <li>{t('obs.guide3')}</li>
-      <li>{t('obs.guide4')}</li>
+      <li>{t(here ? 'obs.guide3Here' : 'obs.guide3')}</li>
+      <li>{t(here ? 'obs.guide4Here' : 'obs.guide4')}</li>
       <li>{t('obs.guide5')}</li>
       <li>{t('obs.guide6')}</li>
     </ol>
@@ -149,6 +150,142 @@ export function ObsConnection() {
   const [obs, setObs] = useObsSettings();
   const status = useObs((s) => s.status);
   return <ConnectionBox obs={obs} status={status} onChange={setObs} />;
+}
+
+/** OBS on this computer: is it installed and open, polled while the card is showing. */
+export function useObsLocal(): ObsLocalInfo | null {
+  const [info, setInfo] = useState<ObsLocalInfo | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const look = () => void window.vea.obsLocal().then((next) => alive && setInfo(next)).catch(() => {});
+    look();
+    const id = setInterval(look, 3000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, []);
+  return info;
+}
+
+/**
+ * Ajustes › Transmisión with OBS on this computer: no address to type. Vea
+ * keeps trying localhost, so it connects by itself whenever OBS is open.
+ */
+export function ObsHere() {
+  const [obs, setObs] = useObsSettings();
+  const status = useObs((s) => s.status);
+  const local = useObsLocal();
+  const [opening, setOpening] = useState<'missing' | 'failed' | null>(null);
+  const [more, setMore] = useState(false);
+  const [reveal, setReveal] = useState(false);
+  const connected = status.state === 'connected';
+  const running = connected || !!local?.running;
+
+  const open = async () => {
+    const r = await window.vea.obsLaunch();
+    setOpening(r === 'missing' || r === 'failed' ? r : null);
+  };
+  const reconnect = (patch: Partial<ObsSettings>) => {
+    const next = { ...obs, ...patch, host: 'localhost', enabled: true };
+    setObs({ ...patch, host: 'localhost', enabled: true });
+    void window.vea.obsConnect({ host: 'localhost', port: next.port, password: next.password });
+  };
+
+  return (
+    <section className="flex flex-col gap-2.5 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+      <header className="flex h-5 items-center gap-2">
+        <h2 className="label truncate">{t('obs.hereTitle')}</h2>
+        <ConnectionChip status={status} className="ml-auto" />
+      </header>
+      <Button
+        tone="outline"
+        block
+        icon={<MonitorPlay size={12} />}
+        disabled={running || local?.installed === false}
+        onClick={() => void open()}
+      >
+        {running ? t('obs.isOpen') : t('obs.open')}
+      </Button>
+      {(local?.installed === false || opening === 'missing') && !running && (
+        <p className="text-small leading-snug text-stage">{t('obs.notInstalled')}</p>
+      )}
+      {opening === 'failed' && <p className="text-small leading-snug text-onair">{t('obs.openFailed')}</p>}
+      <Toggle
+        checked={!!obs.launchWithVea}
+        onChange={(launchWithVea) => setObs({ launchWithVea })}
+        label={t('obs.launchWithVea')}
+      />
+      <p className="text-small leading-snug text-bone-faint">
+        {t('obs.hereAuto')}{' '}
+        <span className="tabular-nums">
+          {t('obs.port')} {obs.port} · {obs.password ? t('obs.passwordSaved') : t('obs.passwordNone')}
+        </span>{' '}
+        ·{' '}
+        <button type="button" className="text-bone-soft underline underline-offset-2 hover:text-bone" onClick={() => setMore(!more)}>
+          {more ? t('obs.hide') : t('obs.change')}
+        </button>
+      </p>
+      {more && (
+        <div className="flex gap-2">
+          <Field label={t('obs.port')} className="w-[84px]">
+            <Input
+              value={String(obs.port)}
+              inputMode="numeric"
+              onChange={(event) => {
+                const port = Number(event.target.value.replace(/\D/g, '').slice(0, 5));
+                reconnect({ port: port || 4455 });
+              }}
+              className="num"
+            />
+          </Field>
+          <Field label={t('obs.password')} className="min-w-0 flex-1">
+            <div className="flex gap-1">
+              <Input
+                type={reveal ? 'text' : 'password'}
+                value={obs.password}
+                onChange={(event) => reconnect({ password: event.target.value })}
+                spellCheck={false}
+                maxLength={256}
+                className="min-w-0 flex-1"
+              />
+              <Button
+                tone="outline"
+                title={t('obs.showPassword')}
+                aria-label={t('obs.showPassword')}
+                onClick={() => setReveal(!reveal)}
+                icon={reveal ? <EyeOff size={12} /> : <Eye size={12} />}
+              />
+            </div>
+          </Field>
+        </div>
+      )}
+      {/* Closed OBS is the normal state between services, not an error. */}
+      {local && !local.running && !connected ? (
+        local.installed && <p className="text-small leading-snug text-bone-dim">{t('obs.closedHere')}</p>
+      ) : (
+        <ObsError status={status} />
+      )}
+    </section>
+  );
+}
+
+/**
+ * OBS's processor use, with OBS on this computer: Vea's videos and OBS's
+ * encoder share it, and a struggling encoder drops frames on the stream.
+ */
+export function ObsCpu({ status, short = false, className }: { status: ObsStatus; short?: boolean; className?: string }) {
+  const here = useSettings((s) => obsWhere(s.settings.obs ?? DEFAULT_SETTINGS.obs!) === 'here');
+  if (!here || status.state !== 'connected' || status.cpu === null) return null;
+  const high = status.cpu > 80;
+  return (
+    <span
+      className={clsx('shrink-0 whitespace-nowrap text-small tabular-nums', high ? 'font-medium text-stage' : 'text-bone-dim', className)}
+      title={high ? t('obs.cpuHighHint') : t('obs.cpuHint')}
+    >
+      {t(short ? 'obs.cpuShort' : 'obs.cpu').replace('{n}', String(status.cpu))}
+    </span>
+  );
 }
 
 function ConnectionBox({
@@ -248,7 +385,7 @@ export function ObsError({ status, className }: { status: ObsStatus; className?:
   return <p className={clsx('text-small leading-snug', tone, className)}>{message}</p>;
 }
 
-function ConnectionChip({ status, className }: { status: ObsStatus; className?: string }) {
+export function ConnectionChip({ status, className }: { status: ObsStatus; className?: string }) {
   const tone = {
     off: 'border-ink-600 text-bone-dim',
     connecting: 'border-stage-edge text-stage',

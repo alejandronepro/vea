@@ -21,6 +21,8 @@ import { startRemote, stopRemote } from './remote';
 import { loadSyncConfig } from './programSync';
 import { startStream, stopStream } from './stream';
 import { obsConnect, obsDisconnect } from './obs';
+import { obsLaunch } from './obsSetup';
+import { obsWhere } from '../shared/types';
 
 // Schemes must be declared before the app is ready.
 registerSchemes();
@@ -95,6 +97,7 @@ function start(): void {
   if (settings.phoneRemote === true) void startRemote();
   if (settings.stream?.enabled === true) void startStream({ lan: settings.stream.lan, key: settings.stream.key });
   if (settings.obs?.enabled === true && settings.obs.host) obsConnect(settings.obs);
+  if (settings.obs?.launchWithVea === true && obsWhere(settings.obs) === 'here') void obsLaunch();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createControlWindow();

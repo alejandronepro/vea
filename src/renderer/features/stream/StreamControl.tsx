@@ -304,13 +304,22 @@ export function LowerThirds() {
 }
 
 /** Ajustes › Transmisión: turning the OBS page on, and the addresses to give OBS. */
-export function LowerThirdsOutput() {
+export function LowerThirdsOutput({ here = false }: { here?: boolean }) {
   const stream = useSettings((s) => s.settings.stream ?? DEFAULT_SETTINGS.stream!);
   const update = useSettings((s) => s.update);
-  return <OutputBox stream={stream} onChange={(patch) => update({ stream: { ...stream, ...patch } })} />;
+  return <OutputBox stream={stream} here={here} onChange={(patch) => update({ stream: { ...stream, ...patch } })} />;
 }
 
-function OutputBox({ stream, onChange }: { stream: StreamSettings; onChange(patch: Partial<StreamSettings>): void }) {
+function OutputBox({
+  stream,
+  here,
+  onChange,
+}: {
+  stream: StreamSettings;
+  /** OBS is on this computer: the network address is not needed, so it is offered only to turn it off. */
+  here: boolean;
+  onChange(patch: Partial<StreamSettings>): void;
+}) {
   const [info, setInfo] = useState<StreamInfo | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -374,7 +383,7 @@ function OutputBox({ stream, onChange }: { stream: StreamSettings; onChange(patc
         )}
       </header>
       <Toggle checked={stream.enabled} onChange={(enabled) => void apply({ enabled })} label={t('stream.enable')} />
-      {stream.enabled && (
+      {stream.enabled && (!here || stream.lan) && (
         <Toggle
           checked={!!stream.lan}
           onChange={(lan) => void apply({ lan })}

@@ -25,7 +25,7 @@ import {
   obsSetYoutubeKey,
   obsStatus,
 } from './obs';
-import { saveObsSetupTool } from './obsSetup';
+import { obsLaunch, obsLocal, runObsSetupHere, saveObsSetupTool } from './obsSetup';
 import { setStreamFrame, startStream, stopStream, streamInfo, type StreamOptions } from './stream';
 import {
   forgetDevice,
@@ -149,6 +149,9 @@ export function registerIpc(): void {
   ipcMain.handle(CH.obsOverlayScenes, () => obsOverlayScenes());
   ipcMain.handle(CH.obsSetOverlayScenes, (_e, scenes: unknown) => obsSetOverlayScenes(scenes));
   ipcMain.handle(CH.obsSaveSetupTool, (_e, options: unknown) => saveObsSetupTool(options));
+  ipcMain.handle(CH.obsRunSetupHere, (_e, options: unknown) => runObsSetupHere(options));
+  ipcMain.handle(CH.obsLocal, () => obsLocal());
+  ipcMain.handle(CH.obsLaunch, () => obsLaunch());
   ipcMain.on(CH.outputKey, (_e, key: unknown) => forwardOutputKey(key));
 
   ipcMain.handle(CH.outputOpen, () => openOutputWindow());
