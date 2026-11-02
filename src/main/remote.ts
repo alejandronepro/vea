@@ -31,8 +31,10 @@ import path from 'path';
 import {
   CH,
   REMOTE_COMMANDS,
+  type GuestStatus,
   type RemoteCommand,
   type RemoteDevice,
+  type RemoteReceived,
   type RemoteInfo,
   type RemotePairing,
   type RemotePick,
@@ -45,6 +47,7 @@ import {
 import { appendErrorLog } from './store';
 import { getControlWindow } from './windows';
 import { remotePage, noticePage } from './remotePage';
+import { pinPage, sharePage } from './sharePage';
 
 /** Fixed when free, so the address saved on a tablet keeps working. */
 const PREFERRED_PORT = 4316;
@@ -52,6 +55,10 @@ const PREFERRED_PORT = 4316;
 const PAIRING_MS = 10 * 60_000;
 const COOKIE = 'vea_device';
 const SCOPES: RemoteScope[] = ['service', 'day', 'always'];
+/** A sermon PowerPoint with video in it can be large; a phone on Wi-Fi sends 200 MB in about a minute. */
+const MAX_UPLOAD = 200 * 1024 * 1024;
+/** What a presenter can send: what Vea can show as slides or a picture. */
+const SHARE_EXT = new Set(['pdf', 'pptx', 'ppt', 'pptm', 'ppsx', 'pps', 'odp', 'jpg', 'jpeg', 'png', 'webp', 'gif']);
 
 let server: http.Server | null = null;
 let port: number | null = null;
@@ -69,6 +76,7 @@ let status: RemoteStatus = {
   slides: null,
   startedAt: null,
   now: 0,
+  source: null,
 };
 let heartbeat: ReturnType<typeof setInterval> | null = null;
 
@@ -78,6 +86,9 @@ interface Device extends Omit<RemoteDevice, 'online'> {
   /** sha256 of the cookie, so the file on disk cannot be replayed. */
   tokenHash: string;
 }
+
+/** Files presenters sent today, by path, and the device that sent each. */
+const received = new Map<string, { deviceId: string; name: string; at: number }>();
 
 /** Open event streams, by device id. */
 const streams = new Map<http.ServerResponse, string>();
@@ -113,6 +124,9 @@ function allDevices(): Device[] {
             pairedAt: Number(d.pairedAt) || Date.now(),
             expiresAt: typeof d.expiresAt === 'number' ? d.expiresAt : null,
             lastSeen: Number(d.lastSeen) || 0,
+            ...(d.role === 'guest'
+              ? { role: 'guest' as const, canPage: d.canPage === true, sender: typeof d.sender === 'string' ? d.sender.slice(0, 60) : undefined }
+              : {}),
           });
         }
       }
@@ -215,19 +229,54 @@ function publicDevice(d: Device): RemoteDevice {
 
 // ── Pairing ─────────────────────────────────────────────────────────────────
 
-const codes = new Map<string, { scope: RemoteScope; expiresAt: number }>();
+/**
+ * A code joins a device as a remote, or as a guest: a presenter who may only
+ * send files, and page through them while one is on screen if the operator
+ * allowed it.
+ */
+interface Code {
+  scope: RemoteScope;
+  role: 'control' | 'guest';
+  canPage: boolean;
+  expiresAt: number;
+  /** Guest codes only: four digits a presenter types on a laptop, which has no camera to scan with. */
+  pin?: string;
+  /** Wrong PINs typed against this code; at PIN_TRIES it is withdrawn and a new one shown. */
+  misses?: number;
+}
+const codes = new Map<string, Code>();
+const PIN_TRIES = 5;
 
-function freshCode(scope: RemoteScope): { code: string; expiresAt: number } {
+function freshPin(): string {
+  const taken = new Set([...codes.values()].map((c) => c.pin));
+  for (;;) {
+    const pin = String(crypto.randomInt(0, 10_000)).padStart(4, '0');
+    if (!taken.has(pin)) return pin;
+  }
+}
+
+function freshCode(
+  scope: RemoteScope,
+  role: Code['role'] = 'control',
+  canPage = false,
+): { code: string; expiresAt: number; pin?: string } {
   const now = Date.now();
   for (const [code, entry] of codes) {
     if (entry.expiresAt <= now) codes.delete(code);
     // Reuse a code with time left, so the one on screen keeps matching.
-    else if (entry.scope === scope && entry.expiresAt - now > 2 * 60_000) return { code, ...entry };
+    else if (
+      entry.scope === scope &&
+      entry.role === role &&
+      entry.canPage === canPage &&
+      entry.expiresAt - now > 2 * 60_000
+    )
+      return { code, expiresAt: entry.expiresAt, pin: entry.pin };
   }
   const code = crypto.randomBytes(6).toString('base64url');
   const expiresAt = now + PAIRING_MS;
-  codes.set(code, { scope, expiresAt });
-  return { code, expiresAt };
+  const pin = role === 'guest' ? freshPin() : undefined;
+  codes.set(code, { scope, role, canPage, expiresAt, pin });
+  return { code, expiresAt, pin };
 }
 
 export function pairDevice(scope: unknown): RemotePairing | null {
@@ -236,6 +285,47 @@ export function pairDevice(scope: unknown): RemotePairing | null {
   const s = scope as RemoteScope;
   const { code, expiresAt } = freshCode(s);
   return { scope: s, expiresAt, urls: lanAddresses().map((ip) => `http://${ip}:${port}/pair/${code}`) };
+}
+
+/** A code for a presenter's phone: send files today, and nothing else. */
+export function pairGuest(canPage: unknown): RemotePairing | null {
+  if (!server || port === null) return null;
+  const { code, expiresAt, pin } = freshCode('day', 'guest', canPage === true);
+  const ips = lanAddresses();
+  return {
+    scope: 'day',
+    expiresAt,
+    urls: ips.map((ip) => `http://${ip}:${port}/pair/${code}`),
+    pin,
+    typed: ips.map((ip) => `${ip}:${port}/subir`),
+  };
+}
+
+/** POST /subir with `pin=1234`: the guest code with that PIN, if it is still up. */
+function typedPin(req: http.IncomingMessage, res: http.ServerResponse): void {
+  let body = '';
+  req.setEncoding('utf8');
+  req.on('data', (chunk: string) => {
+    body += chunk;
+    if (body.length > 200) req.destroy();
+  });
+  req.on('end', () => {
+    const pin = (new URLSearchParams(body).get('pin') ?? '').replace(/\D/g, '');
+    const now = Date.now();
+    const found = [...codes.entries()].find(([, c]) => c.pin === pin && c.expiresAt > now);
+    if (found) {
+      join(req, res, found[0]);
+      return;
+    }
+    // Every wrong PIN counts against every code on screen, so guessing gets
+    // a few tries at most before the operator's screen shows a new one.
+    for (const [code, c] of codes) {
+      if (!c.pin) continue;
+      c.misses = (c.misses ?? 0) + 1;
+      if (c.misses >= PIN_TRIES) codes.delete(code);
+    }
+    page(res, 401, pinPage('Ese código no es el que muestra Vea. Revise los cuatro números en la pantalla del operador.'));
+  });
 }
 
 function join(req: http.IncomingMessage, res: http.ServerResponse, code: string): void {
@@ -247,7 +337,14 @@ function join(req: http.IncomingMessage, res: http.ServerResponse, code: string)
 
   // Scanning again from a device that already joined updates it instead of
   // adding a second copy.
+  // A remote that scans a presenter's code stays a remote: it can already do
+  // more than a guest.
   const existing = deviceFor(req);
+  if (existing && entry.role === 'guest' && existing.role !== 'guest') {
+    res.writeHead(303, { Location: '/' });
+    res.end();
+    return;
+  }
   if (existing) devices = allDevices().filter((d) => d.id !== existing.id);
 
   const token = crypto.randomBytes(24).toString('base64url');
@@ -262,6 +359,7 @@ function join(req: http.IncomingMessage, res: http.ServerResponse, code: string)
     pairedAt: now,
     expiresAt: entry.scope === 'day' ? endOfToday() : null,
     lastSeen: now,
+    ...(entry.role === 'guest' ? { role: 'guest' as const, canPage: entry.canPage, sender: existing?.sender } : {}),
   };
   allDevices().push(device);
   saveDevices();
@@ -381,9 +479,182 @@ export function setRemoteStatus(value: unknown): void {
     slides: slides(v.slides),
     startedAt: typeof v.startedAt === 'number' ? v.startedAt : null,
     now: typeof v.now === 'number' ? v.now : Date.now(),
+    source: typeof v.source === 'string' ? v.source.slice(0, 2000) : null,
   };
-  const frame = `data: ${JSON.stringify({ ...status, now: Date.now() })}\n\n`;
-  for (const res of streams.keys()) res.write(frame);
+  broadcast();
+}
+
+/** What a remote shows: everything but the path of the file on screen. */
+function controlFrame(): string {
+  const { source: _source, ...rest } = status;
+  return `data: ${JSON.stringify({ ...rest, now: Date.now() })}\n\n`;
+}
+
+/**
+ * What a presenter's page shows: their own files, and where their file is when
+ * it is the one on screen. Nothing of the rest of the service.
+ */
+function guestFrame(device: Device): string {
+  const sent = [...received.entries()]
+    .filter(([, r]) => r.deviceId === device.id)
+    .sort((a, b) => a[1].at - b[1].at)
+    .map(([, r]) => r.name);
+  const mine = !!status.source && received.get(status.source)?.deviceId === device.id;
+  const frame: GuestStatus = {
+    sent,
+    mine,
+    title: mine ? status.live.replace(/\s*\(\d+\/\d+\)$/, '') : '',
+    position: mine ? status.position : null,
+    black: mine && status.black,
+    canPage: mine && device.canPage === true,
+  };
+  return `data: ${JSON.stringify(frame)}\n\n`;
+}
+
+function frameFor(id: string): string | null {
+  const device = allDevices().find((d) => d.id === id);
+  if (!device) return null;
+  return device.role === 'guest' ? guestFrame(device) : controlFrame();
+}
+
+function broadcast(): void {
+  const control = controlFrame();
+  for (const [res, id] of streams) {
+    const device = allDevices().find((d) => d.id === id);
+    if (device) res.write(device.role === 'guest' ? guestFrame(device) : control);
+  }
+}
+
+function owns(device: Device): boolean {
+  return !!status.source && received.get(status.source)?.deviceId === device.id;
+}
+
+// ── Files from presenters ───────────────────────────────────────────────────
+
+function receivedDir(): string {
+  const d = new Date();
+  const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return path.join(app.getPath('userData'), 'received', day);
+}
+
+/** The file's own name, made safe for any disk, and not taken. */
+function freePath(dir: string, raw: string): string | null {
+  const base = path.basename(raw.replace(/\\/g, '/'));
+  const ext = path.extname(base).slice(1).toLowerCase();
+  if (!SHARE_EXT.has(ext)) return null;
+  const stem =
+    base
+      .slice(0, -(ext.length + 1))
+      .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '')
+      .replace(/^[.\s]+|[.\s]+$/g, '')
+      .slice(0, 100) || 'archivo';
+  for (let n = 1; ; n++) {
+    const file = path.join(dir, `${n === 1 ? stem : `${stem} (${n})`}.${ext}`);
+    if (!fs.existsSync(file)) return file;
+  }
+}
+
+function header(req: http.IncomingMessage, name: string, max: number): string {
+  const raw = req.headers[name];
+  if (typeof raw !== 'string') return '';
+  try {
+    return decodeURIComponent(raw).trim().slice(0, max);
+  } catch {
+    return '';
+  }
+}
+
+function reply(res: http.ServerResponse, code: number, body: Record<string, unknown>): void {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(body));
+}
+
+/** POST /upload: the body is the file, its name and the sender's in headers. */
+function upload(req: http.IncomingMessage, res: http.ServerResponse, device: Device): void {
+  const control = getControlWindow();
+  if (!control) {
+    req.resume();
+    reply(res, 503, { error: 'Vea no está listo. Intente de nuevo en un momento.' });
+    return;
+  }
+  const length = Number(req.headers['content-length']);
+  if (!Number.isFinite(length) || length <= 0) {
+    req.resume();
+    reply(res, 411, { error: 'El archivo está vacío.' });
+    return;
+  }
+  if (length > MAX_UPLOAD) {
+    req.resume();
+    reply(res, 413, { error: 'El archivo pasa de 200 MB. Guárdelo como PDF o envíe las imágenes por separado.' });
+    return;
+  }
+  const name = header(req, 'x-file-name', 200);
+  const dir = receivedDir();
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+  } catch (err) {
+    req.resume();
+    appendErrorLog('could not create received folder', String(err));
+    reply(res, 500, { error: 'Vea no pudo guardar el archivo.' });
+    return;
+  }
+  const target = freePath(dir, name);
+  if (!target) {
+    req.resume();
+    reply(res, 415, { error: 'Vea muestra PDF, PowerPoint e imágenes (JPG, PNG). Este archivo no es de ese tipo.' });
+    return;
+  }
+
+  const sender = header(req, 'x-sender', 60);
+  if (sender && sender !== device.sender) {
+    device.sender = sender;
+    saveDevices();
+  }
+
+  const partial = `${target}.part`;
+  const out = fs.createWriteStream(partial, { flags: 'wx' });
+  let got = 0;
+  let failed = false;
+  const fail = (code: number, message: string) => {
+    if (failed) return;
+    failed = true;
+    out.destroy();
+    fs.rm(partial, { force: true }, () => {});
+    if (!res.headersSent) reply(res, code, { error: message });
+  };
+  req.on('data', (chunk: Buffer) => {
+    got += chunk.length;
+    if (got > length || got > MAX_UPLOAD) {
+      fail(413, 'El archivo es más grande de lo que dijo el teléfono.');
+      req.destroy();
+    }
+  });
+  req.on('aborted', () => fail(400, 'Se cortó el envío.'));
+  out.on('error', (err) => {
+    appendErrorLog('could not save received file', String(err));
+    fail(500, 'Vea no pudo guardar el archivo.');
+  });
+  out.on('finish', () => {
+    if (failed) return;
+    if (got !== length) {
+      fail(400, 'Se cortó el envío.');
+      return;
+    }
+    try {
+      fs.renameSync(partial, target);
+    } catch (err) {
+      appendErrorLog('could not save received file', String(err));
+      fail(500, 'Vea no pudo guardar el archivo.');
+      return;
+    }
+    const shown = path.basename(target);
+    received.set(target, { deviceId: device.id, name: shown, at: Date.now() });
+    const file: RemoteReceived = { path: target, name: shown, from: device.sender || device.name };
+    getControlWindow()?.webContents.send(CH.remoteReceived, file);
+    reply(res, 200, { name: shown });
+    for (const [stream, id] of streams) if (id === device.id) stream.write(guestFrame(device));
+  });
+  req.pipe(out);
 }
 
 // ── Search and send ─────────────────────────────────────────────────────────
@@ -568,10 +839,25 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
     return;
   }
 
+  // A laptop has no camera to scan with: it types the address and the PIN.
+  if (parts[0] === 'subir' && parts.length === 1) {
+    if (get) {
+      if (deviceFor(req)) {
+        res.writeHead(303, { Location: '/' });
+        res.end();
+      } else page(res, 200, pinPage());
+      return;
+    }
+    if (req.method === 'POST') {
+      typedPin(req, res);
+      return;
+    }
+  }
+
   const device = deviceFor(req);
 
   if (get && parts.length === 0) {
-    if (device) page(res, 200, remotePage());
+    if (device) page(res, 200, device.role === 'guest' ? sharePage() : remotePage());
     else page(res, 401, noticePage('Este dispositivo no está conectado', 'En Vea, abra Configuración › Control remoto y escanee el código con este dispositivo.'));
     return;
   }
@@ -586,8 +872,10 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
       'Content-Type': 'text/event-stream; charset=utf-8',
       Connection: 'keep-alive',
     });
-    res.write(`retry: 2000\nevent: hello\ndata: ${JSON.stringify({ name: device.name, scope: device.scope, expiresAt: device.expiresAt })}\n\n`);
-    res.write(`data: ${JSON.stringify({ ...status, now: Date.now() })}\n\n`);
+    res.write(
+      `retry: 2000\nevent: hello\ndata: ${JSON.stringify({ name: device.name, scope: device.scope, expiresAt: device.expiresAt, sender: device.sender ?? '' })}\n\n`,
+    );
+    res.write(frameFor(device.id) ?? controlFrame());
     streams.set(res, device.id);
     req.on('close', () => streams.delete(res));
     return;
@@ -601,6 +889,38 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
       device.name = uniqueName('iPad');
       saveDevices();
     }
+    res.writeHead(204).end();
+    return;
+  }
+
+  if (req.method === 'POST' && parts[0] === 'upload' && parts.length === 1) {
+    upload(req, res, device);
+    return;
+  }
+
+  // A presenter moves only their own file, only while it is on screen, and
+  // only if the operator said so when showing the code.
+  if (device.role === 'guest') {
+    req.resume();
+    const step = req.method === 'POST' && parts[0] === 'cmd' && parts.length === 2 ? parts[1] : '';
+    if (step !== 'next' && step !== 'previous') {
+      res.writeHead(404).end();
+      return;
+    }
+    if (!device.canPage || !owns(device) || !status.position) {
+      res.writeHead(403).end();
+      return;
+    }
+    // A slide of the file on screen, never the next item: the end of their
+    // presentation is where the operator takes over.
+    const { index: at, total } = status.position;
+    const to = step === 'next' ? at + 1 : at - 1;
+    const control = getControlWindow();
+    if (!control) {
+      res.writeHead(503).end();
+      return;
+    }
+    if (to >= 0 && to < total) control.webContents.send(CH.remoteCommand, `slide:${to}`);
     res.writeHead(204).end();
     return;
   }

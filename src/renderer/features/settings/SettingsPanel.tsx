@@ -635,7 +635,10 @@ function DeviceList({ info, onChange }: { info: RemoteInfo; onChange(info: Remot
                       }}
                       className="group flex max-w-full items-center gap-1.5 text-left text-base text-bone"
                     >
-                      <span className="truncate">{device.name}</span>
+                      <span className="truncate">{device.sender ? `${device.sender} (${device.name})` : device.name}</span>
+                      {device.role === 'guest' && (
+                        <span className="shrink-0 text-small text-bone-dim">· {t('settings.remoteGuest')}</span>
+                      )}
                       <Pencil size={11} className="shrink-0 text-bone-faint opacity-0 group-hover:opacity-100" />
                     </button>
                   )}

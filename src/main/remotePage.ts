@@ -9,14 +9,14 @@
  * in the control window: red on air, amber staged, teal the operator's own.
  */
 
-const HEAD = `<meta charset="utf-8">
+export const HEAD = `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14110f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vea">`;
 
-const BASE_CSS = `
+export const BASE_CSS = `
   @font-face { font-family: 'IBM Plex Sans'; font-weight: 400; font-display: swap; src: url('/font/400') format('woff2'); }
   @font-face { font-family: 'IBM Plex Sans'; font-weight: 600; font-display: swap; src: url('/font/600') format('woff2'); }
   :root {
@@ -35,7 +35,7 @@ const BASE_CSS = `
   .mark { width: 24px; height: 24px; flex: none; }
 `;
 
-const MARK = `<svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true">
+export const MARK = `<svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true">
   <rect x="16" y="16" width="992" height="992" rx="200" fill="#272220"/>
   <rect x="150" y="170" width="724" height="70" rx="16" fill="#f6f3ee"/>
   <path d="M170 300 L360 300 L512 650 L664 300 L854 300 L590 840 L434 840 Z" fill="#e6ded5"/>

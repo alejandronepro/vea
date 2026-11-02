@@ -15,6 +15,7 @@ import {
   Play,
   Plus,
   Search,
+  Smartphone,
   Trash2,
   Video,
   X,
@@ -34,10 +35,11 @@ import { useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, Segmented } from '../../ui';
 import { t } from '../../lib/i18n';
 import { DownloadPanel } from './DownloadPanel';
+import { ShareDialog } from './ShareDialog';
 
 type Mode = 'library' | 'browse' | 'download';
 /** Which kinds the library grid is showing. */
-type Filter = 'all' | 'image' | 'video' | 'document';
+type Filter = 'all' | 'image' | 'video' | 'document' | 'received';
 
 /** Build the cue for a file (rendering a presentation first), then act on it. */
 function withCue(path: string, name: string | undefined, act: (cue: Cue) => unknown): void {
@@ -66,6 +68,10 @@ export function AssetBrowser() {
   const setMode = (value: Mode) => setPanel('assets', { mode: value });
   const setKind = (value: Filter) => setPanel('assets', { filter: value });
   const setQuery = (value: string) => setPanel('assets', { query: value });
+  const receivedCount = useLibrary((s) => s.assets.filter((asset) => asset.receivedFrom).length);
+  const [sharing, setSharing] = useState(false);
+  // Nothing received is left to show (all removed): back to everything.
+  const filter: Filter = kind === 'received' && receivedCount === 0 ? 'all' : kind;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -75,13 +81,17 @@ export function AssetBrowser() {
             {/* A library of one folder needs no filter; a library of eighty
                 backgrounds and four videos needs one every week. */}
             <Segmented
-              value={kind}
+              value={filter}
               onChange={setKind}
               options={[
                 { value: 'all', label: t('assets.filterAll') },
                 { value: 'image', label: t('assets.filterImages') },
                 { value: 'video', label: t('assets.filterVideo') },
                 { value: 'document', label: t('assets.filterSlides') },
+                // Only once a presenter has sent something: an empty filter is noise.
+                ...(receivedCount > 0
+                  ? [{ value: 'received' as const, label: `${t('assets.filterReceived')} (${receivedCount})` }]
+                  : []),
               ]}
             />
             <div className="searchbar ml-auto w-[220px]">
@@ -98,7 +108,11 @@ export function AssetBrowser() {
                 </IconButton>
               )}
             </div>
-            <AddMenu onBrowse={() => setMode('browse')} onDownload={() => setMode('download')} />
+            <AddMenu
+              onBrowse={() => setMode('browse')}
+              onDownload={() => setMode('download')}
+              onPhone={() => setSharing(true)}
+            />
           </>
         ) : (
           <>
@@ -112,8 +126,10 @@ export function AssetBrowser() {
         )}
       </div>
 
+      <ShareDialog open={sharing} onClose={() => setSharing(false)} />
+
       {mode === 'library' ? (
-        <LibraryGrid kind={kind} query={query} />
+        <LibraryGrid kind={filter} query={query} />
       ) : mode === 'browse' ? (
         <FileBrowser />
       ) : (
@@ -124,7 +140,7 @@ export function AssetBrowser() {
 }
 
 /** The three ways a file gets into the library, behind one button. */
-function AddMenu({ onBrowse, onDownload }: { onBrowse(): void; onDownload(): void }) {
+function AddMenu({ onBrowse, onDownload, onPhone }: { onBrowse(): void; onDownload(): void; onPhone(): void }) {
   const addAssets = useLibrary((s) => s.addAssets);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -207,6 +223,18 @@ function AddMenu({ onBrowse, onDownload }: { onBrowse(): void; onDownload(): voi
             <Download size={14} className="shrink-0 text-bone-faint" />
             {t('assets.downloadTitle')}
           </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={item}
+            onClick={() => {
+              setOpen(false);
+              onPhone();
+            }}
+          >
+            <Smartphone size={14} className="shrink-0 text-bone-faint" />
+            {t('assets.fromPhone')}
+          </button>
         </div>
       )}
     </div>
@@ -223,7 +251,8 @@ function LibraryGrid({ kind, query }: { kind: Filter; query: string }) {
     () =>
       assets.filter(
         (asset) =>
-          (kind === 'all' || asset.kind === kind) && (!query.trim() || matches(asset.name, query)),
+          (kind === 'all' || (kind === 'received' ? !!asset.receivedFrom : asset.kind === kind)) &&
+          (!query.trim() || matches(asset.name, query) || matches(asset.receivedFrom ?? '', query)),
       ),
     [assets, kind, query],
   );
@@ -293,8 +322,16 @@ function AssetTile({
       <div className="relative aspect-video bg-black">
         <Thumbnail path={asset.path} kind={asset.kind} />
 
-        {(isHouse || isBackdrop) && (
-          <div className="pointer-events-none absolute left-1.5 top-1.5 flex gap-1">
+        {(isHouse || isBackdrop || asset.receivedFrom) && (
+          <div className="pointer-events-none absolute left-1.5 top-1.5 flex min-w-0 max-w-[calc(100%-12px)] gap-1">
+            {asset.receivedFrom && (
+              <Chip solid className="min-w-0">
+                <Smartphone size={10} className="mr-1 shrink-0" />
+                <span className="truncate">
+                  {t('assets.receivedFrom')} {asset.receivedFrom}
+                </span>
+              </Chip>
+            )}
             {isBackdrop && <Chip tone="signal" solid>{t('assets.inUse')}</Chip>}
             {isHouse && (
               <Chip tone="stage" solid>

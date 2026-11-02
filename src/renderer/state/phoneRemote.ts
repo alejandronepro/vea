@@ -39,6 +39,10 @@ import {
   versionLabel,
   type BibleRef,
 } from '../domain/bible';
+import { ensureDeck } from './decks';
+import { isDeckFile } from '../domain/slides';
+import { toast, useUi } from './uiStore';
+import { t } from '../lib/i18n';
 
 function run(command: RemoteCommand): void {
   const output = useOutput.getState();
@@ -172,7 +176,41 @@ function snapshot(): RemoteStatus {
         : null,
     startedAt: playback.live ? playback.startedAt : null,
     now: Date.now(),
+    source: liveSource(),
   };
+}
+
+/** The file on screen, so a presenter's phone can tell it is theirs. */
+function liveSource(): string | null {
+  const slide = useOutput.getState().live.slide;
+  if (slide.kind === 'image') return slide.data.src;
+  if (slide.kind !== 'deck') return null;
+  const cue = usePlayback.getState().current?.cue;
+  return cue?.kind === 'slides' ? cue.ref : null;
+}
+
+/**
+ * A presenter's file arrived: into the library, with who sent it, and a word
+ * to the operator. Nothing goes on screen until the operator sends it.
+ */
+function receive(file: { path: string; name: string; from: string }): void {
+  const added = useLibrary.getState().addAssets([{ path: file.path, name: file.name, receivedFrom: file.from }]);
+  if (added.length === 0) return;
+  const tell = () =>
+    toast(`${file.from} ${t('assets.received')} ${file.name}`, {
+      action: {
+        label: t('assets.show'),
+        run: () => {
+          const ui = useUi.getState();
+          ui.setTab('assets');
+          ui.setPanel('assets', { mode: 'library', filter: 'received', query: '' });
+        },
+      },
+    });
+  // A presentation is turned into pictures now, so it is ready when sent; its
+  // progress shows in the same place, and the notice follows once it is done.
+  if (isDeckFile(file.path)) void ensureDeck(file.path).then((deck) => deck && tell());
+  else tell();
 }
 
 // ── Search and send from the phone ──────────────────────────────────────────
@@ -284,11 +322,13 @@ export function usePhoneRemote(): void {
     const stopOutput = useOutput.subscribe(report);
     const stopPlayback = usePlayback.subscribe(report);
     const stopCommands = api.onRemoteCommand(run);
+    const stopReceived = api.onRemoteReceived?.(receive) ?? (() => {});
     const stopRequests = api.onRemoteRequest(answer);
     return () => {
       stopOutput();
       stopPlayback();
       stopCommands();
+      stopReceived();
       stopRequests();
     };
   }, []);

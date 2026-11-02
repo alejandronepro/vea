@@ -87,6 +87,8 @@ export const CH = {
   remoteInfo: 'remote:info',
   remoteSetEnabled: 'remote:set-enabled',
   remotePair: 'remote:pair',
+  remoteShare: 'remote:share',
+  remoteReceived: 'remote:received',
   remoteForget: 'remote:forget',
   remoteRename: 'remote:rename',
   remoteCommand: 'remote:command',
@@ -288,6 +290,33 @@ export interface RemoteDevice {
   /** Has the page open right now. */
   online: boolean;
   lastSeen: number;
+  /** A presenter who joined to send files; absent for a remote. */
+  role?: 'guest';
+  /** A presenter may page through their own file while it is on screen. */
+  canPage?: boolean;
+  /** The name the presenter typed on their phone. */
+  sender?: string;
+}
+
+/** A file a presenter sent from their phone, saved on this computer. */
+export interface RemoteReceived {
+  path: string;
+  name: string;
+  /** The presenter's name, or the device's when they gave none. */
+  from: string;
+}
+
+/** What a presenter's page is told: their own files, and their file on screen. */
+export interface GuestStatus {
+  /** Names of the files they sent today, oldest first. */
+  sent: string[];
+  /** One of their files is on screen. */
+  mine: boolean;
+  title: string;
+  position: { index: number; total: number } | null;
+  black: boolean;
+  /** They may move through it from the phone. */
+  canPage: boolean;
 }
 
 /** A hymn or a passage picked on the phone, to send to the screen. */
@@ -419,6 +448,10 @@ export interface RemotePairing {
   /** One address per network this computer is on, likeliest first. Empty when off the network. */
   urls: string[];
   expiresAt: number;
+  /** Guest codes: four digits to type at `typed` on a laptop, which cannot scan. */
+  pin?: string;
+  /** Short addresses (no http://) for the PIN page, one per network. */
+  typed?: string[];
 }
 
 /** What the phone shows: the words for the screen and what comes next. */
@@ -448,6 +481,8 @@ export interface RemoteStatus {
   /** When the service started, by Vea's clock, and Vea's clock now, so a device can correct its own. */
   startedAt: number | null;
   now: number;
+  /** The file on screen (a picture or a presentation), so a presenter's phone knows it is theirs. */
+  source: string | null;
 }
 
 export interface VeaAPI {
@@ -550,6 +585,10 @@ export interface VeaAPI {
   setRemoteEnabled(enabled: boolean): Promise<RemoteInfo>;
   /** A code for a new device; the same one again while it is fresh. */
   remotePair(scope: RemoteScope): Promise<RemotePairing | null>;
+  /** A code for a presenter to send files from their phone, today only. */
+  remoteShare(canPage: boolean): Promise<RemotePairing | null>;
+  /** A presenter's file arrived. */
+  onRemoteReceived(cb: (file: RemoteReceived) => void): () => void;
   /** Stop a device (or every device) from controlling Vea. */
   remoteForget(id: string | 'all'): Promise<RemoteInfo>;
   remoteRename(id: string, name: string): Promise<RemoteInfo>;
