@@ -9,6 +9,7 @@
 import type {
   DirEntry,
   DisplayInfo,
+  HymnTrack,
   OutputState,
   OutputWindowState,
   PickedFile,
@@ -92,6 +93,8 @@ export const CH = {
   remoteRename: 'remote:rename',
   remoteCommand: 'remote:command',
   remoteStatus: 'remote:status',
+  remoteRequest: 'remote:request',
+  remoteReply: 'remote:reply',
 
   // Livestream overlay
   streamInfo: 'stream:info',
@@ -311,6 +314,46 @@ export interface GuestStatus {
   black: boolean;
   /** They may move through it from the phone. */
   canPage: boolean;
+}
+
+/** A hymn or a passage picked on the phone, to send to the screen. */
+export type RemotePick =
+  | { kind: 'hymn'; number: number; track: HymnTrack }
+  | { kind: 'bible'; ref: string };
+
+/** What the phone asks the control window for, beyond a button. */
+export type RemoteRequest = { type: 'search'; query: string } | { type: 'send'; pick: RemotePick };
+
+export interface RemoteHymnHit {
+  number: number;
+  title: string;
+  /** The first line, or the line the words were found in. */
+  line: string;
+}
+
+export interface RemoteVerseHit {
+  /** `"<bookIndex>:<chapter>:<verses>"`, as a cue stores it. */
+  ref: string;
+  label: string;
+  text: string;
+}
+
+/** Results for what was typed on the phone. */
+export interface RemoteSearchResult {
+  /** A typed reference such as "Juan 3:16", shown first. */
+  passage: RemoteVerseHit | null;
+  hymns: RemoteHymnHit[];
+  /** Verses that contain the words, when they are not a reference. */
+  verses: RemoteVerseHit[];
+  /** The recording a hymn uses unless the phone picks another. */
+  track: HymnTrack;
+  /** The Bible versions a passage is shown in, as labels (RVR1960, KJV). */
+  versions: string[];
+}
+
+export interface RemoteSendResult {
+  result: 'sent' | 'staged' | 'failed';
+  label: string;
 }
 
 /** Whether the remote is serving, and the devices allowed to use it. */
@@ -540,6 +583,8 @@ export interface VeaAPI {
   onRemoteCommand(cb: (command: RemoteCommand) => void): () => void;
   /** Tell the phones what is on screen now. */
   sendRemoteStatus(status: RemoteStatus): void;
+  /** Searches and picks from a phone; the handler's answer goes back to it. */
+  onRemoteRequest(handler: (request: RemoteRequest) => Promise<unknown>): () => void;
 
   // ── Program sync ──────────────────────────────────────────────────────────
   syncInfo(): Promise<ProgramSyncInfo>;

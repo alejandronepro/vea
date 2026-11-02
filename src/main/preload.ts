@@ -17,6 +17,7 @@ import {
   type ObsStatus,
   type RemoteCommand,
   type RemoteReceived,
+  type RemoteRequest,
   type UpdateStatus,
   type VeaAPI,
 } from '../shared/ipc';
@@ -107,6 +108,16 @@ const api: VeaAPI = {
   remoteRename: (id, name) => ipcRenderer.invoke(CH.remoteRename, id, name),
   onRemoteCommand: (cb) => subscribe<RemoteCommand>(CH.remoteCommand, cb),
   sendRemoteStatus: (status) => ipcRenderer.send(CH.remoteStatus, status),
+  onRemoteRequest: (handler) => {
+    const listener = (_event: IpcRendererEvent, id: number, request: RemoteRequest) => {
+      handler(request).then(
+        (reply) => ipcRenderer.send(CH.remoteReply, id, reply),
+        () => ipcRenderer.send(CH.remoteReply, id, null),
+      );
+    };
+    ipcRenderer.on(CH.remoteRequest, listener);
+    return () => ipcRenderer.removeListener(CH.remoteRequest, listener);
+  },
 
   // Program sync
   syncInfo: () => ipcRenderer.invoke(CH.syncInfo),

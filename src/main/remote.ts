@@ -18,6 +18,8 @@
  *
  * The playback engine lives in the control window, so a button press is handed
  * to it as a command, and the control window sends back what the page shows.
+ * A search typed on the phone is answered by the control window too, from the
+ * same hymnal and Bibles, so nothing is copied to the phone.
  */
 
 import { app } from 'electron';
@@ -35,6 +37,10 @@ import {
   type RemoteReceived,
   type RemoteInfo,
   type RemotePairing,
+  type RemotePick,
+  type RemoteRequest,
+  type RemoteSearchResult,
+  type RemoteSendResult,
   type RemoteScope,
   type RemoteStatus,
 } from '../shared/ipc';
@@ -651,6 +657,137 @@ function upload(req: http.IncomingMessage, res: http.ServerResponse, device: Dev
   req.pipe(out);
 }
 
+// ── Search and send ─────────────────────────────────────────────────────────
+
+const TRACKS = ['none', 'instrumental', 'sung'] as const;
+const pending = new Map<number, (reply: unknown) => void>();
+let nextRequest = 1;
+
+/** Ask the control window, which holds the hymnal and the Bibles. Null when it does not answer. */
+function ask(request: RemoteRequest, timeoutMs: number): Promise<unknown> {
+  const control = getControlWindow();
+  if (!control) return Promise.resolve(null);
+  const id = nextRequest++;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      resolve(null);
+    }, timeoutMs);
+    pending.set(id, (reply) => {
+      clearTimeout(timer);
+      pending.delete(id);
+      resolve(reply);
+    });
+    control.webContents.send(CH.remoteRequest, id, request);
+  });
+}
+
+/** The control window's answer to `ask`. */
+export function remoteReply(id: unknown, reply: unknown): void {
+  if (typeof id === 'number') pending.get(id)?.(reply);
+}
+
+function verse(value: unknown): RemoteSearchResult['passage'] {
+  const v = value as Record<string, unknown> | null | undefined;
+  if (!v || typeof v.ref !== 'string' || !REF.test(v.ref)) return null;
+  return { ref: v.ref, label: text(v.label, 80), text: text(v.text, 600) };
+}
+
+/** From the control window, so checked like any other IPC argument. */
+function searchResult(value: unknown): RemoteSearchResult | null {
+  const v = value as Record<string, unknown> | null | undefined;
+  if (!v || typeof v !== 'object') return null;
+  const list = (x: unknown, max: number) => (Array.isArray(x) ? x.slice(0, max) : []);
+  return {
+    passage: verse(v.passage),
+    hymns: list(v.hymns, 40).flatMap((item) => {
+      const h = (item ?? {}) as Record<string, unknown>;
+      return Number.isInteger(h.number) ? [{ number: h.number as number, title: text(h.title, 120), line: text(h.line, 160) }] : [];
+    }),
+    verses: list(v.verses, 20).flatMap((item) => {
+      const hit = verse(item);
+      return hit ? [hit] : [];
+    }),
+    track: (TRACKS as readonly unknown[]).includes(v.track) ? (v.track as RemoteSearchResult['track']) : 'none',
+    versions: list(v.versions, 4).map((x) => text(x, 20)),
+  };
+}
+
+/** "<book>:<chapter>:<verses>", the way a Bible cue stores its reference. */
+const REF = /^\d{1,2}:\d{1,3}:[\d,\-]{0,120}$/;
+
+function pick(value: unknown): RemotePick | null {
+  const v = value as Record<string, unknown> | null | undefined;
+  if (!v || typeof v !== 'object') return null;
+  if (v.kind === 'hymn' && Number.isInteger(v.number) && (v.number as number) > 0 && (v.number as number) < 10000) {
+    const track = (TRACKS as readonly unknown[]).includes(v.track) ? (v.track as RemoteSearchResult['track']) : 'none';
+    return { kind: 'hymn', number: v.number as number, track };
+  }
+  if (v.kind === 'bible' && typeof v.ref === 'string' && REF.test(v.ref)) return { kind: 'bible', ref: v.ref };
+  return null;
+}
+
+/** A small JSON body, or null when it is too big or not JSON. */
+function readJson(req: http.IncomingMessage): Promise<unknown> {
+  return new Promise((resolve) => {
+    let body = '';
+    let tooBig = false;
+    req.setEncoding('utf8');
+    req.on('data', (chunk: string) => {
+      // Read to the end and drop it, so the phone still gets an answer.
+      if (tooBig) return;
+      body += chunk;
+      if (body.length > 2048) {
+        tooBig = true;
+        body = '';
+      }
+    });
+    req.on('end', () => {
+      if (tooBig) return resolve(null);
+      try {
+        resolve(JSON.parse(body));
+      } catch {
+        resolve(null);
+      }
+    });
+    req.on('error', () => resolve(null));
+  });
+}
+
+function json(res: http.ServerResponse, value: unknown): void {
+  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(value));
+}
+
+async function search(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
+  const body = (await readJson(req)) as Record<string, unknown> | null;
+  const query = typeof body?.q === 'string' ? body.q.trim().slice(0, 80) : '';
+  const result = searchResult(await ask({ type: 'search', query }, 8000));
+  if (!result) {
+    res.writeHead(503).end();
+    return;
+  }
+  json(res, result);
+}
+
+async function sendPick(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
+  const chosen = pick(await readJson(req));
+  if (!chosen) {
+    res.writeHead(400).end();
+    return;
+  }
+  const reply = (await ask({ type: 'send', pick: chosen }, 8000)) as Record<string, unknown> | null;
+  const result: RemoteSendResult = {
+    result: reply?.result === 'sent' || reply?.result === 'staged' ? reply.result : 'failed',
+    label: text(reply?.label, 160),
+  };
+  if (!reply) {
+    res.writeHead(503).end();
+    return;
+  }
+  json(res, result);
+}
+
 // ── Server ──────────────────────────────────────────────────────────────────
 
 /** IBM Plex Sans as Vite bundled it, found by name since the file is hashed. */
@@ -785,6 +922,16 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
     }
     if (to >= 0 && to < total) control.webContents.send(CH.remoteCommand, `slide:${to}`);
     res.writeHead(204).end();
+    return;
+  }
+
+  if (req.method === 'POST' && parts[0] === 'search' && parts.length === 1) {
+    void search(req, res);
+    return;
+  }
+
+  if (req.method === 'POST' && parts[0] === 'send' && parts.length === 1) {
+    void sendPick(req, res);
     return;
   }
 

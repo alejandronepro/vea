@@ -27,7 +27,17 @@ import {
 } from './obs';
 import { saveObsSetupTool } from './obsSetup';
 import { setStreamFrame, startStream, stopStream, streamInfo, type StreamOptions } from './stream';
-import { forgetDevice, pairDevice, pairGuest, remoteInfo, renameDevice, setRemoteStatus, startRemote, stopRemote } from './remote';
+import {
+  forgetDevice,
+  pairDevice,
+  pairGuest,
+  remoteInfo,
+  remoteReply,
+  renameDevice,
+  setRemoteStatus,
+  startRemote,
+  stopRemote,
+} from './remote';
 import { importWallpaper } from './wallpaper';
 import { installTemplateBackground } from './backgrounds';
 import { chooseSyncFolder, noteDeleted, revealSyncFolder, runSync, stopSync, syncInfo } from './programSync';
@@ -114,6 +124,9 @@ export function registerIpc(): void {
   ipcMain.handle(CH.remoteForget, (_e, id: unknown) => forgetDevice(id));
   ipcMain.handle(CH.remoteRename, (_e, id: unknown, name: unknown) => renameDevice(id, name));
   ipcMain.on(CH.remoteStatus, (_e, status: unknown) => setRemoteStatus(status));
+  ipcMain.on(CH.remoteReply, (e, id: unknown, reply: unknown) => {
+    if (e.sender === getControlWindow()?.webContents) remoteReply(id, reply);
+  });
 
   // ── Livestream overlay ────────────────────────────────────────────────────
   ipcMain.handle(CH.streamInfo, () => streamInfo());
