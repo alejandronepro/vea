@@ -101,6 +101,7 @@ export const CH = {
   screenList: 'screen:list',
   screenSignal: 'screen:signal',
   screenSignalIn: 'screen:signal-in',
+  screenStats: 'screen:stats',
 
   // Livestream overlay
   streamInfo: 'stream:info',
@@ -343,8 +344,19 @@ export type ScreenSignalOut =
   | { type: 'answer'; shareId: string; viewer: string; sdp: string }
   | { type: 'leave'; shareId: string; viewer: string };
 
+/** How the projector's picture of a share is arriving. */
+export interface ScreenStatsReport {
+  shareId: string;
+  delayMs: number;
+  fps: number;
+  width: number;
+  height: number;
+}
+
 export type ScreenSignalIn =
   | { type: 'offer'; shareId: string; viewer: string; sdp: string }
+  /** The presenter's page came back after a drop: ask again if the picture was lost. */
+  | { type: 'rejoin'; shareId: string; viewer: string }
   /** The presenter stopped sharing, or closed the page. */
   | { type: 'ended'; shareId: string };
 
@@ -635,6 +647,9 @@ export interface VeaAPI {
   onScreenShares(cb: (shares: ScreenShareInfo[]) => void): () => void;
   screenSignal(message: ScreenSignalOut): void;
   onScreenSignal(cb: (message: ScreenSignalIn) => void): () => void;
+  /** The projector window reports how its picture arrives; the control window hears it. */
+  sendScreenStats(stats: ScreenStatsReport): void;
+  onScreenStats(cb: (stats: ScreenStatsReport) => void): () => void;
 
   // ── Program sync ──────────────────────────────────────────────────────────
   syncInfo(): Promise<ProgramSyncInfo>;

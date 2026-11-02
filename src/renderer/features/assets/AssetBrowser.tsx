@@ -436,7 +436,7 @@ function SharedScreens() {
 }
 
 function ScreenTile({ share }: { share: ScreenShareInfo }) {
-  const { stream } = useScreenStream(share.id);
+  const { stream, state, stats } = useScreenStream(share.id);
   const onAir = useOutput((s) => s.live.slide.kind === 'screen' && s.live.slide.data.id === share.id);
   const staged = useOutput((s) => s.staged?.slide.kind === 'screen' && s.staged.slide.data.id === share.id);
   const ref = useRef<HTMLVideoElement>(null);
@@ -464,6 +464,16 @@ function ScreenTile({ share }: { share: ScreenShareInfo }) {
             {t('screen.connecting')} {share.name}…
           </span>
         )}
+        {/* How far behind the presenter the picture runs, so a slow network is
+            noticed before the sermon rather than during it. */}
+        {stats && state === 'live' && (
+          <span
+            className="num pointer-events-auto absolute bottom-1.5 right-1.5 rounded-control bg-ink-900 px-1.5 py-0.5 text-micro text-bone-soft"
+            title={t('screen.delayHint')}
+          >
+            {t('screen.delay')} ≈{stats.delayMs} ms{stats.projector ? ` · ${stats.fps} fps` : ''}
+          </span>
+        )}
         <div className="pointer-events-none absolute left-1.5 top-1.5 flex gap-1">
           {onAir ? (
             <Chip tone="live" solid>
@@ -473,6 +483,8 @@ function ScreenTile({ share }: { share: ScreenShareInfo }) {
             <Chip tone="stage" solid>
               {t('screen.staged')}
             </Chip>
+          ) : state === 'reconnecting' ? (
+            <Chip solid>{t('screen.reconnecting')}</Chip>
           ) : (
             <Chip solid>
               <span className="mr-1 h-1.5 w-1.5 rounded-full bg-signal" />

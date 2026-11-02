@@ -53,10 +53,10 @@ import { pinPage, sharePage } from './sharePage';
 import { screenPage } from './screenPage';
 import {
   endAllShares,
-  endShare,
   endSharesOf,
-  listShares,
   openShare,
+  presenterLeft,
+  stopShare,
   pingPresenters,
   presenterOffer,
   screenOnAir,
@@ -1017,8 +1017,18 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
         device.sender = name.slice(0, 60);
         saveDevices();
       }
-      const share = openShare(device.id, name, res);
-      req.on('close', () => endShareIfCurrent(share.id, res));
+      const share = openShare(device.id, name, res, url.searchParams.get('resume') ?? '');
+      req.on('close', () => {
+        if (!res.writableEnded) res.end();
+        presenterLeft(share.id, res);
+      });
+      return;
+    }
+    if (req.method === 'POST' && parts[1] === 'stop') {
+      void readJson(req).then((body) => {
+        stopShare(device.id, (body as Record<string, unknown> | null)?.id);
+        res.writeHead(204).end();
+      });
       return;
     }
     if (req.method === 'POST' && parts[1] === 'offer') {
@@ -1086,11 +1096,6 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
   }
 
   res.writeHead(404).end();
-}
-
-function endShareIfCurrent(id: string, res: http.ServerResponse): void {
-  if (!res.writableEnded) res.end();
-  if (listShares().some((s) => s.id === id)) endShare(id);
 }
 
 function listen(srv: http.Server, at: number): Promise<number> {

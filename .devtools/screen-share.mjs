@@ -64,6 +64,17 @@ check(await phone.locator('#screenGo').count() === 0, 'a phone is not offered sc
 const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, userAgent: WINDOWS, ignoreHTTPSErrors: true });
 await ctx.addInitScript(() => {
+  // Keep hold of the page's event streams, so the test can cut one as a Wi-Fi drop would.
+  const Native = window.EventSource;
+  window.__streams = [];
+  window.EventSource = function (url, init) {
+    const es = new Native(url, init);
+    window.__streams.push(es);
+    return es;
+  };
+  window.EventSource.prototype = Native.prototype;
+});
+await ctx.addInitScript(() => {
   if (!window.isSecureContext || !navigator.mediaDevices) return;
   window.__realDisplayMedia = typeof navigator.mediaDevices.getDisplayMedia === 'function';
   navigator.mediaDevices.getDisplayMedia = async () => {
@@ -141,6 +152,7 @@ check(await laptop.evaluate(() => window.__realDisplayMedia === true), 'the brow
 await laptop.screenshot({ path: `${out}/2-laptop-screen-ready.png` });
 
 check((await laptop.inputValue('#sender')) === 'Pastor Ruiz', 'the secure page already knows the presenter’s name');
+check(await laptop.locator('#motion').count() === 1, 'the presenter can ask for smooth video');
 await laptop.click('#go');
 check(await until(() => laptop.locator('#live').isVisible()), 'sharing shows the presenter their own picture');
 check(await until(() => laptop.locator('#connText:has-text("Conectado")').count().then((n) => n === 1)), 'the presenter page is connected to Vea');
@@ -186,6 +198,32 @@ await wait(1000);
 await control.screenshot({ path: `${out}/6-control-onair.png` });
 await output.screenshot({ path: `${out}/7-projector.png` });
 await laptop.screenshot({ path: `${out}/8-laptop-onair.png` });
+
+// The operator sees how far behind the picture runs, measured on the projector.
+const readout = await until(() =>
+  control.locator('section[aria-label="Pantallas compartidas"] span:has-text("Retraso")').first().textContent().then((t) => /≈\d+ ms · \d+ fps/.test(t)),
+);
+check(readout, 'the tile shows the delay and frame rate');
+console.log('readout', await control.locator('section[aria-label="Pantallas compartidas"] span:has-text("Retraso")').first().textContent().catch(() => ''));
+await control.screenshot({ path: `${out}/6b-control-readout.png` });
+
+// The presenter's connection to Vea drops for a few seconds: the page keeps
+// sharing, comes back to the same share, and the projector never lets go.
+const before = (await control.evaluate(() => window.vea.screenList()))[0]?.id;
+await ctx.setOffline(true);
+await laptop.evaluate(() => window.__streams.forEach((es) => { if (es.readyState !== 2) { es.close(); es.onerror?.(new Event('error')); } }));
+check(await until(() => laptop.locator('#connText:has-text("Reconectando")').count().then((n) => n === 1)), 'a drop shows "Reconectando…" to the presenter');
+await laptop.screenshot({ path: `${out}/8b-laptop-reconnecting.png` });
+await wait(5000);
+check(
+  await output.evaluate(() => [...document.querySelectorAll('video')].some((v) => v.srcObject && !v.paused && v.videoWidth > 0)),
+  'the projector keeps the picture during the drop',
+);
+await ctx.setOffline(false);
+check(await until(() => laptop.locator('#connText:has-text("Conectado a Vea")').count().then((n) => n === 1), 20000), 'the presenter page reconnects by itself');
+const afterId = (await control.evaluate(() => window.vea.screenList()))[0]?.id;
+check(!!before && afterId === before, 'it is the same share, so the operator does not send it again');
+check(await until(() => laptop.locator('#tag:has-text("En el proyector")').count().then((n) => n === 1)), 'the presenter is told again that it is on the projector');
 
 // Stopping takes it off: the projector goes to black, the tile disappears.
 await laptop.click('#stop');

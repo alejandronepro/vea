@@ -14,11 +14,23 @@
 
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
-import type { ScreenShareInfo, ScreenSignalIn } from '../../shared/ipc';
+import type { ScreenShareInfo, ScreenSignalIn, ScreenStatsReport } from '../../shared/ipc';
 import { t } from '../lib/i18n';
 import { toast, useUi } from './uiStore';
 
-export type ScreenState = 'connecting' | 'live' | 'ended';
+/** `reconnecting`: the picture was lost and is being asked for again; the last frame stays up. */
+export type ScreenState = 'connecting' | 'live' | 'reconnecting' | 'ended';
+
+/** How the picture is arriving: on the projector when it is showing it, else in this window. */
+export interface ScreenStats {
+  /** Measured by the projector window, which gets the full picture. */
+  projector: boolean;
+  /** Roughly how far behind the presenter's screen the picture is: network plus buffering. */
+  delayMs: number;
+  fps: number;
+  width: number;
+  height: number;
+}
 
 interface Connection {
   shareId: string;
@@ -26,6 +38,10 @@ interface Connection {
   pc: RTCPeerConnection | null;
   stream: MediaStream | null;
   state: ScreenState;
+  stats: ScreenStats | null;
+  /** Totals from the last reading, so each reading measures the last two seconds. */
+  lastJitter: { delay: number; count: number } | null;
+  poll: ReturnType<typeof setInterval> | null;
   users: number;
   listeners: Set<() => void>;
   timer: ReturnType<typeof setTimeout> | null;
@@ -51,6 +67,9 @@ function notify(conn: Connection): void {
 function closePeer(conn: Connection): void {
   if (conn.timer) clearTimeout(conn.timer);
   conn.timer = null;
+  if (conn.poll) clearInterval(conn.poll);
+  conn.poll = null;
+  conn.lastJitter = null;
   conn.pc?.close();
   conn.pc = null;
 }
@@ -64,6 +83,53 @@ function join(conn: Connection): void {
   conn.timer = setTimeout(() => {
     if (conn.state !== 'live') join(conn);
   }, 6000);
+}
+
+/**
+ * Delay is the network one way (half the round trip) plus what the receiver
+ * holds back to smooth the picture out. Decoding and the projector itself add
+ * a little more, which no statistic can see.
+ */
+async function measure(conn: Connection, pc: RTCPeerConnection): Promise<void> {
+  let rtt = 0;
+  let video: Record<string, number> | null = null;
+  try {
+    (await pc.getStats()).forEach((report: Record<string, unknown>) => {
+      if (report.type === 'candidate-pair' && report.nominated && typeof report.currentRoundTripTime === 'number') {
+        rtt = report.currentRoundTripTime;
+      }
+      if (report.type === 'inbound-rtp' && report.kind === 'video') video = report as Record<string, number>;
+    });
+  } catch {
+    return;
+  }
+  if (!video || conn.pc !== pc) return;
+  const v = video as Record<string, number>;
+  const delay = Number(v.jitterBufferDelay) || 0;
+  const count = Number(v.jitterBufferEmittedCount) || 0;
+  const last = conn.lastJitter;
+  conn.lastJitter = { delay, count };
+  const frames = last ? count - last.count : count;
+  const buffered = frames > 0 ? ((last ? delay - last.delay : delay) / frames) * 1000 : 0;
+  conn.stats = {
+    projector: isOutput,
+    delayMs: Math.round((rtt * 1000) / 2 + buffered),
+    fps: Math.round(Number(v.framesPerSecond) || 0),
+    width: Number(v.frameWidth) || 0,
+    height: Number(v.frameHeight) || 0,
+  };
+  notify(conn);
+  if (isOutput) window.vea.sendScreenStats?.({ shareId: conn.shareId, ...conn.stats });
+}
+
+/** Projector numbers by share, with when they came, so stale ones are not shown. */
+const projectorStats = new Map<string, { stats: ScreenStats; at: number }>();
+
+function onProjectorStats(report: ScreenStatsReport): void {
+  const { shareId, ...rest } = report;
+  projectorStats.set(shareId, { stats: { ...rest, projector: true }, at: Date.now() });
+  const conn = connections.get(shareId);
+  if (conn) notify(conn);
 }
 
 function waitIce(pc: RTCPeerConnection): Promise<void> {
@@ -90,17 +156,25 @@ async function answer(conn: Connection, sdp: string): Promise<void> {
     conn.stream = stream;
     conn.state = 'live';
     notify(conn);
+    if (!conn.poll) conn.poll = setInterval(() => void measure(conn, pc), 2000);
   };
   pc.onconnectionstatechange = () => {
-    if (conn.pc !== pc) return;
-    // A laptop that slept or walked out of Wi-Fi range: keep asking.
+    if (conn.pc !== pc || conn.state === 'ended') return;
+    if (pc.connectionState === 'connected' && conn.stream && conn.state === 'reconnecting') {
+      conn.state = 'live';
+      notify(conn);
+      return;
+    }
+    // A laptop that slept or walked out of Wi-Fi range. The last frame stays
+    // up rather than cutting to black: a blip should look like a pause.
+    // "Disconnected" often heals on its own within seconds, so it gets a
+    // moment first; "failed" never does.
     if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
-      if (conn.state === 'ended') return;
-      conn.state = 'connecting';
-      conn.stream = null;
+      conn.state = conn.stream ? 'reconnecting' : 'connecting';
+      conn.stats = null;
       notify(conn);
       if (conn.timer) clearTimeout(conn.timer);
-      conn.timer = setTimeout(() => join(conn), 1500);
+      conn.timer = setTimeout(() => join(conn), pc.connectionState === 'failed' ? 500 : 4000);
     }
   };
   try {
@@ -120,6 +194,7 @@ function end(shareId: string): void {
   if (!conn) return;
   conn.state = 'ended';
   conn.stream = null;
+  conn.stats = null;
   closePeer(conn);
   notify(conn);
 }
@@ -131,6 +206,11 @@ function onSignal(message: ScreenSignalIn): void {
   }
   const conn = connections.get(message.shareId);
   if (!conn || conn.viewer !== message.viewer) return;
+  if (message.type === 'rejoin') {
+    // The presenter's page is back. A picture that survived the drop keeps going.
+    if (conn.pc?.connectionState !== 'connected') join(conn);
+    return;
+  }
   void answer(conn, message.sdp);
 }
 
@@ -138,6 +218,7 @@ function wire(): void {
   if (wired || !window.vea?.onScreenSignal) return;
   wired = true;
   window.vea.onScreenSignal(onSignal);
+  if (!isOutput) window.vea.onScreenStats?.(onProjectorStats);
 }
 
 function acquire(shareId: string): Connection {
@@ -150,6 +231,9 @@ function acquire(shareId: string): Connection {
       pc: null,
       stream: null,
       state: ended.has(shareId) ? 'ended' : 'connecting',
+      stats: null,
+      lastJitter: null,
+      poll: null,
       users: 0,
       listeners: new Set(),
       timer: null,
@@ -180,7 +264,11 @@ function release(conn: Connection): void {
 }
 
 /** The live picture of a share, for as long as the caller is mounted. */
-export function useScreenStream(shareId: string | null): { stream: MediaStream | null; state: ScreenState } {
+export function useScreenStream(shareId: string | null): {
+  stream: MediaStream | null;
+  state: ScreenState;
+  stats: ScreenStats | null;
+} {
   const [, repaint] = useState(0);
   const [conn, setConn] = useState<Connection | null>(null);
 
@@ -197,9 +285,11 @@ export function useScreenStream(shareId: string | null): { stream: MediaStream |
     };
   }, [shareId]);
 
-  if (!shareId) return { stream: null, state: 'ended' };
-  if (!conn) return { stream: null, state: ended.has(shareId) ? 'ended' : 'connecting' };
-  return { stream: conn.stream, state: conn.state };
+  if (!shareId) return { stream: null, state: 'ended', stats: null };
+  if (!conn) return { stream: null, state: ended.has(shareId) ? 'ended' : 'connecting', stats: null };
+  const fromProjector = projectorStats.get(shareId);
+  const stats = fromProjector && Date.now() - fromProjector.at < 5000 ? fromProjector.stats : conn.stats;
+  return { stream: conn.stream, state: conn.state, stats };
 }
 
 // ── Who is sharing (control window) ─────────────────────────────────────────

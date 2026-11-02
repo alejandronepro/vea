@@ -47,6 +47,12 @@ ${HEAD}
   .help { margin: 0; font-size: 13px; line-height: 1.55; color: var(--bone-dim); }
   .help b { color: var(--bone-soft); font-weight: 600; }
   .err { margin: 0; color: var(--onair); font-size: 14px; line-height: 1.5; }
+  .opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--ink-600); border-radius: 6px; background: var(--ink-850); cursor: pointer; }
+  .opt input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--signal); flex: none; }
+  .opt span { display: flex; flex-direction: column; gap: 2px; font-size: 14.5px; }
+  .opt small { font-size: 12.5px; color: var(--bone-dim); line-height: 1.45; }
+  .conn.wait { border-color: var(--stage-edge); color: var(--stage); }
+  .conn.wait i { background: var(--stage); }
 
   .monitor { position: relative; aspect-ratio: 16 / 9; background: #000; border: 2px solid var(--ink-600); overflow: hidden; }
   .monitor.onair { border-color: var(--onair); }
@@ -73,6 +79,10 @@ ${HEAD}
   <input type="text" id="sender" value="<!--SENDER-->" autocomplete="name" maxlength="60" placeholder="Para que el operador sepa de quién es">
 </label>
 
+<label class="opt" id="motionBox"><input type="checkbox" id="motion">
+  <span>Voy a mostrar un video<small>Más fluido (60 cuadros por segundo). Déjelo sin marcar para diapositivas: el texto se ve más nítido.</small></span>
+</label>
+
 <button type="button" class="go" id="go">
   <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M8.5 21h7M12 17v4M12 13.5v-6M9 10l3-3 3 3"/></svg>
   Compartir pantalla
@@ -95,6 +105,9 @@ ${HEAD}
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var stream = null, source = null, shareId = null, pcs = {}, onAir = false, stopping = false;
+  var motion = false, retry = null, lostSince = 0;
+  /** As long as Vea keeps a share for a page that lost it; after that the operator must send it again. */
+  var GRACE = 20000;
 
   try { if (!$('sender').value) $('sender').value = localStorage.getItem('vea-sender') || ''; } catch (e) {}
   $('sender').addEventListener('change', function () {
@@ -120,6 +133,7 @@ ${HEAD}
   function showLive(live) {
     $('ready').hidden = live;
     $('nameBox').hidden = live;
+    $('motionBox').hidden = live;
     $('go').hidden = live;
     $('help').hidden = live;
     $('live').hidden = !live;
@@ -164,7 +178,9 @@ ${HEAD}
       pc.addTransceiver(video, {
         direction: 'sendonly',
         streams: [stream],
-        sendEncodings: [quality === 'monitor' ? { scaleResolutionDownBy: 3, maxBitrate: 500000, maxFramerate: 15 } : { maxBitrate: 8000000 }]
+        sendEncodings: [quality === 'monitor'
+          ? { scaleResolutionDownBy: 3, maxBitrate: 500000, maxFramerate: 15 }
+          : (motion ? { maxBitrate: 12000000, maxFramerate: 60 } : { maxBitrate: 8000000 })]
       });
     }
     var audio = stream.getAudioTracks()[0];
@@ -195,6 +211,9 @@ ${HEAD}
     if (stopping) return;
     stopping = true;
     if (source) { source.close(); source = null; }
+    clearTimeout(retry); lostSince = 0;
+    // Tell Vea now, so the projector lets go at once instead of waiting to see if the page comes back.
+    if (shareId && navigator.sendBeacon) navigator.sendBeacon('/screen/stop', JSON.stringify({ id: shareId }));
     Object.keys(pcs).forEach(drop);
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
     stream = null; shareId = null; onAir = false;
@@ -207,10 +226,16 @@ ${HEAD}
 
   function listen() {
     var name = $('sender').value.trim();
-    source = new EventSource('/screen/events?name=' + encodeURIComponent(name));
+    source = new EventSource('/screen/events?name=' + encodeURIComponent(name) + (shareId ? '&resume=' + encodeURIComponent(shareId) : ''));
     source.addEventListener('start', function (e) {
-      try { shareId = JSON.parse(e.data).id; } catch (err) {}
+      var m = {};
+      try { m = JSON.parse(e.data); } catch (err) {}
+      // Back too late: Vea started a new share, which the operator sends again.
+      if (shareId && m.id !== shareId) { onAir = false; Object.keys(pcs).forEach(drop); }
+      shareId = m.id;
+      lostSince = 0;
       setConn(true, 'Conectado a Vea');
+      paint();
     });
     source.addEventListener('join', function (e) {
       try { var m = JSON.parse(e.data); connect(m.viewer, m.quality); } catch (err) {}
@@ -224,18 +249,31 @@ ${HEAD}
     source.addEventListener('onair', function (e) {
       try { onAir = !!JSON.parse(e.data).onAir; paint(); } catch (err) {}
     });
-    // A share is this stream: if it breaks, Vea has already let go of it.
+    // Wi-Fi drops for a moment more often than not. Keep the screen shared
+    // and come back to the same share; the projector holds the last frame.
     source.onerror = function () {
+      if (source) { source.close(); source = null; }
       if (!stream) return;
-      stop('Se perdió la conexión con Vea. Revise que está en el Wi‑Fi de la iglesia y pulse Compartir pantalla otra vez.');
+      if (!lostSince) lostSince = Date.now();
+      if (Date.now() - lostSince > GRACE + 40000) {
+        stop('Se perdió la conexión con Vea. Revise que está en el Wi‑Fi de la iglesia y pulse Compartir pantalla otra vez.');
+        return;
+      }
+      $('conn').className = 'conn wait';
+      $('connText').textContent = 'Reconectando…';
+      $('say').className = 'say';
+      $('say').textContent = 'Se perdió la conexión con Vea. Siga compartiendo: se reconecta sola en cuanto vuelva el Wi‑Fi.';
+      clearTimeout(retry);
+      retry = setTimeout(listen, 2000);
     };
   }
 
   $('go').addEventListener('click', function () {
     fail('');
+    motion = $('motion').checked;
     try { localStorage.setItem('vea-sender', $('sender').value.trim()); } catch (e) {}
     navigator.mediaDevices.getDisplayMedia({
-      video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
+      video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: motion ? 60 : 30 } },
       audio: true
     }).then(function (s) {
       stream = s;
@@ -243,11 +281,13 @@ ${HEAD}
       // short, drop frames, not resolution. Browsers do this for a screen
       // already; this covers sources that do not say what they are.
       var track = s.getVideoTracks()[0];
-      if (track && 'contentHint' in track && !track.contentHint) track.contentHint = 'detail';
+      // A video is the opposite: smooth movement matters more than every pixel.
+      if (track && 'contentHint' in track && (motion || !track.contentHint)) track.contentHint = motion ? 'motion' : 'detail';
       // Chrome's own "Stop sharing" bar ends the track.
       s.getVideoTracks()[0].addEventListener('ended', function () { stop(); });
       $('mine').srcObject = s;
       onAir = false;
+      shareId = null;
       paint();
       showLive(true);
       listen();
@@ -257,7 +297,10 @@ ${HEAD}
     });
   });
   $('stop').addEventListener('click', function () { stop(); });
-  window.addEventListener('pagehide', function () { if (source) source.close(); });
+  window.addEventListener('pagehide', function () {
+    if (shareId && navigator.sendBeacon) navigator.sendBeacon('/screen/stop', JSON.stringify({ id: shareId }));
+    if (source) source.close();
+  });
 })();
 </script>
 </body>

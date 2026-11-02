@@ -55,6 +55,24 @@ export function ScreenSlideView({ data }: { data: ScreenSlideData }) {
           {state === 'ended' ? `${data.name} ${t('screen.stopped')}` : `${t('screen.connecting')} ${data.name}…`}
         </div>
       )}
+      {/* The projector holds the last frame through a drop; the operator is told why it froze. */}
+      {stream && state === 'reconnecting' && !isOutput && (
+        <div
+          style={{
+            position: 'absolute',
+            left: 32,
+            bottom: 32,
+            padding: '10px 22px',
+            borderRadius: 8,
+            background: 'rgba(20,17,15,0.86)',
+            color: '#efe9e1',
+            fontFamily: 'IBM Plex Sans, system-ui, sans-serif',
+            fontSize: 34,
+          }}
+        >
+          {t('screen.reconnecting')}
+        </div>
+      )}
     </div>
   );
 }
