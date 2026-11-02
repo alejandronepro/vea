@@ -8,7 +8,7 @@ import { SHORTCUTS, useHotkeys } from './useHotkeys';
 import { HymnalBrowser } from '../features/hymnal/HymnalBrowser';
 import { BibleBrowser } from '../features/bible/BibleBrowser';
 import { AssetBrowser } from '../features/assets/AssetBrowser';
-import { MessageComposer } from '../features/messages/MessageComposer';
+import { MessageComposer, MessagesPages } from '../features/messages/MessageComposer';
 import { StreamPanel } from '../features/stream/StreamPanel';
 import { StreamWindow } from '../features/stream/StreamWindow';
 import { TimerPanel } from '../features/timer/TimerPanel';
@@ -82,7 +82,14 @@ export function App() {
             {tab === 'assets' && <AssetBrowser />}
             {tab === 'messages' && <MessageComposer />}
             {tab === 'stream' && <StreamPanel />}
-            {tab === 'timer' && <TimerPanel />}
+            {tab === 'timer' && (
+              <div className="flex h-full min-h-0 flex-col">
+                <MessagesPages />
+                <div className="min-h-0 flex-1">
+                  <TimerPanel />
+                </div>
+              </div>
+            )}
             {tab === 'settings' && <SettingsPanel />}
           </main>
 
@@ -232,16 +239,19 @@ function Toasts() {
   if (toasts.length === 0) return null;
 
   return (
+    // Over the foot of the programa, not the middle of the window: centred,
+    // a toast landed on each panel's Enviar and track picker at the moment the
+    // operator reached for them.
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed bottom-[calc(var(--transport)+12px)] left-1/2 z-40 -translate-x-1/2"
+      className="pointer-events-none fixed bottom-[calc(var(--transport)+12px)] right-3 z-40 flex w-[calc(416px*var(--ui-scale))] flex-col items-end gap-1.5"
     >
       {toasts.map((entry) => (
         <div
           key={entry.id}
           className={clsx(
-            'rise pointer-events-auto flex items-center gap-3 rounded-float border bg-ink-800 py-2 pl-3.5 pr-2 shadow-lift',
+            'rise pointer-events-auto flex max-w-full items-center gap-3 rounded-float border bg-ink-800 py-2 pl-3.5 pr-2 shadow-lift',
             entry.tone === 'good'
               ? 'border-signal-edge'
               : entry.tone === 'warn'

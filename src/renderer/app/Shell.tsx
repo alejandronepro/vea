@@ -9,7 +9,6 @@ import {
   Search,
   Settings2,
   Smartphone,
-  Timer,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
@@ -28,7 +27,6 @@ const TABS: { id: LibraryTab; icon: LucideIcon; key: keyof typeof LABELS }[] = [
   { id: 'assets', icon: Image, key: 'assets' },
   { id: 'messages', icon: Megaphone, key: 'messages' },
   { id: 'stream', icon: Radio, key: 'stream' },
-  { id: 'timer', icon: Timer, key: 'timer' },
 ];
 
 const LABELS = {
@@ -37,7 +35,6 @@ const LABELS = {
   assets: 'nav.assets',
   messages: 'nav.messages',
   stream: 'nav.stream',
-  timer: 'nav.timer',
 } as const;
 
 /**
@@ -88,7 +85,8 @@ export function TitleRail() {
        */}
       <nav className="no-drag absolute left-1/2 flex -translate-x-1/2 items-center gap-1">
         {TABS.map(({ id, icon: Icon, key }) => {
-          const active = tab === id;
+          // The countdown is a page of Mensajes.
+          const active = tab === id || (id === 'messages' && tab === 'timer');
           return (
             <button
               key={id}

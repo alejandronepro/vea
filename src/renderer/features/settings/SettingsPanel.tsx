@@ -1,9 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import {
-  BookOpen,
   Check,
-  Cloud,
   Copy,
   Database,
   Download,
@@ -12,14 +10,12 @@ import {
   Laptop,
   ListMusic,
   MonitorPlay,
-  Palette,
   Radio,
   Pencil,
   RotateCcw,
   Sliders,
   Smartphone,
   Tablet,
-  Type,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import type { LucideIcon } from 'lucide-react';
@@ -71,33 +67,39 @@ const TEXT_COLOURS = ['#F6F3EE', '#FFFFFF', '#F5E6C8', '#111111'];
 const ACCENT_COLOURS = ['#35C6C0', '#F5A623', '#FF4A35', '#8FD46A', '#FFFFFF'];
 const BACKDROPS = ['#080706', '#000000', '#101A2B', '#1B1030', '#2A1410', '#F6F3EE'];
 
-type SectionId =
-  | 'general'
-  | 'output'
-  | 'remote'
-  | 'stream'
-  | 'type'
-  | 'colours'
-  | 'bible'
-  | 'hymnal'
-  | 'updates'
-  | 'sync'
-  | 'data';
+type SectionId = 'general' | 'screen' | 'library' | 'remote' | 'stream' | 'data';
 
+/**
+ * Six places, not eleven. Five of the old sections held one or two controls
+ * (Biblia was a version picker the Bible tab already has; Datos was a path),
+ * and Tipografía and Colores each drew the same slide. Now each place is one
+ * job: how the screen looks, what the library plays, the phone, the stream,
+ * and the files.
+ */
 const SECTIONS: { id: SectionId; icon: LucideIcon; label(): string }[] = [
   { id: 'general', icon: Sliders, label: () => t('settings.general') },
-  { id: 'output', icon: MonitorPlay, label: () => t('settings.output') },
+  { id: 'screen', icon: MonitorPlay, label: () => t('settings.navScreen') },
+  { id: 'library', icon: ListMusic, label: () => t('settings.navLibrary') },
   { id: 'remote', icon: Smartphone, label: () => t('settings.remote') },
   { id: 'stream', icon: Radio, label: () => t('nav.stream') },
-  // The rail says the short name; the heading inside says the long one.
-  { id: 'type', icon: Type, label: () => t('settings.navType') },
-  { id: 'colours', icon: Palette, label: () => t('settings.navColours') },
-  { id: 'bible', icon: BookOpen, label: () => t('settings.navBible') },
-  { id: 'hymnal', icon: ListMusic, label: () => t('settings.hymnal') },
-  { id: 'updates', icon: Download, label: () => t('settings.updates') },
-  { id: 'sync', icon: Cloud, label: () => t('settings.navSync') },
-  { id: 'data', icon: Database, label: () => t('settings.data') },
+  { id: 'data', icon: Database, label: () => t('settings.navData') },
 ];
+
+/** Sections asked for by their old names still land on the page that holds them. */
+const OLD_SECTIONS: Record<string, SectionId> = {
+  output: 'screen',
+  type: 'screen',
+  colours: 'screen',
+  bible: 'library',
+  hymnal: 'library',
+  updates: 'data',
+  sync: 'data',
+};
+
+function sectionFor(asked: string | null): SectionId | null {
+  if (!asked) return null;
+  return OLD_SECTIONS[asked] ?? (SECTIONS.some((s) => s.id === asked) ? (asked as SectionId) : null);
+}
 
 /**
  * Settings.
@@ -114,14 +116,14 @@ const SECTIONS: { id: SectionId; icon: LucideIcon; label(): string }[] = [
 export function SettingsPanel() {
   const [section, setSection] = useState<SectionId>(() => {
     // Opened at a section from elsewhere (the phone chip in the title rail).
-    const asked = useUi.getState().settingsSection as SectionId | null;
+    const asked = sectionFor(useUi.getState().settingsSection);
     if (asked) useUi.setState({ settingsSection: null });
     return asked ?? 'general';
   });
   const refreshTheme = useOutput((s) => s.refreshTheme);
   const settings = useSettings((s) => s.settings);
   // Asked for a section while Settings is already open (the OBS row's button).
-  const asked = useUi((s) => s.settingsSection) as SectionId | null;
+  const asked = sectionFor(useUi((s) => s.settingsSection));
   useEffect(() => {
     if (!asked) return;
     setSection(asked);
@@ -163,16 +165,33 @@ export function SettingsPanel() {
       <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
         <div className="w-full max-w-[660px] px-6 py-5">
           {section === 'general' && <GeneralSection />}
-          {section === 'output' && <OutputSection />}
+          {section === 'screen' && (
+            <div className="flex flex-col gap-10">
+              {/* One slide for the whole page, held at the top while the
+                  sizes and colours under it are changed. */}
+              <div className="sticky top-0 z-10 -mx-6 -mt-5 bg-ink-900 px-6 pb-3 pt-5">
+                <SlidePreview />
+              </div>
+              <OutputSection />
+              <TypeSection />
+              <ColourSection />
+            </div>
+          )}
+          {section === 'library' && (
+            <div className="flex flex-col gap-10">
+              <HymnalSection />
+              <BibleSection />
+            </div>
+          )}
           {section === 'remote' && <RemoteSection />}
           {section === 'stream' && <StreamSection />}
-          {section === 'type' && <TypeSection />}
-          {section === 'colours' && <ColourSection />}
-          {section === 'bible' && <BibleSection />}
-          {section === 'hymnal' && <HymnalSection />}
-          {section === 'updates' && <UpdatesSection />}
-          {section === 'sync' && <SyncSection />}
-          {section === 'data' && <DataSection />}
+          {section === 'data' && (
+            <div className="flex flex-col gap-10">
+              <SyncSection />
+              <UpdatesSection />
+              <DataSection />
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -636,8 +655,6 @@ function TypeSection() {
         </IconButton>
       }
     >
-      <SlidePreview />
-
       <Field label={t('settings.font')}>
         <Select
           value={settings.theme.fontFamily}
@@ -732,8 +749,6 @@ function ColourSection() {
         </IconButton>
       }
     >
-      <SlidePreview />
-
       <ColourRow
         label={t('settings.textColour')}
         choices={TEXT_COLOURS}

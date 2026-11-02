@@ -48,7 +48,7 @@ for (const n of ['246', '100', '73', '512']) {
   await press('[aria-label="Añadir al programa"]');
   await wait(200);
 }
-await press('button:has-text("Comenzar programa")');
+await press('button:has-text("Comenzar")');
 await wait(1500);
 
 const browser = await chromium.launch({ executablePath: process.env.PHONE_CHROME || undefined });

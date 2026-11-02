@@ -53,7 +53,8 @@ await shot('04-bible');
 // Assets + countdown + settings.
 await control.click('button:has-text("Recursos")');
 await shot('05-assets');
-await control.click('button:has-text("Cuenta regresiva")');
+await control.click('nav button:has-text("Mensajes")');
+await control.click('main button:has-text("Cuenta regresiva")');
 await shot('06-timer');
 await control.click('button:has-text("Mensajes")');
 await shot('07-messages');

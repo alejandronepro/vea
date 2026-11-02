@@ -108,7 +108,7 @@ async function launch(profile) {
 const stored = (control) => control.evaluate(() => window.vea.load('services'));
 const openSync = async (control) => {
   await control.click('[aria-label="Ajustes"]');
-  await control.click('nav button:has-text("Sincronizar")');
+  await control.click('nav button:has-text("Datos y copias")');
   await wait(400);
 };
 const root = path.join(shared, 'Vea');
@@ -149,7 +149,9 @@ await wait(800);
 await control.screenshot({ path: `${out}/4-church-programas.png` });
 
 // Delete it at church.
-await control.locator('[aria-label="Eliminar"]').first().evaluate((b) => b.click());
+await control.locator('[aria-label="Más opciones"]').first().evaluate((b) => b.click());
+await wait(200);
+await control.locator('[role="menuitem"]:has-text("Eliminar")').first().evaluate((b) => b.click());
 await wait(5000);
 const tomb = fs.existsSync(record) ? JSON.parse(fs.readFileSync(record, 'utf8')) : {};
 check(!!tomb.deleted, 'the delete is written to the shared folder');

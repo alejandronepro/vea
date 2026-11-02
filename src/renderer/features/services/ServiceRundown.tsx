@@ -12,6 +12,7 @@ import {
   FolderPlus,
   GripVertical,
   ListChecks,
+  MoreHorizontal,
   Pencil,
   Play,
   Plus,
@@ -69,19 +70,30 @@ function ServicePicker({ service }: { service: Service | null }) {
   const deleteService = useLibrary((s) => s.deleteService);
   const folders = useLibrary((s) => s.folders);
 
+  const playback = usePlayback();
+  const runningHere =
+    !!service &&
+    playback.live &&
+    playback.source.kind === 'service' &&
+    playback.source.serviceId === service.id;
+
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open && !menu) return;
     const close = (event: MouseEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) setOpen(false);
+      if (!menuRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+        setMenu(false);
+      }
     };
     document.addEventListener('mousedown', close);
     return () => document.removeEventListener('mousedown', close);
-  }, [open]);
+  }, [open, menu]);
 
   // Where the open service is filed, said once beside its name. Without it a
   // rundown gives no clue which of three folders called "Culto" it came from.
@@ -126,30 +138,73 @@ function ServicePicker({ service }: { service: Service | null }) {
         </button>
       )}
 
+      {/*
+       * One way to start the programa, beside its name. It used to be a
+       * full-width teal bar under the list, right next to each panel's Enviar,
+       * and it turned into a second Terminar once running: the bottom bar
+       * already has the one Terminar.
+       */}
+      {service && !runningHere && service.cues.length > 0 && (
+        <Button
+          tone="outline"
+          size="sm"
+          icon={<Play size={11} />}
+          className="!border-signal-edge !text-signal hover:!border-signal"
+          onClick={() => void startService(service.id)}
+        >
+          {t('service.start')}
+        </Button>
+      )}
+
+      {/* Rename, date, duplicate and delete are weekly-at-most chores, so they
+          sit behind one menu rather than as four bare icons beside the name. */}
       {service && (
-        <>
-          <IconButton label={t('service.rename')} size="sm" onClick={() => setRenaming(true)}>
-            <span className="text-micro">Aa</span>
-          </IconButton>
-          <IconButton label={t('service.date')} size="sm" onClick={() => setDetailsOpen(true)}>
-            <CalendarDays size={12} />
-          </IconButton>
+        <div className="relative shrink-0">
           <IconButton
-            label={t('service.duplicate')}
+            label={t('service.more')}
             size="sm"
-            onClick={() => duplicateService(service.id)}
+            aria-haspopup="menu"
+            aria-expanded={menu}
+            active={menu}
+            onClick={() => setMenu(!menu)}
           >
-            <Copy size={12} />
+            <MoreHorizontal size={13} />
           </IconButton>
-          <IconButton
-            label={t('service.delete')}
-            size="sm"
-            tone="danger"
-            onClick={() => deleteService(service.id)}
-          >
-            <Trash2 size={12} />
-          </IconButton>
-        </>
+          {menu && (
+            <div
+              role="menu"
+              className="rise absolute right-0 top-[calc(100%+4px)] z-30 w-[200px] rounded-float border border-ink-600 bg-ink-800 p-1 shadow-lift"
+            >
+              {(
+                [
+                  [<Pencil size={13} />, t('service.rename'), () => setRenaming(true), false],
+                  [<CalendarDays size={13} />, t('service.date'), () => setDetailsOpen(true), false],
+                  [<Copy size={13} />, t('service.duplicate'), () => duplicateService(service.id), false],
+                  [<Trash2 size={13} />, t('service.delete'), () => deleteService(service.id), true],
+                ] as const
+              ).map(([icon, label, run, danger]) => (
+                <button
+                  key={label}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenu(false);
+                    run();
+                  }}
+                  className={clsx(
+                    'flex w-full items-center gap-2.5 rounded-control px-2.5 py-1.5 text-left text-base transition-colors',
+                    danger
+                      ? 'text-bone-soft hover:bg-onair-soft hover:text-onair'
+                      : 'text-bone-soft hover:bg-ink-700 hover:text-bone',
+                  )}
+                >
+                  <span className="shrink-0 text-bone-faint">{icon}</span>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       )}
 
       {service && (
@@ -656,22 +711,6 @@ function CueList({ service }: { service: Service }) {
         />
       )}
 
-      <div className="rule-t shrink-0 p-2">
-        {runningHere ? (
-          <Button tone="live" block icon={<Play size={12} />} onClick={playback.stop}>
-            {t('transport.stop')}
-          </Button>
-        ) : (
-          <Button
-            tone="solid"
-            block
-            icon={<Play size={12} />}
-            onClick={() => void startService(service.id)}
-          >
-            {t('transport.goLive')}
-          </Button>
-        )}
-      </div>
     </>
   );
 }

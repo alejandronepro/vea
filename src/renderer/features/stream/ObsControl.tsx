@@ -21,13 +21,11 @@ function useObsSettings(): [ObsSettings, (patch: Partial<ObsSettings>) => void] 
 
 /**
  * Transmisión, top of the page: is the church on the stream, for how long, and
- * the one button that starts or stops it. Before OBS is connected it says so
- * and points at the setup, which lives in Ajustes because it is done once.
+ * the one button that starts or stops it. Before OBS is connected it says so;
+ * the connection itself sits in the column beside it.
  */
 export function ObsStatusStrip({ trailing }: { trailing?: ReactNode }) {
-  const [obs] = useObsSettings();
   const status = useObs((s) => s.status);
-  const openSettings = useUi((s) => s.openSettings);
   const live = isLive(status);
   const connected = status.state === 'connected';
 
@@ -47,11 +45,6 @@ export function ObsStatusStrip({ trailing }: { trailing?: ReactNode }) {
       )}
       {!connected && <ObsError status={status} className="min-w-0 flex-1" />}
       <div className="ml-auto flex items-center gap-1.5">
-        {!connected && (
-          <Button tone="outline" icon={<Settings2 size={12} />} onClick={() => openSettings('stream')}>
-            {obs.enabled ? t('obs.connection') : t('obs.setup')}
-          </Button>
-        )}
         {trailing}
         {connected && <StreamButton status={status} />}
       </div>

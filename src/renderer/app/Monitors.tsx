@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Snowflake,
   Trash2,
+  X,
 } from 'lucide-react';
 import type { OutputState, SlidePayload } from '../../shared/types';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../output/OutputCanvas';
@@ -30,19 +31,14 @@ import { t } from '../lib/i18n';
 type View = 'preview' | 'program';
 
 /**
- * Preview and Program, as two tabs over one picture.
+ * En pantalla, with what comes next beside it.
  *
- * They used to sit side by side, which meant two half-width monitors — and the
- * rail is 440px, so neither was big enough to read a stanza in. Since only one
- * of them is ever being *looked at* (you are either checking what is staged or
- * watching what is live), they share the full width and take turns. Nothing is
- * hidden by that: the tab that is not showing carries its own lamp, so "there
- * is something staged" and "we are on air" are both readable at a glance from
- * the header alone.
- *
- * The tab follows the work rather than waiting to be clicked: staging something
- * brings Preview forward, taking or discarding it hands the picture back to
- * Program.
+ * Preview and Program used to be two tabs over one picture, so checking what
+ * was on air while something was staged took a click, and with staging off
+ * (the default) the Preparado tab sat empty. Now the screen is always the big
+ * picture, and under it a small second monitor shows what is waiting: the
+ * staged item in amber with its Enviar, or otherwise the next slide, so the
+ * operator sees both at once without giving up a readable stanza.
  */
 export function Monitors() {
   const staged = useOutput((s) => s.staged);
@@ -58,74 +54,45 @@ export function Monitors() {
   const openOutput = useSettings((s) => s.openOutput);
   const closeOutput = useSettings((s) => s.closeOutput);
 
-  const [view, setView] = useState<View>('program');
   const setPresenterOpen = useUi((s) => s.setPresenterOpen);
   const slidesUp = usePlayback((s) => s.current?.cue.kind === 'slides');
 
-  const previewSlide = staged?.slide ?? upNext?.slide ?? null;
   const onAir = isOnAir(live);
   const frozen = live.freeze;
-
-  // Staging pulls the picture over to Preview; clearing the stage — by taking
-  // it or by dropping it — hands the picture straight back.
-  useEffect(() => {
-    setView(staged ? 'preview' : 'program');
-  }, [staged]);
-
-  const showingPreview = view === 'preview';
-  const slide = showingPreview ? previewSlide : live.slide;
-  const label = showingPreview ? (staged?.label ?? upNext?.label ?? '') : liveLabel;
+  const nextSlide = staged?.slide ?? upNext?.slide ?? null;
+  const nextLabel = staged?.label ?? upNext?.label ?? '';
 
   return (
     <div className="rule-b flex shrink-0 flex-col">
-      <header className="flex h-9 shrink-0 items-center gap-1 px-2 pt-1">
-        <Tab
-          active={showingPreview}
-          onSelect={() => setView('preview')}
-          label={t('monitor.preview')}
-          lamp={staged ? 'stage' : null}
+      <header className="flex h-9 shrink-0 items-center gap-1.5 px-3 pt-1">
+        <span
+          className={clsx(
+            'h-1.5 w-1.5 shrink-0 rounded-full',
+            onAir ? 'lamp bg-onair' : 'bg-ink-500',
+          )}
         />
-        <Tab
-          active={!showingPreview}
-          onSelect={() => setView('program')}
-          label={t('monitor.program')}
-          lamp={onAir ? 'onair' : null}
-          // Only while Program is the tab you are *not* looking at: when it is
-          // showing, the badge on the picture itself already says so, and two
-          // labels for one state read as two states.
-          note={frozen && showingPreview ? t('monitor.frozen') : null}
-        />
+        <span className="text-small font-semibold text-bone">{t('monitor.program')}</span>
 
         <div className="ml-auto flex items-center gap-0.5">
-          {showingPreview
-            ? staged && (
-                <IconButton label={t('monitor.discard')} size="sm" tone="danger" onClick={discard}>
-                  <Trash2 size={13} />
-                </IconButton>
-              )
-            : (
-              <>
-                {live.backdrop && (
-                  <IconButton
-                    label={t('assets.clearBackdrop')}
-                    size="sm"
-                    active
-                    onClick={() => setBackdrop(null, null)}
-                  >
-                    <ImageIcon size={13} />
-                  </IconButton>
-                )}
-                <IconButton
-                  label={t('monitor.clear')}
-                  size="sm"
-                  tone="danger"
-                  disabled={!onAir}
-                  onClick={clearScreen}
-                >
-                  <Trash2 size={13} />
-                </IconButton>
-              </>
-            )}
+          {live.backdrop && (
+            <IconButton
+              label={t('assets.clearBackdrop')}
+              size="sm"
+              active
+              onClick={() => setBackdrop(null, null)}
+            >
+              <ImageIcon size={13} />
+            </IconButton>
+          )}
+          <IconButton
+            label={t('monitor.clear')}
+            size="sm"
+            tone="danger"
+            disabled={!onAir}
+            onClick={clearScreen}
+          >
+            <Trash2 size={13} />
+          </IconButton>
           {/* The presenter view opens a window; it changes nothing on the
               screen, so it sits with the monitors rather than on the bar of
               screen controls. Lit while a slide deck is up, when it helps. */}
@@ -137,7 +104,6 @@ export function Monitors() {
           >
             <Presentation size={13} />
           </IconButton>
-          {/* Outside the tabs: whether the projector is open matters on both. */}
           <LiveButton
             open={outputWindow.open}
             onToggle={() => void (outputWindow.open ? closeOutput() : openOutput())}
@@ -148,36 +114,63 @@ export function Monitors() {
       <ObsBar />
 
       <Monitor
-        kind={view}
-        slide={slide}
+        kind="program"
+        slide={live.slide}
         base={live}
-        label={label}
-        armed={showingPreview ? !!staged : onAir}
-        frozen={!showingPreview && frozen}
-        flashKey={showingPreview ? undefined : takeSignal}
+        label={liveLabel}
+        armed={onAir}
+        frozen={frozen}
+        flashKey={takeSignal}
         onThaw={() => setFreeze(false)}
-        empty={
-          showingPreview
-            ? t('monitor.nothingStaged')
-            : outputWindow.open
-              ? t('monitor.empty')
-              : t('monitor.noOutput')
-        }
-        footer={
-          showingPreview &&
-          staged && (
-            <button
-              type="button"
-              onClick={() => void takeToAir()}
-              className="mt-1.5 flex h-[30px] w-full items-center justify-center gap-1.5 rounded-control bg-stage text-small font-semibold text-ink-900 transition-[filter] hover:brightness-110"
-            >
-              <CornerUpRight size={13} />
-              {t('monitor.take')}
-              <Kbd>espacio</Kbd>
-            </button>
-          )
-        }
+        empty={outputWindow.open ? t('monitor.empty') : t('monitor.noOutput')}
       />
+
+      {nextSlide && (
+        <div className="flex items-start gap-2.5 px-2.5 pb-2.5">
+          <div className="w-[42%] shrink-0">
+            <Monitor
+              kind="preview"
+              compact
+              slide={nextSlide}
+              base={live}
+              label=""
+              armed={!!staged}
+              frozen={false}
+              onThaw={() => undefined}
+              empty=""
+            />
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
+            <span
+              className={clsx(
+                'flex items-center gap-1.5 text-micro font-bold uppercase tracking-[0.06em]',
+                staged ? 'text-stage' : 'text-bone-faint',
+              )}
+            >
+              {staged && <span className="h-1.5 w-1.5 rounded-full bg-stage" />}
+              {staged ? t('monitor.preview') : t('monitor.next')}
+            </span>
+            <p className="line-clamp-2 text-small leading-snug text-bone-soft">{nextLabel}</p>
+            {staged && (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => void takeToAir()}
+                  title={t('monitor.takeHint')}
+                  className="flex h-[26px] flex-1 items-center justify-center gap-1.5 rounded-control bg-stage text-small font-semibold text-ink-900 transition-[filter] hover:brightness-110"
+                >
+                  <CornerUpRight size={12} />
+                  {t('monitor.take')}
+                  <Kbd>espacio</Kbd>
+                </button>
+                <IconButton label={t('monitor.discard')} size="sm" tone="danger" onClick={discard}>
+                  <X size={13} />
+                </IconButton>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -196,7 +189,6 @@ function ObsBar() {
   const enabled = useSettings((s) => s.settings.obs?.enabled ?? false);
   const auto = useSettings((s) => s.settings.obs?.auto ?? false);
   const status = useObs((s) => s.status);
-  const openSettings = useUi((s) => s.openSettings);
   const setTab = useUi((s) => s.setTab);
   const poppedOut = useUi((s) => s.streamWindowOpen);
   const setStreamWindow = useUi((s) => s.setStreamWindowOpen);
@@ -216,7 +208,7 @@ function ObsBar() {
         )}
         <div className="ml-auto flex items-center gap-0.5">
           {!connected && (
-            <Button tone="quiet" size="sm" onClick={() => openSettings('stream')}>
+            <Button tone="quiet" size="sm" onClick={() => setTab('stream')}>
               {t('obs.setup')}
             </Button>
           )}
@@ -303,54 +295,6 @@ function LiveButton({ open, onToggle }: { open: boolean; onToggle(): void }) {
   );
 }
 
-/**
- * One of the two tabs.
- *
- * The lamp is the point of it: the tab that is not showing still has to be able
- * to say "there is something waiting here" or "this is what the congregation is
- * looking at", or the operator would have to click to find out.
- */
-function Tab({
-  active,
-  onSelect,
-  label,
-  lamp,
-  note,
-}: {
-  active: boolean;
-  onSelect(): void;
-  label: string;
-  lamp: 'stage' | 'onair' | null;
-  note?: string | null;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={active}
-      onMouseDown={refusePointerFocus}
-      onClick={onSelect}
-      className={clsx(
-        'flex h-7 items-center gap-1.5 rounded-control px-2.5 text-small transition-colors duration-100',
-        active ? 'bg-ink-750 font-semibold text-bone' : 'text-bone-dim hover:bg-ink-800',
-      )}
-    >
-      {lamp && (
-        <span
-          className={clsx(
-            'h-1.5 w-1.5 shrink-0 rounded-full',
-            lamp === 'onair' ? 'lamp bg-onair' : 'bg-stage',
-          )}
-        />
-      )}
-      {label}
-      {note && (
-        <span className="text-micro font-bold uppercase tracking-[0.06em] text-stage">{note}</span>
-      )}
-    </button>
-  );
-}
-
 interface MonitorProps {
   kind: View;
   slide: SlidePayload | null;
@@ -363,6 +307,8 @@ interface MonitorProps {
   footer?: ReactNode;
   empty: string;
   flashKey?: number;
+  /** The small second monitor: no gutter, no caption, its own media bar below. */
+  compact?: boolean;
 }
 
 function Monitor({
@@ -376,6 +322,7 @@ function Monitor({
   footer,
   empty,
   flashKey,
+  compact,
 }: MonitorProps) {
   const { ref, scale } = useCanvasScale();
   const flash = useTakeFlash(flashKey);
@@ -405,7 +352,7 @@ function Monitor({
         : 'shadow-[inset_0_0_0_1px_var(--ink-600)]';
 
   return (
-    <div className="flex min-w-0 flex-col px-2.5 pb-2.5">
+    <div className={clsx('flex min-w-0 flex-col', !compact && 'px-2.5 pb-2.5')}>
       <div
         ref={ref}
         className={clsx(
@@ -457,9 +404,11 @@ function Monitor({
         )}
       </div>
 
-      <div className="mt-1.5 flex h-[18px] items-center gap-1.5">
-        <p className="min-w-0 flex-1 truncate text-small text-bone-soft">{label}</p>
-      </div>
+      {!compact && (
+        <div className="mt-1.5 flex h-[18px] items-center gap-1.5">
+          <p className="min-w-0 flex-1 truncate text-small text-bone-soft">{label}</p>
+        </div>
+      )}
 
       {previewingMedia && <MediaBar element={element} />}
 

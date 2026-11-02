@@ -2,7 +2,8 @@ import { ExternalLink, PanelLeftClose } from 'lucide-react';
 import { useUi } from '../../state/uiStore';
 import { Button } from '../../ui';
 import { t } from '../../lib/i18n';
-import { ObsAudio, ObsPreview, ObsScenes, ObsStatusStrip } from './ObsControl';
+import { ObsAudio, ObsConnection, ObsPreview, ObsScenes, ObsStatusStrip } from './ObsControl';
+import { useObs } from '../../state/obs';
 import { LowerThirds } from './StreamControl';
 
 /**
@@ -28,6 +29,7 @@ export function StreamPanel() {
 export function StreamControls({ inWindow = false }: { inWindow?: boolean }) {
   const openSettings = useUi((s) => s.openSettings);
   const setStreamWindow = useUi((s) => s.setStreamWindowOpen);
+  const connected = useObs((s) => s.status.state === 'connected');
 
   const windowButton = inWindow ? (
     <Button tone="outline" icon={<PanelLeftClose size={12} />} onClick={() => setStreamWindow(false)}>
@@ -47,9 +49,19 @@ export function StreamControls({ inWindow = false }: { inWindow?: boolean }) {
           <LowerThirds />
         </div>
         <div className="flex min-w-[calc(280px*var(--ui-scale))] flex-1 flex-col gap-4">
-          <ObsPreview />
-          <ObsAudio />
-          <ObsScenes />
+          {/* Until OBS answers, the preview, meters and scenes have nothing to
+              show, so the column is the connection itself: one place to
+              connect, right where the stream is run, rather than four links
+              to Ajustes. */}
+          {connected ? (
+            <>
+              <ObsPreview />
+              <ObsAudio />
+              <ObsScenes />
+            </>
+          ) : (
+            <ObsConnection />
+          )}
           {!inWindow && (
             <p className="text-small text-bone-faint">
               {t('stream.setupWhere')}{' '}

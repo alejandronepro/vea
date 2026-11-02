@@ -37,7 +37,7 @@ await box.fill('Reunión de oración el miércoles a las 19:00\nCena de confrate
 await shot('t1-draft');
 expect((await strip().count()) === 0, 'ticker stays off while drafting');
 
-await control.click('button:has-text("Mostrar cinta")');
+await control.click('button:has-text("Enviar cinta")');
 await shot('t2-on');
 expect((await strip().count()) === 1, 'ticker shows over the hymn');
 expect((await strip().innerText()).includes('miércoles'), 'ticker carries the notices');

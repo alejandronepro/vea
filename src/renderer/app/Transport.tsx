@@ -16,7 +16,6 @@ import {
 import type { Cue } from '../../shared/types';
 import { useOutput } from '../state/outputStore';
 import { useSettings } from '../state/settingsStore';
-import { setEffect } from '../state/actions';
 import { tickerLines } from '../output/OutputCanvas';
 import { usePlayback } from '../state/playbackStore';
 import { slideMediaOf, useSlideMedia } from '../state/slideMedia';
@@ -126,9 +125,15 @@ export function Transport() {
                 {[
                   offDeck ? `${t('transport.waiting')}: ${cueTitle(current.cue)}` : '',
                   offDeck ? '' : slideDescription(current, slideIndex),
-                  slides > 1 && !offDeck ? `${slideIndex + 1}/${slides}` : '',
+                  slides > 1 && !offDeck
+                    ? t('transport.slideOf')
+                        .replace('{n}', String(slideIndex + 1))
+                        .replace('{total}', String(slides))
+                    : '',
                   live && playable.length > 1
-                    ? `${positionInDeck(deck, cueIndex)}/${playable.length}`
+                    ? t('transport.itemOf')
+                        .replace('{n}', String(positionInDeck(deck, cueIndex)))
+                        .replace('{total}', String(playable.length))
                     : '',
                 ]
                   .filter(Boolean)
@@ -229,7 +234,8 @@ export function Transport() {
        *
        * - Layers: what sits around the words (background, effect, ticker).
        *   Fondo opens the one panel where both background and effect are
-       *   chosen; Efecto and Cinta switch theirs on and off.
+       *   chosen (and shows a lamp while an effect runs); Cinta switches the
+       *   ticker on and off.
        * - Holds: Black and Freeze, which change what the room sees without
        *   changing anything the operator can see. Named as well as drawn,
        *   because an unlabelled snowflake left on reads as "the app stopped
@@ -253,16 +259,15 @@ export function Transport() {
         >
           <ImageIcon size={14} />
           {t('fondo.button')}
+          {/* The effect is chosen and switched off in the Fondo panel, so the
+              button carries its lamp instead of a second switch beside it. */}
+          {effect.show && (
+            <span className="flex items-center gap-1 text-onair" title={t('transport.effectOn')}>
+              <Sparkles size={12} />
+            </span>
+          )}
           <ChevronUp size={12} className={clsx('transition-transform', !fondoOpen && 'rotate-180')} />
         </button>
-        <Hold
-          label={t('transport.effect')}
-          title={t('transport.effectHint')}
-          on={effect.show}
-          tone="onair"
-          onClick={() => setEffect({ show: !effect.show })}
-          icon={<Sparkles size={14} />}
-        />
         <Hold
           label={t('transport.ticker')}
           title={t('transport.tickerHint')}
