@@ -8,6 +8,7 @@ import {
   AlignVerticalJustifyEnd,
   AlignVerticalJustifyStart,
   Bookmark,
+  ChevronDown,
   ListPlus,
   Megaphone,
   MonitorUp,
@@ -35,7 +36,6 @@ import {
   Button,
   Empty,
   IconButton,
-  Input,
   PanelBar,
   refusePointerFocus,
   Segmented,
@@ -69,6 +69,46 @@ const COLOURS: { value: string | null; label: string; swatch: string }[] = [
  * absent: "Posición" means nothing to a ticker crawling along the bottom edge,
  * and a disabled control still costs the operator a look to rule out.
  */
+/**
+ * The three things the room can be told, each with its own page: a message
+ * that takes the screen, the countdown before the service, and the notices
+ * ticker that crawls over whatever is up. The countdown was its own tab on the
+ * rail, which ran the rail into the search box on a Windows laptop; it is the
+ * same job (type a few words, send them), so it lives here.
+ */
+export function MessagesPages() {
+  const tab = useUi((s) => s.tab);
+  const setTab = useUi((s) => s.setTab);
+  const setPanel = useUi((s) => s.setPanel);
+  const storedMode = useUi((s) => s.panels.messages.mode);
+  const tickerOn = useSettings((s) => s.settings.ticker.show);
+  const page = tab === 'timer' ? 'countdown' : storedMode === 'ticker' ? 'ticker' : 'message';
+
+  return (
+    <div className="rule-b flex h-bar shrink-0 items-center gap-2 px-2.5">
+      <Segmented
+        value={page}
+        onChange={(value: 'message' | 'countdown' | 'ticker') => {
+          if (value === 'countdown') return setTab('timer');
+          setPanel('messages', { mode: value });
+          setTab('messages');
+        }}
+        options={[
+          { value: 'message', label: t('messages.modeMessage') },
+          { value: 'countdown', label: t('nav.timer') },
+          { value: 'ticker', label: t('ticker.title') },
+        ]}
+      />
+      {tickerOn && (
+        <span className="flex items-center gap-1.5 whitespace-nowrap text-micro font-bold uppercase tracking-[0.06em] text-onair">
+          <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
+          {t('ticker.onAir')}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function MessageComposer() {
   const presets = useLibrary((s) => s.presets);
   const savePreset = useLibrary((s) => s.savePreset);
@@ -86,11 +126,10 @@ export function MessageComposer() {
   // still.
   const style: Style =
     storedStyle.layout === 'ticker' ? { ...storedStyle, layout: 'lower-third' } : storedStyle;
-  const tickerOn = useSettings((s) => s.settings.ticker.show);
   const setText = (value: string) => setPanel('messages', { text: value });
   const setStyle = (value: Style) => setPanel('messages', { style: value });
 
-  const [name, setName] = useState('');
+  const [styleOpen, setStyleOpen] = useState(false);
 
   const set = <K extends keyof Style>(key: K, value: Style[K]) =>
     setStyle({ ...style, [key]: value });
@@ -99,24 +138,7 @@ export function MessageComposer() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {/* Two things the room can be told, each with its own page: a message
-          that takes the screen, and the notices ticker that crawls over it. */}
-      <div className="rule-b flex h-bar shrink-0 items-center gap-2 px-2.5">
-        <Segmented
-          value={mode}
-          onChange={(value: 'message' | 'ticker') => setPanel('messages', { mode: value })}
-          options={[
-            { value: 'message', label: t('messages.modeMessage') },
-            { value: 'ticker', label: t('ticker.title') },
-          ]}
-        />
-        {tickerOn && (
-          <span className="flex items-center gap-1.5 whitespace-nowrap text-micro font-bold uppercase tracking-[0.06em] text-onair">
-            <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
-            {t('ticker.onAir')}
-          </span>
-        )}
-      </div>
+      <MessagesPages />
       {mode === 'ticker' ? (
         <TickerControl />
       ) : (
@@ -200,22 +222,38 @@ export function MessageComposer() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Ribbon style={style} set={set} onReset={() => setStyle(MESSAGE_DEFAULTS)} />
-
-        {/* The slide is the largest thing in the panel, and the words are typed
-            directly beneath it, so the eye travels the shortest possible
-            distance between what was written and what it looks like. */}
+        {/* The words come first: most weeks the operator types a line and
+            sends it in the house style. The look is one click away, folded
+            into a single row that still says what it is set to. */}
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
-          <MessagePreview text={text} style={style} />
-
           <Textarea
             rows={3}
+            autoFocus
             value={text}
             onChange={(event) => setText(event.target.value)}
             placeholder={t('messages.placeholder')}
             aria-label={t('messages.text')}
-            className="!text-lead min-h-[calc(var(--row)*2.5)] flex-1 leading-[1.45]"
+            className="!text-lead min-h-[calc(var(--row)*2.5)] shrink-0 leading-[1.45]"
           />
+
+          <div className="flex flex-col overflow-hidden rounded-control border border-ink-600">
+            <button
+              type="button"
+              aria-expanded={styleOpen}
+              onClick={() => setStyleOpen(!styleOpen)}
+              className="flex h-row items-center gap-2 px-2.5 text-left text-base text-bone-soft transition-colors hover:bg-ink-800"
+            >
+              <ChevronDown
+                size={13}
+                className={clsx('shrink-0 transition-transform', !styleOpen && '-rotate-90')}
+              />
+              <span className="font-medium text-bone">{t('messages.style')}</span>
+              <span className="truncate text-small text-bone-faint">{styleSummary(style)}</span>
+            </button>
+            {styleOpen && <Ribbon style={style} set={set} onReset={() => setStyle(MESSAGE_DEFAULTS)} />}
+          </div>
+
+          <MessagePreview text={text} style={style} />
         </div>
 
         <PanelBar
@@ -248,27 +286,13 @@ export function MessageComposer() {
             </>
           }
         >
-          <Input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder={t('messages.save')}
-            aria-label={t('messages.save')}
-            className="max-w-[200px]"
-          />
           <Button
             tone="outline"
             icon={<Bookmark size={12} />}
             disabled={!ready}
-            onClick={() => {
-              savePreset({
-                name: name.trim() || text.trim().slice(0, 40),
-                text: text.trim(),
-                ...style,
-              });
-              setName('');
-            }}
+            onClick={() => savePreset({ name: text.trim().slice(0, 40), text: text.trim(), ...style })}
           >
-            {t('common.save')}
+            {t('messages.save')}
           </Button>
         </PanelBar>
       </div>
@@ -535,7 +559,7 @@ function MessagePreview({ text, style }: { text: string; style: Style }) {
     freeze: false,
     slide: {
       kind: 'message',
-      data: { ...style, text: text.trim() || t('messages.placeholder') },
+      data: { ...style, text: text.trim() || t('messages.previewSample') },
     },
   };
 
@@ -596,4 +620,21 @@ function Slider({
       <span className="num w-[32px] shrink-0 text-micro text-bone-dim">{format(value)}</span>
     </div>
   );
+}
+
+/** "Pantalla completa · M · centro": the folded style row says what it is set to. */
+function styleSummary(style: Style): string {
+  const layout = {
+    full: t('messages.full'),
+    banner: t('messages.banner'),
+    'lower-third': t('messages.lowerThird'),
+    ticker: t('messages.lowerThird'),
+  }[style.layout];
+  const align = {
+    left: t('messages.alignLeft'),
+    center: t('messages.alignCenter'),
+    right: t('messages.alignRight'),
+  }[style.align];
+  const size = { xs: 'XS', sm: 'S', md: 'M', lg: 'L', xl: 'XL' }[style.scale];
+  return [layout, size, align].filter(Boolean).join(' · ');
 }

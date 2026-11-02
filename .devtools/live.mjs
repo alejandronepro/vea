@@ -44,13 +44,14 @@ await shot('12-black');
 await control.keyboard.press('b');
 
 // Countdown.
-await control.click('button:has-text("Cuenta regresiva"), button:has-text("Countdown")');
+await control.click('nav button:has-text("Mensajes"), nav button:has-text("Messages")');
+await control.click('main button:has-text("Cuenta regresiva"), main button:has-text("Countdown")');
 await control.waitForTimeout(400);
 await control.click('button:has-text("5")').catch(() => {});
 await shot('13-countdown');
 
 // Run the migrated service.
-await control.click('button:has-text("Comenzar programa"), button:has-text("Start service")');
+await control.click('button:has-text("Comenzar"), button:has-text("Start")');
 await shot('14-service');
 
 console.log('ERRORS:', errors.length ? JSON.stringify(errors.slice(0, 6), null, 1) : 'none');

@@ -91,9 +91,10 @@ check(
 await control.keyboard.press('b');
 
 // ── Countdown over the hymn ─────────────────────────────────────────────────
-await control.click('button:has-text("Cuenta regresiva")');
+await control.click('nav button:has-text("Mensajes")');
+await control.click('main button:has-text("Cuenta regresiva")');
 await control.waitForTimeout(400);
-await control.click('button:has-text("Iniciar")');
+await control.click('main button:has-text("Enviar")');
 await control.waitForTimeout(1500);
 await shot('02-countdown');
 check(/\d\d:\d\d/.test(await screenText()), 'countdown is on the projector');

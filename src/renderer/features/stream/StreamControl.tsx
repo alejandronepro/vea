@@ -186,7 +186,7 @@ export function LowerThirds() {
               </Button>
             </>
           ) : (
-            <Button tone="live" icon={<Play size={11} />} disabled={!typed} onClick={show}>
+            <Button tone="solid" icon={<Play size={11} />} disabled={!typed} onClick={show}>
               {t('stream.show')}
             </Button>
           )}

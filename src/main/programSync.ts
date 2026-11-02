@@ -143,7 +143,7 @@ async function doSync(raw: unknown): Promise<ProgramSyncResult> {
 
   try {
     if (!config.dir || !fs.existsSync(config.dir)) {
-      throw new UserError('No se encuentra la carpeta compartida. Conecte la unidad o elija otra carpeta.');
+      throw new UserError('No se encuentra la carpeta compartida. Conecta la unidad o elige otra carpeta.');
     }
     const snapshot = readSnapshot(raw);
     const programsDir = path.join(root, 'programas');
@@ -210,7 +210,7 @@ async function doSync(raw: unknown): Promise<ProgramSyncResult> {
     lastError =
       err instanceof UserError
         ? err.message
-        : 'No se pudo usar la carpeta compartida. Revise que exista y que se pueda escribir en ella.';
+        : 'No se pudo usar la carpeta compartida. Revisa que exista y que se pueda escribir en ella.';
     appendErrorLog('program sync failed', err instanceof Error ? (err.stack ?? err.message) : String(err));
     return { ok: false, info: syncInfo() };
   }

@@ -66,14 +66,15 @@ const shot = async (name) => {
 };
 const screenText = async () => (output ? (await output.locator('body').innerText()).trim() : '');
 
-await control.click('button:has-text("Cuenta regresiva")');
+await control.click('nav button:has-text("Mensajes")');
+await control.click('main button:has-text("Cuenta regresiva")');
 await control.waitForTimeout(400);
 await control.click('button:has-text("Hasta cierta hora")');
 await control.locator('input[type="time"]').fill(hhmm);
 const caption = control.locator('input[aria-label="Texto bajo el reloj"]');
 await caption.fill('El culto comienza en');
 await control.waitForTimeout(400);
-await control.click('button:has-text("Iniciar")');
+await control.click('main button:has-text("Enviar")');
 await control.waitForTimeout(1500);
 await shot('1-until');
 check(/1:1[12]:\d\d/.test(await screenText()), `projector reads 1:12:xx (got "${(await screenText()).replace(/\s+/g, ' ')}")`);
@@ -82,7 +83,8 @@ check(/1:1[12]:\d\d/.test(await screenText()), `projector reads 1:12:xx (got "${
 await app.close();
 ({ app, control, output } = await launch());
 watch();
-await control.click('button:has-text("Cuenta regresiva")');
+await control.click('nav button:has-text("Mensajes")');
+await control.click('main button:has-text("Cuenta regresiva")');
 await control.waitForTimeout(400);
 await control.click('button:has-text("Hasta cierta hora")');
 const kept = await control.locator('input[type="time"]').inputValue();

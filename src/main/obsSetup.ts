@@ -94,7 +94,7 @@ function Ok($text) { Write-Host ('  [OK] ' + $text) -ForegroundColor Green }
 function Warn($text) { Write-Host ('  [!]  ' + $text) -ForegroundColor Yellow }
 function Done($code) {
   Write-Host ''
-  Read-Host 'Pulse Enter para cerrar' | Out-Null
+  Read-Host 'Pulsa Enter para cerrar' | Out-Null
   exit $code
 }
 
@@ -227,7 +227,7 @@ elseif (Test-Path $profiles) {
 $youtube = [string]$cfg.youtubeKey
 $facebook = [string]$cfg.facebookKey
 if (($youtube -or $facebook) -and -not $profileDir) {
-  Warn 'OBS todavía no tiene un perfil. Abra OBS una vez, ciérrelo y ejecute esto de nuevo para guardar las claves.'
+  Warn 'OBS todavía no tiene un perfil. Abre OBS una vez, ciérralo y ejecuta esto de nuevo para guardar las claves.'
 }
 $current = $null
 if ($profileDir) { $current = ReadJson (Join-Path $profileDir 'service.json') }

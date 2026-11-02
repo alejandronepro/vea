@@ -126,8 +126,9 @@ export function TickerControl() {
             </Button>
           </div>
         ) : (
+          // Teal like every other Enviar: red is for what is already on air.
           <Button
-            tone="live"
+            tone="solid"
             block
             icon={<Play size={11} />}
             disabled={!ready}

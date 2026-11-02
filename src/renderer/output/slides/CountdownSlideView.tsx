@@ -59,9 +59,11 @@ export function CountdownSlideView({
         flexDirection: 'column',
         alignItems: FLEX_X[style.align],
         justifyContent: FLEX_Y[style.vAlign],
+        // The canvas already holds the safe area around the slide, and its box
+        // is a flex row: without a width the clock shrinks to its digits and
+        // sits at the left however it is aligned.
         height: '100%',
-        padding: theme.safeArea,
-        boxSizing: 'border-box',
+        width: '100%',
         textAlign: style.align,
         textShadow: shadow,
       }}

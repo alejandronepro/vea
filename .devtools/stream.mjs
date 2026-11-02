@@ -116,7 +116,7 @@ await control.fill('input[aria-label="Cargo o tema"]', 'Predicador · “Una esp
 await control.waitForTimeout(400);
 await control.screenshot({ path: `${out}/5-control-draft.png` });
 await control.click('button:has-text("Guardar")');
-await control.click('button:has-text("Mostrar nombre")');
+await control.click('button:has-text("Enviar nombre")');
 await control.waitForTimeout(600);
 await control.screenshot({ path: `${out}/6-control-card.png` });
 await obsShot('6-obs-card');
@@ -152,7 +152,7 @@ await openTab();
 for (const [label, file] of [['Claro', 'claro'], ['Franja', 'franja'], ['Mínimo', 'minimo']]) {
   await control.click(`button[aria-pressed]:has-text("${label}")`);
   await control.click('button:has-text("Momento de oración")');
-  await control.click('button:has-text("Mostrar nombre")');
+  await control.click('button:has-text("Enviar nombre")');
   await obsShot(`8-obs-card-${file}`);
   await control.click('button:has-text("Quitar nombre")');
   await obsShot(`8-obs-verse-${file}`);
