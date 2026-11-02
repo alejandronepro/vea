@@ -392,6 +392,10 @@ export interface RemotePairing {
   /** One address per network this computer is on, likeliest first. Empty when off the network. */
   urls: string[];
   expiresAt: number;
+  /** Guest codes: four digits to type at `typed` on a laptop, which cannot scan. */
+  pin?: string;
+  /** Short addresses (no http://) for the PIN page, one per network. */
+  typed?: string[];
 }
 
 /** What the phone shows: the words for the screen and what comes next. */

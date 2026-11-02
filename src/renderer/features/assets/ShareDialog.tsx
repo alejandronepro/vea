@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
+import { Laptop } from 'lucide-react';
 import type { RemoteInfo, RemotePairing } from '../../../shared/ipc';
 import { useSettings } from '../../state/settingsStore';
 import { Button, Dialog } from '../../ui';
@@ -51,7 +52,8 @@ export function ShareDialog({ open, onClose }: { open: boolean; onClose(): void 
     let alive = true;
     const read = () => void window.vea.remoteShare(canPage).then((next) => alive && setPairing(next));
     read();
-    const timer = setInterval(read, 20_000);
+    // Often, because wrong PINs typed on a laptop withdraw the code early.
+    const timer = setInterval(read, 5_000);
     return () => {
       alive = false;
       clearInterval(timer);
@@ -59,6 +61,7 @@ export function ShareDialog({ open, onClose }: { open: boolean; onClose(): void 
   }, [open, serving, canPage]);
 
   const url = pairing?.urls[0] ?? '';
+  const typed = pairing?.typed?.[0] ?? '';
 
   useEffect(() => {
     if (!url) {
@@ -66,16 +69,21 @@ export function ShareDialog({ open, onClose }: { open: boolean; onClose(): void 
       return;
     }
     let alive = true;
-    void QRCode.toString(url, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' }).then(
-      (svg) => alive && setQr(svg),
-    );
+    void QRCode.toString(url, {
+      type: 'svg',
+      margin: 2,
+      errorCorrectionLevel: 'M',
+    }).then((svg) => alive && setQr(svg));
     return () => {
       alive = false;
     };
   }, [url]);
 
   const until = pairing
-    ? new Date(pairing.expiresAt).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })
+    ? new Date(pairing.expiresAt).toLocaleTimeString('es', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
     : '';
   const senders = (info?.devices ?? [])
     .filter((device) => device.role === 'guest')
@@ -93,28 +101,47 @@ export function ShareDialog({ open, onClose }: { open: boolean; onClose(): void 
             {t('share.noNetwork')}
           </p>
         ) : (
-          <div className="flex gap-5">
-            {/* A code reads as dark on light; the white is the quiet zone a camera needs. */}
-            <div
-              className="flex h-[188px] w-[188px] shrink-0 items-center justify-center overflow-hidden rounded-control bg-white p-1 text-small text-ink-500 [&>svg]:h-full [&>svg]:w-full"
-              role="img"
-              aria-label={url || t('share.starting')}
-              dangerouslySetInnerHTML={{ __html: qr || t('share.starting') }}
-            />
-            <div className="flex min-w-0 flex-1 flex-col gap-3 text-small leading-relaxed text-bone-soft">
-              <p className="text-base leading-snug text-bone">{t('share.scan')}</p>
-              <p>{t('share.what')}</p>
-              <p className="text-bone-dim">
-                {until && (
-                  <>
-                    {t('share.expires')} <span className="num text-bone-soft">{until}</span>.{' '}
-                  </>
-                )}
-                {t('share.wifi')}
-              </p>
-              {!enabled && <p className="text-bone-dim">{t('share.firewall')}</p>}
+          <>
+            <div className="flex gap-5">
+              {/* A code reads as dark on light; the white is the quiet zone a camera needs. */}
+              <div
+                className="flex h-[188px] w-[188px] shrink-0 items-center justify-center overflow-hidden rounded-control bg-white p-1 text-small text-ink-500 [&>svg]:h-full [&>svg]:w-full"
+                role="img"
+                aria-label={url || t('share.starting')}
+                dangerouslySetInnerHTML={{ __html: qr || t('share.starting') }}
+              />
+              <div className="flex min-w-0 flex-1 flex-col gap-3 text-small leading-relaxed text-bone-soft">
+                <p className="text-base leading-snug text-bone">{t('share.scan')}</p>
+                <p>{t('share.what')}</p>
+                <p className="text-bone-dim">
+                  {until && (
+                    <>
+                      {t('share.expires')} <span className="num text-bone-soft">{until}</span>.{' '}
+                    </>
+                  )}
+                  {t('share.wifi')}
+                </p>
+                {!enabled && <p className="text-bone-dim">{t('share.firewall')}</p>}
+              </div>
             </div>
-          </div>
+
+            {/* A laptop has no camera: the same code as an address to type and four numbers. */}
+            {pairing?.pin && typed && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-panel border border-ink-600 bg-ink-850 px-3 py-2.5">
+                <Laptop size={16} className="shrink-0 text-bone-dim" />
+                <span className="min-w-0 flex-1 text-small leading-snug text-bone-soft">
+                  {t('share.laptop')}{' '}
+                  <span className="selectable num whitespace-nowrap text-base text-bone">{typed}</span>
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="text-small text-bone-dim">{t('share.pin')}</span>
+                  <span className="selectable num rounded-control bg-ink-750 px-2 py-0.5 text-lead font-semibold tracking-[0.2em] text-bone">
+                    {pairing.pin}
+                  </span>
+                </span>
+              </div>
+            )}
+          </>
         )}
 
         <label className="flex cursor-pointer items-center gap-3 rounded-panel border border-ink-600 bg-ink-850 p-3">

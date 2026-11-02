@@ -41,7 +41,7 @@ import {
 import { appendErrorLog } from './store';
 import { getControlWindow } from './windows';
 import { remotePage, noticePage } from './remotePage';
-import { sharePage } from './sharePage';
+import { pinPage, sharePage } from './sharePage';
 
 /** Fixed when free, so the address saved on a tablet keeps working. */
 const PREFERRED_PORT = 4316;
@@ -233,10 +233,27 @@ interface Code {
   role: 'control' | 'guest';
   canPage: boolean;
   expiresAt: number;
+  /** Guest codes only: four digits a presenter types on a laptop, which has no camera to scan with. */
+  pin?: string;
+  /** Wrong PINs typed against this code; at PIN_TRIES it is withdrawn and a new one shown. */
+  misses?: number;
 }
 const codes = new Map<string, Code>();
+const PIN_TRIES = 5;
 
-function freshCode(scope: RemoteScope, role: Code['role'] = 'control', canPage = false): { code: string; expiresAt: number } {
+function freshPin(): string {
+  const taken = new Set([...codes.values()].map((c) => c.pin));
+  for (;;) {
+    const pin = String(crypto.randomInt(0, 10_000)).padStart(4, '0');
+    if (!taken.has(pin)) return pin;
+  }
+}
+
+function freshCode(
+  scope: RemoteScope,
+  role: Code['role'] = 'control',
+  canPage = false,
+): { code: string; expiresAt: number; pin?: string } {
   const now = Date.now();
   for (const [code, entry] of codes) {
     if (entry.expiresAt <= now) codes.delete(code);
@@ -247,12 +264,13 @@ function freshCode(scope: RemoteScope, role: Code['role'] = 'control', canPage =
       entry.canPage === canPage &&
       entry.expiresAt - now > 2 * 60_000
     )
-      return { code, expiresAt: entry.expiresAt };
+      return { code, expiresAt: entry.expiresAt, pin: entry.pin };
   }
   const code = crypto.randomBytes(6).toString('base64url');
   const expiresAt = now + PAIRING_MS;
-  codes.set(code, { scope, role, canPage, expiresAt });
-  return { code, expiresAt };
+  const pin = role === 'guest' ? freshPin() : undefined;
+  codes.set(code, { scope, role, canPage, expiresAt, pin });
+  return { code, expiresAt, pin };
 }
 
 export function pairDevice(scope: unknown): RemotePairing | null {
@@ -266,8 +284,42 @@ export function pairDevice(scope: unknown): RemotePairing | null {
 /** A code for a presenter's phone: send files today, and nothing else. */
 export function pairGuest(canPage: unknown): RemotePairing | null {
   if (!server || port === null) return null;
-  const { code, expiresAt } = freshCode('day', 'guest', canPage === true);
-  return { scope: 'day', expiresAt, urls: lanAddresses().map((ip) => `http://${ip}:${port}/pair/${code}`) };
+  const { code, expiresAt, pin } = freshCode('day', 'guest', canPage === true);
+  const ips = lanAddresses();
+  return {
+    scope: 'day',
+    expiresAt,
+    urls: ips.map((ip) => `http://${ip}:${port}/pair/${code}`),
+    pin,
+    typed: ips.map((ip) => `${ip}:${port}/subir`),
+  };
+}
+
+/** POST /subir with `pin=1234`: the guest code with that PIN, if it is still up. */
+function typedPin(req: http.IncomingMessage, res: http.ServerResponse): void {
+  let body = '';
+  req.setEncoding('utf8');
+  req.on('data', (chunk: string) => {
+    body += chunk;
+    if (body.length > 200) req.destroy();
+  });
+  req.on('end', () => {
+    const pin = (new URLSearchParams(body).get('pin') ?? '').replace(/\D/g, '');
+    const now = Date.now();
+    const found = [...codes.entries()].find(([, c]) => c.pin === pin && c.expiresAt > now);
+    if (found) {
+      join(req, res, found[0]);
+      return;
+    }
+    // Every wrong PIN counts against every code on screen, so guessing gets
+    // a few tries at most before the operator's screen shows a new one.
+    for (const [code, c] of codes) {
+      if (!c.pin) continue;
+      c.misses = (c.misses ?? 0) + 1;
+      if (c.misses >= PIN_TRIES) codes.delete(code);
+    }
+    page(res, 401, pinPage('Ese código no es el que muestra Vea. Revise los cuatro números en la pantalla del operador.'));
+  });
 }
 
 function join(req: http.IncomingMessage, res: http.ServerResponse, code: string): void {
@@ -648,6 +700,21 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
   if (get && parts[0] === 'pair' && parts.length === 2) {
     join(req, res, parts[1]);
     return;
+  }
+
+  // A laptop has no camera to scan with: it types the address and the PIN.
+  if (parts[0] === 'subir' && parts.length === 1) {
+    if (get) {
+      if (deviceFor(req)) {
+        res.writeHead(303, { Location: '/' });
+        res.end();
+      } else page(res, 200, pinPage());
+      return;
+    }
+    if (req.method === 'POST') {
+      typedPin(req, res);
+      return;
+    }
   }
 
   const device = deviceFor(req);

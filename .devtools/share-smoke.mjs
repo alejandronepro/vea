@@ -33,7 +33,7 @@ await wait(300);
 await control.screenshot({ path: `${out}/1-menu.png` });
 await press('[role="menuitem"]:has-text("Desde un teléfono")');
 await wait(2500);
-check(await control.locator('[role="dialog"]:has-text("Recibir archivos de un teléfono")').count() === 1, 'the code opens in a dialog');
+check(await control.locator('[role="dialog"]:has-text("Recibir archivos de un presentador")').count() === 1, 'the code opens in a dialog');
 check(await control.locator('[role="dialog"] svg').count() > 0, 'the dialog shows a QR code');
 await control.screenshot({ path: `${out}/2-code.png` });
 
@@ -118,6 +118,31 @@ await phone.screenshot({ path: `${out}/9-phone-slide2.png` });
 const info = await control.evaluate(() => window.vea.remoteInfo());
 const guest = info.devices.find((d) => d.role === 'guest');
 check(!!guest && guest.sender === 'Pastor Ruiz' && guest.expiresAt !== null, 'the presenter is listed, by name, until midnight');
+
+// A laptop cannot scan: it types the short address and the four numbers.
+const typedPairing = await control.evaluate(() => window.vea.remoteShare(true));
+check(/^\d{4}$/.test(typedPairing.pin ?? ''), 'the code comes with a four-digit PIN');
+const laptopCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+const laptop = await laptopCtx.newPage();
+await laptop.goto(`${base}/subir`);
+await wait(500);
+await laptop.screenshot({ path: `${out}/10-laptop-pin.png` });
+const wrong = typedPairing.pin === '0000' ? '1111' : '0000';
+await laptop.fill('input[name=pin]', wrong);
+await laptop.click('button[type=submit]');
+await wait(500);
+check(await laptop.locator('[role=alert]').count() === 1, 'a wrong PIN says what to check');
+await laptop.fill('input[name=pin]', typedPairing.pin);
+await laptop.click('button[type=submit]');
+await wait(1200);
+check(await laptop.locator('h1:has-text("Enviar archivos")').count() === 1, 'the right PIN opens the upload page');
+check((await laptop.locator('#pickText').textContent()).includes('arrastrar'), 'a laptop is told it can drag files in');
+await laptop.screenshot({ path: `${out}/11-laptop-share.png` });
+for (let i = 0; i < 6; i++) {
+  await laptop.evaluate(() => fetch('/subir', { method: 'POST', body: 'pin=9999', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }));
+}
+const after = await control.evaluate(() => window.vea.remoteShare(true));
+check(after.pin !== typedPairing.pin, 'repeated wrong PINs withdraw the code and show a new one');
 
 await browser.close();
 await app.close();

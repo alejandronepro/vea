@@ -14,6 +14,33 @@ export function sharePage(): string {
   return PAGE;
 }
 
+/**
+ * For a laptop, which cannot scan: type the four numbers on the operator's
+ * screen. Shown before the device has joined, so it carries nothing of Vea.
+ */
+export function pinPage(error = ''): string {
+  const esc = (v: string) => v.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  return `<!doctype html>
+<html lang="es"><head>${HEAD}<title>Vea · Enviar archivos</title>
+<style>${BASE_CSS}
+  body { display: flex; align-items: center; justify-content: center; }
+  form { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0; font-size: 22px; font-weight: 600; text-wrap: balance; }
+  p { margin: 0; color: var(--bone-soft); line-height: 1.5; }
+  .err { color: var(--onair); }
+  input { height: 64px; border: 1px solid var(--ink-500); border-radius: 6px; background: var(--ink-750); color: var(--bone); text-align: center; font: 600 34px var(--mono); letter-spacing: .4em; padding-left: .4em; }
+  input:focus { outline: 2px solid var(--signal-edge); outline-offset: 1px; }
+  button { height: 48px; border: 0; border-radius: 6px; background: var(--signal); color: #14110f; font: 600 16px var(--font); cursor: pointer; }
+</style></head>
+<body><form method="post" action="/subir">${MARK}
+  <h1>Enviar archivos a Vea</h1>
+  <p>Escriba los cuatro números que aparecen en la pantalla del operador.</p>
+  ${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
+  <input name="pin" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{4}" maxlength="4" required autofocus aria-label="Código de cuatro números">
+  <button type="submit">Continuar</button>
+</form></body></html>`;
+}
+
 const PAGE = `<!doctype html>
 <html lang="es">
 <head>
@@ -52,6 +79,7 @@ ${HEAD}
   .track { height: 4px; border-radius: 2px; background: var(--ink-700); overflow: hidden; }
   .track b { display: block; height: 100%; width: 0; background: var(--signal); transition: width .15s linear; }
   .x { flex: none; width: 44px; height: 44px; border: 0; background: transparent; color: var(--bone-dim); font-size: 20px; font-weight: 400; }
+  body.drag .pick { border-color: var(--signal); background: var(--signal-soft); }
   .foot { margin: auto 0 0; font-size: 12.5px; line-height: 1.5; color: var(--bone-dim); text-align: center; }
 
   .present { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--onair-edge); border-radius: 6px; background: var(--ink-850); }
@@ -210,6 +238,24 @@ ${HEAD}
   }
 
   $('pick').addEventListener('click', function () { if (!gone) $('file').click(); });
+
+  // On a laptop, files can be dropped anywhere on the page.
+  var depth = 0, pickLabel = 'Elegir archivos';
+  document.addEventListener('dragenter', function (e) { if (gone) return; e.preventDefault(); depth++; document.body.classList.add('drag'); });
+  document.addEventListener('dragleave', function () { if (--depth <= 0) { depth = 0; document.body.classList.remove('drag'); } });
+  document.addEventListener('dragover', function (e) { e.preventDefault(); });
+  document.addEventListener('drop', function (e) {
+    e.preventDefault();
+    depth = 0;
+    document.body.classList.remove('drag');
+    if (gone || !e.dataTransfer) return;
+    var files = Array.prototype.slice.call(e.dataTransfer.files || []);
+    if (files.length) enqueue(files);
+  });
+  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    pickLabel = 'Elegir o arrastrar archivos';
+    $('pickText').textContent = pickLabel;
+  }
   $('file').addEventListener('change', function () {
     var files = Array.prototype.slice.call($('file').files || []);
     $('file').value = '';
@@ -232,7 +278,7 @@ ${HEAD}
     $('present').hidden = !mine;
     $('intro').hidden = mine;
     $('foot').hidden = mine;
-    $('pickText').textContent = mine || known.length ? 'Enviar otro archivo' : 'Elegir archivos';
+    $('pickText').textContent = mine || known.length ? 'Enviar otro archivo' : pickLabel;
     if (!mine) return;
     $('ptitle').textContent = s.title || '';
     $('pos').hidden = !s.position;
