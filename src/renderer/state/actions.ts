@@ -60,12 +60,27 @@ export async function takeToAir(): Promise<void> {
  */
 export function clearScreen(): void {
   const playback = usePlayback.getState();
-  if (!playback.live) {
-    playback.stop();
-    return;
+  // What was up, so the toast can put it back: an emptied screen is one click
+  // from where it was, not a hunt through the library mid-service.
+  const was = playback.current
+    ? { cue: playback.current.cue, live: playback.live, cueIndex: playback.cueIndex, slideIndex: playback.slideIndex }
+    : null;
+  if (!playback.live) playback.stop();
+  else {
+    stopTrack();
+    useOutput.getState().clear();
   }
-  stopTrack();
-  useOutput.getState().clear();
+  if (!was) return;
+  toast(t('monitor.cleared'), {
+    action: {
+      label: t('common.undo'),
+      run: () => {
+        const now = usePlayback.getState();
+        if (was.live && now.live) void now.go(was.cueIndex, was.slideIndex);
+        else void now.quickSend(was.cue, was.slideIndex);
+      },
+    },
+  });
 }
 
 /**

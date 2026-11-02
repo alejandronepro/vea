@@ -204,6 +204,14 @@ export function Transport() {
         </div>
       )}
 
+      {/* A hymn that should have played but has no recording: said once, in
+          the bar, instead of a toast over the program. */}
+      {audio.missing && current?.hymn && audio.hymnNumber === current.hymn.number && (
+        <span className="shrink-0 whitespace-nowrap text-small text-bone-dim" title={t('hymnal.noRecording')}>
+          {t('hymnal.noRecordingShort')}
+        </span>
+      )}
+
       {/* The video on a PowerPoint slide. */}
       {slideMedia.length > 0 && !audio.hasTrack && (
         <div className="flex shrink-0 items-center gap-2" title={t('slides.video')}>

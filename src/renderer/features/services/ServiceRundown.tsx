@@ -91,9 +91,25 @@ function ServicePicker({ service }: { service: Service | null }) {
         setMenu(false);
       }
     };
+    // Escape closes it too, and so does the programa starting from anywhere
+    // else (the bar, the phone, a key).
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        setMenu(false);
+      }
+    };
     document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', escape);
+    };
   }, [open, menu]);
+
+  useEffect(() => {
+    if (runningHere) setOpen(false);
+  }, [runningHere]);
 
   // Where the open service is filed, said once beside its name. Without it a
   // rundown gives no clue which of three folders called "Culto" it came from.
@@ -150,7 +166,13 @@ function ServicePicker({ service }: { service: Service | null }) {
           size="sm"
           icon={<Play size={11} />}
           className="!border-signal-edge !text-signal hover:!border-signal"
-          onClick={() => void startService(service.id)}
+          onClick={() => {
+            // The picker sits over the list; starting the programa is the
+            // moment the list is needed, so the picker gets out of the way.
+            setOpen(false);
+            setMenu(false);
+            void startService(service.id);
+          }}
         >
           {t('service.start')}
         </Button>

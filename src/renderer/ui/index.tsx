@@ -398,19 +398,29 @@ export function Kbd({ children }: { children: ReactNode }) {
 /** A count or status chip. `tone` carries the meaning; there is no decorative variant. */
 export function Chip({
   tone = 'quiet',
+  solid = false,
   children,
   className,
 }: {
   tone?: 'quiet' | 'signal' | 'stage' | 'live';
+  /** Filled, for a chip that sits over a picture, where an outline vanishes. */
+  solid?: boolean;
   children: ReactNode;
   className?: string;
 }) {
-  const tones = {
-    quiet: 'border-ink-600 text-bone-dim',
-    signal: 'border-signal-edge text-signal',
-    stage: 'border-stage-edge text-stage',
-    live: 'border-onair-edge text-onair',
-  } as const;
+  const tones = solid
+    ? ({
+        quiet: 'border-ink-900 bg-ink-900 text-bone',
+        signal: 'border-signal bg-signal text-ink-900',
+        stage: 'border-stage bg-stage text-ink-900',
+        live: 'border-onair bg-onair text-white',
+      } as const)
+    : ({
+        quiet: 'border-ink-600 text-bone-dim',
+        signal: 'border-signal-edge text-signal',
+        stage: 'border-stage-edge text-stage',
+        live: 'border-onair-edge text-onair',
+      } as const);
 
   return (
     <span

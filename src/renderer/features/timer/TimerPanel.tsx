@@ -276,9 +276,9 @@ export function TimerPanel() {
                     setCaret(0);
                     if (running) update({ endsAt: Date.now() + value * 60_000, frozenMs: null });
                   }}
-                  className="num h-row w-[44px] rounded-control border border-ink-600 text-base text-bone-soft transition-colors hover:border-signal-edge hover:text-signal"
+                  className="num h-row min-w-[44px] whitespace-nowrap px-2 rounded-control border border-ink-600 text-base text-bone-soft transition-colors hover:border-signal-edge hover:text-signal"
                 >
-                  {value}
+                  {value} min
                 </button>
               ))}
             </div>

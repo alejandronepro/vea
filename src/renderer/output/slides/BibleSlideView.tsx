@@ -101,15 +101,17 @@ export function BibleSlideView({ data, theme }: { data: BibleSlideData; theme: O
           style={{
             margin: '1.4rem 0 0',
             textAlign: 'center',
-            fontSize: '1.24rem',
-            fontWeight: 500,
+            // Read from the back row, over a photo: it was 1.24rem with the
+            // version at 45% opacity, which a busy background swallowed.
+            fontSize: '1.6rem',
+            fontWeight: 600,
             color: theme.accentColor,
-            textShadow: shadow,
+            textShadow: shadow ?? '0 1px 8px rgba(0,0,0,0.55)',
           }}
         >
           {data.reference}
           {columns[0] && (
-            <span style={{ marginLeft: '0.7em', opacity: 0.45, fontWeight: 400 }}>
+            <span style={{ marginLeft: '0.7em', color: hexAlpha(theme.textColor, 0.82), fontWeight: 400 }}>
               {columns[0].versionLabel}
             </span>
           )}
@@ -136,14 +138,14 @@ function Caption({
       style={{
         margin: '0.7rem 0 0',
         textAlign: 'center',
-        fontSize: '1.12rem',
-        fontWeight: 500,
-        textShadow: shadow,
+        fontSize: '1.4rem',
+        fontWeight: 600,
+        textShadow: shadow ?? '0 1px 8px rgba(0,0,0,0.55)',
         flex: '0 0 auto',
       }}
     >
       {reference && <span style={{ color: accent }}>{reference}</span>}
-      <span style={{ marginLeft: reference ? '0.7em' : 0, opacity: 0.45, fontWeight: 400 }}>
+      <span style={{ marginLeft: reference ? '0.7em' : 0, opacity: 0.82, fontWeight: 400 }}>
         {label}
       </span>
     </p>
