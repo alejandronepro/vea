@@ -325,16 +325,16 @@ function AssetTile({
         {(isHouse || isBackdrop || asset.receivedFrom) && (
           <div className="pointer-events-none absolute left-1.5 top-1.5 flex min-w-0 max-w-[calc(100%-12px)] gap-1">
             {asset.receivedFrom && (
-              <Chip className="min-w-0 bg-ink-900/80 text-bone-soft">
+              <Chip solid className="min-w-0">
                 <Smartphone size={10} className="mr-1 shrink-0" />
                 <span className="truncate">
                   {t('assets.receivedFrom')} {asset.receivedFrom}
                 </span>
               </Chip>
             )}
-            {isBackdrop && <Chip tone="signal" className="bg-ink-900/80">{t('assets.inUse')}</Chip>}
+            {isBackdrop && <Chip tone="signal" solid>{t('assets.inUse')}</Chip>}
             {isHouse && (
-              <Chip tone="stage" className="bg-ink-900/80">
+              <Chip tone="stage" solid>
                 {t('assets.houseBackground')}
               </Chip>
             )}

@@ -401,7 +401,8 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
   const slideIndex = usePlayback((s) => s.slideIndex);
 
   const liveHere = current?.hymn?.number === hymn.number;
-  const follows = !!hymn.timing?.length && settings.hymnTrack !== 'none';
+  const missing = usePlayback((s) => s.audio.missing && s.audio.hymnNumber === hymn.number) && liveHere;
+  const follows = !!hymn.timing?.length && settings.hymnTrack !== 'none' && !missing;
   const adjusted = useTiming((s) => !!s.overrides[hymn.number]);
 
   // The editor plays the recording itself, off air, so it is closed whenever
@@ -514,17 +515,23 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
              * side. The word "Pista" is gone: the three choices say what they are,
              * and a label in front of them only cost width.
              */}
-            <Segmented
-              value={settings.hymnTrack}
-              onChange={(value) => updateSettings({ hymnTrack: value })}
-              options={[
-                { value: 'none', label: t('hymnal.lyricsOnly'), title: t('hymnal.lyricsOnlyHint') },
-                { value: 'instrumental', label: t('hymnal.instrumental') },
-                { value: 'sung', label: t('hymnal.sung') },
-              ]}
-            />
-            {follows && <Chip tone="signal">{t('hymnal.autoplay')}</Chip>}
-            {adjusted && <Chip>{t('timing.edited')}</Chip>}
+            {/* The left side gives way first: Enviar is the one control in
+                this bar that must always be whole, and on a 1366px laptop the
+                chips used to push it off the edge. Whether the slides follow
+                the music now rides on the choices' own hover text, and a
+                missing recording is said in the bottom bar. */}
+            <div className="flex min-w-0 items-center gap-2 overflow-hidden">
+              <Segmented
+                value={settings.hymnTrack}
+                onChange={(value) => updateSettings({ hymnTrack: value })}
+                options={[
+                  { value: 'none', label: t('hymnal.lyricsOnly'), title: t('hymnal.lyricsOnlyHint') },
+                  { value: 'instrumental', label: t('hymnal.instrumental'), title: follows ? t('hymnal.autoplay') : undefined },
+                  { value: 'sung', label: t('hymnal.sung'), title: follows ? t('hymnal.autoplay') : undefined },
+                ]}
+              />
+              {adjusted && <Chip>{t('timing.edited')}</Chip>}
+            </div>
           </PanelBar>
         </>
       )}

@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import {
+  CircleSlash,
   CornerUpRight,
   ExternalLink,
   Presentation,
   Image as ImageIcon,
-  Radio,
+  Monitor as MonitorIcon,
   Pause,
   Play,
   RotateCcw,
@@ -176,7 +177,7 @@ export function Monitors() {
 }
 
 /**
- * The livestream, beside the projector's own EN VIVO.
+ * The livestream, beside the projector's own button.
  *
  * Shown once OBS has been set up in Ajustes › Transmisión. The stream and the room
  * are separate outputs, so this strip reads as its own: lamp, timer and Stop;
@@ -192,9 +193,15 @@ function ObsBar() {
   const setTab = useUi((s) => s.setTab);
   const poppedOut = useUi((s) => s.streamWindowOpen);
   const setStreamWindow = useUi((s) => s.setStreamWindowOpen);
-  if (!enabled) return null;
+  const onStreamTab = useUi((s) => s.tab === 'stream');
+  // The Transmisión tab already shows all of this, bigger: two previews, two
+  // sets of meters and two Stop buttons on one screen helped nobody. While the
+  // controls are popped out, that window has them, so only the status line
+  // stays here.
+  if (!enabled || onStreamTab) return null;
 
   const connected = status.state === 'connected';
+  const detail = connected && !poppedOut;
 
   return (
     <div className="flex shrink-0 flex-col gap-1.5 px-2 pb-1.5 pt-0.5">
@@ -225,8 +232,8 @@ function ObsBar() {
           {connected && <StreamButton status={status} size="sm" />}
         </div>
       </div>
-      {connected && <ObsGlance status={status} onOpen={() => setTab('stream')} />}
-      {connected && status.scenes.length > 0 && <SceneButtons status={status} size="sm" />}
+      {detail && <ObsGlance status={status} onOpen={() => setTab('stream')} />}
+      {detail && status.scenes.length > 0 && <SceneButtons status={status} size="sm" />}
     </div>
   );
 }
@@ -269,28 +276,48 @@ function ObsGlance({ status, onOpen }: { status: ObsStatus; onOpen(): void }) {
 /**
  * Whether the projector screen is open, said in words.
  *
- * It was a small monitor icon in the same grey as the buttons around it, so
- * "is the projector on?" took a hover to answer. Now it is the one control in
- * the header with a name: grey "Ir en vivo" while the projector is closed, red
- * "En vivo" with a lamp while it is open, because red is on air.
+ * It is named after the projector, not "En vivo": in a church that streams,
+ * "en vivo" reads as the livestream, and the button never touched the stream.
+ * Red with a lamp while the projector is open, because red is on air. Closing
+ * it takes two clicks — the first asks — since one stray click used to take the
+ * picture off the wall in the middle of a hymn.
  */
 function LiveButton({ open, onToggle }: { open: boolean; onToggle(): void }) {
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    if (!asking) return;
+    const timer = setTimeout(() => setAsking(false), 3000);
+    return () => clearTimeout(timer);
+  }, [asking]);
+  useEffect(() => setAsking(false), [open]);
+
+  const click = () => {
+    if (open && !asking) {
+      setAsking(true);
+      return;
+    }
+    setAsking(false);
+    onToggle();
+  };
+
   return (
     <button
       type="button"
-      title={open ? t('live.onHint') : t('live.goHint')}
+      title={asking ? t('live.confirmHint') : open ? t('live.onHint') : t('live.goHint')}
       aria-pressed={open}
       onMouseDown={refusePointerFocus}
-      onClick={onToggle}
+      onClick={click}
       className={clsx(
         'ml-1 flex h-7 items-center gap-1.5 rounded-control border px-2.5 text-small font-semibold transition-colors duration-100',
-        open
-          ? 'border-onair bg-onair uppercase tracking-[0.06em] text-white hover:brightness-110'
-          : 'border-ink-500 text-bone-soft hover:border-onair-edge hover:text-onair',
+        asking
+          ? 'border-onair bg-ink-900 text-onair'
+          : open
+            ? 'border-onair bg-onair uppercase tracking-[0.06em] text-white hover:brightness-110'
+            : 'border-ink-500 text-bone-soft hover:border-onair-edge hover:text-onair',
       )}
     >
-      {open ? <span className="lamp h-1.5 w-1.5 rounded-full bg-white" /> : <Radio size={13} />}
-      {open ? t('live.on') : t('live.go')}
+      {asking ? null : open ? <span className="lamp h-1.5 w-1.5 rounded-full bg-white" /> : <MonitorIcon size={13} />}
+      {asking ? t('live.confirm') : open ? t('live.on') : t('live.go')}
     </button>
   );
 }
@@ -334,9 +361,12 @@ function Monitor({
 
   // Preview borrows the live theme and backdrop but never its black-out: the
   // operator needs to see what is staged even while the screen is blacked.
-  const state: OutputState | null = slide
-    ? { ...base, slide, black: kind === 'preview' ? false : base.black }
-    : null;
+  // Blacked out, the monitor shows the held slide faintly under a NEGRO badge
+  // instead of plain black, which looked the same as a projector that had
+  // died, under a caption still naming the hymn.
+  const blacked = kind === 'program' && base.black && !!slide;
+  const setBlack = useOutput((s) => s.setBlack);
+  const state: OutputState | null = slide ? { ...base, slide, black: false } : null;
 
   // Frozen outranks on-air in the frame, because it is the state an operator
   // forgets they left on: what they are looking at here is not what the room is
@@ -373,6 +403,7 @@ function Monitor({
               transform: `scale(${scale})`,
               transformOrigin: 'top left',
               pointerEvents: 'none',
+              opacity: blacked ? 0.18 : 1,
             }}
           >
             {/* A PowerPoint video waits for the screen: only Program plays it. */}
@@ -387,6 +418,20 @@ function Monitor({
           <p className="absolute inset-0 flex items-center justify-center px-4 text-center text-small text-white/20">
             {empty}
           </p>
+        )}
+
+        {blacked && (
+          <button
+            type="button"
+            onClick={() => setBlack(false)}
+            title={t('monitor.blackHint')}
+            className="absolute inset-0 flex items-center justify-center"
+          >
+            <span className="flex items-center gap-1.5 rounded-control border border-ink-500 bg-ink-900 px-2 py-1 text-micro font-bold tracking-[0.08em] text-bone">
+              <CircleSlash size={11} />
+              {t('monitor.black')}
+            </span>
+          </button>
         )}
 
         {/* Clicking the badge lifts the hold, so getting out of it never means

@@ -23,6 +23,7 @@ import {
   OLD_TESTAMENT_END,
   VERSIONS,
   compactVerses,
+  decodeRef,
   findBook,
   formatRef,
   loadChapter,
@@ -33,7 +34,7 @@ import {
   type VerseHit,
 } from '../../domain/bible';
 import { bibleCue } from '../../domain/deck';
-import { addCueToService, clearScreen, sendCue, stageCue } from '../../state/actions';
+import { addCueToService, sendCue, stageCue } from '../../state/actions';
 import { cueDragProps } from '../../state/cueDrag';
 import { useOutput } from '../../state/outputStore';
 import { usePlayback } from '../../state/playbackStore';
@@ -101,8 +102,36 @@ export function BibleBrowser() {
   const ref = useMemo<BibleRef>(() => ({ book, chapter, verses: selected }), [book, chapter, selected]);
   const canSend = selected.length > 0;
 
-  /** True when what is on the screen came from this panel. */
-  const onAir = usePlayback((s) => s.current?.cue.kind === 'bible');
+  // The passage on the screen, if it is scripture. A service puts a passage up
+  // without this panel knowing; the panel follows it rather than claiming the
+  // chapter it was last left on is the one being read.
+  const liveKey = usePlayback((s) => (s.current?.cue.kind === 'bible' ? s.current.cue.ref : null));
+  const liveCombined = usePlayback((s) => Boolean(s.current?.cue.options?.combineVerses));
+  const liveSlide = usePlayback((s) => s.slideIndex);
+  /** True while a service is running, as opposed to a passage sent from here. */
+  const inService = usePlayback((s) => s.live);
+  const liveRef = useMemo(() => (liveKey ? decodeRef(liveKey) : null), [liveKey]);
+
+  /** The verses on the screen right now, in this panel's numbering. */
+  const liveVerses = useMemo<number[]>(() => {
+    if (!liveRef) return [];
+    const all = liveRef.verses.length
+      ? liveRef.verses
+      : Array.from({ length: verses.length }, (_, i) => i + 1);
+    if (liveCombined) return all;
+    const one = all[liveSlide];
+    return one ? [one] : [];
+  }, [liveRef, liveCombined, liveSlide, verses.length]);
+
+  /** True when the chapter open here is the one on the screen. */
+  const onAir = liveRef !== null && liveRef.book === book && liveRef.chapter === chapter;
+
+  /**
+   * Set by a step that should carry the screen along with it once the next
+   * chapter's text arrives. Only a passage sent from this panel is carried; a
+   * service's passage is never replaced by browsing.
+   */
+  const follow = useRef(false);
 
   const send = useCallback(
     (target: BibleRef) =>
@@ -135,9 +164,8 @@ export function BibleBrowser() {
               ? request.filter((v) => v >= 1 && v <= loaded.length)
               : [];
       setSelected(next);
-      if (next.length && usePlayback.getState().current?.cue.kind === 'bible') {
-        send({ book, chapter, verses: next });
-      }
+      if (next.length && follow.current) send({ book, chapter, verses: next });
+      follow.current = false;
     });
     return () => {
       cancelled = true;
@@ -174,10 +202,57 @@ export function BibleBrowser() {
         nextChapter = 1;
       }
 
+      follow.current = onAir && !inService;
       openChapter(nextBook, nextChapter, delta > 0 ? 'first' : 'last');
     },
-    [book, chapter, openChapter],
+    [book, chapter, openChapter, onAir, inService],
   );
+
+  /**
+   * Put a verse up as the panel's selection moves. A passage this panel sent is
+   * replaced with the new verse; inside a running service the arrows move
+   * through the service's own passage, and stop at its edges instead of
+   * swapping the service out for whatever chapter is open here.
+   */
+  const carry = useCallback(
+    (target: number) => {
+      if (!onAir) return;
+      if (!inService) {
+        send({ book, chapter, verses: [target] });
+        return;
+      }
+      if (liveCombined || !liveRef) return;
+      const all = liveRef.verses.length
+        ? liveRef.verses
+        : Array.from({ length: verses.length }, (_, i) => i + 1);
+      const index = all.indexOf(target);
+      if (index >= 0) void usePlayback.getState().goToSlide(index);
+    },
+    [onAir, inService, send, book, chapter, liveCombined, liveRef, verses.length],
+  );
+
+  // Coming to this tab, or a new passage going up, opens the passage on the
+  // screen with its verse picked out. Later slides keep the pick in step while
+  // the operator is still looking at that chapter.
+  const shownKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (!liveRef) {
+      shownKey.current = null;
+      return;
+    }
+    if (shownKey.current !== liveKey) {
+      shownKey.current = liveKey;
+      if (liveRef.book !== book || liveRef.chapter !== chapter) {
+        follow.current = false;
+        openChapter(liveRef.book, liveRef.chapter, liveRef.verses.length ? (liveCombined ? liveRef.verses : [liveRef.verses[Math.min(liveSlide, liveRef.verses.length - 1)]]) : 'first');
+        return;
+      }
+    }
+    if (onAir && liveVerses.length && compactVerses(liveVerses) !== compactVerses(selected)) {
+      setSelected(liveVerses);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveKey, liveSlide, liveVerses.join(',')]);
 
   /** Step one verse, carrying on into the next chapter at the boundary. */
   const stepVerse = useCallback(
@@ -186,7 +261,7 @@ export function BibleBrowser() {
         if (verses.length) {
           const next = [delta > 0 ? 1 : verses.length];
           setSelected(next);
-          if (onAir) send({ book, chapter, verses: next });
+          carry(next[0]);
         }
         return;
       }
@@ -197,10 +272,16 @@ export function BibleBrowser() {
         stepChapter(delta);
         return;
       }
+      if (onAir && inService && !liveCombined && liveRef) {
+        // Inside a service the passage's edges are the end of the road: the
+        // next reading is the next item, reached with the bar's arrows.
+        const all = liveRef.verses.length ? liveRef.verses : null;
+        if (all && !all.includes(target)) return;
+      }
       setSelected([target]);
-      if (onAir) send({ book, chapter, verses: [target] });
+      carry(target);
     },
-    [selected, verses.length, onAir, send, book, chapter, stepChapter],
+    [selected, verses.length, stepChapter, carry, onAir, inService, liveCombined, liveRef],
   );
 
   // A reference resolves instantly; free text becomes a scan, abandoned as soon
@@ -311,17 +392,15 @@ export function BibleBrowser() {
         break;
 
       /*
-       * Escape walks back out the way the operator came in. The first press
-       * takes the passage off the screen; the next puts the caret back in the
-       * verse field, and from there the bar's own Escape steps to the chapter
-       * and then to the book. Pressed enough times it always ends somewhere
-       * the operator can start typing a new reference.
+       * Escape walks back out the way the operator came in: it puts the caret
+       * back in the verse field, and from there the bar's own Escape steps to
+       * the chapter and then to the book. It never takes the passage off the
+       * screen; Escape is the key people press to close things.
        */
       case 'Escape':
         event.preventDefault();
         event.stopPropagation();
-        if (useOutput.getState().live.slide.kind !== 'blank') clearScreen();
-        else refBar.current?.focus('verse');
+        refBar.current?.focus('verse');
         break;
 
       default:
