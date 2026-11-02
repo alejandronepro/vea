@@ -130,7 +130,7 @@ await control.keyboard.press('ArrowRight');
 await control.waitForTimeout(800);
 expect(obs.state.scene === 'Anuncios', `next stanza keeps the hand-picked scene (${obs.state.scene})`);
 
-// Start the stream from the bar beside EN VIVO.
+// Start the stream from the bar beside the projector button.
 const bar = control.locator('div:has(> div > span:text-is("OBS"))').first();
 expect((await bar.count()) === 1, 'OBS bar shown under the monitor header');
 await bar.locator('button:has-text("Iniciar transmisión")').click();
@@ -145,6 +145,10 @@ await control.screenshot({ path: `${out}/4-home-streaming.png` });
 await openTab();
 expect(await until(() => control.locator('header nav button:has-text("Transmisión") .lamp').count()), 'tab shows a lamp while streaming');
 await control.screenshot({ path: `${out}/5-obs-streaming.png` });
+// The tab shows all of it already, so the strip steps aside there.
+expect((await bar.count()) === 0, 'strip is hidden on the Transmisión tab');
+await control.click('header nav button:has-text("Himnario")');
+await control.waitForTimeout(300);
 
 // Stop asks twice.
 await bar.locator('button:has-text("Detener")').click();

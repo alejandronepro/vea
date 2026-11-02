@@ -176,8 +176,8 @@ function BackgroundSection() {
                   <Thumbnail path={asset.path} kind={asset.kind} />
                   {(now || house) && (
                     <div className="pointer-events-none absolute left-1 top-1 flex gap-1">
-                      {now && <Chip tone="signal" className="bg-ink-900/80">{t('fondo.now')}</Chip>}
-                      {house && <Chip tone="stage" className="bg-ink-900/80">{t('fondo.house')}</Chip>}
+                      {now && <Chip tone="signal" solid>{t('fondo.now')}</Chip>}
+                      {house && <Chip tone="stage" solid>{t('fondo.house')}</Chip>}
                     </div>
                   )}
                 </div>
@@ -268,7 +268,7 @@ function TemplateSection() {
                   className="h-full w-full object-cover"
                 />
                 {now && (
-                  <Chip tone="signal" className="pointer-events-none absolute left-1 top-1 bg-ink-900/80">
+                  <Chip tone="signal" solid className="pointer-events-none absolute left-1 top-1">
                     {t('fondo.now')}
                   </Chip>
                 )}

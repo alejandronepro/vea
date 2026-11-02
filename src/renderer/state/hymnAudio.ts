@@ -8,14 +8,14 @@
  * cleanly.
  */
 
-import { t } from '../lib/i18n';
-import { toast } from './uiStore';
 
 const FADE_MS = 550;
 
 export interface AudioSnapshot {
   hymnNumber: number | null;
   hasTrack: boolean;
+  /** The hymn asked for a recording and none was found: slides move by hand. */
+  missing: boolean;
   playing: boolean;
   /** Playback position in ms. */
   position: number;
@@ -32,6 +32,7 @@ let onEnded: (() => void) | null = null;
 let snapshot: AudioSnapshot = {
   hymnNumber: null,
   hasTrack: false,
+  missing: false,
   playing: false,
   position: 0,
   duration: 0,
@@ -74,10 +75,14 @@ function ensureElement(): HTMLAudioElement {
     // A missing recording is ordinary: most installs have the instrumental set
     // only. Report it as "no track" rather than as a failure — but say so, or
     // the operator waits through silence for slides that will never move.
-    emit({ hasTrack: false, playing: false, duration: 0 });
-    if (audio.getAttribute('src')?.startsWith('vea-hymn://')) {
-      toast(t('hymnal.noRecording'), { tone: 'warn' });
-    }
+    // Said where the hymn is shown (its footer and the bar), not in a toast:
+    // a toast sat over the program's live row, once for every hymn.
+    emit({
+      hasTrack: false,
+      playing: false,
+      duration: 0,
+      missing: Boolean(audio.getAttribute('src')?.startsWith('vea-hymn://')),
+    });
   });
 
   element = audio;
@@ -111,7 +116,7 @@ export async function playHymn(
   // moment while a seek catches up.
   if (startMs > 0) audio.currentTime = startMs / 1000;
 
-  emit({ hymnNumber: number, hasTrack: true, playing: false, position: startMs, duration: 0 });
+  emit({ hymnNumber: number, hasTrack: true, missing: false, playing: false, position: startMs, duration: 0 });
 
   try {
     await audio.play();
@@ -160,7 +165,7 @@ export function stopTrack(fade = true): void {
   cancelFade();
 
   if (!audio) {
-    emit({ hymnNumber: null, hasTrack: false, playing: false, position: 0, duration: 0 });
+    emit({ hymnNumber: null, hasTrack: false, missing: false, playing: false, position: 0, duration: 0 });
     return;
   }
 
@@ -169,7 +174,7 @@ export function stopTrack(fade = true): void {
     audio.removeAttribute('src');
     audio.load();
     audio.volume = 1;
-    emit({ hymnNumber: null, hasTrack: false, playing: false, position: 0, duration: 0 });
+    emit({ hymnNumber: null, hasTrack: false, missing: false, playing: false, position: 0, duration: 0 });
   };
 
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

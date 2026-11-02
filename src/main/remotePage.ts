@@ -341,9 +341,9 @@ ${HEAD}
     <div class="controls">
       <button id="next" data-cmd="next"><span id="nextText">Siguiente</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><kbd>→</kbd></button>
       <button id="previous" data-cmd="previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Anterior<kbd>←</kbd></button>
-      <button class="item pc hold" data-cmd="previousCue" data-hint="Mantenga presionado para volver al elemento anterior"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>Elemento anterior</button>
-      <button class="item nc hold" data-cmd="nextCue" data-hint="Mantenga presionado para pasar al siguiente elemento">Elemento siguiente<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-      <button id="black" class="hold" data-cmd="black" data-hint="Mantenga presionado para poner la pantalla en negro"><span id="blackText">Pantalla en negro</span><kbd>B</kbd></button>
+      <button class="item pc hold" data-cmd="previousCue" data-hint="Mantén presionado para volver a la parte anterior del programa"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>Parte anterior</button>
+      <button class="item nc hold" data-cmd="nextCue" data-hint="Mantén presionado para pasar a la siguiente parte del programa">Parte siguiente<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button id="black" class="hold" data-cmd="black" data-hint="Mantén presionado para poner la pantalla en negro"><span id="blackText">Pantalla en negro</span><kbd>B</kbd></button>
     </div>
     </div>
   </div>
@@ -403,7 +403,7 @@ ${HEAD}
     $('nextScreen').textContent = end ? 'No hay más diapositivas' : (words || s.next || '');
     $('nextScreen').className = 'screen' + (end || !words ? ' empty' : '');
     $('upWords').textContent = end ? 'No hay más diapositivas' : (words || s.staged || s.next || '');
-    $('upLabel').textContent = staged ? s.staged : end ? 'Fin de este elemento' : (s.next || s.live || '');
+    $('upLabel').textContent = staged ? s.staged : end ? 'Fin de esta parte del programa' : (s.next || s.live || '');
     // What comes after the next slide: the following lines, then the next item.
     var later = [];
     if (!staged && s.slides) {

@@ -167,7 +167,7 @@ function EffectTile({
           {children}
           {on && (
             <div className="pointer-events-none absolute left-1.5 top-1.5">
-              <Chip tone="live" className="bg-ink-900/80">
+              <Chip tone="live" solid>
                 {t('effects.onAir')}
               </Chip>
             </div>

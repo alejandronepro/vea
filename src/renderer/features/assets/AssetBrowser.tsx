@@ -295,9 +295,9 @@ function AssetTile({
 
         {(isHouse || isBackdrop) && (
           <div className="pointer-events-none absolute left-1.5 top-1.5 flex gap-1">
-            {isBackdrop && <Chip tone="signal" className="bg-ink-900/80">{t('assets.inUse')}</Chip>}
+            {isBackdrop && <Chip tone="signal" solid>{t('assets.inUse')}</Chip>}
             {isHouse && (
-              <Chip tone="stage" className="bg-ink-900/80">
+              <Chip tone="stage" solid>
                 {t('assets.houseBackground')}
               </Chip>
             )}
