@@ -16,6 +16,7 @@ import {
   type ObsAudioInput,
   type ObsStatus,
   type RemoteCommand,
+  type RemoteReceived,
   type UpdateStatus,
   type VeaAPI,
 } from '../shared/ipc';
@@ -100,6 +101,8 @@ const api: VeaAPI = {
   remoteInfo: () => ipcRenderer.invoke(CH.remoteInfo),
   setRemoteEnabled: (enabled) => ipcRenderer.invoke(CH.remoteSetEnabled, enabled),
   remotePair: (scope) => ipcRenderer.invoke(CH.remotePair, scope),
+  remoteShare: (canPage) => ipcRenderer.invoke(CH.remoteShare, canPage),
+  onRemoteReceived: (cb) => subscribe<RemoteReceived>(CH.remoteReceived, cb),
   remoteForget: (id) => ipcRenderer.invoke(CH.remoteForget, id),
   remoteRename: (id, name) => ipcRenderer.invoke(CH.remoteRename, id, name),
   onRemoteCommand: (cb) => subscribe<RemoteCommand>(CH.remoteCommand, cb),

@@ -473,6 +473,8 @@ export interface Asset {
   addedAt: string;
   /** A video saved to the Efectos gallery as an overlay loop. */
   effect?: boolean;
+  /** Sent from a presenter's phone: who sent it. */
+  receivedFrom?: string;
 }
 
 export interface MessagePreset {

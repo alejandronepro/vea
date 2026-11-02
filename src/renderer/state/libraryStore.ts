@@ -59,7 +59,7 @@ interface LibraryState {
   moveCue(serviceId: string, from: number, to: number): void;
 
   // Assets
-  addAssets(files: { path: string; name?: string }[]): Asset[];
+  addAssets(files: { path: string; name?: string; receivedFrom?: string }[]): Asset[];
   updateAsset(id: string, patch: Partial<Asset>): void;
   removeAsset(id: string): void;
 
@@ -357,6 +357,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
           kind: kindOf(file.path),
           path: file.path,
           addedAt: new Date().toISOString(),
+          ...(file.receivedFrom ? { receivedFrom: file.receivedFrom } : {}),
         });
       }
 
