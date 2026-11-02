@@ -26,6 +26,8 @@ import { app } from 'electron';
 import crypto from 'crypto';
 import fs from 'fs';
 import http from 'http';
+import https from 'https';
+import tls from 'tls';
 import os from 'os';
 import path from 'path';
 import {
@@ -48,9 +50,29 @@ import { appendErrorLog } from './store';
 import { getControlWindow } from './windows';
 import { remotePage, noticePage } from './remotePage';
 import { pinPage, sharePage } from './sharePage';
+import { screenPage } from './screenPage';
+import {
+  endAllShares,
+  endSharesOf,
+  openShare,
+  presenterLeft,
+  stopShare,
+  pingPresenters,
+  presenterOffer,
+  screenOnAir,
+} from './screenShare';
+import { tlsFor } from './tlsCert';
 
 /** Fixed when free, so the address saved on a tablet keeps working. */
 const PREFERRED_PORT = 4316;
+/**
+ * The same pages over HTTPS, for sharing a screen: browsers only allow it from
+ * a secure page. The plain port stays for everything else, so sending a file
+ * never meets a certificate warning.
+ */
+const PREFERRED_TLS_PORT = 4317;
+/** Set on the HTTPS port only, from a one-time ticket the plain page hands over. */
+const SCREEN_COOKIE = 'vea_screen';
 /** How long a code on screen lets new devices join. */
 const PAIRING_MS = 10 * 60_000;
 const COOKIE = 'vea_device';
@@ -62,6 +84,8 @@ const SHARE_EXT = new Set(['pdf', 'pptx', 'ppt', 'pptm', 'ppsx', 'pps', 'odp', '
 
 let server: http.Server | null = null;
 let port: number | null = null;
+let tlsServer: https.Server | null = null;
+let tlsPort: number | null = null;
 let lastError: string | undefined;
 let status: RemoteStatus = {
   live: '',
@@ -164,6 +188,8 @@ function sweep(): void {
 }
 
 function disconnect(id: string, reason: 'removed' | 'expired'): void {
+  endSharesOf(id);
+  for (const [token, owner] of screenSessions) if (owner === id) screenSessions.delete(token);
   for (const [res, owner] of streams) {
     if (owner !== id) continue;
     res.write(`event: bye\ndata: ${reason}\n\n`);
@@ -203,23 +229,76 @@ function uniqueName(base: string): string {
   for (let n = 2; ; n++) if (!taken.has(`${base} ${n}`)) return `${base} ${n}`;
 }
 
-function cookieToken(req: http.IncomingMessage): string | null {
+function cookieToken(req: http.IncomingMessage, name = COOKIE): string | null {
   const header = req.headers.cookie ?? '';
   for (const part of header.split(';')) {
     const [k, ...v] = part.trim().split('=');
-    if (k === COOKIE) return v.join('=') || null;
+    if (k === name) return v.join('=') || null;
   }
   return null;
 }
 
+// ── Screen sessions ─────────────────────────────────────────────────────────
+
+/**
+ * The HTTPS page is another origin to the browser, so the device's cookie may
+ * not reach it. The plain page asks for a ticket, good once and for a minute,
+ * and opens the secure page with it; that page trades it for a cookie of its
+ * own, which lasts until Vea or the browser closes.
+ */
+const tickets = new Map<string, { deviceId: string; expiresAt: number }>();
+/** sha256 of each screen cookie → device id. */
+const screenSessions = new Map<string, string>();
+
 function deviceFor(req: http.IncomingMessage): Device | null {
   const token = cookieToken(req);
-  if (!token) return null;
-  const h = hash(token);
-  const device = allDevices().find((d) => d.tokenHash === h);
+  const screen = cookieToken(req, SCREEN_COOKIE);
+  let device: Device | undefined;
+  if (token) {
+    const h = hash(token);
+    device = allDevices().find((d) => d.tokenHash === h);
+  }
+  if (!device && screen) {
+    const id = screenSessions.get(hash(screen));
+    device = id ? allDevices().find((d) => d.id === id) : undefined;
+  }
   if (!device || expired(device)) return null;
   device.lastSeen = Date.now();
   return device;
+}
+
+/** The secure page's address on the same IP the presenter typed. */
+function secureUrl(req: http.IncomingMessage, device: Device): string | null {
+  if (!tlsServer || tlsPort === null) return null;
+  const now = Date.now();
+  for (const [t, entry] of tickets) if (entry.expiresAt <= now) tickets.delete(t);
+  const ticket = crypto.randomBytes(18).toString('base64url');
+  tickets.set(ticket, { deviceId: device.id, expiresAt: now + 60_000 });
+  const typed = String(req.headers.host ?? '').replace(/:\d+$/, '');
+  const known = [...lanAddresses(), 'localhost', '127.0.0.1'];
+  const host = known.includes(typed) ? typed : lanAddresses()[0] ?? 'localhost';
+  return `https://${host}:${tlsPort}/pantalla?t=${ticket}`;
+}
+
+/** GET /pantalla?t=…: a ticket from the plain page becomes this page's cookie. */
+function redeem(res: http.ServerResponse, ticket: string): void {
+  const entry = tickets.get(ticket);
+  tickets.delete(ticket);
+  const device = entry && entry.expiresAt > Date.now() ? allDevices().find((d) => d.id === entry.deviceId) : undefined;
+  if (!device || expired(device)) {
+    page(res, 410, noticePage('Este enlace ya venció', 'Vuelva a la página de Vea en la otra pestaña y pulse “Compartir mi pantalla” otra vez.'));
+    return;
+  }
+  const token = crypto.randomBytes(24).toString('base64url');
+  screenSessions.set(hash(token), device.id);
+  // Lax, not Strict: the presenter arrives from the plain page, which to the
+  // browser is another site, and a Strict cookie set on that arrival would be
+  // withheld from the redirect it is set on.
+  res.writeHead(303, {
+    'Set-Cookie': `${SCREEN_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax`,
+    Location: '/pantalla',
+  });
+  res.end();
 }
 
 function publicDevice(d: Device): RemoteDevice {
@@ -482,6 +561,7 @@ export function setRemoteStatus(value: unknown): void {
     source: typeof v.source === 'string' ? v.source.slice(0, 2000) : null,
   };
   broadcast();
+  screenOnAir(status.source, status.black);
 }
 
 /** What a remote shows: everything but the path of the file on screen. */
@@ -728,7 +808,7 @@ function pick(value: unknown): RemotePick | null {
 }
 
 /** A small JSON body, or null when it is too big or not JSON. */
-function readJson(req: http.IncomingMessage): Promise<unknown> {
+function readJson(req: http.IncomingMessage, max = 2048): Promise<unknown> {
   return new Promise((resolve) => {
     let body = '';
     let tooBig = false;
@@ -737,7 +817,7 @@ function readJson(req: http.IncomingMessage): Promise<unknown> {
       // Read to the end and drop it, so the phone still gets an answer.
       if (tooBig) return;
       body += chunk;
-      if (body.length > 2048) {
+      if (body.length > max) {
         tooBig = true;
         body = '';
       }
@@ -854,10 +934,26 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
     }
   }
 
+  if (get && parts[0] === 'pantalla' && parts.length === 1 && url.searchParams.has('t')) {
+    redeem(res, url.searchParams.get('t') ?? '');
+    return;
+  }
+
   const device = deviceFor(req);
 
+  if (get && parts[0] === 'pantalla' && parts.length === 1) {
+    if (device && req.socket instanceof tls.TLSSocket) page(res, 200, screenPage(device.sender ?? ''));
+    else if (device) {
+      // Typed without https: send them to the secure page with a ticket.
+      const to = secureUrl(req, device);
+      res.writeHead(to ? 303 : 503, to ? { Location: to } : {});
+      res.end();
+    } else page(res, 401, noticePage('Esta computadora no está conectada', 'En Vea, el operador abre Recursos › Añadir › Desde un teléfono. Escriba aquí la dirección y el código que aparecen.'));
+    return;
+  }
+
   if (get && parts.length === 0) {
-    if (device) page(res, 200, device.role === 'guest' ? sharePage() : remotePage());
+    if (device) page(res, 200, device.role === 'guest' ? sharePage(device.kind === 'computer') : remotePage());
     else page(res, 401, noticePage('Este dispositivo no está conectado', 'En Vea, abra Configuración › Control remoto y escanee el código con este dispositivo.'));
     return;
   }
@@ -896,6 +992,51 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
   if (req.method === 'POST' && parts[0] === 'upload' && parts.length === 1) {
     upload(req, res, device);
     return;
+  }
+
+  // A presenter's screen: the ticket for the secure page, the stream that is
+  // the share, and the offers that set up each window's picture.
+  if (parts[0] === 'screen' && parts.length === 2) {
+    if (req.method === 'POST' && parts[1] === 'open') {
+      req.resume();
+      // The name typed on the file page, which the secure page cannot read.
+      const typed = (url.searchParams.get('name') ?? '').trim().slice(0, 60);
+      if (typed && typed !== device.sender) {
+        device.sender = typed;
+        saveDevices();
+      }
+      const to = secureUrl(req, device);
+      if (to) json(res, { url: to });
+      else reply(res, 503, { error: 'Vea no pudo abrir la conexión segura. Pida al operador que reinicie Vea.' });
+      return;
+    }
+    if (get && parts[1] === 'events') {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', Connection: 'keep-alive' });
+      const name = (url.searchParams.get('name') ?? '').trim() || device.sender || device.name;
+      if (url.searchParams.get('name')?.trim() && name !== device.sender) {
+        device.sender = name.slice(0, 60);
+        saveDevices();
+      }
+      const share = openShare(device.id, name, res, url.searchParams.get('resume') ?? '');
+      req.on('close', () => {
+        if (!res.writableEnded) res.end();
+        presenterLeft(share.id, res);
+      });
+      return;
+    }
+    if (req.method === 'POST' && parts[1] === 'stop') {
+      void readJson(req).then((body) => {
+        stopShare(device.id, (body as Record<string, unknown> | null)?.id);
+        res.writeHead(204).end();
+      });
+      return;
+    }
+    if (req.method === 'POST' && parts[1] === 'offer') {
+      void readJson(req, 64_000).then((body) => {
+        res.writeHead(presenterOffer(device.id, body) ? 204 : 409).end();
+      });
+      return;
+    }
   }
 
   // A presenter moves only their own file, only while it is on screen, and
@@ -992,7 +1133,9 @@ export async function startRemote(): Promise<RemoteInfo> {
     heartbeat = setInterval(() => {
       sweep();
       for (const res of streams.keys()) res.write(': ping\n\n');
+      pingPresenters();
     }, 15_000);
+    await startTls();
   } catch (err) {
     lastError = err instanceof Error ? err.message : String(err);
     appendErrorLog('remote failed to start', lastError);
@@ -1001,9 +1144,45 @@ export async function startRemote(): Promise<RemoteInfo> {
   return remoteInfo();
 }
 
+/** The HTTPS port, for screen sharing. Vea works without it; only that feature waits. */
+async function startTls(): Promise<void> {
+  const ips = lanAddresses();
+  let srv: https.Server;
+  try {
+    srv = https.createServer(tlsFor(ips), handle);
+  } catch (err) {
+    appendErrorLog('remote https could not start', String(err));
+    return;
+  }
+  // A browser that has not accepted the certificate yet drops the connection;
+  // that is not Vea's error to log.
+  srv.on('tlsClientError', () => {});
+  try {
+    let bound: number;
+    try {
+      bound = await listen(srv as unknown as http.Server, PREFERRED_TLS_PORT);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw err;
+      bound = await listen(srv as unknown as http.Server, 0);
+    }
+    tlsServer = srv;
+    tlsPort = bound;
+    srv.on('error', (err) => appendErrorLog('remote https error', String(err)));
+  } catch (err) {
+    appendErrorLog('remote https failed to start', String(err));
+    srv.close();
+  }
+}
+
 export function stopRemote(): RemoteInfo {
   if (heartbeat) clearInterval(heartbeat);
   heartbeat = null;
+  endAllShares();
+  tickets.clear();
+  screenSessions.clear();
+  tlsServer?.close();
+  tlsServer = null;
+  tlsPort = null;
   for (const res of streams.keys()) res.end();
   streams.clear();
   codes.clear();

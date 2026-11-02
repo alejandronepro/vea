@@ -96,6 +96,13 @@ export const CH = {
   remoteRequest: 'remote:request',
   remoteReply: 'remote:reply',
 
+  // A presenter's laptop screen
+  screenShares: 'screen:shares',
+  screenList: 'screen:list',
+  screenSignal: 'screen:signal',
+  screenSignalIn: 'screen:signal-in',
+  screenStats: 'screen:stats',
+
   // Livestream overlay
   streamInfo: 'stream:info',
   streamSetEnabled: 'stream:set-enabled',
@@ -318,6 +325,40 @@ export interface GuestStatus {
   /** They may move through it from the phone. */
   canPage: boolean;
 }
+
+/** A presenter sharing their screen right now. */
+export interface ScreenShareInfo {
+  id: string;
+  /** The name they typed, or their computer's. */
+  name: string;
+  startedAt: number;
+}
+
+/**
+ * Setting up the picture between a window that shows a share and the
+ * presenter's browser. Vea only ever answers: the presenter offers.
+ */
+export type ScreenSignalOut =
+  /** This window wants the picture; `quality` is lower for the operator's monitors. */
+  | { type: 'join'; shareId: string; viewer: string; quality: 'full' | 'monitor' }
+  | { type: 'answer'; shareId: string; viewer: string; sdp: string }
+  | { type: 'leave'; shareId: string; viewer: string };
+
+/** How the projector's picture of a share is arriving. */
+export interface ScreenStatsReport {
+  shareId: string;
+  delayMs: number;
+  fps: number;
+  width: number;
+  height: number;
+}
+
+export type ScreenSignalIn =
+  | { type: 'offer'; shareId: string; viewer: string; sdp: string }
+  /** The presenter's page came back after a drop: ask again if the picture was lost. */
+  | { type: 'rejoin'; shareId: string; viewer: string }
+  /** The presenter stopped sharing, or closed the page. */
+  | { type: 'ended'; shareId: string };
 
 /** A hymn or a passage picked on the phone, to send to the screen. */
 export type RemotePick =
@@ -598,6 +639,17 @@ export interface VeaAPI {
   sendRemoteStatus(status: RemoteStatus): void;
   /** Searches and picks from a phone; the handler's answer goes back to it. */
   onRemoteRequest(handler: (request: RemoteRequest) => Promise<unknown>): () => void;
+
+  // ── A presenter's laptop screen ───────────────────────────────────────────
+  /** Who is sharing now. */
+  screenList(): Promise<ScreenShareInfo[]>;
+  /** Someone started or stopped sharing. Control window only. */
+  onScreenShares(cb: (shares: ScreenShareInfo[]) => void): () => void;
+  screenSignal(message: ScreenSignalOut): void;
+  onScreenSignal(cb: (message: ScreenSignalIn) => void): () => void;
+  /** The projector window reports how its picture arrives; the control window hears it. */
+  sendScreenStats(stats: ScreenStatsReport): void;
+  onScreenStats(cb: (stats: ScreenStatsReport) => void): () => void;
 
   // ── Program sync ──────────────────────────────────────────────────────────
   syncInfo(): Promise<ProgramSyncInfo>;

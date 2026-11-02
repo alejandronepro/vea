@@ -10,9 +10,26 @@
 
 import { BASE_CSS, HEAD, MARK } from './remotePage';
 
-export function sharePage(): string {
-  return PAGE;
+/** `screen`: the device is a computer, which can also share its screen. */
+export function sharePage(screen = false): string {
+  return PAGE.replace('<!--SCREEN-->', screen ? SCREEN : '');
 }
+
+/**
+ * The way to the screen-sharing page. It lives on the secure port, so the
+ * browser warns about the certificate on the way there; the card says so
+ * first, in the browser's own words, so the warning reads as a step rather
+ * than as a problem.
+ */
+const SCREEN = `<section class="screen">
+  <div class="srow">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M8.5 21h7M12 17v4"/></svg>
+    <span class="smeta"><b>¿Prefiere mostrar su pantalla?</b><span>Para una presentación que no se puede enviar, un sitio web o un video.</span></span>
+  </div>
+  <button type="button" class="sgo" id="screenGo">Compartir mi pantalla</button>
+  <p class="snote">El navegador dirá que <b>la conexión no es privada</b>. Es normal: es la conexión directa con Vea en esta red. Pulse <b>Configuración avanzada</b> y luego <b>Acceder</b> (en otros navegadores, <b>Continuar</b>).</p>
+  <p class="snote err" id="screenErr" hidden></p>
+</section>`;
 
 /**
  * For a laptop, which cannot scan: type the four numbers on the operator's
@@ -93,6 +110,16 @@ ${HEAD}
   .steps #next { background: var(--signal); border-color: var(--signal); color: #14110f; font-size: 20px; }
   .steps #next:active { background: #57ded7; }
   .note { margin: 0; font-size: 12.5px; color: var(--bone-dim); line-height: 1.5; }
+  .screen { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--ink-600); border-radius: 6px; background: var(--ink-850); }
+  .srow { display: flex; gap: 12px; align-items: flex-start; }
+  .srow svg { width: 26px; height: 26px; stroke: var(--signal); flex: none; margin-top: 1px; }
+  .smeta { display: flex; flex-direction: column; gap: 3px; }
+  .smeta b { font-size: 15px; font-weight: 600; }
+  .smeta span { font-size: 13px; color: var(--bone-dim); line-height: 1.45; }
+  .sgo { height: 46px; border-color: var(--signal-edge); color: var(--signal); font-size: 15px; }
+  .snote { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--bone-dim); }
+  .snote b { color: var(--bone-soft); font-weight: 600; }
+  .snote.err { color: var(--onair); }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -125,6 +152,8 @@ ${HEAD}
   <span>PDF, PowerPoint o imágenes · hasta 200 MB</span>
 </button>
 <input type="file" id="file" multiple hidden accept=".pdf,.ppt,.pptx,.pptm,.pps,.ppsx,.odp,.jpg,.jpeg,.png,.webp,.gif,application/pdf,image/jpeg,image/png,image/webp,image/gif">
+
+<!--SCREEN-->
 
 <section id="sentBox" hidden>
   <div class="k" style="margin-bottom:8px">Enviados</div>
@@ -239,6 +268,23 @@ ${HEAD}
 
   $('pick').addEventListener('click', function () { if (!gone) $('file').click(); });
 
+  if ($('screenGo')) $('screenGo').addEventListener('click', function () {
+    if (gone) return;
+    try { localStorage.setItem('vea-sender', $('sender').value.trim()); } catch (e) {}
+    $('screenGo').disabled = true;
+    fetch('/screen/open?name=' + encodeURIComponent($('sender').value.trim()), { method: 'POST' })
+      .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
+      .then(function (r) {
+        if (r.ok && r.body.url) { location.href = r.body.url; return; }
+        throw new Error(r.body.error || '');
+      })
+      .catch(function (err) {
+        $('screenGo').disabled = false;
+        $('screenErr').textContent = (err && err.message) || 'No se pudo abrir. Revise que está en el Wi‑Fi de la iglesia.';
+        $('screenErr').hidden = false;
+      });
+  });
+
   // On a laptop, files can be dropped anywhere on the page.
   var depth = 0, pickLabel = 'Elegir archivos';
   document.addEventListener('dragenter', function (e) { if (gone) return; e.preventDefault(); depth++; document.body.classList.add('drag'); });
@@ -316,6 +362,7 @@ ${HEAD}
     $('present').hidden = true;
     $('intro').hidden = false;
     $('pick').disabled = true;
+    if ($('screenGo')) $('screenGo').disabled = true;
     $('foot').hidden = false;
     $('foot').textContent = text;
   }

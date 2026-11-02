@@ -39,6 +39,7 @@ import {
   stopRemote,
 } from './remote';
 import { importWallpaper } from './wallpaper';
+import { listShares, viewerSignal } from './screenShare';
 import { installTemplateBackground } from './backgrounds';
 import { chooseSyncFolder, noteDeleted, revealSyncFolder, runSync, stopSync, syncInfo } from './programSync';
 import { commitDeck, convertDeck, openRenderedDeck, writeDeckPage } from './slides';
@@ -126,6 +127,17 @@ export function registerIpc(): void {
   ipcMain.on(CH.remoteStatus, (_e, status: unknown) => setRemoteStatus(status));
   ipcMain.on(CH.remoteReply, (e, id: unknown, reply: unknown) => {
     if (e.sender === getControlWindow()?.webContents) remoteReply(id, reply);
+  });
+  ipcMain.handle(CH.screenList, () => listShares());
+  ipcMain.on(CH.screenSignal, (e, message: unknown) => viewerSignal(e.sender, message));
+  // The projector's own numbers, for the operator's tile. Only numbers pass.
+  ipcMain.on(CH.screenStats, (e, value: unknown) => {
+    const control = getControlWindow()?.webContents;
+    if (!control || e.sender === control || !value || typeof value !== 'object') return;
+    const v = value as Record<string, unknown>;
+    const n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(0, Math.min(100_000, Math.round(x))) : 0);
+    if (typeof v.shareId !== 'string' || v.shareId.length > 40) return;
+    control.send(CH.screenStats, { shareId: v.shareId, delayMs: n(v.delayMs), fps: n(v.fps), width: n(v.width), height: n(v.height) });
   });
 
   // ── Livestream overlay ────────────────────────────────────────────────────

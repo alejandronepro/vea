@@ -18,6 +18,9 @@ import {
   type RemoteCommand,
   type RemoteReceived,
   type RemoteRequest,
+  type ScreenShareInfo,
+  type ScreenSignalIn,
+  type ScreenStatsReport,
   type UpdateStatus,
   type VeaAPI,
 } from '../shared/ipc';
@@ -118,6 +121,14 @@ const api: VeaAPI = {
     ipcRenderer.on(CH.remoteRequest, listener);
     return () => ipcRenderer.removeListener(CH.remoteRequest, listener);
   },
+
+  // A presenter's laptop screen
+  screenList: () => ipcRenderer.invoke(CH.screenList),
+  onScreenShares: (cb) => subscribe<ScreenShareInfo[]>(CH.screenShares, cb),
+  screenSignal: (message) => ipcRenderer.send(CH.screenSignal, message),
+  onScreenSignal: (cb) => subscribe<ScreenSignalIn>(CH.screenSignalIn, cb),
+  sendScreenStats: (stats) => ipcRenderer.send(CH.screenStats, stats),
+  onScreenStats: (cb) => subscribe<ScreenStatsReport>(CH.screenStats, cb),
 
   // Program sync
   syncInfo: () => ipcRenderer.invoke(CH.syncInfo),

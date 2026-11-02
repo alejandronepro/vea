@@ -12,6 +12,7 @@ import { MessageSlideView } from './slides/MessageSlideView';
 import { CountdownSlideView } from './slides/CountdownSlideView';
 import { ImageSlideView, MediaSlideView } from './slides/MediaSlideView';
 import { DeckSlideView } from './slides/DeckSlideView';
+import { ScreenSlideView } from './slides/ScreenSlideView';
 import { EffectLayer } from './EffectLayer';
 
 /**
@@ -39,7 +40,8 @@ export function OutputCanvas({
   // rather than replacing what is beneath it.
   const overlay = slide.kind === 'message' && slide.data.layout !== 'full';
   // Pictures fill the frame edge to edge, with no safe area or scrim.
-  const fullFrame = slide.kind === 'image' || slide.kind === 'media' || slide.kind === 'deck';
+  const fullFrame =
+    slide.kind === 'image' || slide.kind === 'media' || slide.kind === 'deck' || slide.kind === 'screen';
 
   return (
     <div
@@ -96,7 +98,9 @@ export function OutputCanvas({
       </div>
 
       {/* A presentation is the speaker's own design; nothing is drawn over it. */}
-      {clock.show && slide.kind !== 'blank' && slide.kind !== 'deck' && <WallClock state={state} />}
+      {clock.show && slide.kind !== 'blank' && slide.kind !== 'deck' && slide.kind !== 'screen' && (
+        <WallClock state={state} />
+      )}
 
       {/* The ticker is the operator's own overlay, switched on by hand, so it
           rides over every kind of slide — a presentation included. */}
@@ -142,6 +146,8 @@ function Slide({
       return <ImageSlideView data={slide.data} />;
     case 'deck':
       return <DeckSlideView data={slide.data} />;
+    case 'screen':
+      return <ScreenSlideView data={slide.data} />;
     case 'blank':
       return null;
   }

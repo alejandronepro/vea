@@ -27,6 +27,12 @@ import { obsWhere } from '../shared/types';
 // Schemes must be declared before the app is ready.
 registerSchemes();
 
+// A presenter's screen comes in over WebRTC on the church network, with no
+// STUN server. Chromium normally hides this computer's address behind a
+// random .local name, which a laptop on Wi-Fi may not be able to look up;
+// offering the real address lets the presenter's browser reach Vea directly.
+app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns');
+
 // A PC whose graphics driver keeps crashing Chromium's GPU process would
 // otherwise close Vea a few seconds after every launch ("GPU process isn't
 // usable"). After repeated GPU crashes we leave a marker and restart in

@@ -9,6 +9,7 @@ import {
   FileUp,
   FolderOpen,
   Image as ImageIcon,
+  Laptop,
   ListPlus,
   MonitorUp,
   Music,
@@ -28,6 +29,9 @@ import { addCueToService, sendCue, showBackground, stageCue } from '../../state/
 import { cueDragProps, cuesForFiles } from '../../state/cueDrag';
 import { DECK_READY, cueForFile, warmDecks } from '../../state/decks';
 import { cachedDeck } from '../../domain/slides';
+import { screenCue } from '../../domain/deck';
+import { useScreenShares, useScreenStream } from '../../state/screenShare';
+import type { ScreenShareInfo } from '../../../shared/ipc';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
@@ -129,7 +133,10 @@ export function AssetBrowser() {
       <ShareDialog open={sharing} onClose={() => setSharing(false)} />
 
       {mode === 'library' ? (
-        <LibraryGrid kind={filter} query={query} />
+        <>
+          <SharedScreens />
+          <LibraryGrid kind={filter} query={query} />
+        </>
       ) : mode === 'browse' ? (
         <FileBrowser />
       ) : (
@@ -400,6 +407,103 @@ function AssetTile({
             {fileSize(asset.sizeBytes)}
           </span>
         ) : null}
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * Presenters sharing their laptop screen right now, above the files: a live
+ * picture is the one thing in this panel that will not wait. Each tile is the
+ * real picture, small, so the operator can see it is the presentation and not
+ * an inbox before sending it. It disappears when the presenter stops.
+ */
+function SharedScreens() {
+  const shares = useScreenShares((s) => s.shares);
+  if (shares.length === 0) return null;
+  return (
+    <section className="rule-b shrink-0 px-3 pb-3 pt-2.5" aria-label={t('screen.title')}>
+      <h3 className="mb-2 text-micro font-semibold uppercase tracking-[0.06em] text-bone-faint">
+        {t('screen.title')}
+      </h3>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(208px*var(--ui-scale)),1fr))] gap-3">
+        {shares.map((share) => (
+          <ScreenTile key={share.id} share={share} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ScreenTile({ share }: { share: ScreenShareInfo }) {
+  const { stream, state, stats } = useScreenStream(share.id);
+  const onAir = useOutput((s) => s.live.slide.kind === 'screen' && s.live.slide.data.id === share.id);
+  const staged = useOutput((s) => s.staged?.slide.kind === 'screen' && s.staged.slide.data.id === share.id);
+  const ref = useRef<HTMLVideoElement>(null);
+  const label = `${t('screen.label')} ${share.name}`;
+  const cue = () => screenCue(share.id, share.name, label);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || video.srcObject === stream) return;
+    video.srcObject = stream;
+    if (stream) void video.play().catch(() => undefined);
+  }, [stream]);
+
+  return (
+    <figure
+      className={clsx(
+        'overflow-hidden rounded-panel border bg-ink-850 transition-colors',
+        onAir ? 'border-onair-edge' : staged ? 'border-stage-edge' : 'border-ink-600',
+      )}
+    >
+      <div className="relative aspect-video bg-black">
+        <video ref={ref} muted autoPlay playsInline className="h-full w-full object-contain" />
+        {!stream && (
+          <span className="absolute inset-0 flex items-center justify-center text-small text-bone-dim">
+            {t('screen.connecting')} {share.name}…
+          </span>
+        )}
+        {/* How far behind the presenter the picture runs, so a slow network is
+            noticed before the sermon rather than during it. */}
+        {stats && state === 'live' && (
+          <span
+            className="num pointer-events-auto absolute bottom-1.5 right-1.5 rounded-control bg-ink-900 px-1.5 py-0.5 text-micro text-bone-soft"
+            title={t('screen.delayHint')}
+          >
+            {t('screen.delay')} ≈{stats.delayMs} ms{stats.projector ? ` · ${stats.fps} fps` : ''}
+          </span>
+        )}
+        <div className="pointer-events-none absolute left-1.5 top-1.5 flex gap-1">
+          {onAir ? (
+            <Chip tone="live" solid>
+              {t('screen.onAir')}
+            </Chip>
+          ) : staged ? (
+            <Chip tone="stage" solid>
+              {t('screen.staged')}
+            </Chip>
+          ) : state === 'reconnecting' ? (
+            <Chip solid>{t('screen.reconnecting')}</Chip>
+          ) : (
+            <Chip solid>
+              <span className="mr-1 h-1.5 w-1.5 rounded-full bg-signal" />
+              {t('screen.receiving')}
+            </Chip>
+          )}
+        </div>
+      </div>
+      <figcaption className="flex items-center gap-1.5 py-1 pl-2.5 pr-1">
+        <Laptop size={13} className="shrink-0 text-bone-faint" />
+        <span className="min-w-0 flex-1 truncate text-base text-bone-soft" title={label}>
+          {label}
+        </span>
+        <IconButton label={t('common.stage')} size="sm" onClick={() => void stageCue(cue())}>
+          <MonitorUp size={13} />
+        </IconButton>
+        <Button tone={onAir ? 'outline' : 'solid'} size="sm" icon={<Play size={12} />} onClick={() => void sendCue(cue())}>
+          {t('common.send')}
+        </Button>
       </figcaption>
     </figure>
   );
