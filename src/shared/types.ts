@@ -300,6 +300,18 @@ export interface DeckSlideData {
   mediaControl?: DeckMediaControl | null;
 }
 
+/**
+ * A presenter's screen, live from their laptop. The picture itself never
+ * passes through the output state: each window that paints this slide opens
+ * its own connection to the presenter by `id`.
+ */
+export interface ScreenSlideData {
+  /** The share, as main numbers it. */
+  id: string;
+  /** Who is sharing: the name they typed, or their computer's. */
+  name: string;
+}
+
 /** A slide, fully resolved and ready to paint. */
 export type SlidePayload =
   | { kind: 'blank'; data: null }
@@ -309,7 +321,8 @@ export type SlidePayload =
   | { kind: 'countdown'; data: CountdownSlideData }
   | { kind: 'media'; data: MediaSlideData }
   | { kind: 'image'; data: ImageSlideData }
-  | { kind: 'deck'; data: DeckSlideData };
+  | { kind: 'deck'; data: DeckSlideData }
+  | { kind: 'screen'; data: ScreenSlideData };
 
 /**
  * Output screen state. One object fully describes the projector at any instant,
@@ -345,7 +358,9 @@ export type CueKind =
   /** A PowerPoint or PDF, one picture per slide. */
   | 'slides'
   /** Another service, run inline where this cue sits. */
-  | 'service';
+  | 'service'
+  /** A presenter's laptop screen, live. Never saved in a service: it lasts as long as they share. */
+  | 'screen';
 
 /**
  * One entry in a service rundown. `ref` is interpreted per kind:
@@ -357,6 +372,7 @@ export type CueKind =
  *   image     → absolute file path
  *   slides    → absolute path of the .pptx / .pdf
  *   service   → the id of another service, run inline here
+ *   screen    → the id of a live screen share
  */
 export interface Cue {
   id: string;
@@ -395,6 +411,8 @@ export interface CueOptions {
   muted?: boolean;
   /** Slides: how many slides the deck had when it was added, for the rundown. */
   slideCount?: number;
+  /** Screen: who is sharing. */
+  presenter?: string;
 }
 
 /**

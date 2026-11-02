@@ -116,6 +116,8 @@ function describe(slide: SlidePayload): Pick<RemoteStatus, 'text' | 'position'> 
       return { text: `Video · ${slide.data.name}`, position: null, label: slide.data.name };
     case 'image':
       return { text: `Imagen · ${slide.data.name}`, position: null, label: slide.data.name };
+    case 'screen':
+      return { text: `Pantalla de ${slide.data.name}`, position: null, label: `Pantalla de ${slide.data.name}` };
     default:
       return { text: '', position: null, label: '' };
   }
@@ -184,6 +186,7 @@ function snapshot(): RemoteStatus {
 function liveSource(): string | null {
   const slide = useOutput.getState().live.slide;
   if (slide.kind === 'image') return slide.data.src;
+  if (slide.kind === 'screen') return `screen:${slide.data.id}`;
   if (slide.kind !== 'deck') return null;
   const cue = usePlayback.getState().current?.cue;
   return cue?.kind === 'slides' ? cue.ref : null;

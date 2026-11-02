@@ -39,6 +39,7 @@ import {
   stopRemote,
 } from './remote';
 import { importWallpaper } from './wallpaper';
+import { listShares, viewerSignal } from './screenShare';
 import { installTemplateBackground } from './backgrounds';
 import { chooseSyncFolder, noteDeleted, revealSyncFolder, runSync, stopSync, syncInfo } from './programSync';
 import { commitDeck, convertDeck, openRenderedDeck, writeDeckPage } from './slides';
@@ -127,6 +128,8 @@ export function registerIpc(): void {
   ipcMain.on(CH.remoteReply, (e, id: unknown, reply: unknown) => {
     if (e.sender === getControlWindow()?.webContents) remoteReply(id, reply);
   });
+  ipcMain.handle(CH.screenList, () => listShares());
+  ipcMain.on(CH.screenSignal, (e, message: unknown) => viewerSignal(e.sender, message));
 
   // ── Livestream overlay ────────────────────────────────────────────────────
   ipcMain.handle(CH.streamInfo, () => streamInfo());

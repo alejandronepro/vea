@@ -49,6 +49,7 @@ export function obsMoment(live: OutputState): ObsSceneMoment {
       return 'bible';
     case 'media':
     case 'image':
+    case 'screen':
       return 'media';
     default:
       return 'other';

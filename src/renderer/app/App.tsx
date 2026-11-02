@@ -22,6 +22,8 @@ import { offerSessionResume } from '../state/session';
 import { warmDecks } from '../state/decks';
 import { PresenterView } from '../features/presenter/PresenterView';
 import { DeckMediaHost } from './DeckMediaHost';
+import { ScreenSoundHost } from './ScreenSoundHost';
+import { useScreenShareList } from '../state/screenShare';
 import { useUpdateStatus } from '../state/updateStatus';
 import { usePhoneRemote } from '../state/phoneRemote';
 import { useProgramSyncEngine } from '../state/programSync';
@@ -58,6 +60,7 @@ export function App() {
 
   useHotkeys();
   usePhoneRemote();
+  useScreenShareList();
   useProgramSyncEngine(libraryReady);
   useStreamOverlay();
   useObsLink();
@@ -107,6 +110,7 @@ export function App() {
       <PresenterView />
       <StreamWindow />
       <DeckMediaHost />
+      <ScreenSoundHost />
       <CommandPalette />
       <ShortcutsDialog />
       <Toasts />

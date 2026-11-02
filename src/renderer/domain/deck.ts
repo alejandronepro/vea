@@ -120,6 +120,8 @@ async function build(
       return { cue, slides: [buildImage(cue)] };
     case 'slides':
       return buildSlides(cue);
+    case 'screen':
+      return { cue, slides: [{ kind: 'screen', data: { id: cue.ref, name: cue.options?.presenter ?? cue.label } }] };
     default:
       return { cue, slides: EMPTY };
   }
@@ -343,6 +345,11 @@ export function countdownCue(seconds: number, label?: string, options?: CueOptio
  */
 export function serviceCue(service: Service): Cue {
   return cue('service', service.id, service.name);
+}
+
+/** A presenter's laptop screen, live, for as long as they share it. */
+export function screenCue(id: string, presenter: string, label: string): Cue {
+  return cue('screen', id, label, { options: { presenter } });
 }
 
 /** A PowerPoint or PDF, shown one slide at a time. */
