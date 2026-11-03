@@ -9,7 +9,6 @@ import {
   AlignVerticalJustifyStart,
   Bookmark,
   ChevronDown,
-  ListPlus,
   Megaphone,
   MonitorUp,
   Play,
@@ -41,6 +40,7 @@ import {
   Segmented,
   Textarea,
 } from '../../ui';
+import { AddToProgram } from '../services/AddToProgram';
 import { t } from '../../lib/i18n';
 import { TickerControl } from './TickerControl';
 
@@ -259,22 +259,10 @@ export function MessageComposer() {
         <PanelBar
           actions={
             <>
-              <IconButton
-                label={t('service.addTo')}
-                tone="outline"
+              <AddToProgram
                 disabled={!ready}
-                onClick={() => addCueToService(messageCue(text.trim(), style))}
-              >
-                <ListPlus size={14} />
-              </IconButton>
-              <IconButton
-                label={t('common.stage')}
-                tone="outline"
-                disabled={!ready}
-                onClick={() => void stageCue(messageCue(text.trim(), style))}
-              >
-                <MonitorUp size={14} />
-              </IconButton>
+                onAdd={() => addCueToService(messageCue(text.trim(), style))}
+              />
               <Button
                 tone="solid"
                 icon={<Play size={12} />}

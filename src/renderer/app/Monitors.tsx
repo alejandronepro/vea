@@ -11,7 +11,6 @@ import {
   Play,
   RotateCcw,
   Snowflake,
-  Trash2,
   X,
 } from 'lucide-react';
 import { obsWhere, type OutputState, type SlidePayload } from '../../shared/types';
@@ -19,7 +18,7 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../output/OutputCanva
 import { StillMedia } from '../output/slides/deckMedia';
 import { isOnAir, useOutput } from '../state/outputStore';
 import { usePlayback } from '../state/playbackStore';
-import { clearScreen, takeToAir } from '../state/actions';
+import { takeToAir } from '../state/actions';
 import { useSettings } from '../state/settingsStore';
 import { useUi } from '../state/uiStore';
 import { Button, IconButton, Kbd, refusePointerFocus } from '../ui';
@@ -85,26 +84,18 @@ export function Monitors() {
               <ImageIcon size={13} />
             </IconButton>
           )}
-          <IconButton
-            label={t('monitor.clear')}
-            size="sm"
-            tone="danger"
-            disabled={!onAir}
-            onClick={clearScreen}
-          >
-            <Trash2 size={13} />
-          </IconButton>
           {/* The presenter view opens a window; it changes nothing on the
               screen, so it sits with the monitors rather than on the bar of
               screen controls. Lit while a slide deck is up, when it helps. */}
-          <IconButton
-            label={t('presenter.openHint')}
+          <Button
             size="sm"
-            active={slidesUp}
+            tone={slidesUp ? 'outline' : 'quiet'}
+            title={t('presenter.openHint')}
+            icon={<Presentation size={13} />}
             onClick={() => setPresenterOpen(true)}
           >
-            <Presentation size={13} />
-          </IconButton>
+            {t('presenter.short')}
+          </Button>
           <LiveButton
             open={outputWindow.open}
             onToggle={() => void (outputWindow.open ? closeOutput() : openOutput())}

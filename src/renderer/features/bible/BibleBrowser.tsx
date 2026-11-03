@@ -7,7 +7,6 @@ import {
   ChevronRight,
   ChevronUp,
   Columns2,
-  ListPlus,
   MonitorUp,
   PanelLeftClose,
   PanelLeftOpen,
@@ -41,6 +40,7 @@ import { usePlayback } from '../../state/playbackStore';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
+import { AddToProgram } from '../services/AddToProgram';
 import { t } from '../../lib/i18n';
 
 /** What the pending chapter load should leave selected once it arrives. */
@@ -416,7 +416,9 @@ export function BibleBrowser() {
       className="flex h-full min-h-0 flex-col focus:outline-none"
     >
       {/* Reference bar */}
-      <div className="rule-b flex shrink-0 items-center gap-2 p-2">
+      {/* Wraps on a narrow laptop: the versions drop to a second line
+          instead of running off the edge. */}
+      <div className="rule-b flex shrink-0 flex-wrap items-center gap-2 p-2">
         <IconButton
           label={panes ? t('bible.hidePanes') : t('bible.showPanes')}
           tone="outline"
@@ -598,11 +600,9 @@ export function BibleBrowser() {
         <PanelBar
           actions={
             <>
-              <IconButton
-                label={t('service.addTo')}
-                tone="outline"
+              <AddToProgram
                 disabled={!canSend}
-                onClick={() =>
+                onAdd={() =>
                   addCueToService(
                     bibleCue(ref, language, {
                       versions: settings.bibleVersions,
@@ -610,24 +610,7 @@ export function BibleBrowser() {
                     }),
                   )
                 }
-              >
-                <ListPlus size={14} />
-              </IconButton>
-              <IconButton
-                label={t('common.stage')}
-                tone="outline"
-                disabled={!canSend}
-                onClick={() =>
-                  void stageCue(
-                    bibleCue(ref, language, {
-                      versions: settings.bibleVersions,
-                      combineVerses: combine,
-                    }),
-                  )
-                }
-              >
-                <MonitorUp size={14} />
-              </IconButton>
+              />
               <Button
                 tone="solid"
                 icon={<Play size={12} />}
@@ -639,6 +622,8 @@ export function BibleBrowser() {
             </>
           }
         >
+          {/* The left side gives way first, so Enviar is always whole. */}
+          <div className="flex min-w-0 items-center gap-2 overflow-hidden">
           <div className="flex shrink-0 items-center gap-0.5">
             <IconButton
               label={t('bible.previousChapter')}
@@ -685,17 +670,20 @@ export function BibleBrowser() {
           </Button>
 
           {/* How a multi-verse selection reaches the screen: as a reading
-              the operator steps through, or whole, on one slide. */}
-          <Segmented
-            size="sm"
-            className={clsx(selected.length > 1 ? 'opacity-100' : 'pointer-events-none opacity-35')}
-            value={combine ? 'together' : 'each'}
-            onChange={(value) => setCombine(value === 'together')}
-            options={[
-              { value: 'each', label: t('bible.perSlide') },
-              { value: 'together', label: t('bible.together') },
-            ]}
-          />
+              the operator steps through, or whole, on one slide. It only
+              means something once more than one verse is picked. */}
+          {selected.length > 1 && (
+            <Segmented
+              size="sm"
+              value={combine ? 'together' : 'each'}
+              onChange={(value) => setCombine(value === 'together')}
+              options={[
+                { value: 'each', label: t('bible.perSlide') },
+                { value: 'together', label: t('bible.together') },
+              ]}
+            />
+          )}
+          </div>
         </PanelBar>
       </>
       )}
@@ -1173,7 +1161,7 @@ function VersionPicker() {
   };
 
   return (
-    <div className="flex shrink-0 items-center gap-1">
+    <div className="ml-auto flex shrink-0 items-center gap-1">
       {/* Only meaningful once two versions share a slide. */}
       {settings.bibleVersions.length > 1 && (
         <div className="mr-1 flex items-center gap-0.5">

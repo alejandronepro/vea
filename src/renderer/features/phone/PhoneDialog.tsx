@@ -6,6 +6,7 @@ import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
 import { Button, Dialog, Segmented, Select } from '../../ui';
 import { t, type MessageKey } from '../../lib/i18n';
+import { PhoneDevices } from './PhoneDevices';
 
 /**
  * Every way a phone reaches Vea, behind one button in the title bar.
@@ -21,10 +22,15 @@ export function PhoneDialog() {
   const view = useUi((s) => s.phone);
   const openPhone = useUi((s) => s.openPhone);
   const close = useUi((s) => s.closePhone);
-  const openSettings = useUi((s) => s.openSettings);
 
   const title =
-    view === 'remote' ? t('phone.remoteTitle') : view === 'share' ? t('share.title') : t('phone.title');
+    view === 'remote'
+      ? t('phone.remoteTitle')
+      : view === 'share'
+        ? t('share.title')
+        : view === 'devices'
+          ? t('phone.devicesTitle')
+          : t('phone.title');
 
   return (
     <Dialog open={view !== null} onClose={close} title={title} width={view === 'pick' ? 480 : 560}>
@@ -47,10 +53,7 @@ export function PhoneDialog() {
             <button
               type="button"
               className="text-signal underline-offset-2 hover:underline"
-              onClick={() => {
-                close();
-                openSettings('remote');
-              }}
+              onClick={() => openPhone('devices')}
             >
               {t('phone.devicesLink')}
             </button>
@@ -61,6 +64,17 @@ export function PhoneDialog() {
         <div className="flex flex-col gap-4">
           <Back onClick={() => openPhone('pick')} />
           <RemoteBody />
+          <div className="flex justify-end">
+            <Button tone="outline" onClick={close}>
+              {t('share.done')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {view === 'devices' && (
+        <div className="flex flex-col gap-4">
+          <Back onClick={() => openPhone('pick')} />
+          <PhoneDevices />
           <div className="flex justify-end">
             <Button tone="outline" onClick={close}>
               {t('share.done')}

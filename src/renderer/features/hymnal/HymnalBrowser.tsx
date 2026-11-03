@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { History, ListMusic, ListPlus, MonitorUp, Play, Search, Timer, X } from 'lucide-react';
+import { History, ListMusic, MonitorUp, Play, Search, Timer, X } from 'lucide-react';
 import { getHymn, hymnal, hymnSlides, searchHymns, type Hymn, type HymnSlide } from '../../domain/hymnal';
 import { hymnCue } from '../../domain/deck';
 import { addCueToService, sendCue, sendCueSlide, stageCue } from '../../state/actions';
@@ -10,7 +10,8 @@ import { usePlayback } from '../../state/playbackStore';
 import { useSettings } from '../../state/settingsStore';
 import { useTiming } from '../../state/timingStore';
 import { useUi } from '../../state/uiStore';
-import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
+import { Button, Chip, Empty, IconButton, PanelBar, Segmented, Select } from '../../ui';
+import { AddToProgram } from '../services/AddToProgram';
 import { t } from '../../lib/i18n';
 import { TimingEditor } from './TimingEditor';
 
@@ -68,7 +69,7 @@ export function HymnalBrowser() {
   return (
     <div className="flex h-full min-h-0">
       {/* List */}
-      <div className="rule-r flex w-[calc(400px*var(--ui-scale))] shrink-0 flex-col">
+      <div className="rule-r flex w-[clamp(calc(220px*var(--ui-scale)),24vw,calc(400px*var(--ui-scale)))] shrink-0 flex-col">
         <div className="rule-b shrink-0 p-2">
           <div className="searchbar">
             <Search size={14} className="shrink-0 text-bone-faint" />
@@ -446,6 +447,19 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
             )}
           </p>
         </div>
+
+        {/* Adjusting a recording's timing is a once-in-a-while repair, not
+            part of sending a hymn, so it lives with the hymn's name rather
+            than beside Enviar. */}
+        {!!hymn.timing?.length && !editing && (
+          <IconButton
+            label={current ? t('timing.openBusy') : t('timing.open')}
+            disabled={!!current}
+            onClick={() => setEditing(true)}
+          >
+            <Timer size={14} />
+          </IconButton>
+        )}
       </header>
 
       {editing ? (
@@ -474,30 +488,10 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
           </div>
 
           <PanelBar
+            className="cq"
             actions={
               <>
-                <IconButton
-                  label={current ? t('timing.openBusy') : t('timing.open')}
-                  tone="outline"
-                  disabled={!hymn.timing?.length || !!current}
-                  onClick={() => setEditing(true)}
-                >
-                  <Timer size={14} />
-                </IconButton>
-                <IconButton
-                  label={t('service.addTo')}
-                  tone="outline"
-                  onClick={() => addCueToService(hymnCue(hymn.number))}
-                >
-                  <ListPlus size={14} />
-                </IconButton>
-                <IconButton
-                  label={t('common.stage')}
-                  tone="outline"
-                  onClick={() => void stageCue(hymnCue(hymn.number))}
-                >
-                  <MonitorUp size={14} />
-                </IconButton>
+                <AddToProgram onAdd={() => addCueToService(hymnCue(hymn.number))} />
                 <Button
                   tone="solid"
                   icon={<Play size={12} />}
@@ -522,6 +516,7 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
                 missing recording is said in the bottom bar. */}
             <div className="flex min-w-0 items-center gap-2 overflow-hidden">
               <Segmented
+                className="cq-wide"
                 value={settings.hymnTrack}
                 onChange={(value) => updateSettings({ hymnTrack: value })}
                 options={[
@@ -530,6 +525,18 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
                   { value: 'sung', label: t('hymnal.sung'), title: follows ? t('hymnal.autoplay') : undefined },
                 ]}
               />
+              {/* A laptop at Windows' 125% zoom leaves this bar too narrow for
+                  three words side by side; the same choice as a dropdown. */}
+              <Select
+                className="cq-narrow !w-auto"
+                aria-label={t('hymnal.track')}
+                value={settings.hymnTrack}
+                onChange={(event) => updateSettings({ hymnTrack: event.target.value as typeof settings.hymnTrack })}
+              >
+                <option value="none">{t('hymnal.lyricsOnly')}</option>
+                <option value="instrumental">{t('hymnal.instrumental')}</option>
+                <option value="sung">{t('hymnal.sung')}</option>
+              </Select>
               {adjusted && <Chip>{t('timing.edited')}</Chip>}
             </div>
           </PanelBar>

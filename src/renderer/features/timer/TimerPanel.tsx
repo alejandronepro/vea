@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { ListPlus, Minus, Pause, Play, Plus, RotateCcw, X } from 'lucide-react';
+import { Minus, Pause, Play, Plus, RotateCcw, X } from 'lucide-react';
 import type {
   CountdownSlideData,
   CountdownStyle,
@@ -18,6 +18,7 @@ import { usePlayback } from '../../state/playbackStore';
 import { useUi } from '../../state/uiStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { Button, IconButton, Input, PanelBar, refusePointerFocus, Segmented } from '../../ui';
+import { AddToProgram } from '../services/AddToProgram';
 import { t, type MessageKey } from '../../lib/i18n';
 import { clockTarget, countdownDigits } from '../../lib/util';
 
@@ -457,11 +458,9 @@ export function TimerPanel() {
       <PanelBar
         actions={
           <>
-            <IconButton
-              label={t('service.addTo')}
-              tone="outline"
+            <AddToProgram
               disabled={mode === 'until' ? clockTarget(until) === null : seconds <= 0}
-              onClick={() =>
+              onAdd={() =>
                 {
                   const options = {
                     countdownMessage: message.trim() || undefined,
@@ -477,9 +476,7 @@ export function TimerPanel() {
                   );
                 }
               }
-            >
-              <ListPlus size={14} />
-            </IconButton>
+            />
             <Button tone="solid" icon={<Play size={12} />} disabled={seconds <= 0} onClick={start}>
               {running ? t('transport.restart') : t('timer.start')}
             </Button>

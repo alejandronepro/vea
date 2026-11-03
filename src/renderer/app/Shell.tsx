@@ -170,13 +170,16 @@ export function TitleRail() {
         aria-label={t('nav.settings')}
         title={t('nav.settings')}
         className={clsx(
-          'no-drag ml-1.5 flex h-[calc(30px*var(--ui-scale))] w-[calc(30px*var(--ui-scale))] items-center justify-center rounded-control transition-colors',
+          'no-drag ml-1.5 flex h-[calc(30px*var(--ui-scale))] items-center gap-1.5 rounded-control px-2 text-small transition-colors',
           tab === 'settings'
             ? 'bg-signal-soft text-signal'
             : 'text-bone-dim hover:bg-ink-700 hover:text-bone',
         )}
       >
-        <Settings2 size={15} />
+        {/* Named like Teléfono and Buscar beside it: a bare sliders glyph was
+            the one button in the bar a volunteer had to guess at. */}
+        <Settings2 size={14} />
+        <span>{t('nav.settings')}</span>
       </button>
 
       {DRAWS_OWN_CONTROLS && <WindowControls />}

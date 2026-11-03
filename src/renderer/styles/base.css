@@ -343,3 +343,23 @@
     animation-iteration-count: infinite !important;
   }
 }
+
+/*
+ * A bar that knows its own width. A 1366×768 laptop at Windows' default 125%
+ * zoom is 1093px wide, which leaves a panel's bottom bar too narrow for every
+ * control at full size; `.cq-wide` and `.cq-narrow` pick between a control's
+ * roomy and compact forms by the bar's width, not the window's.
+ */
+.cq {
+  container-type: inline-size;
+}
+@container (max-width: 540px) {
+  .cq-wide {
+    display: none !important;
+  }
+}
+@container (min-width: 541px) {
+  .cq-narrow {
+    display: none !important;
+  }
+}

@@ -15,7 +15,7 @@ export type LibraryTab =
   | 'settings';
 
 /** The phone dialog: choosing, pairing a remote, or receiving a presenter's files. */
-export type PhoneView = 'pick' | 'remote' | 'share';
+export type PhoneView = 'pick' | 'remote' | 'share' | 'devices';
 
 export interface Toast {
   id: string;
@@ -117,6 +117,11 @@ export const useUi = create<UiState>((set, get) => ({
   closePhone: () => set({ phone: null }),
 
   openSettings(section) {
+    // Phones left Ajustes for the Teléfono dialog.
+    if (section === 'remote') {
+      set({ phone: 'devices' });
+      return;
+    }
     set({ settingsSection: section ?? null });
     get().setTab('settings');
   },

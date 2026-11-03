@@ -94,9 +94,11 @@ function slideLabel(resolved: ResolvedCue, slideIndex: number): string {
   if (!slide) return title;
 
   if (slide.kind === 'hymn') {
-    const { variant, marker, index, total } = slide.data;
+    // The stanza is the count people use; a slide count ("2/5", title
+    // included) beside it was a second numbering for the same moment.
+    const { variant, marker } = slide.data;
     const part = variant === 'title' ? '' : variant === 'chorus' ? 'Coro' : `Estrofa ${marker}`;
-    return part ? `${title} — ${part} (${index + 1}/${total})` : title;
+    return part ? `${title} — ${part}` : title;
   }
   if (slide.kind === 'deck') {
     return slide.data.total > 1 ? `${title} (${slide.data.index + 1}/${slide.data.total})` : title;
