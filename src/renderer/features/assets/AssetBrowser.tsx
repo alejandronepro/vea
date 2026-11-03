@@ -16,6 +16,7 @@ import {
   Play,
   Plus,
   Search,
+  MonitorSmartphone,
   Smartphone,
   Trash2,
   Video,
@@ -39,7 +40,6 @@ import { useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, Segmented } from '../../ui';
 import { t } from '../../lib/i18n';
 import { DownloadPanel } from './DownloadPanel';
-import { ShareDialog } from './ShareDialog';
 
 type Mode = 'library' | 'browse' | 'download';
 /** Which kinds the library grid is showing. */
@@ -73,7 +73,7 @@ export function AssetBrowser() {
   const setKind = (value: Filter) => setPanel('assets', { filter: value });
   const setQuery = (value: string) => setPanel('assets', { query: value });
   const receivedCount = useLibrary((s) => s.assets.filter((asset) => asset.receivedFrom).length);
-  const [sharing, setSharing] = useState(false);
+  const openPhone = useUi((s) => s.openPhone);
   // Nothing received is left to show (all removed): back to everything.
   const filter: Filter = kind === 'received' && receivedCount === 0 ? 'all' : kind;
 
@@ -115,7 +115,7 @@ export function AssetBrowser() {
             <AddMenu
               onBrowse={() => setMode('browse')}
               onDownload={() => setMode('download')}
-              onPhone={() => setSharing(true)}
+              onPhone={() => openPhone('share')}
             />
           </>
         ) : (
@@ -129,8 +129,6 @@ export function AssetBrowser() {
           </>
         )}
       </div>
-
-      <ShareDialog open={sharing} onClose={() => setSharing(false)} />
 
       {mode === 'library' ? (
         <>
@@ -200,24 +198,28 @@ function AddMenu({ onBrowse, onDownload, onPhone }: { onBrowse(): void; onDownlo
       {open && (
         <div
           role="menu"
-          className="rise absolute right-0 top-[calc(100%+4px)] z-30 w-[260px] rounded-float border border-ink-600 bg-ink-800 p-1 shadow-lift"
+          className="rise absolute right-0 top-[calc(100%+4px)] z-30 w-[340px] rounded-float border border-ink-600 bg-ink-800 p-1 shadow-lift"
         >
-          <button type="button" role="menuitem" className={item} onClick={() => void pick()}>
-            <FileUp size={14} className="shrink-0 text-bone-faint" />
-            {t('assets.addFiles')}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className={item}
-            onClick={() => {
-              setOpen(false);
-              onBrowse();
-            }}
-          >
-            <FolderOpen size={14} className="shrink-0 text-bone-faint" />
-            {t('assets.browse')}
-          </button>
+          {/* One row for "from this computer": the file picker, and the
+              folder browser beside it for when the file is hard to find. */}
+          <div className="flex items-center gap-1">
+            <button type="button" role="menuitem" className={clsx(item, 'flex-1')} onClick={() => void pick()}>
+              <FileUp size={14} className="shrink-0 text-bone-faint" />
+              {t('assets.addFiles')}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              title={t('assets.browse')}
+              className="shrink-0 rounded-control px-2 py-2 text-small text-bone-dim transition-colors hover:bg-ink-700 hover:text-bone"
+              onClick={() => {
+                setOpen(false);
+                onBrowse();
+              }}
+            >
+              {t('assets.browseShort')}
+            </button>
+          </div>
           <button
             type="button"
             role="menuitem"
@@ -239,7 +241,7 @@ function AddMenu({ onBrowse, onDownload, onPhone }: { onBrowse(): void; onDownlo
               onPhone();
             }}
           >
-            <Smartphone size={14} className="shrink-0 text-bone-faint" />
+            <MonitorSmartphone size={14} className="shrink-0 text-bone-faint" />
             {t('assets.fromPhone')}
           </button>
         </div>

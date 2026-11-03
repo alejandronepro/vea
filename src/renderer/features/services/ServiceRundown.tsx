@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import {
   CalendarDays,
@@ -27,6 +27,8 @@ import { useLibrary } from '../../state/libraryStore';
 import { usePlayback } from '../../state/playbackStore';
 import { Button, Chip, Dialog, Empty, Field, IconButton, Input, Select, Textarea } from '../../ui';
 import { t } from '../../lib/i18n';
+import { useSettings } from '../../state/settingsStore';
+import { useUi } from '../../state/uiStore';
 
 /**
  * The rundown.
@@ -47,20 +49,99 @@ export function ServiceRundown() {
       <ServicePicker service={service} />
 
       {!service ? (
-        <div className="flex-1">
-          <Empty icon={<ListChecks size={22} />}>
-            {services.length === 0 ? t('service.listEmpty') : t('service.noneSelected')}
-          </Empty>
-          <div className="flex justify-center pb-4">
+        services.length === 0 ? (
+          <FirstSteps onCreate={() => createService()} />
+        ) : (
+          // The button sits with the words, not at the panel's foot: there it
+          // fell under the bottom bar on a laptop and could not be pressed.
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-y-auto px-8 py-4 text-center">
+            <ListChecks size={22} className="text-bone-faint opacity-50" />
+            <p className="max-w-[34ch] text-base leading-relaxed text-bone-dim">{t('service.noneSelected')}</p>
             <Button tone="outline" icon={<Plus size={12} />} onClick={() => createService()}>
               {t('service.new')}
             </Button>
           </div>
-        </div>
+        )
       ) : (
         <CueList service={service} />
       )}
     </section>
+  );
+}
+
+/**
+ * A new install's first screen, where the service list will be.
+ *
+ * It opened on 613 hymns and an empty panel. The first Saturday needs three
+ * things: the projector, a program, and (only for some churches) a phone and
+ * the stream. Each line says whether it is done; the card goes away with the
+ * first program.
+ */
+function FirstSteps({ onCreate }: { onCreate(): void }) {
+  const projector = useSettings((s) => s.outputWindow.fullscreen);
+  const showStream = useSettings((s) => s.settings.showStream !== false);
+  const openPhone = useUi((s) => s.openPhone);
+  const setTab = useUi((s) => s.setTab);
+
+  const step = (n: number, done: boolean, title: string, hint: string, action?: ReactNode) => (
+    <li className="flex items-start gap-3">
+      <span
+        className={clsx(
+          'num mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-micro',
+          done ? 'bg-signal-soft text-signal' : 'bg-ink-700 text-bone-dim',
+        )}
+      >
+        {done ? <Check size={11} strokeWidth={3} /> : n}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className={clsx('text-base', done ? 'text-bone-dim' : 'font-medium text-bone')}>{title}</span>
+        <span className="text-small leading-snug text-bone-dim">{hint}</span>
+        {action && <span className="pt-1.5">{action}</span>}
+      </span>
+    </li>
+  );
+
+  const link = 'text-small text-signal underline-offset-2 hover:underline';
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-3">
+      <section className="flex flex-col gap-3 rounded-panel border border-ink-600 bg-ink-800 px-4 py-3.5">
+        <h2 className="text-mid font-semibold text-bone">{t('first.title')}</h2>
+        <ol className="flex flex-col gap-3">
+          {step(
+            1,
+            projector,
+            projector ? t('first.projectorDone') : t('first.projector'),
+            projector ? t('first.projectorDoneHint') : t('first.projectorHint'),
+          )}
+          {step(
+            2,
+            false,
+            t('first.service'),
+            t('first.serviceHint'),
+            <Button tone="solid" icon={<Plus size={12} />} onClick={onCreate}>
+              {t('service.new')}
+            </Button>,
+          )}
+          {step(
+            3,
+            false,
+            t('first.optional'),
+            t('first.optionalHint'),
+            <span className="flex flex-wrap gap-x-4 gap-y-1">
+              <button type="button" className={link} onClick={() => openPhone()}>
+                {t('first.phone')}
+              </button>
+              {showStream && (
+                <button type="button" className={link} onClick={() => setTab('stream')}>
+                  {t('first.stream')}
+                </button>
+              )}
+            </span>,
+          )}
+        </ol>
+      </section>
+    </div>
   );
 }
 

@@ -18,6 +18,7 @@ import { t } from '../lib/i18n';
 import { MOD_KEY } from '../lib/util';
 import { useUpdateStatus } from '../state/updateStatus';
 import { useObs } from '../state/obs';
+import { useSettings } from '../state/settingsStore';
 import { isLive } from '../features/stream/ObsControl';
 import { DRAWS_OWN_CONTROLS, VeaMark, WindowControls } from './WindowControls';
 
@@ -54,6 +55,9 @@ export function TitleRail() {
   // The stream is a second output: while it is up, its tab carries a red lamp
   // so the operator can see it from any other tab.
   const streaming = useObs((s) => isLive(s.status));
+  // A church that does not stream can put the tab away (Ajustes › Transmisión
+  // brings it back); a live stream always shows it.
+  const showStream = useSettings((s) => s.settings.showStream !== false) || streaming;
 
   return (
     <header
@@ -83,8 +87,19 @@ export function TitleRail() {
        * during a service, and the centre of a wide window is the easiest place
        * on it to hit without looking.
        */}
-      <nav className="no-drag absolute left-1/2 flex -translate-x-1/2 items-center gap-1">
-        {TABS.map(({ id, icon: Icon, key }) => {
+      {/*
+       * On a narrow window the Teléfono and Buscar words would run under
+       * centred tabs, so there the tabs follow the app name instead.
+       */}
+      <nav
+        className={clsx(
+          'no-drag ml-4 flex items-center gap-1',
+          DRAWS_OWN_CONTROLS
+            ? 'min-[1300px]:absolute min-[1300px]:left-1/2 min-[1300px]:ml-0 min-[1300px]:-translate-x-1/2'
+            : 'min-[1180px]:absolute min-[1180px]:left-1/2 min-[1180px]:ml-0 min-[1180px]:-translate-x-1/2',
+        )}
+      >
+        {TABS.filter(({ id }) => id !== 'stream' || showStream).map(({ id, icon: Icon, key }) => {
           // The countdown is a page of Mensajes.
           const active = tab === id || (id === 'messages' && tab === 'timer');
           return (
@@ -128,7 +143,7 @@ export function TitleRail() {
         </button>
       )}
 
-      <RemoteChip />
+      <PhoneButton />
 
       <button
         type="button"
@@ -139,14 +154,12 @@ export function TitleRail() {
       >
         <Search size={13} />
         {/*
-         * The window buttons take ~150 px of the rail on Windows, so the
-         * search pill gives up its label, then its hint, before it would run
-         * under the centred tabs on a narrow window.
+         * The word stays at every width: typing is the fastest way to
+         * anything in Vea, and a volunteer will not know what Ctrl K means.
+         * The shortcut hint is what goes when the rail runs short.
          */}
-        <span className={DRAWS_OWN_CONTROLS ? 'hidden min-[1440px]:inline' : 'hidden sm:inline'}>
-          {t('nav.search')}
-        </span>
-        <span className={DRAWS_OWN_CONTROLS ? 'hidden min-[1240px]:inline' : undefined}>
+        <span>{t('nav.searchShort')}</span>
+        <span className={DRAWS_OWN_CONTROLS ? 'hidden min-[1440px]:inline' : 'hidden lg:inline'}>
           <Kbd>{MOD_KEY === '⌘' ? '⌘K' : 'Ctrl K'}</Kbd>
         </span>
       </button>
@@ -172,26 +185,23 @@ export function TitleRail() {
 }
 
 /**
- * The phone remote, at a glance.
+ * Teléfono: every way a phone reaches Vea, and whether one is connected.
  *
- * Pairing lives in Ajustes, which is the wrong place to find out on a Saturday
- * morning whether the phone is still connected. While the remote is switched
- * on, the rail says so: teal when a phone is talking to Vea, grey while it
- * waits for one. Pressing it opens the remote's settings.
+ * Always there, with its word, because pairing a phone used to live in two
+ * places nobody would look on a Saturday morning. Teal while a phone is talking
+ * to Vea; quiet otherwise. Pressing it opens the phone dialog, which asks what
+ * the phone is for.
  */
-function RemoteChip() {
-  const openSettings = useUi((s) => s.openSettings);
-  const [state, setState] = useState<'off' | 'waiting' | 'online'>('off');
+function PhoneButton() {
+  const openPhone = useUi((s) => s.openPhone);
+  const [online, setOnline] = useState(false);
 
   useEffect(() => {
     let alive = true;
     const look = () =>
       void window.vea
         .remoteInfo()
-        .then((info) => {
-          if (!alive) return;
-          setState(!info.enabled ? 'off' : info.devices.some((d) => d.online) ? 'online' : 'waiting');
-        })
+        .then((info) => alive && setOnline(info.enabled && info.devices.some((d) => d.online)))
         .catch(() => {});
     look();
     const id = setInterval(look, 5000);
@@ -201,14 +211,12 @@ function RemoteChip() {
     };
   }, []);
 
-  if (state === 'off') return null;
-  const online = state === 'online';
-
   return (
     <button
       type="button"
-      onClick={() => openSettings('remote')}
-      title={t('remote.chipHint')}
+      onClick={() => openPhone()}
+      title={online ? t('remote.chipOnline') : t('phone.button')}
+      aria-label={online ? t('remote.chipOnline') : t('phone.button')}
       className={clsx(
         'no-drag mr-1.5 flex h-[calc(30px*var(--ui-scale))] items-center gap-1.5 rounded-control border px-2.5 text-small transition-colors',
         online
@@ -217,9 +225,8 @@ function RemoteChip() {
       )}
     >
       <Smartphone size={13} />
-      <span className={DRAWS_OWN_CONTROLS ? 'hidden min-[1340px]:inline' : 'hidden md:inline'}>
-        {online ? t('remote.chipOnline') : t('remote.chipWaiting')}
-      </span>
+      <span>{t('phone.button')}</span>
+      {online && <span className="h-1.5 w-1.5 rounded-full bg-signal" />}
     </button>
   );
 }

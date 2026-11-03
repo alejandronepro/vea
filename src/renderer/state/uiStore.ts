@@ -14,6 +14,9 @@ export type LibraryTab =
   | 'services'
   | 'settings';
 
+/** The phone dialog: choosing, pairing a remote, or receiving a presenter's files. */
+export type PhoneView = 'pick' | 'remote' | 'share';
+
 export interface Toast {
   id: string;
   message: string;
@@ -49,6 +52,11 @@ interface UiState {
   settingsSection: string | null;
   /** Open Settings, at one section when given. */
   openSettings(section?: string): void;
+
+  /** The phone dialog, open at one of its views, or closed. */
+  phone: PhoneView | null;
+  openPhone(view?: PhoneView): void;
+  closePhone(): void;
 
   setTab(tab: LibraryTab): void;
   /** Merge a patch into one panel's remembered state. */
@@ -103,6 +111,10 @@ export const useUi = create<UiState>((set, get) => ({
   panels: DEFAULT_PANELS,
   panelsReady: false,
   settingsSection: null,
+  phone: null,
+
+  openPhone: (view = 'pick') => set({ phone: view }),
+  closePhone: () => set({ phone: null }),
 
   openSettings(section) {
     set({ settingsSection: section ?? null });

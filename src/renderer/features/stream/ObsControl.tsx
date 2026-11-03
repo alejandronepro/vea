@@ -28,6 +28,9 @@ export function ObsStatusStrip({ trailing }: { trailing?: ReactNode }) {
   const status = useObs((s) => s.status);
   const live = isLive(status);
   const connected = status.state === 'connected';
+  // With OBS on this computer, closed OBS is the normal state between
+  // services, and the card beside the strip already says what to do.
+  const here = useSettings((s) => obsWhere(s.settings.obs ?? DEFAULT_SETTINGS.obs!) === 'here');
 
   return (
     <section
@@ -44,7 +47,7 @@ export function ObsStatusStrip({ trailing }: { trailing?: ReactNode }) {
           {t('obs.sceneNow')} <span className="font-medium text-bone">{status.scene}</span>
         </span>
       )}
-      {!connected && <ObsError status={status} className="min-w-0 flex-1" />}
+      {!connected && !here && <ObsError status={status} className="min-w-0 flex-1" />}
       <div className="ml-auto flex items-center gap-1.5">
         {trailing}
         {connected && <StreamButton status={status} />}
