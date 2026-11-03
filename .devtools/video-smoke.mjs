@@ -105,7 +105,7 @@ const near = (a, b, tolerance = 0.02) => typeof a === 'number' && Math.abs(a - b
 
 // Assets → Browse → Documents → the deck → Send.
 await control.click('button:has-text("Recursos"), button:has-text("Assets")');
-await control.click('button[aria-haspopup="menu"]', { timeout: 3000 }).then(() => control.click('[role="menuitem"]:has-text("Explorar el equipo"), [role="menuitem"]:has-text("Browse this computer")')).catch(() => {});
+await control.click('button[aria-haspopup="menu"]', { timeout: 3000 }).then(() => control.click('[role="menuitem"][title="Explorar el equipo"], [role="menuitem"][title="Browse this computer"]')).catch(() => {});
 await control.click('nav button:has-text("Documentos"), nav button:has-text("Documents")');
 const tile = control.locator('figure', { hasText: 'Vea video.pptx' });
 await tile.waitFor({ timeout: 10000 });

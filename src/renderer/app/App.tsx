@@ -1,3 +1,4 @@
+import { PhoneDialog } from '../features/phone/PhoneDialog';
 import { useEffect, useState } from 'react';
 import { clsx } from 'clsx';
 import { Upload } from 'lucide-react';
@@ -113,6 +114,7 @@ export function App() {
       <ScreenSoundHost />
       <CommandPalette />
       <ShortcutsDialog />
+      <PhoneDialog />
       <Toasts />
     </FileDropZone>
   );

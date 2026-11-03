@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import {
-  Check,
-  Copy,
   Database,
   Download,
   FolderOpen,
@@ -17,15 +15,12 @@ import {
   Smartphone,
   Tablet,
 } from 'lucide-react';
-import QRCode from 'qrcode';
 import type { LucideIcon } from 'lucide-react';
 import type {
   AppInfo,
   HymnSyncStatus,
   RemoteDevice,
   RemoteInfo,
-  RemotePairing,
-  RemoteScope,
   UpdateStatus,
 } from '../../../shared/ipc';
 import { obsWhere, type ClockPosition, type OutputState } from '../../../shared/types';
@@ -38,7 +33,7 @@ import { useProgramSync } from '../../state/programSync';
 import { useLibrary } from '../../state/libraryStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { Button, Field, IconButton, Segmented, Select, Toggle } from '../../ui';
-import { t, type MessageKey } from '../../lib/i18n';
+import { t } from '../../lib/i18n';
 import { ObsConnection, ObsGuide, ObsHere } from '../stream/ObsControl';
 import { ObsOverlayScenes, ObsSetupHere, ObsSetupTool, ObsStreamKeys, ObsWhere } from '../stream/ObsSetup';
 import { LowerThirdsOutput } from '../stream/StreamControl';
@@ -356,8 +351,16 @@ function OutputSection() {
  */
 function StreamSection() {
   const where = useSettings((s) => obsWhere(s.settings.obs ?? DEFAULT_SETTINGS.obs!));
+  const showStream = useSettings((s) => s.settings.showStream !== false);
+  const update = useSettings((s) => s.update);
   return (
     <Section title={t('nav.stream')} hint={t('stream.settingsHint')}>
+      <Toggle
+        label={t('stream.showTab')}
+        hint={t('stream.showTabHint')}
+        checked={showStream}
+        onChange={(on) => update({ showStream: on })}
+      />
       <ObsWhere />
       {where === 'here' && (
         <>
@@ -388,6 +391,7 @@ function StreamSection() {
 }
 
 function RemoteSection() {
+  const openPhone = useUi((s) => s.openPhone);
   const enabled = useSettings((s) => s.settings.phoneRemote);
   const update = useSettings((s) => s.update);
   const [info, setInfo] = useState<RemoteInfo | null>(null);
@@ -424,146 +428,18 @@ function RemoteSection() {
         </p>
       )}
 
-      {enabled && info?.enabled && <PairPanel />}
+      {/* The code itself is in the phone dialog, the one place every phone
+          starts from; this page keeps the switch and who is allowed. */}
+      {enabled && info?.enabled && (
+        <div>
+          <Button tone="outline" icon={<Smartphone size={12} />} onClick={() => openPhone('remote')}>
+            {t('settings.remoteAdd')}
+          </Button>
+        </div>
+      )}
 
       {info && (enabled || info.devices.length > 0) && <DeviceList info={info} onChange={setInfo} />}
     </Section>
-  );
-}
-
-const SCOPE_HELP: Record<RemoteScope, MessageKey> = {
-  service: 'settings.remoteScopeServiceHelp',
-  day: 'settings.remoteScopeDayHelp',
-  always: 'settings.remoteScopeAlwaysHelp',
-};
-
-/** The code a new device scans, for the length of time the operator picks. */
-function PairPanel() {
-  const [scope, setScope] = useState<RemoteScope>('service');
-  const [pairing, setPairing] = useState<RemotePairing | null>(null);
-  const [choice, setChoice] = useState(0);
-  const [qr, setQr] = useState('');
-  const [copied, setCopied] = useState(false);
-
-  // Main hands back the same code while it has time left and a new one after,
-  // so asking often keeps the code on screen valid.
-  useEffect(() => {
-    let alive = true;
-    const read = () => void window.vea.remotePair(scope).then((next) => alive && setPairing(next));
-    read();
-    const timer = setInterval(read, 20_000);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-    };
-  }, [scope]);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
-  const url = pairing?.urls[Math.min(choice, pairing.urls.length - 1)] ?? '';
-
-  useEffect(() => {
-    if (!url) {
-      setQr('');
-      return;
-    }
-    let alive = true;
-    void QRCode.toString(url, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' }).then(
-      (svg) => alive && setQr(svg),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [url]);
-
-  if (pairing && pairing.urls.length === 0) {
-    return (
-      <p className="text-small text-bone-dim" role="status">
-        {t('settings.remoteNoNetwork')}
-      </p>
-    );
-  }
-
-  const until = pairing
-    ? new Date(pairing.expiresAt).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })
-    : '';
-
-  return (
-    <div className="flex flex-col gap-4 rounded-panel border border-ink-600 bg-ink-800 p-4">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <h3 className="text-base font-semibold text-bone">{t('settings.remoteAdd')}</h3>
-        <div className="flex-1" />
-        <span className="text-small text-bone-dim">{t('settings.remoteFor')}</span>
-        <Segmented<RemoteScope>
-          value={scope}
-          onChange={setScope}
-          options={[
-            { value: 'service', label: t('settings.remoteScopeService') },
-            { value: 'day', label: t('settings.remoteScopeDay') },
-            { value: 'always', label: t('settings.remoteScopeAlways') },
-          ]}
-        />
-      </div>
-
-      <div className="flex gap-5">
-        {/* A code reads as dark on light; the white is the quiet zone a camera needs. */}
-        <div
-          className="h-[164px] w-[164px] shrink-0 overflow-hidden rounded-control bg-white p-1 [&>svg]:h-full [&>svg]:w-full"
-          role="img"
-          aria-label={url}
-          dangerouslySetInnerHTML={{ __html: qr }}
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <p className="text-small leading-snug text-signal">{t(SCOPE_HELP[scope])}</p>
-          <ol className="flex flex-col gap-2">
-            {[t('settings.remoteStep1'), t('settings.remoteStep2'), t('settings.remoteStep3')].map((step, index) => (
-              <li key={index} className="flex items-start gap-2.5 text-small leading-snug text-bone-soft">
-                <span className="num flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-ink-700 text-micro text-bone-dim">
-                  {index + 1}
-                </span>
-                <span className="pt-px">{step}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-auto flex items-center gap-2">
-            {pairing && pairing.urls.length > 1 ? (
-              <Select
-                aria-label={t('settings.remoteAddress')}
-                value={String(choice)}
-                onChange={(event) => setChoice(Number(event.target.value))}
-              >
-                {pairing.urls.map((address, index) => (
-                  <option key={address} value={index}>
-                    {address}
-                  </option>
-                ))}
-              </Select>
-            ) : (
-              <code className="selectable num min-w-0 flex-1 truncate rounded-control border border-ink-600 bg-ink-850 px-2 py-1.5 text-small text-bone-dim">
-                {url || '…'}
-              </code>
-            )}
-            <Button
-              tone="outline"
-              disabled={!url}
-              icon={copied ? <Check size={12} /> : <Copy size={12} />}
-              onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true))}
-            >
-              {copied ? t('settings.remoteCopied') : t('settings.remoteCopy')}
-            </Button>
-          </div>
-          {until && (
-            <p className="text-micro text-bone-faint">
-              {t('settings.remoteCodeUntil')} {until}
-            </p>
-          )}
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -699,7 +575,7 @@ function TypeSection() {
         min={1.8}
         max={5}
         step={0.05}
-        format={(value) => `${value.toFixed(2)} rem`}
+        format={(value) => sizeWord(value / DEFAULT_THEME.lyricSize)}
         onChange={(lyricSize) => updateTheme({ lyricSize })}
       />
       <Slider
@@ -708,7 +584,7 @@ function TypeSection() {
         min={1.4}
         max={4.4}
         step={0.05}
-        format={(value) => `${value.toFixed(2)} rem`}
+        format={(value) => sizeWord(value / DEFAULT_THEME.verseSize)}
         onChange={(verseSize) => updateTheme({ verseSize })}
       />
       <Slider
@@ -717,7 +593,7 @@ function TypeSection() {
         min={16}
         max={140}
         step={2}
-        format={(value) => `${value} px`}
+        format={(value) => edgeWord(value / DEFAULT_THEME.safeArea)}
         onChange={(safeArea) => updateTheme({ safeArea })}
       />
 
@@ -1220,6 +1096,25 @@ function SlidePreview() {
   );
 }
 
+/**
+ * A slide size in words, from its ratio to the default. The operator is
+ * matching what they see on the wall, not a number in rem.
+ */
+function sizeWord(ratio: number): string {
+  if (ratio < 0.8) return t('settings.sizeSmaller');
+  if (ratio < 0.94) return t('settings.sizeSmall');
+  if (ratio <= 1.06) return t('settings.sizeNormal');
+  if (ratio <= 1.25) return t('settings.sizeLarge');
+  return t('settings.sizeLarger');
+}
+
+/** The space at the screen's edges, in words. */
+function edgeWord(ratio: number): string {
+  if (ratio < 0.75) return t('settings.edgeLess');
+  if (ratio <= 1.25) return t('settings.sizeNormal');
+  return t('settings.edgeMore');
+}
+
 /** Named colours to click, plus a picker for anything else. */
 function ColourRow({
   label,
@@ -1268,7 +1163,6 @@ function ColourRow({
           onChange={(event) => onChange(event.target.value)}
           className="h-7 w-9 cursor-pointer rounded-control border border-ink-600 bg-ink-850 p-0.5"
         />
-        <span className="num text-small uppercase text-bone-faint">{value}</span>
       </div>
     </Field>
   );
@@ -1304,7 +1198,7 @@ function Slider({
         onChange={(event) => onChange(Number(event.target.value))}
         className="h-1 flex-1 cursor-pointer accent-[var(--signal)]"
       />
-      <span className="num w-[68px] shrink-0 text-right text-small text-bone-dim">
+      <span className="w-[92px] shrink-0 text-right text-small text-bone-dim">
         {format(value)}
       </span>
     </div>

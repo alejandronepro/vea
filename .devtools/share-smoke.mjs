@@ -1,4 +1,4 @@
-// Drives "Desde un teléfono" end to end: the operator shows the code, a
+// Drives "De un presentador" end to end: the operator shows the code, a
 // presenter's phone joins as a guest and sends a PDF and a picture, both land
 // in Recursos under Recibidos, the operator sends the PDF, and the phone pages
 // through it — and can do nothing else.
@@ -25,13 +25,13 @@ await wait(2500);
 const control = app.windows().find((w) => !w.url().includes('#/output'));
 const press = (selector) => control.locator(selector).first().evaluate((b) => b.click());
 
-// The operator: Recursos › Añadir › Desde un teléfono.
+// The operator: Recursos › Añadir › De un presentador.
 await press('button:has-text("Recursos")');
 await wait(500);
 await press('button:has-text("Añadir")');
 await wait(300);
 await control.screenshot({ path: `${out}/1-menu.png` });
-await press('[role="menuitem"]:has-text("Desde un teléfono")');
+await press('[role="menuitem"]:has-text("De un presentador")');
 await wait(2500);
 check(await control.locator('[role="dialog"]:has-text("Recibir archivos de un presentador")').count() === 1, 'the code opens in a dialog');
 check(await control.locator('[role="dialog"] svg').count() > 0, 'the dialog shows a QR code');

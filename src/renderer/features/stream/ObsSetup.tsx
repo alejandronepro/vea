@@ -135,7 +135,8 @@ export function ObsStreamKeys() {
  * "¿Dónde está OBS?": on this computer, or on a streaming computer on the
  * network. Everything below it on the page follows this choice.
  */
-export function ObsWhere() {
+/** Choosing where OBS runs, and connecting to it when it is here. */
+export function useObsWhere(): ['here' | 'other' | null, (next: 'here' | 'other') => void] {
   const [obs, setObs] = useObsSettings();
   const where = obsWhere(obs);
   const local = (host: string) => ['localhost', '127.0.0.1', '::1'].includes(host.trim().toLowerCase());
@@ -151,6 +152,11 @@ export function ObsWhere() {
       if (local(obs.host)) void window.vea.obsDisconnect();
     }
   };
+  return [where, pick];
+}
+
+export function ObsWhere() {
+  const [where, pick] = useObsWhere();
 
   const option = (value: 'here' | 'other') => {
     const selected = where === value;

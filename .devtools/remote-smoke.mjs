@@ -122,8 +122,12 @@ await tablet.screenshot({ path: `${out}/tablet-order.png` });
 
 await control.click('[aria-label="Ajustes"]');
 await control.click('nav button:has-text("Control remoto")');
+// The code now lives in the phone dialog, opened from this page.
+await control.click('button:has-text("Conectar un dispositivo")');
 await control.click('[role="tab"]:has-text("Siempre")');
-await wait(2500);
+await wait(1500);
+await control.keyboard.press('Escape');
+await wait(1000);
 await control.screenshot({ path: `${out}/settings-devices.png` });
 
 let info = await control.evaluate(() => window.vea.remoteInfo());

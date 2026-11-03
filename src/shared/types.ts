@@ -574,6 +574,11 @@ export interface Settings {
   stream?: StreamSettings;
   /** Remote control of OBS on the streaming computer. Optional so older files still load. */
   obs?: ObsSettings;
+  /**
+   * Show the Transmisión tab. False once a church says it does not stream;
+   * unset (older files, new installs) shows it.
+   */
+  showStream?: boolean;
 }
 
 /** What is on the projector, as far as choosing a stream scene goes. */
