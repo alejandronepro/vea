@@ -5,22 +5,16 @@ import {
   Download,
   FolderOpen,
   Keyboard,
-  Laptop,
   ListMusic,
   MonitorPlay,
   Radio,
-  Pencil,
   RotateCcw,
   Sliders,
-  Smartphone,
-  Tablet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type {
   AppInfo,
   HymnSyncStatus,
-  RemoteDevice,
-  RemoteInfo,
   UpdateStatus,
 } from '../../../shared/ipc';
 import { obsWhere, type ClockPosition, type OutputState } from '../../../shared/types';
@@ -63,10 +57,10 @@ const TEXT_COLOURS = ['#F6F3EE', '#FFFFFF', '#F5E6C8', '#111111'];
 const ACCENT_COLOURS = ['#35C6C0', '#F5A623', '#FF4A35', '#8FD46A', '#FFFFFF'];
 const BACKDROPS = ['#080706', '#000000', '#101A2B', '#1B1030', '#2A1410', '#F6F3EE'];
 
-type SectionId = 'general' | 'screen' | 'library' | 'remote' | 'stream' | 'data';
+type SectionId = 'general' | 'screen' | 'library' | 'stream' | 'data';
 
 /**
- * Six places, not eleven. Five of the old sections held one or two controls
+ * Five places, not eleven. (The phone's page moved into the Teléfono dialog.) Five of the old sections held one or two controls
  * (Biblia was a version picker the Bible tab already has; Datos was a path),
  * and Tipografía and Colores each drew the same slide. Now each place is one
  * job: how the screen looks, what the library plays, the phone, the stream,
@@ -76,7 +70,6 @@ const SECTIONS: { id: SectionId; icon: LucideIcon; label(): string }[] = [
   { id: 'general', icon: Sliders, label: () => t('settings.general') },
   { id: 'screen', icon: MonitorPlay, label: () => t('settings.navScreen') },
   { id: 'library', icon: ListMusic, label: () => t('settings.navLibrary') },
-  { id: 'remote', icon: Smartphone, label: () => t('settings.remote') },
   { id: 'stream', icon: Radio, label: () => t('nav.stream') },
   { id: 'data', icon: Database, label: () => t('settings.navData') },
 ];
@@ -126,6 +119,13 @@ export function SettingsPanel() {
     useUi.setState({ settingsSection: null });
   }, [asked]);
 
+  // Before OBS is set up, the Transmisión tab shows the very same first
+  // question, so the rail leaves it there. It comes back once there are steps
+  // to keep here, or when the tab has been hidden and needs a way back.
+  const streamUnset = useSettings(
+    (s) => obsWhere(s.settings.obs ?? DEFAULT_SETTINGS.obs!) === null && s.settings.showStream !== false,
+  );
+
   // A typography change is only believable when the screen follows it.
   useEffect(() => {
     refreshTheme();
@@ -134,7 +134,7 @@ export function SettingsPanel() {
   return (
     <div className="flex h-full min-h-0">
       <nav className="rule-r flex w-[calc(210px*var(--ui-scale))] shrink-0 flex-col gap-0.5 overflow-y-auto p-2">
-        {SECTIONS.map(({ id, icon: Icon, label }) => {
+        {SECTIONS.filter(({ id }) => id !== 'stream' || !streamUnset).map(({ id, icon: Icon, label }) => {
           const active = section === id;
           return (
             <button
@@ -179,7 +179,6 @@ export function SettingsPanel() {
               <BibleSection />
             </div>
           )}
-          {section === 'remote' && <RemoteSection />}
           {section === 'stream' && <StreamSection />}
           {section === 'data' && (
             <div className="flex flex-col gap-10">
@@ -390,153 +389,6 @@ function StreamSection() {
   );
 }
 
-function RemoteSection() {
-  const openPhone = useUi((s) => s.openPhone);
-  const enabled = useSettings((s) => s.settings.phoneRemote);
-  const update = useSettings((s) => s.update);
-  const [info, setInfo] = useState<RemoteInfo | null>(null);
-
-  // Devices come and go while this page is open, so it is read again.
-  useEffect(() => {
-    let alive = true;
-    const read = () => void window.vea.remoteInfo().then((next) => alive && setInfo(next));
-    read();
-    const timer = setInterval(read, 2000);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-    };
-  }, []);
-
-  const toggle = async (on: boolean) => {
-    update({ phoneRemote: on });
-    setInfo(await window.vea.setRemoteEnabled(on));
-  };
-
-  return (
-    <Section title={t('settings.remote')} hint={t('settings.remoteHint')}>
-      <Toggle
-        label={t('settings.remoteEnable')}
-        hint={enabled ? t('settings.remoteEnableHelp') : t('settings.remoteOff')}
-        checked={enabled}
-        onChange={(on) => void toggle(on)}
-      />
-
-      {enabled && info?.error && (
-        <p className="text-small text-bone-dim" role="alert">
-          {t('settings.remoteError')} {info.error}
-        </p>
-      )}
-
-      {/* The code itself is in the phone dialog, the one place every phone
-          starts from; this page keeps the switch and who is allowed. */}
-      {enabled && info?.enabled && (
-        <div>
-          <Button tone="outline" icon={<Smartphone size={12} />} onClick={() => openPhone('remote')}>
-            {t('settings.remoteAdd')}
-          </Button>
-        </div>
-      )}
-
-      {info && (enabled || info.devices.length > 0) && <DeviceList info={info} onChange={setInfo} />}
-    </Section>
-  );
-}
-
-const DEVICE_ICON = { phone: Smartphone, tablet: Tablet, computer: Laptop } as const;
-
-/** Every device allowed to control Vea, and a way to stop each one. */
-function DeviceList({ info, onChange }: { info: RemoteInfo; onChange(info: RemoteInfo): void }) {
-  const [renaming, setRenaming] = useState<string | null>(null);
-  const [draft, setDraft] = useState('');
-
-  const until = (device: RemoteDevice) =>
-    device.scope === 'always'
-      ? t('settings.remoteForever')
-      : device.scope === 'day'
-        ? t('settings.remoteUntilMidnight')
-        : t('settings.remoteUntilClose');
-
-  const commitRename = async (id: string) => {
-    setRenaming(null);
-    if (draft.trim()) onChange(await window.vea.remoteRename(id, draft));
-  };
-
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-baseline gap-2.5">
-        <h3 className="text-base font-semibold text-bone">{t('settings.remoteDevices')}</h3>
-        <div className="flex-1" />
-        {info.devices.length > 1 && (
-          <Button tone="quiet" size="sm" onClick={() => void window.vea.remoteForget('all').then(onChange)}>
-            {t('settings.remoteRemoveAll')}
-          </Button>
-        )}
-      </div>
-
-      {info.devices.length === 0 ? (
-        <p className="text-small text-bone-faint">{t('settings.remoteNoDevices')}</p>
-      ) : (
-        <ul className="flex flex-col overflow-hidden rounded-panel border border-ink-600">
-          {info.devices.map((device) => {
-            const Icon = DEVICE_ICON[device.kind];
-            return (
-              <li
-                key={device.id}
-                className="flex h-[calc(44px*var(--ui-scale))] items-center gap-3 border-b border-ink-600 bg-ink-850 px-3 last:border-b-0"
-              >
-                <Icon size={16} className={device.online ? 'shrink-0 text-signal' : 'shrink-0 text-bone-dim'} />
-                <div className="min-w-0 flex-1">
-                  {renaming === device.id ? (
-                    <input
-                      autoFocus
-                      value={draft}
-                      maxLength={60}
-                      aria-label={t('settings.remoteRename')}
-                      onChange={(event) => setDraft(event.target.value)}
-                      onBlur={() => void commitRename(device.id)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter') void commitRename(device.id);
-                        if (event.key === 'Escape') setRenaming(null);
-                      }}
-                      className="h-6 w-full rounded-control border border-signal-edge bg-ink-750 px-1.5 text-base text-bone outline-none"
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      title={t('settings.remoteRename')}
-                      onClick={() => {
-                        setDraft(device.name);
-                        setRenaming(device.id);
-                      }}
-                      className="group flex max-w-full items-center gap-1.5 text-left text-base text-bone"
-                    >
-                      <span className="truncate">{device.sender ? `${device.sender} (${device.name})` : device.name}</span>
-                      {device.role === 'guest' && (
-                        <span className="shrink-0 text-small text-bone-dim">· {t('settings.remoteGuest')}</span>
-                      )}
-                      <Pencil size={11} className="shrink-0 text-bone-faint opacity-0 group-hover:opacity-100" />
-                    </button>
-                  )}
-                </div>
-                <span className="flex w-[130px] shrink-0 items-center gap-1.5 text-small">
-                  <span className={clsx('h-1.5 w-1.5 rounded-full', device.online ? 'bg-signal' : 'bg-ink-500')} />
-                  <span className={device.online ? 'text-signal' : 'text-bone-faint'}>
-                    {device.online ? t('settings.remoteOnline') : t('settings.remoteOffline')}
-                  </span>
-                </span>
-                <span className="w-[130px] shrink-0 text-small text-bone-dim">{until(device)}</span>
-                <Button tone="outline" size="sm" onClick={() => void window.vea.remoteForget(device.id).then(onChange)}>
-                  {t('settings.remoteRemove')}
-                </Button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
-}
 
 function TypeSection() {
   const settings = useSettings((s) => s.settings);

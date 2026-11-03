@@ -125,7 +125,9 @@ export function Transport() {
                 {[
                   offDeck ? `${t('transport.waiting')}: ${cueTitle(current.cue)}` : '',
                   offDeck ? '' : slideDescription(current, slideIndex),
-                  slides > 1 && !offDeck
+                  // A hymn already says which stanza; a slide count beside it
+                  // was a second numbering for the same moment.
+                  slides > 1 && !offDeck && current.slides[slideIndex]?.kind !== 'hymn'
                     ? t('transport.slideOf')
                         .replace('{n}', String(slideIndex + 1))
                         .replace('{total}', String(slides))
@@ -276,15 +278,18 @@ export function Transport() {
           )}
           <ChevronUp size={12} className={clsx('transition-transform', !fondoOpen && 'rotate-180')} />
         </button>
-        <Hold
-          label={t('transport.ticker')}
-          title={t('transport.tickerHint')}
-          on={ticker.show}
-          tone="onair"
-          disabled={!ticker.show && tickerLines(ticker.text).length === 0}
-          onClick={() => setTicker({ show: !ticker.show })}
-          icon={<Rss size={14} />}
-        />
+        {/* Greyed out every week for a church that never wrote a ticker,
+            so it waits until there is one to show. */}
+        {(ticker.show || tickerLines(ticker.text).length > 0) && (
+          <Hold
+            label={t('transport.ticker')}
+            title={t('transport.tickerHint')}
+            on={ticker.show}
+            tone="onair"
+            onClick={() => setTicker({ show: !ticker.show })}
+            icon={<Rss size={14} />}
+          />
+        )}
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5 border-l border-ink-600 pl-3">
@@ -296,14 +301,20 @@ export function Transport() {
           onClick={() => setBlack(!black)}
           icon={<CircleSlash size={14} />}
         />
-        <Hold
-          label={t('transport.freeze')}
-          title={t('transport.freezeHint')}
-          on={freeze}
-          tone="stage"
-          onClick={() => setFreeze(!freeze)}
-          icon={<Snowflake size={14} />}
-        />
+        {/* Freezing is a video-desk idea few volunteers need, and a third
+            "make it stop" button beside Negro and Terminar asked them to
+            guess. It lives on the F key now; the button shows only while a
+            freeze is on, so it can always be undone from here. */}
+        {freeze && (
+          <Hold
+            label={t('transport.freeze')}
+            title={t('transport.freezeHint')}
+            on={freeze}
+            tone="stage"
+            onClick={() => setFreeze(false)}
+            icon={<Snowflake size={14} />}
+          />
+        )}
       </div>
 
       <div className="flex shrink-0 items-center border-l border-ink-600 pl-3">
@@ -493,7 +504,14 @@ function slideDescription(current: ResolvedCue, slideIndex: number): string {
   if (!slide || slide.kind !== 'hymn') return '';
   if (slide.data.variant === 'title') return t('hymnal.titleSlide');
   if (slide.data.variant === 'chorus') return t('hymnal.chorus');
-  return `${t('hymnal.stanza')} ${slide.data.marker}`;
+  // Counted in stanzas, the way the hymnal and the chips beside this line
+  // count them. "3 de 5" counted slides, title included, so it never agreed.
+  const stanzas = new Set(
+    current.slides.flatMap((s) => (s.kind === 'hymn' && s.data.variant !== 'title' && s.data.variant !== 'chorus' ? [s.data.marker] : [])),
+  ).size;
+  return stanzas > 1
+    ? `${t('hymnal.stanza')} ${slide.data.marker} ${t('common.of')} ${stanzas}`
+    : `${t('hymnal.stanza')} ${slide.data.marker}`;
 }
 
 function firstPlayable(deck: Cue[]): number {

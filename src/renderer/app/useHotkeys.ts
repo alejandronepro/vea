@@ -200,7 +200,7 @@ export const SHORTCUTS: { keys: string[]; description: string }[] = [
   { keys: ['F5'], description: 'Abrir la vista del presentador' },
   { keys: ['↑', '↓'], description: 'Parte anterior y siguiente del programa' },
   { keys: ['B'], description: 'Poner la pantalla en negro (también el punto)' },
-  { keys: ['F'], description: 'Congelar la imagen' },
+  { keys: ['F'], description: 'Congelar la imagen mientras preparas lo siguiente. F otra vez la suelta' },
   { keys: ['Esc'], description: 'Salir del presentador o descartar lo preparado. Nunca vacía la pantalla' },
   { keys: [MOD_KEY, 'K'], description: 'Buscar en todo' },
   { keys: [MOD_KEY, '1'], description: 'Ir a una pestaña de la biblioteca' },

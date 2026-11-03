@@ -99,7 +99,7 @@ export function App() {
 
           {/* The monitors grow with the window (30%, 440–640px): on a 1080p screen the
               picture of the projector was laptop-sized beside an empty middle. */}
-          <aside className="flex w-[clamp(calc(440px*var(--ui-scale)),30vw,calc(640px*var(--ui-scale)))] shrink-0 flex-col bg-ink-850">
+          <aside className="flex w-[clamp(calc(440px*var(--ui-scale)),30vw,calc(640px*var(--ui-scale)))] shrink-0 flex-col bg-ink-850 max-[1200px]:w-[calc(400px*var(--ui-scale))]">
             <Monitors />
             <ServiceRundown />
           </aside>
