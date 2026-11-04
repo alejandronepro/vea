@@ -858,27 +858,17 @@ function DataSection() {
 
   return (
     <Section title={t('settings.data')}>
-      <Field label={t('settings.dataFolder')}>
-        <div className="flex items-center gap-2.5">
-          <code className="selectable min-w-0 flex-1 truncate rounded-control border border-ink-600 bg-ink-850 px-2 py-1.5 text-small text-bone-dim">
-            {info?.dataDir ?? '…'}
-          </code>
-          <Button
-            tone="outline"
-            icon={<FolderOpen size={12} />}
-            onClick={() => void window.vea.revealDataDir()}
-          >
-            {t('settings.revealData')}
-          </Button>
-        </div>
-      </Field>
-
-      {info && (
-        <p className="num text-small text-bone-faint">
-          Vea {info.version} · Electron {info.electron}
-          {info.migratedFromLegacy && ' · datos importados de la versión anterior'}
+      {/* The version is under Actualizaciones and the path means nothing to
+          a volunteer: the button that opens the folder is what they need. */}
+      <div className="flex items-center gap-2.5">
+        <p className="min-w-0 flex-1 text-small text-bone-dim" title={info?.dataDir}>
+          {t('settings.dataWhere')}
+          {info?.migratedFromLegacy && ` ${t('settings.dataMigrated')}`}
         </p>
-      )}
+        <Button tone="outline" icon={<FolderOpen size={12} />} onClick={() => void window.vea.revealDataDir()}>
+          {t('settings.revealData')}
+        </Button>
+      </div>
     </Section>
   );
 }

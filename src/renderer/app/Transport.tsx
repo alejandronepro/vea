@@ -499,7 +499,7 @@ function Elapsed({ since }: { since: number }) {
 }
 
 /** Which part of a hymn is showing. Other cue kinds say nothing extra. */
-function slideDescription(current: ResolvedCue, slideIndex: number): string {
+export function slideDescription(current: ResolvedCue, slideIndex: number): string {
   const slide = current.slides[slideIndex];
   if (!slide || slide.kind !== 'hymn') return '';
   if (slide.data.variant === 'title') return t('hymnal.titleSlide');

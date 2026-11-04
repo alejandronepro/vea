@@ -125,8 +125,10 @@ await control.bringToFront();
 // Presenter view.
 await control.keyboard.press('F5');
 await control.waitForTimeout(800);
-const notes = await control.locator('[data-testid="presenter-notes"]').innerText().catch(() => '');
-check(notes.includes('Gracias') === false && notes.length > 0, 'presenter view open with a notes panel');
+// This slide has no notes, so the presenter gives the room to Siguiente.
+const opened = await control.locator('[role=dialog][aria-label="Presentador"]').count();
+const notes = await control.locator('[data-testid="presenter-notes"]').count();
+check(opened === 1 && notes === 0, 'presenter view open, no notes panel on a slide without notes');
 await control.keyboard.press('Home');
 await waitForSlide(1);
 await control.waitForTimeout(400);

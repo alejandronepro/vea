@@ -27,6 +27,10 @@ await shot('00-first');
 for (const [i, tab] of ['Himnario', 'Biblia', 'Recursos', 'Mensajes', 'Transmisión'].entries()) {
   await tryc(`nav button:has-text("${tab}")`);
   await shot(`1${i}-${tab}`);
+  if (tab === 'Biblia') {
+    await control.locator('[data-verse-list] li').nth(0).click().catch(() => console.log('miss verse'));
+    await shot('11b-Biblia-verse');
+  }
 }
 await tryc('nav button:has-text("Himnario")');
 await tryc('button:has-text("Programas")');
@@ -62,6 +66,11 @@ await control.keyboard.press('ArrowRight');
 await shot('62-hymn-next');
 await tryc('button:has-text("Fondo")');
 await shot('63-fondo');
+await tryc('[role=dialog] button:has-text("Cruz al amanecer")');
+await control.locator('[role=dialog] figure').first().hover().catch(() => console.log('miss figure'));
+await shot('63a-fondo-hover');
+await tryc('[role=dialog] button:has-text("Añadir imagen")');
+await shot('63b-fondo-menu');
 await control.keyboard.press('Escape');
 await tryc('button:has-text("Presentador")');
 await wait(1500);

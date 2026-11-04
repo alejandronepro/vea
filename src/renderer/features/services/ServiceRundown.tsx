@@ -30,6 +30,9 @@ import { t } from '../../lib/i18n';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
 
+/** Programs, not counting archived ones, before the menu offers folders. */
+const FOLDERS_FROM = 6;
+
 /**
  * The rundown.
  *
@@ -359,12 +362,16 @@ function ServiceBrowser({ open, onClose }: { open: Service | null; onClose(): vo
     .sort(byUpdatedDesc);
 
   const empty = childFolders.length === 0 && childServices.length === 0;
+  // Folders are for a church with a long list. Until there is one, the menu is
+  // a plain list of programs: no trail, no "Nueva carpeta", no empty folder.
+  const showFolders =
+    folders.length > 0 || services.filter((service) => !service.archived).length >= FOLDERS_FROM;
 
   return (
     <div className="rise absolute left-2 right-2 top-8 z-30 overflow-hidden rounded-panel border border-ink-600 bg-ink-800 shadow-lift">
       {/* The trail. Every level is a click back, and the arrow at the left is
           the one control that always means "up one". */}
-      <div className="rule-b flex h-8 items-center gap-0.5 px-1.5">
+      {showFolders && <div className="rule-b flex h-8 items-center gap-0.5 px-1.5">
         <IconButton
           label={t('common.back')}
           size="sm"
@@ -398,12 +405,12 @@ function ServiceBrowser({ open, onClose }: { open: Service | null; onClose(): vo
             </button>
           </span>
         ))}
-      </div>
+      </div>}
 
       <div className="max-h-[300px] overflow-y-auto py-1">
         {empty && (
           <p className="px-3 py-4 text-small leading-relaxed text-bone-faint">
-            {t('service.emptyFolder')}
+            {showFolders ? t('service.emptyFolder') : t('service.noneYet')}
           </p>
         )}
 
@@ -474,9 +481,11 @@ function ServiceBrowser({ open, onClose }: { open: Service | null; onClose(): vo
           />
         ) : (
           <>
-            <Button size="sm" icon={<FolderPlus size={12} />} onClick={() => setNaming(true)}>
-              {t('service.newFolder')}
-            </Button>
+            {showFolders && (
+              <Button size="sm" icon={<FolderPlus size={12} />} onClick={() => setNaming(true)}>
+                {t('service.newFolder')}
+              </Button>
+            )}
             <Button
               size="sm"
               className="text-signal"
