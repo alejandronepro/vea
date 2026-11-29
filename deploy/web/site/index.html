@@ -305,7 +305,13 @@
     arm(document.querySelector('.js-win'), win, 'Windows');
     arm(document.querySelector('.js-mac'), mac, 'Mac');
 
-    const newest = [win, mac].filter(Boolean).map((r) => r.version).sort().pop();
+    // Compare versions number by number: as text, '0.1.9' sorts after '0.1.37'.
+    const newer = (a, b) => {
+      const x = a.split('.').map(Number), y = b.split('.').map(Number);
+      for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+      return false;
+    };
+    const newest = [win, mac].filter(Boolean).map((r) => r.version).reduce((a, v) => (!a || newer(v, a) ? v : a), '');
     document.querySelectorAll('.js-version').forEach((v) => (v.textContent = newest ? t('version', newest) : t('version.none')));
 
     // The hero offers this computer's build, and falls back to the section.
