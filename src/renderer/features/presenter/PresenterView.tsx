@@ -22,6 +22,7 @@ import { assetUrl } from '../../lib/assetUrl';
 import { timecode } from '../../lib/util';
 import { t } from '../../lib/i18n';
 import { refusePointerFocus } from '../../ui';
+import { slideDescription } from '../../app/Transport';
 import { StillMedia } from '../../output/slides/deckMedia';
 import { slideMediaOf, useSlideMedia } from '../../state/slideMedia';
 
@@ -71,7 +72,12 @@ function Presenter({ onClose }: { onClose(): void }) {
   // Within a cue the next slide is known without a running service; past its
   // end it is whatever the service has queued.
   const nextSlide = current && slideIndex + 1 < total ? current.slides[slideIndex + 1] : (upNext?.slide ?? null);
-  const nextLabel = current && slideIndex + 1 < total ? `${t('slides.slide')} ${slideIndex + 2}` : (upNext?.label ?? '');
+  // The same words as the bar under the control window: a hymn is counted in
+  // stanzas there, so it is here too.
+  const describe = (index: number) =>
+    (current && slideDescription(current, index)) || `${t('slides.slide')} ${index + 1} ${t('common.of')} ${total}`;
+  const nextLabel = current && slideIndex + 1 < total ? describe(slideIndex + 1) : (upNext?.label ?? '');
+  const hasNotes = Boolean(notes.trim());
   const nextState: OutputState | null = nextSlide ? { ...live, slide: nextSlide, black: false, freeze: false } : null;
 
   return (
@@ -82,7 +88,7 @@ function Presenter({ onClose }: { onClose(): void }) {
         </p>
         {total > 0 && (
           <span className="num shrink-0 text-mid text-bone-soft">
-            {t('slides.slide')} {slideIndex + 1} / {total}
+            {describe(slideIndex)}
           </span>
         )}
         <Stopwatch />
@@ -105,15 +111,19 @@ function Presenter({ onClose }: { onClose(): void }) {
         </section>
 
         <section className="flex min-w-0 flex-1 flex-col gap-4">
-          <div className="flex h-[38%] min-h-0 flex-col gap-2">
-            <h2 className="label shrink-0">{t('presenter.next')}</h2>
+          <div className={clsx('flex min-h-0 flex-col gap-2', hasNotes ? 'h-[38%]' : 'flex-1')}>
+            {/* What comes next is named beside its heading, so it stays by
+                the picture however tall this column is. */}
+            <div className="flex shrink-0 items-baseline gap-2">
+              <h2 className="label shrink-0">{t('presenter.next')}</h2>
+              <p className="min-w-0 truncate text-small text-bone-dim">{nextLabel}</p>
+            </div>
             <StillMedia.Provider value>
               <FitCanvas state={nextState} empty={t('presenter.end')} />
             </StillMedia.Provider>
-            <p className="shrink-0 truncate text-small text-bone-dim">{nextLabel}</p>
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col gap-2">
+          {hasNotes && <div className="flex min-h-0 flex-1 flex-col gap-2">
             <div className="flex shrink-0 items-center gap-1">
               <h2 className="label flex-1">{t('presenter.notes')}</h2>
               <SmallButton label={t('presenter.smaller')} onClick={() => setNotesSize((n) => Math.max(14, n - 4))}>
@@ -128,9 +138,9 @@ function Presenter({ onClose }: { onClose(): void }) {
               className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap rounded-panel border border-ink-600 bg-ink-850 p-4 leading-snug text-bone"
               style={{ fontSize: notesSize }}
             >
-              {notes.trim() ? notes : <span className="text-bone-faint">{t('presenter.noNotes')}</span>}
+              {notes}
             </div>
-          </div>
+          </div>}
         </section>
       </div>
 
@@ -321,6 +331,7 @@ function Stopwatch() {
 
   return (
     <div className="flex shrink-0 items-center gap-1" title={t('presenter.timer')}>
+      <span className="label">{t('presenter.timer')}</span>
       <span className={clsx('num min-w-[64px] text-right text-head font-semibold', running ? 'text-bone' : 'text-bone-faint')}>
         {timecode(elapsed / 1000)}
       </span>
@@ -355,8 +366,9 @@ function WallClock() {
     return () => clearInterval(id);
   }, []);
   return (
-    <span className="num shrink-0 text-mid text-bone-dim">
-      {now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}
+    <span className="flex shrink-0 items-center gap-1.5 text-mid text-bone-dim">
+      <span className="label">{t('presenter.clock')}</span>
+      <span className="num">{now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</span>
     </span>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { Ban, Monitor, Plus, Star, X } from 'lucide-react';
+import { Ban, ChevronDown, FileUp, Monitor, Plus, X } from 'lucide-react';
 import type { Asset } from '../../../shared/types';
 import { baseName } from '../../lib/assetUrl';
 import { t } from '../../lib/i18n';
@@ -123,19 +123,7 @@ function BackgroundSection() {
           <h2 className="label">{t('fondo.background')}</h2>
           <p className="text-small text-bone-faint">{t('fondo.backgroundHint')}</p>
         </div>
-        <Button
-          tone="outline"
-          size="sm"
-          icon={<Monitor size={12} />}
-          title={t('assets.wallpaperHint')}
-          disabled={busy}
-          onClick={() => void importWallpaper()}
-        >
-          {t('assets.wallpaper')}
-        </Button>
-        <Button tone="outline" size="sm" icon={<Plus size={12} />} onClick={() => void addPicture()}>
-          {t('fondo.addPicture')}
-        </Button>
+        <AddPictureMenu busy={busy} onFiles={() => void addPicture()} onWallpaper={() => void importWallpaper()} />
       </header>
 
       <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(150px*var(--ui-scale)),1fr))] gap-2.5">
@@ -181,26 +169,63 @@ function BackgroundSection() {
                     </div>
                   )}
                 </div>
-                <span className="block truncate px-2 py-1.5 pr-8 text-small text-bone-soft" title={asset.name}>
+                <span className="block truncate px-2 py-1.5 text-small text-bone-soft" title={asset.name}>
                   {asset.name}
                 </span>
               </button>
-              <IconButton
-                label={house ? t('assets.houseBackground') : t('assets.setHouse')}
-                size="sm"
-                className={clsx(
-                  'absolute bottom-1 right-1',
-                  house ? 'text-stage hover:text-stage' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100',
-                )}
+              {/* Said in words, on the picture: a bare star needed explaining. */}
+              <button
+                type="button"
+                aria-pressed={house}
                 onClick={() => toggleHouse(asset)}
+                className={clsx(
+                  'absolute right-1 top-1 rounded-control border bg-ink-900 px-1.5 py-0.5 text-micro font-medium opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100',
+                  house ? 'border-stage text-stage' : 'border-ink-500 text-bone-soft hover:text-bone',
+                )}
               >
-                <Star size={12} fill={house ? 'currentColor' : 'none'} />
-              </IconButton>
+                {house ? t('fondo.houseOff') : t('assets.setHouse')}
+              </button>
             </figure>
           );
         })}
       </div>
     </section>
+  );
+}
+
+/** Añadir imagen: from a file, or the computer's own desktop picture. */
+function AddPictureMenu({ busy, onFiles, onWallpaper }: { busy: boolean; onFiles(): void; onWallpaper(): void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  }, [open]);
+  const item =
+    'flex w-full items-center gap-2 rounded-control px-2.5 py-1.5 text-left text-base text-bone-soft transition-colors hover:bg-ink-700 hover:text-bone disabled:opacity-50';
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <Button tone="outline" size="sm" icon={<Plus size={12} />} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(!open)}>
+        {t('fondo.addPicture')}
+        <ChevronDown size={11} />
+      </Button>
+      {open && (
+        <div role="menu" className="rise absolute right-0 top-[calc(100%+4px)] z-40 w-[240px] rounded-float border border-ink-600 bg-ink-800 p-1 shadow-lift">
+          <button type="button" role="menuitem" className={item} onClick={() => { setOpen(false); onFiles(); }}>
+            <FileUp size={13} className="shrink-0 text-bone-faint" />
+            {t('fondo.fromFiles')}
+          </button>
+          <button type="button" role="menuitem" className={item} disabled={busy} title={t('assets.wallpaperHint')} onClick={() => { setOpen(false); onWallpaper(); }}>
+            <Monitor size={13} className="shrink-0 text-bone-faint" />
+            {t('assets.wallpaper')}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
