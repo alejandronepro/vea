@@ -748,7 +748,13 @@ function UpdatesSection() {
 function describeUpdate(status: UpdateStatus): string {
   switch (status.state) {
     case 'unsupported':
-      return `Vea ${status.current}. ${status.message === 'portable' ? t('settings.updatePortable') : t('settings.updateUnsupported')}`;
+      return `Vea ${status.current}. ${t(
+        status.message === 'portable'
+          ? 'settings.updatePortable'
+          : status.message === 'move'
+            ? 'settings.updateMove'
+            : 'settings.updateUnsupported',
+      )}`;
     case 'checking':
       return t('settings.updateChecking');
     case 'downloading':

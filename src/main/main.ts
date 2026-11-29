@@ -14,7 +14,7 @@ import { createControlWindow, getControlWindow, openOutputWindow, watchDisplays,
 import type { Settings } from '../shared/types';
 import { DEFAULT_SETTINGS } from '../shared/schema';
 import { dataDir, ensureDir } from './paths';
-import { startUpdater } from './updater';
+import { startUpdater, updateReady } from './updater';
 import { startHymnSync } from './hymnSync';
 import { stopDownloads } from './downloader';
 import { startRemote, stopRemote } from './remote';
@@ -122,7 +122,9 @@ app.on('will-quit', () => {
 });
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
+  // On a Mac, closing the window normally leaves Vea in the Dock. With an
+  // update waiting, closing it means "done for today": quit so it installs.
+  if (process.platform !== 'darwin' || updateReady()) app.quit();
 });
 
 process.on('uncaughtException', (err) => {

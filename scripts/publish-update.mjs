@@ -9,8 +9,9 @@
  *   npm run publish:update -- --out DIR # → a folder, to upload online yourself
  *
  * What it uploads: Vea-Setup-<v>.exe and, when built, Vea-<v>-mac.dmg; then
- * latest.yml with a `signature:` line added, and mac.yml, which only the
- * website reads (a Mac copy is updated by downloading it again). The .yml
+ * latest.yml with a `signature:` line added, and mac.yml, signed the same way
+ * over "mac\n<version>\n<sha512>", which installed Mac copies (0.1.39 and
+ * later) update from and the website's download button reads. The .yml
  * files go last, so nothing checking mid-upload sees a version whose file is
  * not there yet.
  *
@@ -78,9 +79,13 @@ const dmg = path.join(release, dmgName);
 if (fs.existsSync(dmg)) {
   const bytes = fs.readFileSync(dmg);
   const dmgSha = crypto.createHash('sha512').update(bytes).digest('base64');
+  // "mac\n" first, so this signature can never pass for a Windows one.
+  const macSignature = crypto
+    .sign(null, Buffer.from(`mac\n${version}\n${dmgSha}`), fs.readFileSync(keyFile, 'utf8'))
+    .toString('base64');
   fs.writeFileSync(
     path.join(staging, 'mac.yml'),
-    `version: ${version}\npath: ${dmgName}\nsha512: ${dmgSha}\nsize: ${bytes.length}\n`,
+    `version: ${version}\npath: ${dmgName}\nsha512: ${dmgSha}\nsize: ${bytes.length}\nsignature: ${macSignature}\n`,
   );
   binaries.push(dmg);
   manifests.push('mac.yml');

@@ -184,7 +184,8 @@ export interface AppInfo {
 
 /**
  * Where the updater is. `unsupported` carries why in `message`: `portable`
- * (the zip, updated by hand), `dev` or `platform`.
+ * (the zip, updated by hand), `move` (a Mac copy outside a folder it can
+ * write to, such as one run from the dmg), `dev` or `platform`.
  */
 export interface UpdateStatus {
   state: 'idle' | 'unsupported' | 'checking' | 'up-to-date' | 'downloading' | 'ready' | 'error';
