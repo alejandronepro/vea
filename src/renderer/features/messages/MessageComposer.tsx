@@ -9,7 +9,6 @@ import {
   AlignVerticalJustifyStart,
   Bookmark,
   ChevronDown,
-  Megaphone,
   MonitorUp,
   Play,
   RotateCcw,
@@ -33,7 +32,6 @@ import { useSettings } from '../../state/settingsStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import {
   Button,
-  Empty,
   IconButton,
   PanelBar,
   refusePointerFocus,
@@ -145,14 +143,13 @@ export function MessageComposer() {
     <div className="flex min-h-0 flex-1">
       {/* Saved notices sit on the left, where every other panel keeps the list
           you pick from. The thing being made is in the middle. */}
-      <aside className="rule-r flex w-[calc(250px*var(--ui-scale))] shrink-0 flex-col">
+      {/* Until the first notice is saved the column would only explain
+          itself, so it stays out of the way; Guardar aviso is in the footer. */}
+      {presets.length > 0 && <aside className="rule-r flex w-[calc(250px*var(--ui-scale))] shrink-0 flex-col">
         <header className="rule-b flex h-row shrink-0 items-center px-3">
           <h2 className="label">{t('messages.presets')}</h2>
         </header>
 
-        {presets.length === 0 ? (
-          <Empty icon={<Megaphone size={20} />}>{t('messages.presetsEmpty')}</Empty>
-        ) : (
           <ul className="min-h-0 flex-1 overflow-y-auto">
             {presets.map((preset) => {
               // A notice saved before an option existed keeps the look it had.
@@ -217,9 +214,7 @@ export function MessageComposer() {
               );
             })}
           </ul>
-        )}
-
-      </aside>
+      </aside>}
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* The words come first: most weeks the operator types a line and

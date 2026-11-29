@@ -600,8 +600,12 @@ export function BibleBrowser() {
         <PanelBar
           actions={
             <>
-              <AddToProgram
-                disabled={!canSend}
+              {/* Until a verse is picked there is nothing to send. Say so,
+                  rather than leaving two greyed buttons that look broken. */}
+              {!canSend && (
+                <span className="truncate text-small text-bone-dim">{t('bible.pickHint')}</span>
+              )}
+              {canSend && <AddToProgram
                 onAdd={() =>
                   addCueToService(
                     bibleCue(ref, language, {
@@ -610,7 +614,7 @@ export function BibleBrowser() {
                     }),
                   )
                 }
-              />
+              />}
               <Button
                 tone="solid"
                 icon={<Play size={12} />}
@@ -1134,8 +1138,15 @@ function BookRow({
   active: boolean;
   onSelect(): void;
 }) {
+  // The open book is always in sight: opening Salmos from search or a program
+  // used to leave the list sitting at Génesis.
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (active) ref.current?.scrollIntoView({ block: 'center' });
+  }, [active]);
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onSelect}
       className={clsx(
