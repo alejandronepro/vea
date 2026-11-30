@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { Check, Copy, Play, Plus, RefreshCw, Settings2, Trash2, X } from 'lucide-react';
-import type { StreamInfo } from '../../../shared/ipc';
+import { Check, Copy, Play, Plus, RefreshCw, Settings2, ShieldCheck, Trash2, X } from 'lucide-react';
+import type { FirewallInfo, FirewallRepair, StreamInfo } from '../../../shared/ipc';
 import type { StreamSettings } from '../../../shared/types';
 import {
   LOWER_THIRD_STYLES,
@@ -18,7 +18,7 @@ import { useUi } from '../../state/uiStore';
 import { streamFrame, useStreamCard, useStreamFrame } from '../../state/streamOverlay';
 import { uid } from '../../lib/util';
 import { Button, Chip, IconButton, Input, Toggle } from '../../ui';
-import { t } from '../../lib/i18n';
+import { t, type MessageKey } from '../../lib/i18n';
 
 /** Shown in each design tile. */
 const SAMPLE = { kind: 'card' as const, title: 'Pr. Daniel Rodríguez', subtitle: 'Predicador' };
@@ -408,6 +408,7 @@ function OutputBox({
                 >
                   {t('stream.newKey')}
                 </Button>
+                <FirewallFix />
               </>
             ) : (
               <p className="text-small text-stage">{t('stream.noNetwork')}</p>
@@ -422,6 +423,70 @@ function OutputBox({
         </p>
       )}
     </section>
+  );
+}
+
+/**
+ * The first time Vea serves to the network, Windows (or macOS) asks about the
+ * firewall. If someone closes that window without allowing, OBS on the other
+ * computer shows nothing and nobody can tell why. This says how it stands and
+ * puts it right, through the administrator prompt.
+ */
+function FirewallFix() {
+  const [info, setInfo] = useState<FirewallInfo | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<FirewallRepair['result'] | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void window.vea
+      .firewallStatus()
+      .then((next) => alive && setInfo(next))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  if (!info || info.platform === 'other') return null;
+
+  const repair = async () => {
+    setBusy(true);
+    setResult(null);
+    try {
+      const out = await window.vea.firewallRepair();
+      setInfo(out.info);
+      setResult(out.result);
+    } catch {
+      setResult('failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const state =
+    info.state === 'blocked' && info.blockAll ? 'blockAll' : info.state;
+  const good = info.state === 'open' || info.state === 'off';
+  return (
+    <div className="flex flex-col gap-1.5 rounded-control border border-ink-600 bg-ink-850 p-2" data-firewall={info.state}>
+      <div className="flex items-center gap-2">
+        <span className="text-micro text-bone-faint">{t('firewall.title')}</span>
+        <span className={clsx('text-small', good ? 'text-bone' : 'text-stage')}>{t(`firewall.${state}` as MessageKey)}</span>
+      </div>
+      {info.state !== 'off' && (
+        <>
+          <p className="text-small leading-snug text-bone-faint">
+            {t(info.platform === 'win' ? 'firewall.hintWin' : 'firewall.hintMac')}
+          </p>
+          <Button tone="outline" size="sm" className="self-start" icon={<ShieldCheck size={12} />} disabled={busy} onClick={() => void repair()}>
+            {busy ? t('firewall.working') : t('firewall.repair')}
+          </Button>
+        </>
+      )}
+      {result && result !== 'unsupported' && (
+        <p className={clsx('text-small leading-snug', result === 'done' ? 'text-bone' : 'text-stage')}>{t(`firewall.${result}` as MessageKey)}</p>
+      )}
+    </div>
   );
 }
 
