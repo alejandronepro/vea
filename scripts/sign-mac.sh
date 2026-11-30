@@ -30,11 +30,23 @@ if [ -n "${MAC_SIGN_P12:-}" ]; then
   security unlock-keychain -p "$kc_pass" "$keychain"
   security import "$work/cert.p12" -k "$keychain" -P "${MAC_SIGN_PASSWORD:-}" -T /usr/bin/codesign
   security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kc_pass" "$keychain" >/dev/null
+  # codesign only finds identities in keychains on the search list, whatever
+  # --keychain says. Put ours first, and the old list back when done.
+  old_list=()
+  while IFS= read -r line; do
+    line="${line#"${line%%[![:space:]]*}"}"; line="${line#\"}"; line="${line%\"}"
+    [ -n "$line" ] && old_list+=("$line")
+  done < <(security list-keychains -d user)
+  restore() {
+    security list-keychains -d user -s "${old_list[@]}"
+    security delete-keychain "$keychain" 2>/dev/null || true
+    rm -rf "$work"
+  }
+  trap restore EXIT
+  security list-keychains -d user -s "$keychain" "${old_list[@]}"
   identity="$(security find-identity -p codesigning "$keychain" | awk '/[0-9A-F]{40}/ { print $2; exit }')"
   [ -n "$identity" ] || { echo "sign-mac: no identity in MAC_SIGN_P12" >&2; exit 1; }
   codesign --force --deep --timestamp=none --keychain "$keychain" --sign "$identity" "$app"
-  security delete-keychain "$keychain"
-  rm -rf "$work"
 else
   # Helpers and frameworks first, then the app itself with its requirement:
   # applied with --deep it would be wrong for every helper.
