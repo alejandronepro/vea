@@ -264,6 +264,7 @@ function LibraryRows({
 }) {
   const assets = useLibrary((s) => s.assets);
   const removeAsset = useLibrary((s) => s.removeAsset);
+  const addAssets = useLibrary((s) => s.addAssets);
   const settings = useSettings((s) => s.settings);
   const backdrop = useOutput((s) => s.live.backdrop);
 
@@ -279,7 +280,27 @@ function LibraryRows({
   if (assets.length === 0) {
     return (
       <div className="flex-1">
-        <Empty icon={<ImageIcon size={24} />}>{t('assets.empty')}</Empty>
+        <Empty
+          dropZone
+          icon={<ImageIcon size={22} />}
+          action={
+            <Button
+              tone="outline"
+              icon={<Plus size={13} />}
+              onClick={() => {
+                void window.vea.pickFiles('media').then((files) => {
+                  if (!files.length) return;
+                  addAssets(files.map((file) => ({ path: file.path, name: baseName(file.path) })));
+                  warmDecks(files.map((file) => file.path));
+                });
+              }}
+            >
+              {t('assets.add')}
+            </Button>
+          }
+        >
+          {t('assets.empty')}
+        </Empty>
       </div>
     );
   }
