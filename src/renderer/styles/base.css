@@ -363,3 +363,72 @@
     display: none !important;
   }
 }
+
+/*
+ * The opening animation (Splash.tsx). The pages open from the spine, the
+ * flame rises, the name appears, then the overlay fades off the app, which has
+ * been mounted underneath the whole time.
+ */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background: var(--ink-900);
+  pointer-events: none;
+  animation: vea-splash-out 420ms 1500ms ease-in forwards;
+}
+.splash-stack {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  animation: vea-splash-lift 420ms 1500ms ease-in forwards;
+}
+.splash-logo {
+  width: 168px;
+  height: 168px;
+}
+.splash-word {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 34px;
+  letter-spacing: -0.02em;
+  color: var(--bone);
+  animation: vea-splash-word 500ms 750ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.splash-page-left,
+.splash-page-right,
+.splash-flame {
+  transform-box: fill-box;
+}
+.splash-page-left {
+  transform-origin: right bottom;
+  animation: vea-splash-page 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.splash-page-right {
+  transform-origin: left bottom;
+  animation: vea-splash-page 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.splash-flame {
+  transform-origin: bottom;
+  animation: vea-splash-flame 700ms 550ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.splash-glow {
+  animation: vea-fade 900ms 650ms both;
+}
+@keyframes vea-splash-page {
+  from { transform: scaleX(0.05); opacity: 0; }
+}
+@keyframes vea-splash-flame {
+  from { transform: translateY(60px) scale(0.4); opacity: 0; }
+}
+@keyframes vea-splash-word {
+  from { transform: translateY(8px); opacity: 0; }
+}
+@keyframes vea-splash-lift {
+  to { transform: scale(1.04); }
+}
+@keyframes vea-splash-out {
+  to { opacity: 0; visibility: hidden; }
+}

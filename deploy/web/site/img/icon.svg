@@ -1,17 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Vea: the V is a projector beam, the lens is the on-air tally, the
-       screen sits on top. Colours are the app's own (ink, light, onair). -->
+  <!-- Vea ("Palabra"): an open Bible whose pages form the V, with a flame of
+       light rising from the spine. Colours are the app's own (ink, bone,
+       amber, onair). The shapes match VeaMark in WindowControls.tsx and the
+       opening animation in Splash.tsx. -->
   <defs>
     <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#26211e"/><stop offset="1" stop-color="#14110f"/>
     </linearGradient>
-    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#f6f3ee"/><stop offset="1" stop-color="#b9afa6"/>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6f3ee"/><stop offset="1" stop-color="#cfc5bb"/>
     </linearGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ff4a35"/><stop offset=".55" stop-color="#f5a623"/><stop offset="1" stop-color="#ffe3a3"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#f5a623" stop-opacity=".45"/><stop offset="1" stop-color="#f5a623" stop-opacity="0"/>
+    </radialGradient>
   </defs>
   <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#tile)"/>
   <rect x="101.5" y="101.5" width="821" height="821" rx="183.5" fill="none" stroke="#3d3632" stroke-width="3"/>
-  <rect x="232" y="256" width="560" height="44" rx="10" fill="#f6f3ee"/>
-  <path d="M262 340 L392 340 L512 640 L632 340 L762 340 L560 760 L464 760 Z" fill="url(#beam)"/>
-  <circle cx="512" cy="776" r="42" fill="#ff4a35"/>
+  <circle cx="512" cy="330" r="230" fill="url(#glow)"/>
+  <path d="M496 790 L496 500 C430 440 330 400 210 392 L292 700 C380 708 450 740 496 790 Z" fill="url(#page)"/>
+  <path d="M528 790 L528 500 C594 440 694 400 814 392 L732 700 C644 708 574 740 528 790 Z" fill="url(#page)"/>
+  <path d="M512 196 C566 262 590 330 556 392 C540 420 526 436 512 448 C498 436 484 420 468 392 C434 330 458 262 512 196 Z" fill="url(#flame)"/>
 </svg>

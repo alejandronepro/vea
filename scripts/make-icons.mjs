@@ -4,7 +4,7 @@
 //   node scripts/make-icons.mjs
 //
 //   build/icon.png              1024 px, Mac/Linux source and the window icon
-//   build/icon.icns             Mac (needs macOS: uses iconutil)
+//   build/icon.icns             Mac (iconutil on macOS, written by hand elsewhere)
 //   build/icon.ico              Windows app, installer and uninstaller
 //   build/installerSidebar.bmp  NSIS welcome/finish pages (164×314)
 //   build/installerHeader.bmp   NSIS inner pages (150×57)
@@ -26,7 +26,7 @@ const font = dataUrl(
   'font/woff2',
 );
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const page = await browser.newPage();
 await page.setContent(`<style>@font-face{font-family:Plex;font-weight:600;src:url(${font})}</style>`);
 await page.evaluate(() => document.fonts.load('600 20px Plex'));
@@ -145,7 +145,25 @@ if (process.platform === 'darwin') {
   }
   execFileSync('iconutil', ['-c', 'icns', set, '-o', path.join(build, 'icon.icns')]);
 } else {
-  console.warn('Not on macOS: build/icon.icns left as it was.');
+  // Elsewhere, write the .icns by hand: it is a list of PNGs, each tagged
+  // with its size (macOS 10.7 and later read every one of these).
+  const types = [
+    ['icp4', 16], ['icp5', 32], ['icp6', 64], ['ic07', 128], ['ic08', 256], ['ic09', 512], ['ic10', 1024],
+    ['ic11', 32], ['ic12', 64], ['ic13', 256], ['ic14', 512],
+  ];
+  const parts = [];
+  for (const [type, size] of types) {
+    const data = await png(macSvg, size);
+    const head = Buffer.alloc(8);
+    head.write(type, 0, 'ascii');
+    head.writeUInt32BE(data.length + 8, 4);
+    parts.push(head, data);
+  }
+  const body = Buffer.concat(parts);
+  const head = Buffer.alloc(8);
+  head.write('icns', 0, 'ascii');
+  head.writeUInt32BE(body.length + 8, 4);
+  fs.writeFileSync(path.join(build, 'icon.icns'), Buffer.concat([head, body]));
 }
 
 await browser.close();
