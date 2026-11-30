@@ -56,9 +56,6 @@ export function Transport() {
   const hasDeck = !!current;
   const playable = deck.filter((cue) => !cue.skipped);
 
-  const atStart = cueIndex <= firstPlayable(deck) && slideIndex === 0;
-  const atEnd = cueIndex >= lastPlayable(deck) && slideIndex >= slides - 1;
-
   const onAir = (hasDeck || screenSlide) && !black;
   // A countdown started from its panel mid-service covers the deck without
   // moving it. The bar names what the room sees, not the hymn waiting under it.
@@ -66,42 +63,6 @@ export function Transport() {
 
   return (
     <footer className="rule-t flex h-transport shrink-0 items-center gap-3 bg-ink-850 px-3">
-      {/*
-       * Navigation, as one joined control rather than two buttons with a gap.
-       * These two are pressed more than everything else on the bar combined, so
-       * they are the largest target on it and the pair reads as a single object
-       * the thumb can find without looking.
-       */}
-      {/*
-       * These are plain buttons rather than the shared IconButton: that one
-       * carries its own `h-row` and the override here was `h-full`, two height
-       * utilities whose winner is decided by the order Tailwind happens to emit
-       * them in — so the chevrons were sitting in a 32px box inside a 40px
-       * frame, pinned to its top edge and reading as badly-set type.
-       */}
-      <div className="flex h-10 shrink-0 items-stretch overflow-hidden rounded-control border border-ink-600">
-        <NavButton
-          label={t('transport.previous')}
-          disabled={!hasDeck || atStart}
-          onClick={() => void playback.previous()}
-        >
-          <ChevronLeft size={18} />
-        </NavButton>
-        <span className="w-px shrink-0 bg-ink-600" />
-        {/* Named, and the widest thing on the bar: it is the one button a
-            volunteer presses all service long, and an unlabelled arrow had to
-            be learned. */}
-        <NavButton
-          label={t('transport.next')}
-          disabled={!hasDeck || atEnd}
-          onClick={() => void playback.next()}
-          wide
-        >
-          <span className="text-base font-semibold">{t('transport.next')}</span>
-          <ChevronRight size={18} />
-        </NavButton>
-      </div>
-
       {/*
        * What is on the screen, stated once.
        *
@@ -350,6 +311,46 @@ export function Transport() {
   );
 }
 
+/**
+ * Anterior and Siguiente, as one joined control under the live monitor.
+ *
+ * It sat at the far left of the bottom bar, the opposite side of the window
+ * from the monitor the operator watches while pressing it. Under the monitor,
+ * the button and the result of pressing it are in the same glance, and it is
+ * well away from Terminar. Named and full width, because it is the one button
+ * pressed all service long.
+ */
+export function SlideNav() {
+  const playback = usePlayback();
+  const { current, slideIndex, deck, cueIndex } = playback;
+  const slides = current?.slides.length ?? 0;
+  const hasDeck = !!current;
+  const atStart = cueIndex <= firstPlayable(deck) && slideIndex === 0;
+  const atEnd = cueIndex >= lastPlayable(deck) && slideIndex >= slides - 1;
+
+  return (
+    <div className="mt-2 flex h-11 items-stretch overflow-hidden rounded-control border border-ink-600">
+      <NavButton
+        label={t('transport.previous')}
+        disabled={!hasDeck || atStart}
+        onClick={() => void playback.previous()}
+      >
+        <ChevronLeft size={18} />
+      </NavButton>
+      <span className="w-px shrink-0 bg-ink-600" />
+      <NavButton
+        label={t('transport.next')}
+        disabled={!hasDeck || atEnd}
+        onClick={() => void playback.next()}
+        wide
+      >
+        <span className="text-base font-semibold">{t('transport.next')}</span>
+        <ChevronRight size={18} />
+      </NavButton>
+    </div>
+  );
+}
+
 /** One half of the joined previous/next control. */
 function NavButton({
   label,
@@ -375,7 +376,7 @@ function NavButton({
       className={clsx(
         'flex shrink-0 items-center justify-center transition-colors duration-100 disabled:pointer-events-none disabled:opacity-30',
         wide
-          ? 'gap-1.5 bg-signal-soft pl-4 pr-3 text-signal hover:bg-signal hover:text-ink-900'
+          ? 'flex-1 gap-1.5 bg-signal-soft px-3 text-signal hover:bg-signal hover:text-ink-900'
           : 'w-11 text-bone-soft hover:bg-ink-700 hover:text-bone',
       )}
     >
