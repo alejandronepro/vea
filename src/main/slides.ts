@@ -365,14 +365,16 @@ function findMacPowerPoint(): boolean {
  */
 const MAC_POWERPOINT_SCRIPT = `
 on run argv
-  set src to POSIX file (item 1 of argv)
-  set out to (POSIX file (item 2 of argv)) as string
+  set srcPath to item 1 of argv
+  set outPath to item 2 of argv
   set wasRunning to application "Microsoft PowerPoint" is running
   tell application "Microsoft PowerPoint"
     with timeout of 170 seconds
-      open src
+      -- File references must be made inside the tell: one made outside is
+      -- accepted by save, which then silently writes nothing.
+      open (POSIX file srcPath)
       set pres to active presentation
-      save pres in out as save as PDF
+      save pres in (POSIX file outPath) as save as PDF
       close pres saving no
       if not wasRunning then quit
     end timeout
