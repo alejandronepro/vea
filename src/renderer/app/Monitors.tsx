@@ -5,7 +5,6 @@ import {
   CornerUpRight,
   ExternalLink,
   Presentation,
-  Image as ImageIcon,
   Monitor as MonitorIcon,
   Pause,
   Play,
@@ -47,7 +46,6 @@ export function Monitors() {
   const liveLabel = useOutput((s) => s.liveLabel);
   const takeSignal = useOutput((s) => s.takeSignal);
   const discard = useOutput((s) => s.discard);
-  const setBackdrop = useOutput((s) => s.setBackdrop);
   const setFreeze = useOutput((s) => s.setFreeze);
 
   const upNext = usePlayback((s) => s.upNext);
@@ -75,16 +73,6 @@ export function Monitors() {
         <span className="text-small font-semibold text-bone">{t('monitor.program')}</span>
 
         <div className="ml-auto flex items-center gap-0.5">
-          {live.backdrop && (
-            <IconButton
-              label={t('assets.clearBackdrop')}
-              size="sm"
-              active
-              onClick={() => setBackdrop(null, null)}
-            >
-              <ImageIcon size={13} />
-            </IconButton>
-          )}
           {/* The presenter view opens a window; it changes nothing on the
               screen, so it sits with the monitors rather than on the bar of
               screen controls. Lit while a slide deck is up, when it helps. */}
