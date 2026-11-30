@@ -310,11 +310,13 @@ function LiveButton({ open, onToggle }: { open: boolean; onToggle(): void }) {
         asking
           ? 'border-onair bg-ink-900 text-onair'
           : open
-            ? 'border-onair bg-onair uppercase tracking-[0.06em] text-white hover:brightness-110'
+            // Open is not on air: the window can be open over a black screen.
+            // Red is kept for content the room is actually watching.
+            ? 'border-ink-500 bg-ink-700 text-bone hover:bg-ink-600'
             : 'border-ink-500 text-bone-soft hover:border-onair-edge hover:text-onair',
       )}
     >
-      {asking ? null : open ? <span className="lamp h-1.5 w-1.5 rounded-full bg-white" /> : <MonitorIcon size={13} />}
+      {asking ? null : open ? <MonitorIcon size={13} /> : <MonitorIcon size={13} />}
       {asking ? t('live.confirm') : open ? t('live.on') : t('live.go')}
     </button>
   );

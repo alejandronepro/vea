@@ -7,6 +7,12 @@ interface AutoFitProps {
   /** Smallest size we will shrink to before allowing overflow. */
   min?: number;
   /**
+   * Largest size short text may grow to. Without it text only shrinks, so a
+   * one-line verse stayed as small as a long passage and was hard to read
+   * from the back pews.
+   */
+  max?: number;
+  /**
    * 'lines' keeps every newline-separated line on one row and shrinks until
    * they all fit — how hymn stanzas are set, so the poetic line breaks survive.
    * 'wrap' lets the browser wrap a paragraph, which is right for prose verses.
@@ -50,6 +56,7 @@ export function AutoFit({
   text,
   size,
   min = 0.8,
+  max,
   mode,
   align = 'center',
   textAlign,
@@ -99,11 +106,15 @@ export function AutoFit({
     };
 
     let best = min;
-    if (fits(size)) {
+    const startFits = fits(size);
+    const ceiling = max !== undefined && max > size ? max : size;
+    if (startFits && ceiling === size) {
       best = size;
     } else {
-      let low = min;
-      let high = size;
+      // Search upward from the starting size when it fits, downward otherwise.
+      let low = startFits ? size : min;
+      let high = startFits ? ceiling : size;
+      if (startFits) best = size;
       // Six halvings of a ~3rem range lands within ~0.03rem, finer than the eye
       // can tell at projector distance.
       for (let pass = 0; pass < 6; pass++) {
@@ -128,7 +139,7 @@ export function AutoFit({
     // `onFit` is intentionally excluded: callers pass inline closures, and
     // re-measuring on every render would loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, size, min, mode, forced, deps]);
+  }, [text, size, min, max, mode, forced, deps]);
 
   const resolved = forced ?? fitted;
 
