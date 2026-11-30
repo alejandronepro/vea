@@ -118,9 +118,17 @@ async function mac() {
   sh('sudo', ['sh', '-c', fw.macRepairCommand(bundle, !!blocked.blockAll)]);
   const after = await fw.firewallStatus(exe, 'darwin');
   check(after.state === 'open', 'repair commands unblock Vea', after.state);
-  sh('sudo', [sfw, '--setblockall', 'on']);
+  const set = sh('sudo', [sfw, '--setblockall', 'on']);
+  const raw = sh(sfw, ['--getblockall']);
+  console.log(`     --setblockall on: ${set.replace(/\s+/g, ' ')}`);
+  console.log(`     --getblockall: ${raw.replace(/\s+/g, ' ')}`);
   const all = await fw.firewallStatus(exe, 'darwin');
-  check(all.state === 'blocked' && all.blockAll === true, 'status reads Block all incoming', JSON.stringify(all));
+  if (/disabled|\boff\b/i.test(raw)) {
+    // Newer macOS ignores --setblockall from the command line; nothing to read.
+    console.log('     Block all did not turn on here: skipping its check');
+  } else {
+    check(all.state === 'blocked' && all.blockAll === true, 'status reads Block all incoming', JSON.stringify(all));
+  }
   sh('sudo', ['sh', '-c', fw.macRepairCommand(bundle, true)]);
   const fixed = await fw.firewallStatus(exe, 'darwin');
   check(fixed.state === 'open', 'repair turns Block all off and allows Vea', fixed.state);
