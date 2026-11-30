@@ -159,6 +159,8 @@ const api: VeaAPI = {
   obsSetOverlayScenes: (scenes) => ipcRenderer.invoke(CH.obsSetOverlayScenes, scenes),
   obsSaveSetupTool: (options) => ipcRenderer.invoke(CH.obsSaveSetupTool, options),
   obsRunSetupHere: (options) => ipcRenderer.invoke(CH.obsRunSetupHere, options),
+  firewallStatus: () => ipcRenderer.invoke(CH.firewallStatus),
+  firewallRepair: () => ipcRenderer.invoke(CH.firewallRepair),
   obsLocal: () => ipcRenderer.invoke(CH.obsLocal),
   obsLaunch: () => ipcRenderer.invoke(CH.obsLaunch),
 

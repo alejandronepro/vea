@@ -26,6 +26,7 @@ import {
   obsStatus,
 } from './obs';
 import { obsLaunch, obsLocal, runObsSetupHere, saveObsSetupTool } from './obsSetup';
+import { firewallStatus, repairFirewall } from './firewall';
 import { setStreamFrame, startStream, stopStream, streamInfo, type StreamOptions } from './stream';
 import {
   forgetDevice,
@@ -163,6 +164,8 @@ export function registerIpc(): void {
   ipcMain.handle(CH.obsSaveSetupTool, (_e, options: unknown) => saveObsSetupTool(options));
   ipcMain.handle(CH.obsRunSetupHere, (_e, options: unknown) => runObsSetupHere(options));
   ipcMain.handle(CH.obsLocal, () => obsLocal());
+  ipcMain.handle(CH.firewallStatus, () => firewallStatus(process.execPath));
+  ipcMain.handle(CH.firewallRepair, () => repairFirewall(process.execPath));
   ipcMain.handle(CH.obsLaunch, () => obsLaunch());
   ipcMain.on(CH.outputKey, (_e, key: unknown) => forwardOutputKey(key));
 

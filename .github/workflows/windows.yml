@@ -60,6 +60,8 @@ jobs:
           elseif ($running -eq 0) { throw "Vea did not come back after switching to software rendering" }
           else { "fell back to software rendering and restarted ($running processes)" }
           Start-Sleep 2
+      - name: Firewall repair (blocked by a cancelled prompt, fixed through UAC)
+        run: node .devtools/firewall.mjs release/win-unpacked/Vea.exe
       - name: Smoke test the portable app
         run: node .devtools/windows-smoke.mjs release/win-unpacked/Vea.exe shots/portable "${{ runner.temp }}/profile-portable"
 
@@ -163,6 +165,8 @@ jobs:
           node .devtools/windows-smoke.mjs "$app/Contents/MacOS/Vea" shots/mac "$profile"
         env:
           VEA_SMOKE_SKIP_DOWNLOAD: '1'
+      - name: Firewall repair (blocked by Deny, fixed with administrator rights)
+        run: node .devtools/firewall.mjs "$(find release -maxdepth 2 -name Vea.app -type d | head -1)/Contents/MacOS/Vea"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

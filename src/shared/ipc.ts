@@ -125,6 +125,8 @@ export const CH = {
   obsSetOverlayScenes: 'obs:set-overlay-scenes',
   obsSaveSetupTool: 'obs:save-setup-tool',
   obsRunSetupHere: 'obs:run-setup-here',
+  firewallStatus: 'firewall:status',
+  firewallRepair: 'firewall:repair',
   obsLocal: 'obs:local',
   obsLaunch: 'obs:launch',
 
@@ -407,6 +409,20 @@ export interface RemoteInfo {
   devices: RemoteDevice[];
   /** Why it could not start, fit to show. */
   error?: string;
+}
+
+/** Whether other computers on the network can reach Vea through this computer's firewall. */
+export interface FirewallInfo {
+  platform: 'win' | 'mac' | 'other';
+  /** open: allowed. blocked: a rule (or the prompt someone closed) stops it. missing: no rule yet. off: no firewall. */
+  state: 'open' | 'blocked' | 'missing' | 'off' | 'unknown';
+  /** Mac: "Block all incoming connections" is on. */
+  blockAll?: boolean;
+}
+
+export interface FirewallRepair {
+  result: 'done' | 'cancelled' | 'failed' | 'unsupported';
+  info: FirewallInfo;
 }
 
 /** Whether the OBS overlay page is being served, and where. */
@@ -697,6 +713,10 @@ export interface VeaAPI {
   /** Run the setup tool on this computer, for OBS installed here. */
   obsRunSetupHere(options: ObsSetupOptions): Promise<'started' | 'unsupported' | 'failed'>;
   obsLocal(): Promise<ObsLocalInfo>;
+  /** Whether the firewall lets the network reach Vea. */
+  firewallStatus(): Promise<FirewallInfo>;
+  /** Allow Vea on the local network again, through the UAC or administrator prompt. */
+  firewallRepair(): Promise<FirewallRepair>;
   /** Open OBS on this computer. 'running' when it already was. */
   obsLaunch(): Promise<'opened' | 'running' | 'missing' | 'failed'>;
 
