@@ -239,6 +239,10 @@ export function openOutputWindow(): OutputWindowState {
     title: 'Vea — Salida',
     skipTaskbar: true,
     fullscreenable: true,
+    // macOS: the window covers its display by size and level alone (see
+    // placeOutputWindow). No shadow, which would spill onto the next screen.
+    enableLargerThanScreen: true,
+    hasShadow: false,
     webPreferences: {
       preload: preloadPath(),
       contextIsolation: true,
@@ -302,8 +306,12 @@ function sameRect(a: Electron.Rectangle, b: Electron.Rectangle): boolean {
  * and the window could land on the wrong screen. Placement now does nothing
  * unless the target display or its size actually changed.
  *
- * On macOS the window uses simple fullscreen: no new Space and no animation,
- * which is what native fullscreen got wrong with two external displays.
+ * On macOS the window is never put in fullscreen of any kind. Native
+ * fullscreen opens a new Space with an animation, which went wrong with two
+ * external displays; simple fullscreen hides the menu bar and the Dock for the
+ * whole app, so the operator lost the menu bar on their own screen whenever
+ * Vea was in front. A borderless window the size of the display, at
+ * screen-saver level, covers the projector's menu bar and nothing else.
  */
 function placeOutputWindow(): void {
   if (!outputWindow || outputWindow.isDestroyed()) return;
@@ -315,9 +323,7 @@ function placeOutputWindow(): void {
     if (placedOn && placedOn.id === display.id && sameRect(placedOn.bounds, display.bounds)) return;
 
     if (mac) {
-      if (win.isSimpleFullScreen()) win.setSimpleFullScreen(false);
       win.setBounds(display.bounds);
-      win.setSimpleFullScreen(true);
     } else {
       // Leaving fullscreen before re-bounding keeps the window from being
       // stranded on the old display.
@@ -331,8 +337,7 @@ function placeOutputWindow(): void {
     win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
     placedOn = { id: display.id, bounds: { ...display.bounds } };
   } else {
-    if (!placedOn && !win.isFullScreen() && !(mac && win.isSimpleFullScreen())) return;
-    if (mac && win.isSimpleFullScreen()) win.setSimpleFullScreen(false);
+    if (!placedOn && !win.isFullScreen()) return;
     if (win.isFullScreen()) win.setFullScreen(false);
     win.setAlwaysOnTop(false);
     win.setVisibleOnAllWorkspaces(false, { skipTransformProcessType: true });

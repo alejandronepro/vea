@@ -41,6 +41,15 @@ mac:
   category: public.app-category.productivity
   artifactName: Vea-${version}-mac-${arch}.${ext}
   identity: null
+  # Shown in macOS's permission prompts. CI signs the app afterwards
+  # (scripts/sign-mac.sh) so the answers are remembered.
+  extendInfo:
+    NSDesktopFolderUsageDescription: Vea shows pictures, videos and presentations from your Desktop.
+    NSDocumentsFolderUsageDescription: Vea shows pictures, videos and presentations from your Documents.
+    NSDownloadsFolderUsageDescription: Vea shows pictures, videos and presentations from your Downloads.
+    NSRemovableVolumesUsageDescription: Vea shows files from a USB stick.
+    NSNetworkVolumesUsageDescription: Vea shows files from a shared folder.
+    NSAppleEventsUsageDescription: Vea asks PowerPoint to turn a presentation into slides.
 dmg:
   title: Vea
 win:
