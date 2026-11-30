@@ -329,7 +329,7 @@ export function SlideNav() {
    * that is ready, or say how to put something on screen.
    */
   if (!hasDeck) {
-    const first = service?.cues.find((cue) => !cue.skipped);
+    const first = service?.cues.find((cue) => !cue.skipped && cue.kind !== 'section');
     if (service && first) {
       return (
         <button

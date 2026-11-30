@@ -9,6 +9,7 @@ import {
   Copy,
   CornerDownRight,
   Folder,
+  Heading,
   FolderPlus,
   GripVertical,
   ListChecks,
@@ -17,10 +18,18 @@ import {
   Play,
   Plus,
   SkipForward,
+  Type,
   Trash2,
 } from 'lucide-react';
 import type { Cue, Service, ServiceFolder } from '../../../shared/types';
-import { cueCount, cueTitle, estimateSlideCount, serviceCue } from '../../domain/deck';
+import {
+  cueCount,
+  cueTitle,
+  estimateSlideCount,
+  messageCue,
+  sectionCue,
+  serviceCue,
+} from '../../domain/deck';
 import { insertCues, sendCue, startService } from '../../state/actions';
 import { acceptsDrop, cuesFromDrop, endCueDrag } from '../../state/cueDrag';
 import { useLibrary } from '../../state/libraryStore';
@@ -613,6 +622,7 @@ function CueList({ service }: { service: Service }) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [insertAt, setInsertAt] = useState<number | null>(null);
   const [editing, setEditing] = useState<Cue | null>(null);
+  const [adding, setAdding] = useState<'section' | 'text' | null>(null);
 
   /**
    * Where each row starts in the deck the engine is actually running.
@@ -631,6 +641,11 @@ function CueList({ service }: { service: Service }) {
   }, [service.cues, services]);
 
   const count = service.cues.length;
+  // Headers are not items, so the numbers run 1, 2, 3 across them.
+  const numbers = useMemo(() => {
+    let n = 0;
+    return service.cues.map((cue) => (cue.kind === 'section' ? 0 : ++n));
+  }, [service.cues]);
   // Dropping a row next to itself changes nothing, so no line is drawn there.
   const line =
     insertAt !== null && dragIndex !== null && (insertAt === dragIndex || insertAt === dragIndex + 1)
@@ -703,6 +718,37 @@ function CueList({ service }: { service: Service }) {
           const nested = cue.kind === 'service';
           const inside = nested ? cueCount(cue, services) : 0;
 
+          if (cue.kind === 'section') {
+            return (
+              <SectionRow
+                key={cue.id}
+                cue={cue}
+                first={index === 0}
+                dragging={dragIndex === index}
+                lineAbove={line === index}
+                lineBelow={line === count && index === count - 1}
+                onDragStart={(event) => {
+                  setDragIndex(index);
+                  event.dataTransfer.effectAllowed = 'move';
+                  event.dataTransfer.setData('text/plain', cueTitle(cue));
+                }}
+                onDragOver={(event) => {
+                  if (!canDrop(event)) return;
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = dragIndex !== null ? 'move' : 'copy';
+                  const box = event.currentTarget.getBoundingClientRect();
+                  setInsertAt(event.clientY < box.top + box.height / 2 ? index : index + 1);
+                }}
+                onDragEnd={() => {
+                  resetDrag();
+                  endCueDrag();
+                }}
+                onEdit={() => setEditing(cue)}
+                onRemove={() => removeCue(service.id, cue.id)}
+              />
+            );
+          }
+
           return (
             <li
               key={cue.id}
@@ -748,7 +794,7 @@ function CueList({ service }: { service: Service }) {
                 ) : isDone ? (
                   <Check size={11} className="text-bone-faint" />
                 ) : (
-                  <span className="num text-micro text-bone-faint">{index + 1}</span>
+                  <span className="num text-micro text-bone-faint">{numbers[index]}</span>
                 )}
               </span>
 
@@ -815,6 +861,29 @@ function CueList({ service }: { service: Service }) {
       )}
       </div>
 
+      {/* Headers and plain text are made here, not in a library panel: they
+          only make sense as part of a programa. */}
+      <div className="rule-t flex shrink-0 items-center gap-1 px-2 py-1.5">
+        <Button size="sm" icon={<Heading size={12} />} onClick={() => setAdding('section')}>
+          {t('service.addSection')}
+        </Button>
+        <Button size="sm" icon={<Type size={12} />} onClick={() => setAdding('text')}>
+          {t('service.addText')}
+        </Button>
+      </div>
+
+      {adding && (
+        <AddItemDialog
+          kind={adding}
+          onClose={() => setAdding(null)}
+          onAdd={(value) => {
+            const made = adding === 'section' ? sectionCue(value) : messageCue(value);
+            void insertCues(service.id, [made], count);
+            setAdding(null);
+          }}
+        />
+      )}
+
       {editing && (
         <CueDialog
           cue={editing}
@@ -827,6 +896,129 @@ function CueList({ service }: { service: Service }) {
       )}
 
     </>
+  );
+}
+
+/**
+ * A header row: "Escuela Sabática", "Culto divino".
+ *
+ * It reads as a divider rather than an item, with no number, no state and no
+ * click, because there is nothing in it to send. It drags like any row so a
+ * part of the programa can be moved by moving its header and items.
+ */
+function SectionRow({
+  cue,
+  first,
+  dragging,
+  lineAbove,
+  lineBelow,
+  onDragStart,
+  onDragOver,
+  onDragEnd,
+  onEdit,
+  onRemove,
+}: {
+  cue: Cue;
+  first: boolean;
+  dragging: boolean;
+  lineAbove: boolean;
+  lineBelow: boolean;
+  onDragStart(event: React.DragEvent): void;
+  onDragOver(event: React.DragEvent): void;
+  onDragEnd(): void;
+  onEdit(): void;
+  onRemove(): void;
+}) {
+  return (
+    <li
+      draggable
+      data-section
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDragEnd={onDragEnd}
+      className={clsx(
+        'group relative flex items-center gap-2 px-2 pb-1 hover:bg-ink-800',
+        first ? 'pt-1' : 'pt-3',
+        dragging && 'opacity-35',
+        lineAbove && 'before:absolute before:inset-x-2 before:top-0 before:h-[2px] before:bg-signal',
+        lineBelow && 'after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-signal',
+      )}
+    >
+      <GripVertical size={11} className="reveal shrink-0 cursor-grab text-bone-faint" />
+      <span className="min-w-0 flex-1 border-b border-ink-600 pb-1">
+        <span className="block truncate text-small font-semibold uppercase tracking-wider text-bone-dim">
+          {cueTitle(cue)}
+        </span>
+        {cue.note && <span className="block truncate text-small text-bone-faint">{cue.note}</span>}
+      </span>
+      <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <IconButton label={t('service.rename')} size="sm" onClick={onEdit}>
+          <Pencil size={11} />
+        </IconButton>
+        <IconButton label={t('service.removeCue')} size="sm" tone="danger" onClick={onRemove}>
+          <Trash2 size={11} />
+        </IconButton>
+      </div>
+    </li>
+  );
+}
+
+/** Name a new header, or write the words of a new text slide. */
+function AddItemDialog({
+  kind,
+  onClose,
+  onAdd,
+}: {
+  kind: 'section' | 'text';
+  onClose(): void;
+  onAdd(value: string): void;
+}) {
+  const [value, setValue] = useState('');
+  const section = kind === 'section';
+  const ready = value.trim().length > 0;
+  const submit = () => {
+    if (ready) onAdd(section ? value.trim() : value.replace(/\s+$/, ''));
+  };
+
+  return (
+    <Dialog open onClose={onClose} title={section ? t('service.newSection') : t('service.newText')}>
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
+        {section ? (
+          <Field label={t('service.sectionName')} hint={t('service.sectionHint')}>
+            <Input
+              data-autofocus
+              value={value}
+              placeholder={t('service.sectionExample')}
+              onChange={(event) => setValue(event.target.value)}
+            />
+          </Field>
+        ) : (
+          <Field label={t('service.textLabel')} hint={t('service.textHint')}>
+            <Textarea
+              data-autofocus
+              rows={4}
+              value={value}
+              placeholder={t('service.textExample')}
+              onChange={(event) => setValue(event.target.value)}
+            />
+          </Field>
+        )}
+        <div className="flex justify-end gap-1.5">
+          <Button tone="outline" type="button" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button tone="solid" type="submit" disabled={!ready}>
+            {t('service.addItem')}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 

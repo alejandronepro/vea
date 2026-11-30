@@ -360,7 +360,9 @@ export type CueKind =
   /** Another service, run inline where this cue sits. */
   | 'service'
   /** A presenter's laptop screen, live. Never saved in a service: it lasts as long as they share. */
-  | 'screen';
+  | 'screen'
+  /** A header that splits a program into parts ("Escuela Sabática"). Shown in the rundown only, never projected. */
+  | 'section';
 
 /**
  * One entry in a service rundown. `ref` is interpreted per kind:
@@ -373,6 +375,7 @@ export type CueKind =
  *   slides    → absolute path of the .pptx / .pdf
  *   service   → the id of another service, run inline here
  *   screen    → the id of a live screen share
+ *   section   → unused; the header's words are its label
  */
 export interface Cue {
   id: string;
