@@ -495,6 +495,16 @@ export interface Asset {
   receivedFrom?: string;
 }
 
+/** A notices ticker the operator saved to bring back another week. */
+export interface TickerPreset {
+  id: string;
+  name: string;
+  label: string;
+  text: string;
+  position: TickerPosition;
+  speed: TickerSpeed;
+}
+
 export interface MessagePreset {
   id: string;
   name: string;

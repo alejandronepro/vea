@@ -4,7 +4,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Download,
   FileText,
   FileUp,
   FolderOpen,
@@ -38,12 +37,14 @@ import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, Segmented } from '../../ui';
-import { t } from '../../lib/i18n';
+import { t, type MessageKey } from '../../lib/i18n';
 import { DownloadPanel } from './DownloadPanel';
+import { EffectsGallery } from './EffectsGallery';
+import { useDownloads } from '../../state/downloadStore';
 
-type Mode = 'library' | 'browse' | 'download';
+type Mode = 'library' | 'browse' | 'download' | 'effects';
 /** Which kinds the library grid is showing. */
-type Filter = 'all' | 'image' | 'video' | 'document' | 'received';
+type Filter = 'all' | 'image' | 'video' | 'document' | 'audio' | 'received';
 
 /** Build the cue for a file (rendering a presentation first), then act on it. */
 function withCue(path: string, name: string | undefined, act: (cue: Cue) => unknown): void {
@@ -66,66 +67,60 @@ export function AssetBrowser() {
   // remembered: coming back from the hymnal to a reset search and a folder you
   // had navigated three levels into is the same work done twice.
   const { mode: stored, filter: kind, query } = useUi((s) => s.panels.assets);
-  // Efectos used to be a view here; a stored 'effects' opens the library.
-  const mode: Mode = stored === 'browse' || stored === 'download' ? stored : 'library';
+  const mode: Mode =
+    stored === 'browse' || stored === 'download' || stored === 'effects' ? stored : 'library';
   const setPanel = useUi((s) => s.setPanel);
   const setMode = (value: Mode) => setPanel('assets', { mode: value });
   const setKind = (value: Filter) => setPanel('assets', { filter: value });
   const setQuery = (value: string) => setPanel('assets', { query: value });
-  const receivedCount = useLibrary((s) => s.assets.filter((asset) => asset.receivedFrom).length);
   const openPhone = useUi((s) => s.openPhone);
-  // Nothing received is left to show (all removed): back to everything.
-  const filter: Filter = kind === 'received' && receivedCount === 0 ? 'all' : kind;
+  const downloading = useDownloads((s) => s.jobs.filter((job) => job.state === 'running' || job.state === 'queued').length);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="rule-b flex h-bar shrink-0 items-center gap-2 px-2.5">
-        {mode === 'library' ? (
-          <>
-            {/* A library of one folder needs no filter; a library of eighty
-                backgrounds and four videos needs one every week. */}
-            <Segmented
-              value={filter}
-              onChange={setKind}
-              options={[
-                { value: 'all', label: t('assets.filterAll') },
-                { value: 'image', label: t('assets.filterImages') },
-                { value: 'video', label: t('assets.filterVideo') },
-                { value: 'document', label: t('assets.filterSlides') },
-                // Only once a presenter has sent something: an empty filter is noise.
-                ...(receivedCount > 0
-                  ? [{ value: 'received' as const, label: `${t('assets.filterReceived')} (${receivedCount})` }]
-                  : []),
-              ]}
-            />
-            <div className="searchbar ml-auto w-[220px]">
-              <Search size={13} className="shrink-0 text-bone-faint" />
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t('assets.search')}
-                aria-label={t('assets.search')}
-              />
-              {query && (
-                <IconButton label={t('common.close')} size="sm" onClick={() => setQuery('')}>
-                  <X size={12} />
-                </IconButton>
-              )}
-            </div>
-            <AddMenu
-              onBrowse={() => setMode('browse')}
-              onDownload={() => setMode('download')}
-              onPhone={() => openPhone('share')}
-            />
-          </>
-        ) : (
+        {mode === 'browse' ? (
           <>
             <Button tone="outline" icon={<ChevronLeft size={13} />} onClick={() => setMode('library')}>
               {t('assets.library')}
             </Button>
-            <h2 className="text-mid font-semibold text-bone">
-              {mode === 'browse' ? t('assets.browse') : t('assets.downloadTitle')}
-            </h2>
+            <h2 className="text-mid font-semibold text-bone">{t('assets.browse')}</h2>
+          </>
+        ) : (
+          <>
+            {/* Three pages: the files, the moving overlays, and getting a
+                video from the web. Each is one click from the others. */}
+            <Segmented
+              value={mode}
+              onChange={(value: Mode) => setMode(value)}
+              options={[
+                { value: 'library', label: t('assets.tabFiles') },
+                { value: 'effects', label: t('assets.effects') },
+                {
+                  value: 'download',
+                  label: downloading ? `${t('assets.tabDownload')} (${downloading})` : t('assets.tabDownload'),
+                },
+              ]}
+            />
+            {mode === 'library' && (
+              <>
+                <div className="searchbar ml-auto w-[220px]">
+                  <Search size={13} className="shrink-0 text-bone-faint" />
+                  <input
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder={t('assets.search')}
+                    aria-label={t('assets.search')}
+                  />
+                  {query && (
+                    <IconButton label={t('common.close')} size="sm" onClick={() => setQuery('')}>
+                      <X size={12} />
+                    </IconButton>
+                  )}
+                </div>
+                <AddMenu onBrowse={() => setMode('browse')} onPhone={() => openPhone('share')} />
+              </>
+            )}
           </>
         )}
       </div>
@@ -133,10 +128,12 @@ export function AssetBrowser() {
       {mode === 'library' ? (
         <>
           <SharedScreens />
-          <LibraryGrid kind={filter} query={query} />
+          <LibraryRows kind={kind} setKind={setKind} query={query} />
         </>
       ) : mode === 'browse' ? (
         <FileBrowser />
+      ) : mode === 'effects' ? (
+        <EffectsGallery />
       ) : (
         <DownloadPanel />
       )}
@@ -145,7 +142,7 @@ export function AssetBrowser() {
 }
 
 /** The three ways a file gets into the library, behind one button. */
-function AddMenu({ onBrowse, onDownload, onPhone }: { onBrowse(): void; onDownload(): void; onPhone(): void }) {
+function AddMenu({ onBrowse, onPhone }: { onBrowse(): void; onPhone(): void }) {
   const addAssets = useLibrary((s) => s.addAssets);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -226,18 +223,6 @@ function AddMenu({ onBrowse, onDownload, onPhone }: { onBrowse(): void; onDownlo
             className={item}
             onClick={() => {
               setOpen(false);
-              onDownload();
-            }}
-          >
-            <Download size={14} className="shrink-0 text-bone-faint" />
-            {t('assets.downloadTitle')}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className={item}
-            onClick={() => {
-              setOpen(false);
               onPhone();
             }}
           >
@@ -250,7 +235,33 @@ function AddMenu({ onBrowse, onDownload, onPhone }: { onBrowse(): void; onDownlo
   );
 }
 
-function LibraryGrid({ kind, query }: { kind: Filter; query: string }) {
+/** The rows of the Archivos page, in the order a service reaches for them. */
+const ROWS: { kind: Exclude<Filter, 'all'>; label: MessageKey }[] = [
+  { kind: 'received', label: 'assets.filterReceived' },
+  { kind: 'image', label: 'assets.filterImages' },
+  { kind: 'video', label: 'assets.filterVideo' },
+  { kind: 'document', label: 'assets.filterSlides' },
+  { kind: 'audio', label: 'assets.filterAudio' },
+];
+
+const inRow = (asset: Asset, kind: Exclude<Filter, 'all'>) =>
+  kind === 'received' ? !!asset.receivedFrom : !asset.receivedFrom && asset.kind === kind;
+
+/**
+ * The library as one row per kind — pictures, videos, presentations — each
+ * scrolling sideways with the newest file on the left, so what was added for
+ * this week is the first thing in its row. "Ver todos" opens one kind as a
+ * grid, for the week someone has to find a picture from last year.
+ */
+function LibraryRows({
+  kind,
+  setKind,
+  query,
+}: {
+  kind: Filter;
+  setKind(value: Filter): void;
+  query: string;
+}) {
   const assets = useLibrary((s) => s.assets);
   const removeAsset = useLibrary((s) => s.removeAsset);
   const settings = useSettings((s) => s.settings);
@@ -258,12 +269,11 @@ function LibraryGrid({ kind, query }: { kind: Filter; query: string }) {
 
   const shown = useMemo(
     () =>
-      assets.filter(
-        (asset) =>
-          (kind === 'all' || (kind === 'received' ? !!asset.receivedFrom : asset.kind === kind)) &&
-          (!query.trim() || matches(asset.name, query) || matches(asset.receivedFrom ?? '', query)),
-      ),
-    [assets, kind, query],
+      assets
+        .filter((asset) => !asset.effect)
+        .filter((asset) => !query.trim() || matches(asset.name, query) || matches(asset.receivedFrom ?? '', query))
+        .sort((a, b) => Date.parse(b.addedAt) - Date.parse(a.addedAt)),
+    [assets, query],
   );
 
   if (assets.length === 0) {
@@ -282,19 +292,62 @@ function LibraryGrid({ kind, query }: { kind: Filter; query: string }) {
     );
   }
 
-  return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-3">
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(208px*var(--ui-scale)),1fr))] gap-3">
-        {shown.map((asset) => (
-          <AssetTile
-            key={asset.id}
-            asset={asset}
-            isHouse={settings.houseBackgroundId === asset.id}
-            isBackdrop={backdrop?.src === asset.path}
-            onRemove={() => removeAsset(asset.id)}
-          />
-        ))}
+  const tile = (asset: Asset) => (
+    <AssetTile
+      key={asset.id}
+      asset={asset}
+      isHouse={settings.houseBackgroundId === asset.id}
+      isBackdrop={backdrop?.src === asset.path}
+      onRemove={() => removeAsset(asset.id)}
+    />
+  );
+
+  const open = ROWS.find((row) => row.kind === kind);
+  if (open) {
+    const files = shown.filter((asset) => inRow(asset, open.kind));
+    return (
+      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+        <header className="mb-2.5 flex items-center gap-2">
+          <Button tone="outline" size="sm" icon={<ChevronLeft size={12} />} onClick={() => setKind('all')}>
+            {t('assets.tabFiles')}
+          </Button>
+          <h2 className="text-mid font-semibold text-bone">{t(open.label)}</h2>
+          <span className="num text-small text-bone-faint">{files.length}</span>
+        </header>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(208px*var(--ui-scale)),1fr))] gap-3">
+          {files.map(tile)}
+        </div>
       </div>
+    );
+  }
+
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto py-2" data-asset-rows>
+      {ROWS.map((row) => {
+        const files = shown.filter((asset) => inRow(asset, row.kind));
+        if (files.length === 0) return null;
+        return (
+          <section key={row.kind} className="pb-2" data-asset-row={row.kind}>
+            <header className="flex h-row items-center gap-2 px-3">
+              <h2 className="label">{t(row.label)}</h2>
+              <span className="num text-small text-bone-faint">{files.length}</span>
+              {files.length > 3 && (
+                <button
+                  type="button"
+                  onClick={() => setKind(row.kind)}
+                  className="ml-auto flex items-center gap-0.5 rounded-control px-1.5 py-0.5 text-small text-bone-dim transition-colors hover:text-bone"
+                >
+                  {t('assets.seeAll')}
+                  <ChevronRight size={12} />
+                </button>
+              )}
+            </header>
+            <div className="flex gap-3 overflow-x-auto px-3 pb-2 [&>*]:w-[calc(208px*var(--ui-scale))] [&>*]:shrink-0">
+              {files.map(tile)}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

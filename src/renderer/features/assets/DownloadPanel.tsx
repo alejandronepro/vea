@@ -290,7 +290,7 @@ function JobList({ jobs }: { jobs: DownloadJob[] }) {
                 size="sm"
                 tone="outline"
                 icon={<Check size={12} />}
-                onClick={() => setPanel('assets', { mode: 'library', query: '' })}
+                onClick={() => setPanel('assets', { mode: 'library', filter: 'all', query: '' })}
               >
                 {t('download.seeInLibrary')}
               </Button>

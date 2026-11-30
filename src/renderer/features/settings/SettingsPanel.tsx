@@ -61,7 +61,7 @@ const TEXT_COLOURS = ['#F6F3EE', '#FFFFFF', '#F5E6C8', '#111111'];
 const ACCENT_COLOURS = ['#35C6C0', '#F5A623', '#FF4A35', '#8FD46A', '#FFFFFF'];
 const BACKDROPS = ['#080706', '#000000', '#101A2B', '#1B1030', '#2A1410', '#F6F3EE'];
 
-type SectionId = 'general' | 'screen' | 'library' | 'stream' | 'data';
+type SectionId = 'general' | 'screen' | 'library' | 'stream' | 'data' | 'updates';
 
 /**
  * Five places, not eleven. (The phone's page moved into the Teléfono dialog.) Five of the old sections held one or two controls
@@ -76,6 +76,9 @@ const SECTIONS: { id: SectionId; icon: LucideIcon; label(): string }[] = [
   { id: 'library', icon: ListMusic, label: () => t('settings.navLibrary') },
   { id: 'stream', icon: Radio, label: () => t('nav.stream') },
   { id: 'data', icon: Database, label: () => t('settings.navData') },
+  // Its own place: it is where the "update ready" pill lands, and it was
+  // buried between the sync folder and the data folder.
+  { id: 'updates', icon: Download, label: () => t('settings.updates') },
 ];
 
 /** Sections asked for by their old names still land on the page that holds them. */
@@ -85,7 +88,6 @@ const OLD_SECTIONS: Record<string, SectionId> = {
   colours: 'screen',
   bible: 'library',
   hymnal: 'library',
-  updates: 'data',
   sync: 'data',
 };
 
@@ -187,10 +189,10 @@ export function SettingsPanel() {
           {section === 'data' && (
             <div className="flex flex-col gap-10">
               <SyncSection />
-              <UpdatesSection />
               <DataSection />
             </div>
           )}
+          {section === 'updates' && <UpdatesSection />}
         </div>
       </div>
     </div>

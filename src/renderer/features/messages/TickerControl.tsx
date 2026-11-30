@@ -1,12 +1,16 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { Check, Play, X } from 'lucide-react';
+import { Bookmark, Check, Play, Trash2, X } from 'lucide-react';
 import type { TickerPosition, TickerSpeed } from '../../../shared/types';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas, tickerLines } from '../../output/OutputCanvas';
 import type { OutputState } from '../../../shared/types';
-import { Button, Input, Segmented, Textarea } from '../../ui';
+import { Button, IconButton, Input, Segmented, Textarea } from '../../ui';
+import { useLibrary } from '../../state/libraryStore';
+import { toast } from '../../state/uiStore';
+import { TICKER_TEMPLATES, pick } from '../../domain/messageTemplates';
+import { PickList, PickRow } from './PickList';
 import { t } from '../../lib/i18n';
 
 /**
@@ -29,13 +33,71 @@ export function TickerControl() {
   const ready = tickerLines(draft).length > 0;
   const changed = draft !== ticker.text;
   const count = tickerLines(draft).length;
+  const saved = useLibrary((s) => s.tickerPresets);
+  const saveTicker = useLibrary((s) => s.saveTickerPreset);
+  const removeTicker = useLibrary((s) => s.removeTickerPreset);
+
+  /**
+   * Fill the ticker from a template or a saved one. Off air it is the ticker;
+   * on air the words wait as a draft for Actualizar, like anything typed.
+   */
+  const load = (next: { label: string; text: string; position?: TickerPosition; speed?: TickerSpeed }) => {
+    setDraft(next.text);
+    setTicker({
+      label: next.label,
+      ...(next.position ? { position: next.position } : {}),
+      ...(next.speed ? { speed: next.speed } : {}),
+      ...(ticker.show ? {} : { text: next.text }),
+    });
+  };
 
   return (
-    <div className="flex min-h-0 flex-1 gap-4 overflow-y-auto p-4">
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+    <div className="flex min-h-0 flex-1">
+      <PickList
+        savedCount={saved.length}
+        emptySaved={t('ticker.savedEmpty')}
+        templates={TICKER_TEMPLATES.map((template) => {
+          const text = pick(template.text);
+          return (
+            <PickRow
+              key={template.id}
+              name={pick(template.name)}
+              detail={text.split('\n')[0]}
+              active={draft === text}
+              onPick={() =>
+                load({ label: pick(template.label), text, position: template.position, speed: template.speed ?? 'normal' })
+              }
+            />
+          );
+        })}
+        saved={saved.map((preset) => (
+          <PickRow
+            key={preset.id}
+            name={preset.name}
+            detail={preset.text.split('\n')[0]}
+            active={draft === preset.text}
+            onPick={() => load(preset)}
+            actions={
+              <IconButton
+                label={t('common.delete')}
+                size="sm"
+                tone="danger"
+                className="reveal"
+                onClick={() => removeTicker(preset.id)}
+              >
+                <Trash2 size={11} />
+              </IconButton>
+            }
+          />
+        ))}
+      />
+    {/* The screen with the crawl over it on top, the words under it: the
+        same order as Mensaje beside it. */}
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+      <div className="mx-auto w-full max-w-[calc(38vh*16/9)] shrink-0">
         <TickerPreview text={draft} />
       </div>
-    <section className="w-[calc(340px*var(--ui-scale))] shrink-0">
+    <section className="shrink-0">
       <div
         className={clsx(
           'flex flex-col gap-2.5 rounded-panel border p-2.5 transition-colors duration-150',
@@ -64,7 +126,7 @@ export function TickerControl() {
 
         <div className="relative">
           <Textarea
-            rows={6}
+            rows={4}
             value={draft}
             onChange={(event) => {
               setDraft(event.target.value);
@@ -82,30 +144,34 @@ export function TickerControl() {
           )}
         </div>
 
-        <div className="flex flex-col gap-1">
-          <span className="text-micro text-bone-faint">{t('ticker.position')}</span>
-          <Segmented<TickerPosition>
-            size="sm"
-            className="w-full [&>button]:flex-1"
-            value={ticker.position}
-            onChange={(position) => setTicker({ position })}
-            options={[
-              { value: 'top', label: t('ticker.top') },
-              { value: 'bottom', label: t('ticker.bottom') },
-            ]}
-          />
-          <span className="mt-1 text-micro text-bone-faint">{t('ticker.speed')}</span>
-          <Segmented<TickerSpeed>
-            size="sm"
-            className="w-full [&>button]:flex-1"
-            value={ticker.speed}
-            onChange={(speed) => setTicker({ speed })}
-            options={[
-              { value: 'slow', label: t('ticker.slow') },
-              { value: 'normal', label: t('ticker.normal') },
-              { value: 'fast', label: t('ticker.fast') },
-            ]}
-          />
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1">
+            <span className="text-micro text-bone-faint">{t('ticker.position')}</span>
+            <Segmented<TickerPosition>
+              size="sm"
+              className="w-full [&>button]:flex-1"
+              value={ticker.position}
+              onChange={(position) => setTicker({ position })}
+              options={[
+                { value: 'top', label: t('ticker.top') },
+                { value: 'bottom', label: t('ticker.bottom') },
+              ]}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="text-micro text-bone-faint">{t('ticker.speed')}</span>
+            <Segmented<TickerSpeed>
+              size="sm"
+              className="w-full [&>button]:flex-1"
+              value={ticker.speed}
+              onChange={(speed) => setTicker({ speed })}
+              options={[
+                { value: 'slow', label: t('ticker.slow') },
+                { value: 'normal', label: t('ticker.normal') },
+                { value: 'fast', label: t('ticker.fast') },
+              ]}
+            />
+          </div>
         </div>
 
         {ticker.show ? (
@@ -138,11 +204,32 @@ export function TickerControl() {
           </Button>
         )}
 
+        <Button
+          tone="outline"
+          block
+          icon={<Bookmark size={12} />}
+          disabled={!ready}
+          onClick={() => {
+            const name = (ticker.label ?? '').trim() || tickerLines(draft)[0].slice(0, 40);
+            saveTicker({
+              name,
+              label: ticker.label ?? '',
+              text: draft,
+              position: ticker.position,
+              speed: ticker.speed,
+            });
+            toast(`${t('ticker.saved')}: ${name}`, { tone: 'good' });
+          }}
+        >
+          {t('ticker.save')}
+        </Button>
+
         <p className="text-small leading-snug text-bone-faint">
           {ticker.show && changed ? t('ticker.pending') : t('ticker.hint')}
         </p>
       </div>
     </section>
+    </div>
     </div>
   );
 }

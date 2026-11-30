@@ -8,7 +8,7 @@
  */
 
 import { create } from 'zustand';
-import type { Asset, Cue, MessagePreset, Service, ServiceFolder } from '../../shared/types';
+import type { Asset, Cue, MessagePreset, Service, TickerPreset, ServiceFolder } from '../../shared/types';
 import type { SyncPull } from '../../shared/programSync';
 import { DEFAULT_RECENTS, type Recents } from '../../shared/schema';
 import { expandCues } from '../domain/deck';
@@ -28,6 +28,7 @@ interface LibraryState {
   folders: ServiceFolder[];
   assets: Asset[];
   presets: MessagePreset[];
+  tickerPresets: TickerPreset[];
   recents: Recents;
   ready: boolean;
   /** The service open in the rundown pane. */
@@ -66,6 +67,8 @@ interface LibraryState {
   // Presets
   savePreset(preset: Omit<MessagePreset, 'id'>): void;
   removePreset(id: string): void;
+  saveTickerPreset(preset: Omit<TickerPreset, 'id'>): void;
+  removeTickerPreset(id: string): void;
 
   // Recents
   noteHymn(number: number): void;
@@ -128,18 +131,20 @@ export const useLibrary = create<LibraryState>((set, get) => {
     folders: [],
     assets: [],
     presets: [],
+    tickerPresets: [],
     recents: DEFAULT_RECENTS,
     ready: false,
     activeServiceId: null,
     lastUndo: null,
 
     async init() {
-      const [services, folders, assets, presets, recents] = await Promise.all([
+      const [services, folders, assets, presets, recents, tickerPresets] = await Promise.all([
         hydrate<Service[]>('services', []),
         hydrate<ServiceFolder[]>('service-folders', []),
         hydrate<Asset[]>('assets', []),
         hydrate<MessagePreset[]>('message-presets', []),
         hydrate<Recents>('recents', DEFAULT_RECENTS),
+        hydrate<TickerPreset[]>('ticker-presets', []),
       ]);
 
       // Open the service planned for today, else the most recently touched one,
@@ -155,6 +160,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
         folders,
         assets,
         presets,
+        tickerPresets: Array.isArray(tickerPresets) ? tickerPresets : [],
         recents: { ...DEFAULT_RECENTS, ...recents },
         activeServiceId: active?.id ?? null,
         ready: true,
@@ -397,6 +403,21 @@ export const useLibrary = create<LibraryState>((set, get) => {
       const presets = [{ ...preset, id: uid('msg') }, ...get().presets];
       set({ presets });
       persist('message-presets', presets);
+    },
+
+    saveTickerPreset(preset) {
+      // Saving under a name already used replaces that one: it is this week's
+      // version of the same notices.
+      const rest = get().tickerPresets.filter((p) => p.name !== preset.name);
+      const tickerPresets = [{ ...preset, id: uid('tkr') }, ...rest];
+      set({ tickerPresets });
+      persist('ticker-presets', tickerPresets);
+    },
+
+    removeTickerPreset(id) {
+      const tickerPresets = get().tickerPresets.filter((p) => p.id !== id);
+      set({ tickerPresets });
+      persist('ticker-presets', tickerPresets);
     },
 
     removePreset(id) {
