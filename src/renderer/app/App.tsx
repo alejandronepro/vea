@@ -4,7 +4,6 @@ import { clsx } from 'clsx';
 import { Upload } from 'lucide-react';
 import { TitleRail } from './Shell';
 import { Monitors } from './Monitors';
-import { Transport } from './Transport';
 import { SHORTCUTS, useHotkeys } from './useHotkeys';
 import { HymnalBrowser } from '../features/hymnal/HymnalBrowser';
 import { BibleBrowser } from '../features/bible/BibleBrowser';
@@ -104,8 +103,6 @@ export function App() {
             <ServiceRundown />
           </aside>
         </div>
-
-        <Transport />
       </div>
 
       <PresenterView />
