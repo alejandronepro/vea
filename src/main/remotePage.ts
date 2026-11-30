@@ -37,9 +37,11 @@ export const BASE_CSS = `
 
 export const MARK = `<svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true">
   <rect x="16" y="16" width="992" height="992" rx="200" fill="#272220"/>
-  <rect x="150" y="170" width="724" height="70" rx="16" fill="#f6f3ee"/>
-  <path d="M170 300 L360 300 L512 650 L664 300 L854 300 L590 840 L434 840 Z" fill="#e6ded5"/>
-  <circle cx="512" cy="852" r="66" fill="#ff4a35"/>
+  <g transform="translate(512 500) scale(1.24) translate(-512 -493)">
+    <path d="M492 790 L492 500 C430 440 330 400 210 392 L292 700 C380 708 450 740 492 790 Z" fill="#efe9e1"/>
+    <path d="M532 790 L532 500 C594 440 694 400 814 392 L732 700 C644 708 574 740 532 790 Z" fill="#efe9e1"/>
+    <path d="M512 196 C566 262 590 330 556 392 C540 420 526 436 512 448 C498 436 484 420 468 392 C434 330 458 262 512 196 Z" fill="#f5a623"/>
+  </g>
 </svg>`;
 
 /** A page with one message: not joined yet, or the code ran out. */
