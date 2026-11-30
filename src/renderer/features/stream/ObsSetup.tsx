@@ -5,10 +5,10 @@ import type { ObsServiceInfo } from '../../../shared/ipc';
 import { obsWhere, type ObsSettings } from '../../../shared/types';
 import { DEFAULT_SETTINGS } from '../../../shared/schema';
 import { useObs } from '../../state/obs';
+import { putBandInScenes, refreshBandScenes, useBandScenes } from '../../state/streamBand';
 import { useSettings } from '../../state/settingsStore';
 import { Button, Chip, Field, Input, Toggle } from '../../ui';
 import { t } from '../../lib/i18n';
-import { freshKey } from './StreamControl';
 
 /**
  * Ajustes › Transmisión, the parts that make "just open OBS" true: the stream
@@ -155,7 +155,8 @@ export function useObsWhere(): ['here' | 'other' | null, (next: 'here' | 'other'
   return [where, pick];
 }
 
-export function ObsWhere() {
+/** `bare` drops the box's own heading where a step above it already asks the question. */
+export function ObsWhere({ bare = false }: { bare?: boolean }) {
   const [where, pick] = useObsWhere();
 
   const option = (value: 'here' | 'other') => {
@@ -185,9 +186,11 @@ export function ObsWhere() {
 
   return (
     <section className="flex flex-col gap-2.5 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
-      <header className="flex h-5 items-center gap-2">
-        <h2 className="label truncate">{t('obs.where')}</h2>
-      </header>
+      {!bare && (
+        <header className="flex h-5 items-center gap-2">
+          <h2 className="label truncate">{t('obs.where')}</h2>
+        </header>
+      )}
       <div role="radiogroup" aria-label={t('obs.where')} className="grid grid-cols-2 gap-1.5">
         {option('here')}
         {option('other')}
@@ -332,46 +335,32 @@ export function ObsFind({ onPick }: { onPick(host: string): void }) {
 /** Which of the operator's own scenes carry Vea's lower thirds. */
 export function ObsOverlayScenes() {
   const status = useObs((s) => s.status);
-  const [obs] = useObsSettings();
-  const stream = useSettings((s) => s.settings.stream ?? DEFAULT_SETTINGS.stream!);
-  const update = useSettings((s) => s.update);
   const connected = status.state === 'connected';
-  const [carrying, setCarrying] = useState<string[] | null>(null);
+  const carrying = useBandScenes((s) => (connected ? s.scenes : null));
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<'ok' | 'serve' | 'failed' | null>(null);
   const sceneKey = status.scenes.join('\n');
+  const carryingKey = carrying?.join('\n') ?? null;
 
   useEffect(() => {
-    if (!connected) return setCarrying(null);
-    let alive = true;
-    void window.vea.obsOverlayScenes().then((next) => {
-      if (!alive) return;
-      setCarrying(next);
-      // Nothing set up yet: suggest every scene, since the band is empty unless there is something to show.
-      setPicked(next && next.length > 0 ? next : status.scenes);
-    });
-    return () => {
-      alive = false;
-    };
+    if (!connected) return;
+    void refreshBandScenes();
     // The scene list as a whole, not its identity: a status update with the same scenes changes nothing.
   }, [connected, sceneKey]);
+
+  useEffect(() => {
+    if (carrying === null) return;
+    // Nothing set up yet: suggest every scene, since the band is empty unless there is something to show.
+    setPicked(carrying.length > 0 ? carrying : status.scenes);
+  }, [carryingKey, sceneKey]);
 
   const apply = async () => {
     setBusy(true);
     setResult(null);
-    // The band has to be served, and to the network when OBS is on another computer.
-    const remote = obsWhere(obs) !== 'here' && !['localhost', '127.0.0.1', '::1'].includes(obs.host.trim());
-    if (picked.length > 0 && (!stream.enabled || (remote && !stream.lan))) {
-      const key = stream.key || freshKey();
-      const lan = remote || !!stream.lan;
-      update({ stream: { ...stream, enabled: true, lan, key } });
-      await window.vea.setStreamEnabled(true, { lan, key });
-    }
-    const r = await window.vea.obsSetOverlayScenes(picked);
+    const r = await putBandInScenes(picked);
     setBusy(false);
     setResult(r.ok ? 'ok' : (r.error ?? 'failed'));
-    if (r.scenes !== undefined) setCarrying(r.scenes);
   };
 
   const same =

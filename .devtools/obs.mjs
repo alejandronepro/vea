@@ -62,12 +62,21 @@ const openTab = async () => {
   await control.click('header nav button:has-text("Transmisión")');
   await control.waitForTimeout(400);
 };
-const openSetup = async () => {
-  await control.click('[aria-label="Ajustes"]');
-  await control.locator('nav button:has-text("Transmisión")').last().click();
-  // 0.1.34 asks where OBS is first; these tests are about a streaming computer.
-  const other = control.locator('button[role="radio"]:has-text("En otra computadora")');
-  if ((await other.count()) && (await other.getAttribute('aria-checked')) !== 'true') await other.click();
+// Before OBS has a place, Ajustes has no Transmisión section: the tab asks
+// first, and picking there opens the steps in Ajustes.
+const openSetup = async (where = 'En otra computadora') => {
+  await control.locator('header button:has-text("Transmisión")').first().click();
+  await control.waitForTimeout(400);
+  const welcome = control.locator(`button:not([role="radio"]):has-text("${where}")`);
+  if (await welcome.count()) {
+    await welcome.first().click();
+    await control.waitForTimeout(600);
+    return;
+  }
+  await control.click('button:has-text("Ajustes › Transmisión")');
+  await control.waitForTimeout(400);
+  const pick = control.locator(`button[role="radio"]:has-text("${where}")`);
+  if ((await pick.count()) && (await pick.getAttribute('aria-checked')) !== 'true') await pick.click();
   await control.waitForTimeout(400);
 };
 
@@ -86,7 +95,8 @@ await control.screenshot({ path: `${out}/0-tab-empty.png` });
 await openSetup();
 await control.screenshot({ path: `${out}/1-obs-empty.png` });
 
-const field = (label) => control.locator(`label:has-text("${label}") + input, label:has-text("${label}") + div input`).first();
+// Fields are real <label for>s, so they are found by name.
+const field = (label) => control.getByLabel(label, { exact: true }).first();
 await field('Dirección de la computadora de transmisión').fill('127.0.0.1');
 await field('Puerto').fill(String(obs.port));
 await field('Contraseña').fill('equivocada');
@@ -137,6 +147,8 @@ expect(obs.state.scene === 'Anuncios', `next stanza keeps the hand-picked scene 
 const bar = control.locator('div:has(> div > span:text-is("OBS"))').first();
 expect((await bar.count()) === 1, 'OBS bar shown under the monitor header');
 await bar.locator('button:has-text("Iniciar transmisión")').click();
+// 0.1.45 checks first; the dialog's red button starts it.
+await control.locator('[data-preflight] button:has-text("Iniciar transmisión")').click();
 expect(await until(() => obs.state.streaming), 'Start stream starts OBS');
 expect(await until(() => bar.locator('text=Transmitiendo').count()), 'bar says Transmitiendo');
 await control.waitForTimeout(2300);

@@ -15,6 +15,7 @@ import type { ObsSceneMoment, ObsSettings, OutputState } from '../../shared/type
 import { DEFAULT_SETTINGS } from '../../shared/schema';
 import { useOutput } from './outputStore';
 import { useSettings } from './settingsStore';
+import { refreshBandScenes, serveBand, useBandScenes } from './streamBand';
 
 export const OBS_MOMENTS: ObsSceneMoment[] = ['black', 'hymn', 'bible', 'media', 'other'];
 
@@ -57,16 +58,56 @@ export function obsMoment(live: OutputState): ObsSceneMoment {
   }
 }
 
+/**
+ * A first guess at which scene goes with what, from the names a church gives
+ * its scenes: one with the words ("letra", "texto") for hymns and passages,
+ * the plain camera for an empty screen, the projector or full screen for
+ * videos and announcements. Moments with no likely scene are left alone.
+ */
+export function guessScenes(scenes: string[]): Record<ObsSceneMoment, string> {
+  const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const find = (...words: string[]) => scenes.find((scene) => words.some((w) => fold(scene).includes(w))) ?? '';
+  const words = find('letra', 'texto', 'lyric', 'himno', 'biblia', 'verso', 'subtit');
+  const full = find('pantalla', 'proyector', 'completa', 'diapositiva', 'presentacion', 'screen', 'slide', 'video');
+  const camera =
+    scenes.find((scene) => /^(camara|camera|cam|pulpito|predicador|principal)\b/.test(fold(scene)) && scene !== words) ??
+    scenes.find((scene) => /camara|camera|pulpito/.test(fold(scene)) && scene !== words && scene !== full) ??
+    '';
+  const notices = find('anuncio', 'aviso', 'announce');
+  return {
+    black: camera,
+    hymn: words,
+    bible: words,
+    media: full,
+    other: notices || full,
+  };
+}
+
 /** Mounted once, at the App root: mirrors OBS and runs automatic scenes. */
 export function useObsLink(): void {
   useEffect(() => {
     const api = window.vea;
     if (!api?.obsStatus) return;
     let alive = true;
-    void api.obsStatus().then((status) => alive && useObs.setState({ status }));
-    const stopStatus = api.onObsStatus((status) =>
-      useObs.setState(status.state === 'connected' ? { status } : { status, audio: [] }),
-    );
+    void api.obsStatus().then((status) => {
+      if (!alive) return;
+      useObs.setState({ status });
+      if (status.state === 'connected') {
+        void serveBand().catch(() => {});
+        void refreshBandScenes();
+      }
+    });
+    const stopStatus = api.onObsStatus((status) => {
+      const was = useObs.getState().status.state;
+      useObs.setState(status.state === 'connected' ? { status } : { status, audio: [] });
+      // OBS just answered: serve the band without being asked, and learn
+      // which scenes carry it, so the Transmisión tab can say what is missing.
+      if (status.state === 'connected' && was !== 'connected') {
+        void serveBand().catch(() => {});
+        void refreshBandScenes();
+      }
+      if (status.state !== 'connected') useBandScenes.setState({ scenes: null });
+    });
     const stopAudio = api.onObsAudio?.((audio) => useObs.setState({ audio })) ?? (() => {});
 
     let last = obsMoment(useOutput.getState().live);
