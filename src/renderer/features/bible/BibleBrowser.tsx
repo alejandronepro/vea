@@ -96,6 +96,20 @@ export function BibleBrowser() {
   // ends up selected once the text arrives, and without this it would clear the
   // very selection that was just restored from disk.
   const pending = useRef<Pending>(selected.length > 0 ? selected : 'none');
+  /**
+   * Where a range starts and where it currently ends. Shift-click and
+   * Shift+arrow grow the range from the anchor, the verse picked first, so a
+   * second shift-click redraws the range instead of starting over from its far
+   * end.
+   */
+  const anchor = useRef<number | null>(null);
+  const head = useRef<number | null>(null);
+  /**
+   * True when the pick came from the pointer. A click never scrolls the list:
+   * moving the verses under the mouse is what made a second click, or the
+   * second half of a double-click, land on a different verse.
+   */
+  const pointerPick = useRef(false);
   const refBar = useRef<ReferenceBarHandle | null>(null);
 
   const primaryVersion = settings.bibleVersions[0] ?? 'rvr1960';
@@ -163,6 +177,8 @@ export function BibleBrowser() {
             : Array.isArray(request)
               ? request.filter((v) => v >= 1 && v <= loaded.length)
               : [];
+      pointerPick.current = false;
+      anchor.current = head.current = next[0] ?? null;
       setSelected(next);
       if (next.length && follow.current) send({ book, chapter, verses: next });
       follow.current = false;
@@ -249,6 +265,8 @@ export function BibleBrowser() {
       }
     }
     if (onAir && liveVerses.length && compactVerses(liveVerses) !== compactVerses(selected)) {
+      pointerPick.current = false;
+      anchor.current = head.current = liveVerses[0];
       setSelected(liveVerses);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -256,18 +274,44 @@ export function BibleBrowser() {
 
   /** Step one verse, carrying on into the next chapter at the boundary. */
   const stepVerse = useCallback(
-    (delta: 1 | -1) => {
+    (delta: 1 | -1, extend = false) => {
+      pointerPick.current = false;
+
+      // Shift+arrow grows or shrinks the range from its anchor. It only picks;
+      // nothing goes to the screen until Enter.
+      if (extend && selected.length > 0) {
+        const from =
+          anchor.current !== null && selected.includes(anchor.current)
+            ? anchor.current
+            : delta > 0
+              ? Math.min(...selected)
+              : Math.max(...selected);
+        const end =
+          head.current !== null && selected.includes(head.current)
+            ? head.current
+            : delta > 0
+              ? Math.max(...selected)
+              : Math.min(...selected);
+        const next = end + delta;
+        if (next < 1 || next > verses.length) return;
+        anchor.current = from;
+        head.current = next;
+        setSelected(span(from, next));
+        return;
+      }
+
       if (selected.length === 0) {
         if (verses.length) {
           const next = [delta > 0 ? 1 : verses.length];
+          anchor.current = head.current = next[0];
           setSelected(next);
           carry(next[0]);
         }
         return;
       }
 
-      const anchor = delta > 0 ? Math.max(...selected) : Math.min(...selected);
-      const target = anchor + delta;
+      const edge = delta > 0 ? Math.max(...selected) : Math.min(...selected);
+      const target = edge + delta;
       if (target < 1 || target > verses.length) {
         stepChapter(delta);
         return;
@@ -278,6 +322,7 @@ export function BibleBrowser() {
         const all = liveRef.verses.length ? liveRef.verses : null;
         if (all && !all.includes(target)) return;
       }
+      anchor.current = head.current = target;
       setSelected([target]);
       carry(target);
     },
@@ -311,24 +356,33 @@ export function BibleBrowser() {
     };
   }, [query, primaryVersion]);
 
-  /** Click selects one verse; shift-click extends; cmd-click adds one more. */
+  /**
+   * Click picks one verse, and clicking it again keeps it picked: a pick that
+   * vanished on the second click left the arrows nowhere to start from, so the
+   * next one jumped to the top of the chapter. Shift-click spans from the
+   * anchor; cmd/ctrl-click adds or drops one verse.
+   */
   function toggle(number: number, event: React.MouseEvent) {
-    setSelected((previous) => {
-      if (event.shiftKey && previous.length > 0) {
-        const anchor = previous[previous.length - 1];
-        const from = Math.min(anchor, number);
-        const to = Math.max(anchor, number);
-        const range: number[] = [];
-        for (let v = from; v <= to; v++) range.push(v);
-        return range;
-      }
-      if (event.metaKey || event.ctrlKey) {
-        return previous.includes(number)
+    pointerPick.current = true;
+    const previous = useUi.getState().panels.bible.selected;
+    if (event.shiftKey && previous.length > 0) {
+      const from =
+        anchor.current !== null && previous.includes(anchor.current) ? anchor.current : previous[0];
+      anchor.current = from;
+      head.current = number;
+      setSelected(span(from, number));
+      return;
+    }
+    anchor.current = head.current = number;
+    if (event.metaKey || event.ctrlKey) {
+      setSelected(
+        previous.includes(number)
           ? previous.filter((v) => v !== number)
-          : [...previous, number].sort((a, b) => a - b);
-      }
-      return previous.length === 1 && previous[0] === number ? [] : [number];
-    });
+          : [...previous, number].sort((a, b) => a - b),
+      );
+      return;
+    }
+    setSelected([number]);
   }
 
   /**
@@ -367,12 +421,12 @@ export function BibleBrowser() {
       case 'ArrowDown':
         event.preventDefault();
         event.stopPropagation();
-        stepVerse(1);
+        stepVerse(1, event.shiftKey);
         break;
       case 'ArrowUp':
         event.preventDefault();
         event.stopPropagation();
-        stepVerse(-1);
+        stepVerse(-1, event.shiftKey);
         break;
       case 'ArrowRight':
         event.preventDefault();
@@ -436,7 +490,11 @@ export function BibleBrowser() {
           handle={refBar}
           onBook={(index) => openChapter(index, 1, 'none')}
           onChapter={(n) => openChapter(book, n, 'none')}
-          onVerses={(list) => setSelected(list)}
+          onVerses={(list) => {
+            pointerPick.current = false;
+            anchor.current = head.current = list[0] ?? null;
+            setSelected(list);
+          }}
           onSend={() => {
             if (selected.length) send({ book, chapter, verses: selected });
             rootRef.current?.focus();
@@ -558,6 +616,7 @@ export function BibleBrowser() {
                           number={number}
                           text={text}
                           active={active}
+                          follow={!pointerPick.current}
                           onClick={(event) => toggle(number, event)}
                           // Picking up a selected verse carries the whole
                           // selection; any other verse goes on its own.
@@ -572,10 +631,14 @@ export function BibleBrowser() {
                             `${books[book]} ${chapter}:${active ? compactVerses(selected) : number}`,
                           )}
                           onSend={() => {
+                            pointerPick.current = true;
+                            anchor.current = head.current = number;
                             setSelected([number]);
                             send({ book, chapter, verses: [number] });
                           }}
                           onStage={() => {
+                            pointerPick.current = true;
+                            anchor.current = head.current = number;
                             setSelected([number]);
                             void stageCue(
                               bibleCue({ book, chapter, verses: [number] }, language, {
@@ -1018,6 +1081,7 @@ function VerseRow({
   number,
   text,
   active,
+  follow,
   onClick,
   onSend,
   onStage,
@@ -1026,6 +1090,8 @@ function VerseRow({
   number: number;
   text: string;
   active: boolean;
+  /** False when the pointer picked this verse: then the list stays put. */
+  follow: boolean;
   drag: ReturnType<typeof cueDragProps>;
   onClick(event: React.MouseEvent): void;
   onSend(): void;
@@ -1051,11 +1117,31 @@ function VerseRow({
 
     const listBox = list.getBoundingClientRect();
     const box = node.getBoundingClientRect();
-    const margin = box.height * 2.5;
+    const above = box.top - listBox.top;
+    const below = listBox.bottom - box.bottom;
 
-    if (box.top - margin < listBox.top || box.bottom + margin > listBox.bottom) {
-      list.scrollTop += box.top - listBox.top - (listBox.height - box.height) / 2;
+    // Out of sight altogether (a passage opened from a service, a chapter
+    // stepped into): bring it to the middle.
+    if (above < 0 || below < 0) {
+      if (!follow) {
+        node.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      if (box.bottom < listBox.top || box.top > listBox.bottom || box.height > listBox.height) {
+        list.scrollTop += above - (listBox.height - box.height) / 2;
+        return;
+      }
     }
+    if (!follow) return;
+
+    // Walking with the arrows: scroll only as far as keeps a couple of verses
+    // in sight ahead, so the list glides a verse at a time instead of jumping
+    // half a screen every few steps.
+    const margin = Math.min(box.height * 2.5, (listBox.height - box.height) / 2);
+    if (above < margin) list.scrollTop -= margin - above;
+    else if (below < margin) list.scrollTop += margin - below;
+    // Only a verse becoming picked scrolls; `follow` is read as of that render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
   return (
@@ -1273,4 +1359,11 @@ function Stepper({
       </IconButton>
     </div>
   );
+}
+
+/** Every verse from one number to another, in reading order. */
+function span(a: number, b: number): number[] {
+  const out: number[] = [];
+  for (let v = Math.min(a, b); v <= Math.max(a, b); v++) out.push(v);
+  return out;
 }
