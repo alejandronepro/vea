@@ -1,6 +1,6 @@
 {
   "name": "vea",
-  "version": "0.1.42",
+  "version": "0.1.43",
   "description": "Control de proyección para el culto — himnario, Biblia y multimedia",
   "main": "dist/main/main.js",
   "scripts": {

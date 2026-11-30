@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { History, ListMusic, MonitorUp, Play, Search, Timer, X } from 'lucide-react';
+import { History, ListMusic, Play, Search, Timer, X } from 'lucide-react';
 import { getHymn, hymnal, hymnSlides, searchHymns, type Hymn, type HymnSlide } from '../../domain/hymnal';
 import { hymnCue } from '../../domain/deck';
 import { addCueToService, sendCue, sendCueSlide, stageCue } from '../../state/actions';
@@ -12,6 +12,7 @@ import { useTiming } from '../../state/timingStore';
 import { useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented, Select } from '../../ui';
 import { AddToProgram } from '../services/AddToProgram';
+import { RowActions } from '../../app/RowActions';
 import { t } from '../../lib/i18n';
 import { TimingEditor } from './TimingEditor';
 
@@ -229,22 +230,10 @@ function HymnalStart({ onPick, onJump }: { onPick(number: number): void; onJump(
                       </span>
                     </span>
                   </button>
-                  <IconButton
-                    label={t('common.stage')}
-                    size="sm"
-                    className="reveal"
-                    onClick={() => void stageCue(hymnCue(item.number))}
-                  >
-                    <MonitorUp size={12} />
-                  </IconButton>
-                  <IconButton
-                    label={t('common.send')}
-                    size="sm"
-                    className="reveal"
-                    onClick={() => void sendCue(hymnCue(item.number))}
-                  >
-                    <Play size={11} />
-                  </IconButton>
+                  <RowActions
+                    onStage={() => void stageCue(hymnCue(item.number))}
+                    onSend={() => void sendCue(hymnCue(item.number))}
+                  />
                 </div>
               ))}
             </div>
@@ -343,23 +332,7 @@ function HymnRow({
             <p className="truncate text-small text-bone-faint">{lyricSnippet(hymn, query)}</p>
           )}
         </div>
-        <IconButton
-          label={t('common.stage')}
-          size="sm"
-          className="reveal"
-          onClick={(event) => {
-            event.stopPropagation();
-            onStage();
-          }}
-        >
-          <MonitorUp size={12} />
-        </IconButton>
-        <IconButton label={t('common.send')} size="sm" className="reveal" onClick={(event) => {
-            event.stopPropagation();
-            onSend();
-        }}>
-          <Play size={11} />
-        </IconButton>
+        <RowActions onStage={onStage} onSend={onSend} />
       </div>
     </li>
   );
@@ -452,13 +425,16 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
             part of sending a hymn, so it lives with the hymn's name rather
             than beside Enviar. */}
         {!!hymn.timing?.length && !editing && (
-          <IconButton
-            label={current ? t('timing.openBusy') : t('timing.open')}
+          <Button
+            tone="quiet"
+            size="sm"
+            icon={<Timer size={12} />}
+            title={current ? t('timing.openBusy') : undefined}
             disabled={!!current}
             onClick={() => setEditing(true)}
           >
-            <Timer size={14} />
-          </IconButton>
+            {t('timing.open')}
+          </Button>
         )}
       </header>
 

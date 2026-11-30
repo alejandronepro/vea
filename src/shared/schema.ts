@@ -18,7 +18,7 @@ import type {
 } from './types';
 
 /** Bump when a stored shape changes, and add a step to `MIGRATIONS`. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** The only keys the store will read or write. Anything else is rejected. */
 export const STORE_KEYS = [
@@ -57,7 +57,7 @@ export const DEFAULT_THEME: OutputTheme = {
   textShadow: true,
   safeArea: 64,
   uppercase: false,
-  showSlideLabel: true,
+  showSlideLabel: false,
   showReference: true,
   bibleLayout: 'stacked',
 };
@@ -253,6 +253,18 @@ const MIGRATIONS: Record<number, MigrationStep> = {
     if (key === 'assets') return migrateAssetsV1(data);
     if (key === 'message-presets') return migratePresetsV1(data);
     return data;
+  },
+  /**
+   * v2 → v3 — the faint stanza mark in the corner of a hymn slide is off.
+   * It was on by default and too small to read from the pews, so nobody had
+   * chosen it; it can be turned back on in Ajustes.
+   */
+  2: (key, data) => {
+    if (key !== 'settings') return data;
+    const settings = asRecord(data);
+    const theme = asRecord(settings.theme);
+    if (!('theme' in settings)) return data;
+    return { ...settings, theme: { ...theme, showSlideLabel: false } };
   },
 };
 
