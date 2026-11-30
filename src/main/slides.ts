@@ -390,7 +390,16 @@ async function convertWithMacPowerPoint(source: string, dir: string): Promise<st
   const output = path.join(stage, 'deck.pdf');
   fs.copyFileSync(source, input);
   try {
-    await run('/usr/bin/osascript', ['-e', MAC_POWERPOINT_SCRIPT, input, output], 180_000);
+    const args = ['-e', MAC_POWERPOINT_SCRIPT, input, output];
+    try {
+      await run('/usr/bin/osascript', args, 180_000);
+    } catch (err) {
+      // The first time, PowerPoint starts cold and asks the operator for this
+      // folder while the save is already running, which fails with error -50.
+      // Once they have answered, the same request works.
+      appendErrorLog('slides: PowerPoint for Mac failed once, trying again', String(err));
+      await run('/usr/bin/osascript', args, 180_000);
+    }
     if (!fs.existsSync(output)) throw new Error('PowerPoint no produjo un PDF');
     const pdf = path.join(dir, 'deck.pdf');
     fs.copyFileSync(output, pdf);
