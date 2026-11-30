@@ -23,6 +23,7 @@ import { startStream, stopStream } from './stream';
 import { obsConnect, obsDisconnect } from './obs';
 import { obsLaunch } from './obsSetup';
 import { obsWhere } from '../shared/types';
+import { scheduleAutoBackup } from './backup';
 
 // Schemes must be declared before the app is ready.
 registerSchemes();
@@ -100,6 +101,7 @@ function start(): void {
 
   startUpdater();
   startHymnSync();
+  scheduleAutoBackup();
   if (settings.phoneRemote === true) void startRemote();
   if (settings.stream?.enabled === true) void startStream({ lan: settings.stream.lan, key: settings.stream.key });
   if (settings.obs?.enabled === true && settings.obs.host) obsConnect(settings.obs);

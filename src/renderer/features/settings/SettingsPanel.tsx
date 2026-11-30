@@ -14,6 +14,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type {
   AppInfo,
+  BackupInfo,
   HymnSyncStatus,
   UpdateStatus,
 } from '../../../shared/ipc';
@@ -25,6 +26,7 @@ import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
 import { useProgramSync } from '../../state/programSync';
 import { useLibrary } from '../../state/libraryStore';
+import { flushAll } from '../../state/persist';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { Button, Field, IconButton, Segmented, Select, Toggle } from '../../ui';
 import { t } from '../../lib/i18n';
@@ -828,10 +830,33 @@ function describeSync(info: { lastSync: string | null; error: string | null } | 
 
 function DataSection() {
   const [info, setInfo] = useState<AppInfo | null>(null);
+  const [backup, setBackup] = useState<BackupInfo | null>(null);
+  const [busy, setBusy] = useState(false);
+  const toast = useUi((s) => s.toast);
 
   useEffect(() => {
     void window.vea.appInfo().then(setInfo);
+    void window.vea.backupInfo().then(setBackup);
   }, []);
+
+  const saveCopy = async () => {
+    setBusy(true);
+    // A change typed a moment ago is still waiting to be written.
+    flushAll();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const result = await window.vea.backupSave();
+    setBusy(false);
+    if (result.ok) toast(t('settings.backupSaved'), { tone: 'good' });
+    else if (result.error) toast(result.error, { tone: 'warn' });
+  };
+
+  const restore = async () => {
+    setBusy(true);
+    flushAll();
+    const result = await window.vea.backupRestore();
+    setBusy(false);
+    if (result.error) toast(result.error, { tone: 'warn' });
+  };
 
   return (
     <Section title={t('settings.data')}>
@@ -846,8 +871,38 @@ function DataSection() {
           {t('settings.revealData')}
         </Button>
       </div>
+
+      <div className="flex flex-col gap-2 border-t border-ink-700 pt-3" data-backup>
+        <p className="text-small font-semibold text-bone">{t('settings.backup')}</p>
+        <p className="text-small text-bone-dim" title={backup?.folder}>
+          {t('settings.backupAuto')}{' '}
+          {backup?.lastAuto ? `${t('settings.backupLast')} ${backupWhen(backup.lastAuto)}.` : t('settings.backupNone')}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button tone="outline" icon={<Download size={12} />} disabled={busy} onClick={() => void saveCopy()} data-backup-save>
+            {t('settings.backupSave')}
+          </Button>
+          <Button tone="outline" icon={<RotateCcw size={12} />} disabled={busy} onClick={() => void restore()} data-backup-restore>
+            {t('settings.backupRestore')}
+          </Button>
+          <Button tone="quiet" icon={<FolderOpen size={12} />} onClick={() => void window.vea.backupReveal()}>
+            {t('settings.backupFolder')}
+          </Button>
+        </div>
+      </div>
     </Section>
   );
+}
+
+function backupWhen(at: number): string {
+  const day = new Date(at);
+  const now = new Date();
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const time = day.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  if (day.toDateString() === now.toDateString()) return `${t('settings.backupToday')} ${time}`;
+  if (day.toDateString() === yesterday.toDateString()) return `${t('settings.backupYesterday')} ${time}`;
+  return day.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 /**

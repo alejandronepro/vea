@@ -18,6 +18,7 @@ import {
   Plus,
   SkipForward,
   Trash2,
+  Undo2,
 } from 'lucide-react';
 import type { Cue, Service, ServiceFolder } from '../../../shared/types';
 import { cueCount, cueTitle, estimateSlideCount, serviceCue } from '../../domain/deck';
@@ -27,11 +28,35 @@ import { useLibrary } from '../../state/libraryStore';
 import { usePlayback } from '../../state/playbackStore';
 import { Button, Chip, Dialog, Empty, Field, IconButton, Input, Select, Textarea } from '../../ui';
 import { t } from '../../lib/i18n';
+import { MOD_KEY } from '../../lib/util';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
 
 /** Programs, not counting archived ones, before the menu offers folders. */
 const FOLDERS_FROM = 6;
+
+/**
+ * Deshacer, beside the program's name, once there is something to undo: the
+ * toast that offered it after a delete is gone in a few seconds, and a cue
+ * dragged to the wrong place never had one. Ctrl+Z does the same.
+ */
+function UndoButton() {
+  const last = useLibrary((s) => s.past[s.past.length - 1]);
+  const undo = useLibrary((s) => s.undo);
+  if (!last) return null;
+  return (
+    <Button
+      tone="quiet"
+      size="sm"
+      icon={<Undo2 size={12} />}
+      title={`${t('undo.hint').replace('{what}', last.label)} (${MOD_KEY}+Z)`}
+      onClick={undo}
+      data-undo
+    >
+      {t('undo.button')}
+    </Button>
+  );
+}
 
 /**
  * The rundown.
@@ -264,6 +289,8 @@ function ServicePicker({ service }: { service: Service | null }) {
           {t('service.start')}
         </Button>
       )}
+
+      <UndoButton />
 
       {/* Rename, date, duplicate and delete are weekly-at-most chores, so they
           sit behind one menu rather than as four bare icons beside the name. */}

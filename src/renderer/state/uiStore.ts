@@ -15,7 +15,7 @@ export type LibraryTab =
   | 'settings';
 
 /** The phone dialog: choosing, pairing a remote, or receiving a presenter's files. */
-export type PhoneView = 'pick' | 'remote' | 'share' | 'devices';
+export type PhoneView = 'pick' | 'remote' | 'stage' | 'share' | 'devices';
 
 export interface Toast {
   id: string;
