@@ -1,14 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { Eye, EyeOff, MonitorPlay, Play, Plug, Settings2, Square, Unplug, Volume2, VolumeX } from 'lucide-react';
-import type { ObsAudioInput, ObsLocalInfo, ObsStatus } from '../../../shared/ipc';
+import { AlertTriangle, CheckCircle2, Eye, EyeOff, Loader, MonitorPlay, Play, Plug, Settings2, Square, Unplug, Volume2, VolumeX } from 'lucide-react';
+import type { ObsAudioInput, ObsLocalInfo, ObsServiceInfo, ObsStatus } from '../../../shared/ipc';
 import { obsWhere, type ObsSettings } from '../../../shared/types';
 import { DEFAULT_SETTINGS } from '../../../shared/schema';
-import { OBS_MOMENTS, obsMoment, useObs, useObsShot } from '../../state/obs';
+import { OBS_MOMENTS, guessScenes, obsMoment, useObs, useObsShot } from '../../state/obs';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
-import { Button, Field, Input, Select, Toggle } from '../../ui';
+import { Button, Dialog, Field, Input, Select, Toggle } from '../../ui';
 import { getLanguage, t } from '../../lib/i18n';
 import { ObsFind } from './ObsSetup';
 
@@ -90,45 +90,52 @@ export function ObsScenes() {
       <section className="flex flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
         <Toggle
           checked={obs.auto}
-          onChange={(auto) => setObs({ auto })}
+          onChange={(auto) => {
+            // Turned on with nothing chosen yet: start from a guess made
+            // from the scene names, so it works straight away.
+            const empty = OBS_MOMENTS.every((m) => !obs.scenes[m]);
+            setObs(auto && empty && status.scenes.length > 0 ? { auto, scenes: guessScenes(status.scenes) } : { auto });
+          }}
           label={t('obs.auto')}
           hint={t('obs.autoHint')}
         />
-        <div className={clsx('flex flex-col gap-1', !obs.auto && 'opacity-50')}>
-          {OBS_MOMENTS.map((m) => {
-            const picked = obs.scenes[m];
-            const missing = connected && picked && !status.scenes.includes(picked);
-            return (
-              <label key={m} className="flex h-row items-center gap-2">
-                <span className="flex w-[45%] min-w-0 items-center gap-1.5 text-base text-bone-soft">
-                  {/* The moment the projector is in now, so the rule that applies is readable. */}
-                  <span
-                    className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', m === moment ? 'bg-signal' : 'bg-transparent')}
-                  />
-                  <span className="truncate">{t(`obs.moment.${m}` as const)}</span>
-                </span>
-                <Select
-                  className="min-w-0 flex-1"
-                  value={picked}
-                  disabled={!obs.auto}
-                  onChange={(event) => setObs({ scenes: { ...obs.scenes, [m]: event.target.value } })}
-                >
-                  <option value="">{t('obs.keep')}</option>
-                  {status.scenes.map((scene) => (
-                    <option key={scene} value={scene}>
-                      {scene}
-                    </option>
-                  ))}
-                  {picked && !status.scenes.includes(picked) && (
-                    <option value={picked}>
-                      {picked} {missing ? t('obs.missing') : ''}
-                    </option>
-                  )}
-                </Select>
-              </label>
-            );
-          })}
-        </div>
+        {/* Off, the five menus are noise: they show only once it is on. */}
+        {obs.auto && (
+          <div className="flex flex-col gap-1" data-auto-scenes>
+            {OBS_MOMENTS.map((m) => {
+              const picked = obs.scenes[m];
+              const missing = connected && picked && !status.scenes.includes(picked);
+              return (
+                <label key={m} className="flex h-row items-center gap-2">
+                  <span className="flex w-[45%] min-w-0 items-center gap-1.5 text-base text-bone-soft">
+                    {/* The moment the projector is in now, so the rule that applies is readable. */}
+                    <span
+                      className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', m === moment ? 'bg-signal' : 'bg-transparent')}
+                    />
+                    <span className="truncate">{t(`obs.moment.${m}` as const)}</span>
+                  </span>
+                  <Select
+                    className="min-w-0 flex-1"
+                    value={picked}
+                    onChange={(event) => setObs({ scenes: { ...obs.scenes, [m]: event.target.value } })}
+                  >
+                    <option value="">{t('obs.keep')}</option>
+                    {status.scenes.map((scene) => (
+                      <option key={scene} value={scene}>
+                        {scene}
+                      </option>
+                    ))}
+                    {picked && !status.scenes.includes(picked) && (
+                      <option value={picked}>
+                        {picked} {missing ? t('obs.missing') : ''}
+                      </option>
+                    )}
+                  </Select>
+                </label>
+              );
+            })}
+          </div>
+        )}
       </section>
     </div>
   );
@@ -475,6 +482,7 @@ export function StreamButton({
   className?: string;
 }) {
   const [confirm, setConfirm] = useState(false);
+  const [checking, setChecking] = useState(false);
   useEffect(() => {
     if (!confirm) return;
     const id = setTimeout(() => setConfirm(false), 3000);
@@ -487,16 +495,27 @@ export function StreamButton({
 
   if (!up) {
     return (
-      <Button
-        tone="live"
-        size={size}
-        className={className}
-        disabled={!connected}
-        icon={<Play size={11} />}
-        onClick={() => void window.vea.obsSetStreaming(true)}
-      >
-        {t('obs.start')}
-      </Button>
+      <>
+        <Button
+          tone="live"
+          size={size}
+          className={className}
+          disabled={!connected}
+          icon={<Play size={11} />}
+          onClick={() => setChecking(true)}
+        >
+          {t('obs.start')}
+        </Button>
+        {checking && (
+          <Preflight
+            onClose={() => setChecking(false)}
+            onGo={() => {
+              setChecking(false);
+              void window.vea.obsSetStreaming(true);
+            }}
+          />
+        )}
+      </>
     );
   }
   return (
@@ -514,6 +533,103 @@ export function StreamButton({
     >
       {confirm ? t('obs.stopConfirm') : t('obs.stop')}
     </Button>
+  );
+}
+
+/** Sound heard at all: about −50 dB, so room noise on a live microphone counts. */
+const HEARD = 0.15;
+
+/**
+ * "Antes de transmitir": the four things that go wrong most on a Saturday,
+ * checked in the second before the stream starts. None of them blocks: a
+ * warning is amber and the red button still starts the stream.
+ */
+function Preflight({ onClose, onGo }: { onClose(): void; onGo(): void }) {
+  const status = useObs((s) => s.status);
+  const audio = useObs((s) => s.audio);
+  const [service, setService] = useState<ObsServiceInfo | null | 'looking'>('looking');
+  const [band, setBand] = useState<boolean | null>(null);
+  const [heard, setHeard] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void window.vea
+      .obsService()
+      .then((next) => alive && setService(next))
+      .catch(() => alive && setService(null));
+    void window.vea
+      .streamInfo()
+      .then((info) => alive && setBand(info.enabled && info.viewers > 0))
+      .catch(() => alive && setBand(false));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!heard && audio.some((input) => !input.muted && input.level > HEARD)) setHeard(true);
+  }, [audio, heard]);
+
+  const allMuted = audio.length > 0 && audio.every((input) => input.muted);
+  const keyed = service !== 'looking' && service !== null && service.platform !== 'none';
+  const where =
+    service !== 'looking' && service !== null
+      ? `${t(`obs.platform.${service.platform}` as const)}${service.keyTail ? ` · …${service.keyTail}` : ''}`
+      : '';
+
+  const rows: { ok: boolean | null; text: string; id: string }[] = [
+    { id: 'obs', ok: status.state === 'connected', text: t('preflight.obs') },
+    {
+      id: 'dest',
+      ok: service === 'looking' ? null : keyed,
+      text: service === 'looking' ? t('preflight.destLook') : keyed ? t('preflight.dest').replace('{where}', where) : t('preflight.destNone'),
+    },
+    {
+      id: 'sound',
+      ok: heard && !allMuted,
+      text: allMuted ? t('preflight.soundMuted') : heard ? t('preflight.sound') : t('preflight.soundNone'),
+    },
+    { id: 'band', ok: band, text: band ? t('preflight.band') : t('preflight.bandNone') },
+  ];
+  const warned = rows.some((row) => row.ok === false);
+
+  return (
+    <Dialog open onClose={onClose} title={t('preflight.title')} width={420}>
+      <div className="flex flex-col gap-3" data-preflight>
+        <ul className="flex flex-col gap-1.5">
+          {rows.map((row) => (
+            <li key={row.id} className="flex items-start gap-2" data-check={row.id} data-ok={row.ok === null ? 'wait' : String(row.ok)}>
+              <span className="mt-px shrink-0">
+                {row.ok === null ? (
+                  <Loader size={14} className="animate-spin text-bone-faint" />
+                ) : row.ok ? (
+                  <CheckCircle2 size={14} className="text-signal" />
+                ) : (
+                  <AlertTriangle size={14} className="text-stage" />
+                )}
+              </span>
+              <span className={clsx('text-base leading-snug', row.ok === false ? 'text-stage' : 'text-bone')}>{row.text}</span>
+            </li>
+          ))}
+        </ul>
+        {audio.length > 0 && (
+          <div className="flex flex-col rounded-control border border-ink-600 bg-ink-850 px-2 py-1">
+            {audio.map((input) => (
+              <AudioRow key={input.name} input={input} compact />
+            ))}
+          </div>
+        )}
+        {warned && <p className="text-small leading-snug text-bone-faint">{t('preflight.warnHint')}</p>}
+        <div className="flex justify-end gap-1.5">
+          <Button tone="outline" onClick={onClose}>
+            {t('preflight.cancel')}
+          </Button>
+          <Button tone="live" icon={<Play size={11} />} onClick={onGo} data-autofocus>
+            {t('preflight.go')}
+          </Button>
+        </div>
+      </div>
+    </Dialog>
   );
 }
 

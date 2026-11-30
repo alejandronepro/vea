@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { Check, Copy, Play, Plus, RefreshCw, Settings2, ShieldCheck, Trash2, X } from 'lucide-react';
+import { Check, ChevronRight, Copy, Layers, Play, Plus, RefreshCw, Settings2, ShieldCheck, Trash2, X } from 'lucide-react';
 import type { FirewallInfo, FirewallRepair, StreamInfo } from '../../../shared/ipc';
 import type { StreamSettings } from '../../../shared/types';
 import {
@@ -15,8 +15,10 @@ import { DEFAULT_SETTINGS } from '../../../shared/schema';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
+import { useObs } from '../../state/obs';
+import { putBandInScenes, useBandScenes } from '../../state/streamBand';
 import { streamFrame, useStreamCard, useStreamFrame } from '../../state/streamOverlay';
-import { uid } from '../../lib/util';
+import { freshKey, uid } from '../../lib/util';
 import { Button, Chip, IconButton, Input, Toggle } from '../../ui';
 import { t, type MessageKey } from '../../lib/i18n';
 
@@ -66,7 +68,7 @@ export function LowerThirds() {
   const stream = useSettings((s) => s.settings.stream ?? DEFAULT_SETTINGS.stream!);
   const update = useSettings((s) => s.update);
   const setStream = (patch: Partial<StreamSettings>) => update({ stream: { ...stream, ...patch } });
-  const openSettings = useUi((s) => s.openSettings);
+  const [more, setMore] = useState(false);
 
   const card = useStreamCard((s) => s.card);
   const showCard = useStreamCard((s) => s.showCard);
@@ -109,14 +111,7 @@ export function LowerThirds() {
 
       <LowerThirdPreview frame={draft ?? onStream} />
       {!draft && onStream.kind === 'none' && <p className="text-small text-bone-faint">{t('stream.empty')}</p>}
-      {!stream.enabled && (
-        <div className="flex flex-wrap items-center gap-2 rounded-control border border-dashed border-ink-600 px-2.5 py-1.5">
-          <p className="min-w-0 flex-1 text-small text-bone-dim">{t('stream.outputOff')}</p>
-          <Button tone="outline" size="sm" icon={<Settings2 size={11} />} onClick={() => openSettings('stream')}>
-            {t('stream.turnOn')}
-          </Button>
-        </div>
-      )}
+      <BandNotice />
 
       <div className="rounded-panel border border-ink-600 bg-ink-800 px-2.5 py-1">
         <Toggle
@@ -251,54 +246,122 @@ export function LowerThirds() {
         )}
       </section>
 
-      <section className="mt-1 flex flex-col gap-2">
-        <h3 className="label">{t('stream.design')}</h3>
-        <div className="grid grid-cols-4 gap-2">
-          {LOWER_THIRD_STYLES.map((style) => {
-            const picked = (stream.style ?? 'clasico') === style;
-            return (
-              <button
-                key={style}
-                type="button"
-                aria-pressed={picked}
-                onClick={() => setStream({ style })}
-                className={clsx(
-                  'overflow-hidden rounded-panel border bg-ink-850 text-left transition-colors',
-                  picked ? 'border-signal shadow-[0_0_0_1px_var(--signal)]' : 'border-ink-600 hover:border-ink-500',
-                )}
-              >
-                <LowerThirdPreview frame={{ ...SAMPLE, accent: live.theme.accentColor, style }} bare />
-                <span className={clsx('block truncate px-2 py-1 text-small', picked ? 'font-semibold text-signal' : 'text-bone-soft')}>
-                  {t(`stream.style.${style}` as const)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      {/* The look and the ready-made cards are chosen once, not every
+          Saturday, so they wait behind one link instead of filling the page. */}
+      <button
+        type="button"
+        aria-expanded={more}
+        onClick={() => setMore(!more)}
+        className="flex h-row items-center gap-1.5 self-start text-small text-bone-dim hover:text-bone"
+      >
+        <ChevronRight size={13} className={clsx('transition-transform duration-100', more && 'rotate-90')} />
+        <span className="font-medium">{t(more ? 'stream.fewer' : 'stream.more')}</span>
+        {!more && <span className="text-bone-faint">· {t('stream.moreHint')}</span>}
+      </button>
+      {more && (
+        <>
+        <section className="mt-1 flex flex-col gap-2">
+          <h3 className="label">{t('stream.design')}</h3>
+          <div className="grid grid-cols-4 gap-2">
+            {LOWER_THIRD_STYLES.map((style) => {
+              const picked = (stream.style ?? 'clasico') === style;
+              return (
+                <button
+                  key={style}
+                  type="button"
+                  aria-pressed={picked}
+                  onClick={() => setStream({ style })}
+                  className={clsx(
+                    'overflow-hidden rounded-panel border bg-ink-850 text-left transition-colors',
+                    picked ? 'border-signal shadow-[0_0_0_1px_var(--signal)]' : 'border-ink-600 hover:border-ink-500',
+                  )}
+                >
+                  <LowerThirdPreview frame={{ ...SAMPLE, accent: live.theme.accentColor, style }} bare />
+                  <span className={clsx('block truncate px-2 py-1 text-small', picked ? 'font-semibold text-signal' : 'text-bone-soft')}>
+                    {t(`stream.style.${style}` as const)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-      <section className="mt-1 flex flex-col gap-2">
-        <div className="flex items-baseline gap-2">
-          <h3 className="label">{t('stream.ideas')}</h3>
-          <span className="truncate text-small text-bone-faint">{t('stream.ideasHint')}</span>
-        </div>
-        <div className="grid grid-cols-2 gap-1">
-          {IDEAS.map((idea) => (
-            <button
-              key={idea.title}
-              type="button"
-              onClick={() => {
-                setName(idea.title);
-                setRole(idea.subtitle);
-              }}
-              className="flex min-h-[var(--row)] min-w-0 flex-col justify-center rounded-control border border-ink-600 px-2.5 py-1.5 text-left transition-colors hover:border-ink-500 hover:bg-ink-800"
-            >
-              <span className="truncate text-base text-bone">{idea.title}</span>
-              <span className="truncate text-small text-bone-faint">{idea.subtitle}</span>
-            </button>
-          ))}
-        </div>
-      </section>
+        <section className="mt-1 flex flex-col gap-2">
+          <div className="flex items-baseline gap-2">
+            <h3 className="label">{t('stream.ideas')}</h3>
+            <span className="truncate text-small text-bone-faint">{t('stream.ideasHint')}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-1">
+            {IDEAS.map((idea) => (
+              <button
+                key={idea.title}
+                type="button"
+                onClick={() => {
+                  setName(idea.title);
+                  setRole(idea.subtitle);
+                }}
+                className="flex min-h-[var(--row)] min-w-0 flex-col justify-center rounded-control border border-ink-600 px-2.5 py-1.5 text-left transition-colors hover:border-ink-500 hover:bg-ink-800"
+              >
+                <span className="truncate text-base text-bone">{idea.title}</span>
+                <span className="truncate text-small text-bone-faint">{idea.subtitle}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+        </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * What still stands between the band and the stream, said where the band is
+ * used. Vea serves the band by itself once OBS answers; what it cannot do
+ * without being asked is change the operator's own OBS scenes, so when none
+ * carries the band it offers to, in one press.
+ */
+function BandNotice() {
+  const status = useObs((s) => s.status);
+  const connected = status.state === 'connected';
+  const carrying = useBandScenes((s) => s.scenes);
+  const enabled = useSettings((s) => (s.settings.stream ?? DEFAULT_SETTINGS.stream!).enabled);
+  const openSettings = useUi((s) => s.openSettings);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  if (!connected) return null;
+  if (!enabled) {
+    return (
+      <div className="flex flex-wrap items-center gap-2 rounded-control border border-dashed border-ink-600 px-2.5 py-1.5">
+        <p className="min-w-0 flex-1 text-small text-bone-dim">{t('stream.outputOff')}</p>
+        <Button tone="outline" size="sm" icon={<Settings2 size={11} />} onClick={() => openSettings('stream')}>
+          {t('stream.turnOn')}
+        </Button>
+      </div>
+    );
+  }
+  if (carrying === null || carrying.length > 0 || status.scenes.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1.5 rounded-control border border-dashed border-stage-edge px-2.5 py-1.5" data-band-notice>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="min-w-0 flex-1 text-small text-stage">{t('stream.notInScenes')}</p>
+        <Button
+          tone="outline"
+          size="sm"
+          icon={<Layers size={11} />}
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            setFailed(false);
+            const r = await putBandInScenes(status.scenes);
+            setBusy(false);
+            setFailed(!r.ok);
+          }}
+        >
+          {busy ? t('stream.adding') : t('stream.addToScenes')}
+        </Button>
+      </div>
+      {failed && <p className="text-small text-onair">{t('stream.addFailed')}</p>}
     </div>
   );
 }
@@ -490,12 +553,6 @@ function FirewallFix() {
   );
 }
 
-/** Ten random letters and digits: enough that nobody on the church Wi-Fi guesses it. */
-export function freshKey(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(10));
-  const abc = 'abcdefghijkmnpqrstuvwxyz23456789';
-  return Array.from(bytes, (b) => abc[b % abc.length]).join('');
-}
 
 /**
  * The band as OBS paints it, over a checkerboard that stands for the camera:

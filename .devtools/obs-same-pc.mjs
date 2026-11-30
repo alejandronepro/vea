@@ -42,15 +42,18 @@ const until = async (fn, ms = 6000) => {
   return false;
 };
 const openSetup = async () => {
-  await control.click('[aria-label="Ajustes"]');
-  await control.locator('nav button:has-text("Transmisión")').last().click();
+  // The Transmisión tab's own link goes straight to its steps in Ajustes.
+  await control.locator('header button:has-text("Transmisión")').first().click();
+  await control.waitForTimeout(300);
+  await control.click('button:has-text("Ajustes › Transmisión")');
   await control.waitForTimeout(400);
 };
 const closeSetup = async () => {
   await control.click('[aria-label="Ajustes"]');
   await control.waitForTimeout(400);
 };
-const field = (label) => control.locator(`label:has-text("${label}") + input, label:has-text("${label}") + div input`).first();
+// Fields are real <label for>s, so they are found by name.
+const field = (label) => control.getByLabel(label, { exact: true }).first();
 
 if (before) {
   await openSetup();
@@ -68,14 +71,16 @@ if (before) {
   process.exit(0);
 }
 
-// 1. Nothing chosen yet: only the question.
-await openSetup();
-expect((await control.locator('button[role="radio"]').count()) === 2, 'asks where OBS is');
+// 1. Nothing chosen yet: the Transmisión tab asks only the question.
+await control.locator('header button:has-text("Transmisión")').first().click();
+await control.waitForTimeout(400);
+expect((await control.locator('button:has-text("En esta computadora")').count()) === 1, 'asks where OBS is');
+expect((await control.locator('button:has-text("En otra computadora")').count()) === 1, 'offers another computer');
 expect((await control.locator('text=Dirección de la computadora de transmisión').count()) === 0, 'no address field before choosing');
 await control.screenshot({ path: `${out}/after-1-choice.png` });
 
-// 2. Same computer: Vea tries localhost straight away; OBS wants a password.
-await control.click('button[role="radio"]:has-text("En esta computadora")');
+// 2. Same computer: picking it opens the steps in Ajustes. Vea tries localhost straight away; OBS wants a password.
+await control.click('button:has-text("En esta computadora")');
 await control.waitForTimeout(600);
 expect((await control.locator('text=Dirección de la computadora de transmisión').count()) === 0, 'no address field on this computer');
 expect((await control.locator('button:has-text("Buscar OBS en la red")').count()) === 0, 'no network search on this computer');

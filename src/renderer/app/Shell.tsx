@@ -62,7 +62,11 @@ export function TitleRail() {
   return (
     <header
       className={clsx(
-        'drag-region rule-b relative flex h-rail shrink-0 items-center bg-ink-850',
+        // Three columns: the app name, the sections, the buttons. The outer
+        // two share what is left equally, so the sections sit in the middle of
+        // the window when there is room, and slide over (never under the
+        // buttons) when there is not.
+        'drag-region rule-b relative grid h-rail shrink-0 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center bg-ink-850',
         !DRAWS_OWN_CONTROLS && 'pr-2.5',
       )}
     >
@@ -72,13 +76,13 @@ export function TitleRail() {
           <span className="text-mid font-semibold tracking-tight text-bone-dim">Vea</span>
         </div>
       ) : (
-        <>
+        <div className="flex shrink-0 items-center">
           {/* Clearance for the macOS window controls. */}
           <div className="w-[76px] shrink-0" />
           <span className="shrink-0 select-none text-mid font-semibold tracking-tight text-bone-dim">
             Vea
           </span>
-        </>
+        </div>
       )}
 
       {/*
@@ -88,16 +92,11 @@ export function TitleRail() {
        * on it to hit without looking.
        */}
       {/*
-       * On a narrow window the Teléfono and Buscar words would run under
-       * centred tabs, so there the tabs follow the app name instead.
+       * The grid keeps them clear of Teléfono and Buscar at any width: the
+       * old fixed breakpoint let a fifth tab run under the buttons.
        */}
       <nav
-        className={clsx(
-          'no-drag ml-4 flex items-center gap-1',
-          DRAWS_OWN_CONTROLS
-            ? 'min-[1300px]:absolute min-[1300px]:left-1/2 min-[1300px]:ml-0 min-[1300px]:-translate-x-1/2'
-            : 'min-[1180px]:absolute min-[1180px]:left-1/2 min-[1180px]:ml-0 min-[1180px]:-translate-x-1/2',
-        )}
+        className="no-drag mx-4 flex items-center gap-1"
       >
         {TABS.filter(({ id }) => id !== 'stream' || showStream).map(({ id, icon: Icon, key }) => {
           // The countdown is a page of Mensajes.
@@ -125,8 +124,7 @@ export function TitleRail() {
         })}
       </nav>
 
-      <div className="flex-1" />
-
+      <div className="flex h-full min-w-0 items-center justify-end">
       {/*
        * A quiet pill, not a dialog: a new version waits for Vea to close, so
        * the operator only needs to know it is there.
@@ -183,6 +181,7 @@ export function TitleRail() {
       </button>
 
       {DRAWS_OWN_CONTROLS && <WindowControls />}
+      </div>
     </header>
   );
 }

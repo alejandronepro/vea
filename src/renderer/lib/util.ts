@@ -120,3 +120,10 @@ export function debounce<A extends unknown[]>(fn: (...args: A) => void, ms: numb
 /** The modifier key as the operator's keyboard labels it: ⌘ on a Mac, Ctrl elsewhere. */
 export const MOD_KEY =
   typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform) ? '⌘' : 'Ctrl';
+
+/** Ten random letters and digits: enough that nobody on the church Wi-Fi guesses it. */
+export function freshKey(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(10));
+  const abc = 'abcdefghijkmnpqrstuvwxyz23456789';
+  return Array.from(bytes, (b) => abc[b % abc.length]).join('');
+}
