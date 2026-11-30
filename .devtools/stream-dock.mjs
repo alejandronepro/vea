@@ -52,22 +52,17 @@ const openTab = async () => {
 };
 
 // Connect OBS once, in Ajustes › Transmisión.
-// Before OBS has a place, Ajustes has no Transmisión section: the tab asks
-// first, and picking there opens the steps in Ajustes.
 const openSetup = async (where = 'En otra computadora') => {
   await control.locator('header button:has-text("Transmisión")').first().click();
   await control.waitForTimeout(400);
-  const welcome = control.locator(`button:not([role="radio"]):has-text("${where}")`);
-  if (await welcome.count()) {
-    await welcome.first().click();
-    await control.waitForTimeout(600);
-    return;
+  // Until OBS answers, the tab is the setup; after that it is in Ajustes.
+  if (!(await control.locator('[data-stream-setup]').count())) {
+    await control.click('button:has-text("Ajustes › Transmisión")');
+    await control.waitForTimeout(400);
   }
-  await control.click('button:has-text("Ajustes › Transmisión")');
-  await control.waitForTimeout(400);
   const pick = control.locator(`button[role="radio"]:has-text("${where}")`);
-  if ((await pick.count()) && (await pick.getAttribute('aria-checked')) !== 'true') await pick.click();
-  await control.waitForTimeout(400);
+  if ((await pick.count()) && (await pick.first().getAttribute('aria-checked')) !== 'true') await pick.first().click();
+  await control.waitForTimeout(600);
 };
 await openSetup();
 // Fields are real <label for>s, so they are found by name.
@@ -76,7 +71,7 @@ await field('Dirección de la computadora de transmisión').fill('127.0.0.1');
 await field('Puerto').fill(String(obs.port));
 await field('Contraseña').fill(PASSWORD);
 await control.locator('button:has-text("Conectar")').first().click();
-expect(await until(() => control.locator('span:text-is("Conectado")').count()), 'connects to OBS');
+expect(await until(() => control.locator('span:text-is("Conectado"), button:has-text("Iniciar transmisión")').count()), 'connects to OBS');
 await control.keyboard.press('Escape');
 await control.waitForTimeout(300);
 

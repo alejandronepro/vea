@@ -49,6 +49,7 @@ export function Monitors() {
   const setFreeze = useOutput((s) => s.setFreeze);
 
   const upNext = usePlayback((s) => s.upNext);
+  const programLive = usePlayback((s) => s.live && !!s.current);
   const outputWindow = useSettings((s) => s.outputWindow);
   const openOutput = useSettings((s) => s.openOutput);
   const closeOutput = useSettings((s) => s.closeOutput);
@@ -60,6 +61,10 @@ export function Monitors() {
   const frozen = live.freeze;
   const nextSlide = staged?.slide ?? upNext?.slide ?? null;
   const nextLabel = staged?.label ?? upNext?.label ?? '';
+  // During a program the small monitor keeps its place on the last item too,
+  // saying the program ends there. It used to vanish, and the program list
+  // under it jumped up by its height.
+  const showNext = !!nextSlide || programLive;
 
   return (
     <div className="rule-b flex shrink-0 flex-col">
@@ -107,8 +112,8 @@ export function Monitors() {
         footer={<Transport />}
       />
 
-      {nextSlide && (
-        <div className="flex items-start gap-2.5 px-2.5 pb-2.5">
+      {showNext && (
+        <div data-next className="flex items-start gap-2.5 px-2.5 pb-2.5">
           <div className="w-[42%] shrink-0">
             <Monitor
               kind="preview"
@@ -119,7 +124,7 @@ export function Monitors() {
               armed={!!staged}
               frozen={false}
               onThaw={() => undefined}
-              empty=""
+              empty={t('monitor.lastItem')}
             />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
@@ -132,7 +137,9 @@ export function Monitors() {
               {staged && <span className="h-1.5 w-1.5 rounded-full bg-stage" />}
               {staged ? t('monitor.preview') : t('monitor.next')}
             </span>
-            <p className="line-clamp-2 text-small leading-snug text-bone-soft">{nextLabel}</p>
+            <p className="line-clamp-2 text-small leading-snug text-bone-soft">
+              {nextSlide ? nextLabel : t('monitor.lastItemHint')}
+            </p>
             {staged && (
               <div className="flex items-center gap-1">
                 <button
