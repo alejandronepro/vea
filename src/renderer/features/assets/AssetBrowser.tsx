@@ -31,7 +31,7 @@ import { DECK_READY, cueForFile, warmDecks } from '../../state/decks';
 import { cachedDeck } from '../../domain/slides';
 import { screenCue } from '../../domain/deck';
 import { useScreenShares, useScreenStream } from '../../state/screenShare';
-import type { ScreenShareInfo } from '../../../shared/ipc';
+import type { FileRootName, ScreenShareInfo } from '../../../shared/ipc';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
@@ -569,7 +569,7 @@ function FileBrowser() {
   const updateSettings = useSettings((s) => s.update);
   const addAssets = useLibrary((s) => s.addAssets);
 
-  const [roots, setRoots] = useState<{ name: string; path: string }[]>([]);
+  const [roots, setRoots] = useState<{ name: FileRootName; path: string }[]>([]);
   const [dir, setDir] = useState<string | null>(settings.lastBrowseDir);
   const [entries, setEntries] = useState<DirEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -610,7 +610,7 @@ function FileBrowser() {
             )}
           >
             <FolderOpen size={12} className="shrink-0" />
-            <span className="truncate">{root.name}</span>
+            <span className="truncate">{t(`files.${root.name}`)}</span>
           </button>
         ))}
       </nav>
