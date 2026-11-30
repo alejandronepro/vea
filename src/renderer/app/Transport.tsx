@@ -49,6 +49,8 @@ export function Transport() {
   // deck behind it. End must still reach it, and the bar must still name it.
   const screenSlide = useOutput((s) => s.live.slide.kind !== 'blank');
   const liveSlide = useOutput((s) => s.live.slide);
+  const backdrop = useOutput((s) => s.live.backdrop !== null);
+  const setBackdrop = useOutput((s) => s.setBackdrop);
   const [fondoOpen, setFondoOpen] = useState(false);
   const slideMedia = slideMediaOf(liveSlide);
   const mediaStatus = useSlideMedia();
@@ -61,7 +63,10 @@ export function Transport() {
   // moving it. The bar names what the room sees, not the hymn waiting under it.
   const offDeck = screenSlide && !!current && liveSlide !== current.slides[slideIndex];
 
-  const status = !hasDeck && !screenSlide ? t('transport.idle') : [
+  // After Terminar the picture behind the words stays up. "Nada en pantalla"
+  // over a projector showing a cross was the one caption that lied.
+  const backdropOnly = !hasDeck && !screenSlide && backdrop && !black;
+  const status = !hasDeck && !screenSlide ? (backdropOnly ? t('transport.backdropOnly') : t('transport.idle')) : [
     offDeck && current ? `${t('transport.waiting')}: ${cueTitle(current.cue)}` : '',
     // The stanza is already in the monitor's caption, and the chips below
     // count them, so it is not said a third time here.
@@ -97,6 +102,17 @@ export function Transport() {
         <div className="flex min-h-[18px] items-center gap-2">
           <p className="num min-w-0 flex-1 truncate text-small text-bone-dim">{status}</p>
           {live && startedAt && <Elapsed since={startedAt} />}
+          {backdropOnly && (
+            <button
+              type="button"
+              data-clear-backdrop
+              onMouseDown={refusePointerFocus}
+              onClick={() => setBackdrop(null, null)}
+              className="shrink-0 text-small text-bone-dim underline-offset-2 hover:text-bone hover:underline"
+            >
+              {t('assets.clearBackdrop')}
+            </button>
+          )}
         </div>
       )}
 
