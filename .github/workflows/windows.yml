@@ -152,7 +152,7 @@ jobs:
       # Built as a folder, signed (scripts/sign-mac.sh: a valid signature is what
       # lets macOS remember folder permissions), then wrapped in the dmg.
       - name: Build Vea.app
-        run: npx electron-builder --mac dir -c electron-builder.mac-download.cjs --publish never
+        run: npx electron-builder --mac dir --universal -c electron-builder.mac-download.cjs --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: Sign Vea.app
@@ -163,7 +163,8 @@ jobs:
       - name: Build the dmg
         run: |
           app="$(find release -maxdepth 2 -name Vea.app -type d | head -1)"
-          npx electron-builder --mac dmg -c electron-builder.mac-download.cjs --prepackaged "$app" --publish never
+          npx electron-builder --mac dmg --universal -c electron-builder.mac-download.cjs --prepackaged "$app" --publish never
+          lipo -archs "$app/Contents/MacOS/Vea" | grep -q "x86_64 arm64"
           codesign --verify --deep --strict "$app"
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
