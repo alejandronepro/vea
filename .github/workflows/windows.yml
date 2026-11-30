@@ -178,8 +178,17 @@ jobs:
           mkdir -p "$profile"
           cp -R .devtools/fixtures/hymnal-audio "$profile/hymnal-audio"
           node .devtools/windows-smoke.mjs "$app/Contents/MacOS/Vea" shots/mac "$profile"
-        env:
-          VEA_SMOKE_SKIP_DOWNLOAD: '1'
+      # The smoke test made Vea fetch yt-dlp and ffmpeg into the profile (the
+      # Mac build carries none). They must run, and take Vea as the Node runtime.
+      - name: Downloader tools were fetched, with Vea as yt-dlp's JavaScript runtime
+        run: |
+          app="$(find release -maxdepth 2 -name Vea.app -type d | head -1)"
+          tools="${{ runner.temp }}/profile-mac/tools"
+          ls -la "$tools"
+          "$tools/ffmpeg" -version | head -1
+          out="$(ELECTRON_RUN_AS_NODE=1 "$tools/yt-dlp" -v --ignore-config --js-runtimes "node:$app/Contents/MacOS/Vea" --simulate 2>&1 || true)"
+          echo "$out" | grep 'JS runtimes'
+          echo "$out" | grep 'JS runtimes' | grep -q 'node-[0-9]'
       - name: Firewall repair (blocked by Deny, fixed with administrator rights)
         run: node .devtools/firewall.mjs "$(find release -maxdepth 2 -name Vea.app -type d | head -1)/Contents/MacOS/Vea"
       - uses: actions/upload-artifact@v4
