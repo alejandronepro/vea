@@ -118,9 +118,10 @@ await shot('03-bible');
 await control.click('button:has-text("Recursos"), button:has-text("Assets")').catch(() => {});
 await shot('04-assets');
 
-// The Mac build ships without yt-dlp and ffmpeg, so CI skips this there.
+// VEA_SMOKE_SKIP_DOWNLOAD=1 skips this (the Mac build fetches its tools on
+// first use, so it needs the internet).
 if (process.env.VEA_SMOKE_SKIP_DOWNLOAD !== '1') {
-// Descargar: the bundled yt-dlp and ffmpeg are found, and a download runs end
+// Descargar: yt-dlp and ffmpeg (bundled, or fetched on a Mac) are found, and a download runs end
 // to end into the library. A local server stands in for the web: the runner's
 // address is the kind YouTube asks to sign in, so YouTube is tried but only
 // reported.

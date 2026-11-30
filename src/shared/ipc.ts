@@ -224,6 +224,8 @@ export interface HymnSyncStatus {
 /** Whether this copy can download from the web. */
 export interface DownloaderInfo {
   available: boolean;
+  /** Fetching yt-dlp and ffmpeg the first time (Mac); ask again shortly. */
+  preparing: boolean;
   /** yt-dlp's version, a date such as 2026.10.26. */
   version: string | null;
   /** False when ffmpeg is missing, which rules out merging and mp3. */

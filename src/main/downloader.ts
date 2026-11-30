@@ -7,6 +7,14 @@
  * data folder, where it can update itself (`yt-dlp -U`) without waiting for a
  * new Vea. A newer copy bundled with a newer Vea replaces it.
  *
+ * The Mac build carries none of them: a universal app would need every tool
+ * twice, and each update would drag 120 MB more over the church's Wi-Fi. Mac
+ * (and Linux) fetch them instead, into the same writable folder, the first
+ * time Descargar opens. Downloading needs the internet anyway. yt-dlp comes
+ * from its latest release, checked against its SHA2-256SUMS; ffmpeg and
+ * ffprobe from a pinned ffmpeg-static release, checked against the hashes
+ * below.
+ *
  * YouTube now needs a JavaScript runtime to unlock its formats. Vea's own
  * executable is one: with ELECTRON_RUN_AS_NODE set it runs as Node, so no
  * third program ships for that.
@@ -15,10 +23,12 @@
  * `Videos/Vea` and the renderer adds them to the media library.
  */
 
-import { app, BrowserWindow, shell } from 'electron';
+import { app, BrowserWindow, net, shell } from 'electron';
 import { spawn, execFile, type ChildProcess } from 'child_process';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
 import { CH, type DownloadJob, type DownloadProbe, type DownloadRequest, type DownloaderInfo } from '../shared/ipc';
 import { isDev, resourceRoot } from './paths';
 import { appendErrorLog } from './store';
@@ -57,6 +67,153 @@ function runVersion(exe: string): Promise<string | null> {
   });
 }
 
+// ── Fetched on first use (Mac, Linux) ──────────────────────────────────────
+
+const YTDLP_RELEASE = 'https://github.com/yt-dlp/yt-dlp/releases/latest/download';
+const FFMPEG_RELEASE = 'https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1';
+
+interface OnlineTools {
+  /** yt-dlp's release asset: a standalone build that needs no Python. */
+  ytdlp: string;
+  /** ffmpeg-static's name for this system, and its gzipped files' SHA-256. */
+  ffmpeg: { name: string; ffmpeg: string; ffprobe: string };
+}
+
+const ONLINE_TOOLS: Record<string, OnlineTools> = {
+  'darwin-arm64': {
+    ytdlp: 'yt-dlp_macos',
+    ffmpeg: {
+      name: 'darwin-arm64',
+      ffmpeg: '8923876afa8db5585022d7860ec7e589af192f441c56793971276d450ed3bbfa',
+      ffprobe: 'd986a8ec7b030899fe66a8a288ed809a3543338705a3ce178cfb85869c5d80be',
+    },
+  },
+  'darwin-x64': {
+    ytdlp: 'yt-dlp_macos',
+    ffmpeg: {
+      name: 'darwin-x64',
+      ffmpeg: '929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106',
+      ffprobe: 'd4da574d6e2e197bd259b47d69cf262df9e312af24ad960444f6d806d3d4c186',
+    },
+  },
+  'linux-x64': {
+    ytdlp: 'yt-dlp_linux',
+    ffmpeg: {
+      name: 'linux-x64',
+      ffmpeg: 'bfe8a8fc511530457b528c48d77b5737527b504a3797a9bc4866aeca69c2dffa',
+      ffprobe: '25d9b6ccb05e3d9de9e04e31e2506d8dd7f9f0418981965ac6df12e8d3afd067',
+    },
+  },
+  'linux-arm64': {
+    ytdlp: 'yt-dlp_linux_aarch64',
+    ffmpeg: {
+      name: 'linux-arm64',
+      ffmpeg: '754a678672298bc68156adff58aa7385a592c2b30b1d0ae8750c45c915c4bac0',
+      ffprobe: '2ab6aba60ee84412dff9188720703376cb4e7aaf7e0b5e43aa8249f2acae5bf8',
+    },
+  },
+};
+
+/** What this system fetches, or null where Vea brings its own (Windows). */
+function onlineTools(): OnlineTools | null {
+  if (process.platform === 'win32') return null;
+  return ONLINE_TOOLS[`${process.platform}-${process.arch}`] ?? null;
+}
+
+function toolsInstalled(): boolean {
+  return ['yt-dlp', 'ffmpeg', 'ffprobe'].every((name) => exists(path.join(toolsDir(), name)));
+}
+
+async function fetchBytes(url: string): Promise<Buffer> {
+  const res = await net.fetch(url);
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+
+function sha256(data: Buffer): string {
+  return crypto.createHash('sha256').update(data).digest('hex');
+}
+
+function run(cmd: string, args: string[]): Promise<boolean> {
+  return new Promise((resolve) => execFile(cmd, args, { timeout: 60_000 }, (err) => resolve(!err)));
+}
+
+/** Write a program into the tools folder, ready to run. */
+async function placeTool(name: string, data: Buffer): Promise<void> {
+  const file = path.join(toolsDir(), name);
+  const temp = `${file}.part`;
+  fs.writeFileSync(temp, data, { mode: 0o755 });
+  fs.renameSync(temp, file);
+  if (process.platform === 'darwin') {
+    // Nothing Vea writes is quarantined, but a copy restored from a backup can
+    // be. Apple silicon also refuses to run a program with no signature at
+    // all, so one without gets an ad hoc signature, which is enough.
+    await run('/usr/bin/xattr', ['-d', 'com.apple.quarantine', file]);
+    if (!(await run('/usr/bin/codesign', ['--verify', file]))) {
+      await run('/usr/bin/codesign', ['--force', '--sign', '-', file]);
+    }
+  }
+}
+
+async function installTools(tools: OnlineTools): Promise<void> {
+  fs.mkdirSync(toolsDir(), { recursive: true });
+
+  if (!exists(path.join(toolsDir(), 'yt-dlp'))) {
+    const [sums, exe] = await Promise.all([
+      fetchBytes(`${YTDLP_RELEASE}/SHA2-256SUMS`),
+      fetchBytes(`${YTDLP_RELEASE}/${tools.ytdlp}`),
+    ]);
+    const expected = sums
+      .toString('utf8')
+      .split('\n')
+      .map((line) => line.trim().split(/\s+/))
+      .find(([, name]) => name === tools.ytdlp)?.[0];
+    if (!expected || expected.toLowerCase() !== sha256(exe)) throw new Error(`${tools.ytdlp}: checksum mismatch`);
+    await placeTool('yt-dlp', exe);
+    // Just fetched from the latest release: no need to look for an update yet.
+    fs.writeFileSync(updateStampFile(), String(Date.now()));
+  }
+
+  for (const name of ['ffmpeg', 'ffprobe'] as const) {
+    if (exists(path.join(toolsDir(), name))) continue;
+    const gz = await fetchBytes(`${FFMPEG_RELEASE}/${name}-${tools.ffmpeg.name}.gz`);
+    if (sha256(gz) !== tools.ffmpeg[name]) throw new Error(`${name}: checksum mismatch`);
+    await placeTool(name, zlib.gunzipSync(gz));
+  }
+}
+
+function notReady(): string {
+  return onlineTools()
+    ? 'No se pudo preparar el descargador. Revisa la conexión a internet y vuelve a intentar.'
+    : 'El descargador no está instalado en esta copia de Vea';
+}
+
+let installing: Promise<boolean> | null = null;
+/** The last attempt failed and the panel has not been told yet. */
+let fetchFailed = false;
+
+/**
+ * Fetch whatever is missing, once at a time. Resolves false when it could not
+ * (no internet, a site down); the next call tries again.
+ */
+function ensureTools(tools: OnlineTools): Promise<boolean> {
+  if (toolsInstalled()) return Promise.resolve(true);
+  installing ??= installTools(tools)
+    .then(() => {
+      fetchFailed = false;
+      return true;
+    })
+    .catch((err) => {
+      appendErrorLog('downloader: could not fetch the tools', String(err));
+      fetchFailed = true;
+      return false;
+    })
+    .finally(() => {
+      installing = null;
+    });
+  return installing;
+}
+
 let ytdlpPath: string | null = null;
 let ytdlpVersion: string | null = null;
 
@@ -91,6 +248,9 @@ async function resolveYtdlp(): Promise<string | null> {
     return ytdlpPath;
   }
 
+  const tools = onlineTools();
+  if (tools) await ensureTools(tools);
+
   if (exists(copy)) {
     ytdlpPath = copy;
     ytdlpVersion = await runVersion(copy);
@@ -109,8 +269,10 @@ async function resolveYtdlp(): Promise<string | null> {
 
 /** The folder holding ffmpeg and ffprobe, or null to let yt-dlp look on PATH. */
 function ffmpegDir(): string | null {
-  const dir = bundledBinDir();
-  return exists(path.join(dir, `ffmpeg${EXE}`)) ? dir : null;
+  for (const dir of [bundledBinDir(), toolsDir()]) {
+    if (exists(path.join(dir, `ffmpeg${EXE}`))) return dir;
+  }
+  return null;
 }
 
 function updateStampFile(): string {
@@ -150,11 +312,24 @@ function toolEnv(): NodeJS.ProcessEnv {
 }
 
 export async function downloaderInfo(): Promise<DownloaderInfo> {
+  // The first look at Descargar starts fetching the tools and answers at once,
+  // so the panel can say so; the operator pastes a link meanwhile.
+  const tools = onlineTools();
+  if (tools && !toolsInstalled() && !exists(path.join(bundledBinDir(), 'yt-dlp'))) {
+    if (!installing && fetchFailed) {
+      // Say so once; opening Descargar again tries again.
+      fetchFailed = false;
+      return { available: false, preparing: false, version: null, ffmpeg: false, folder: downloadFolder() };
+    }
+    void ensureTools(tools);
+    return { available: true, preparing: true, version: null, ffmpeg: true, folder: downloadFolder() };
+  }
   const exe = await resolveYtdlp();
   return {
     available: exe !== null,
+    preparing: false,
     version: ytdlpVersion,
-    ffmpeg: ffmpegDir() !== null || process.platform !== 'win32',
+    ffmpeg: ffmpegDir() !== null || (process.platform !== 'win32' && !tools),
     folder: downloadFolder(),
   };
 }
@@ -246,7 +421,7 @@ export async function probe(rawUrl: unknown): Promise<DownloadProbe> {
   const url = checkUrl(rawUrl);
   if (!url) throw new Error('Pega un enlace que empiece por http:// o https://');
   const exe = await resolveYtdlp();
-  if (!exe) throw new Error('El descargador no está instalado en esta copia de Vea');
+  if (!exe) throw new Error(notReady());
 
   const common = [...baseArgs(), '-J', '--flat-playlist', '--', url];
   const [asListed, asSingle] = await Promise.allSettled([
@@ -406,9 +581,12 @@ async function pump(): Promise<void> {
   const next = [...jobs].reverse().find((job) => job.state === 'queued');
   if (!next) return;
 
+  if (onlineTools() && !toolsInstalled()) {
+    patch(next.id, { state: 'running', message: 'Preparando el descargador (solo la primera vez)…' });
+  }
   const exe = await resolveYtdlp();
   if (!exe) {
-    patch(next.id, { state: 'error', message: 'El descargador no está instalado en esta copia de Vea' });
+    patch(next.id, { state: 'error', message: notReady() });
     return void pump();
   }
 
