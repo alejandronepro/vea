@@ -62,22 +62,17 @@ const openTab = async () => {
   await control.click('header nav button:has-text("Transmisión")');
   await control.waitForTimeout(400);
 };
-// Before OBS has a place, Ajustes has no Transmisión section: the tab asks
-// first, and picking there opens the steps in Ajustes.
 const openSetup = async (where = 'En otra computadora') => {
   await control.locator('header button:has-text("Transmisión")').first().click();
   await control.waitForTimeout(400);
-  const welcome = control.locator(`button:not([role="radio"]):has-text("${where}")`);
-  if (await welcome.count()) {
-    await welcome.first().click();
-    await control.waitForTimeout(600);
-    return;
+  // Until OBS answers, the tab is the setup; after that it is in Ajustes.
+  if (!(await control.locator('[data-stream-setup]').count())) {
+    await control.click('button:has-text("Ajustes › Transmisión")');
+    await control.waitForTimeout(400);
   }
-  await control.click('button:has-text("Ajustes › Transmisión")');
-  await control.waitForTimeout(400);
   const pick = control.locator(`button[role="radio"]:has-text("${where}")`);
-  if ((await pick.count()) && (await pick.getAttribute('aria-checked')) !== 'true') await pick.click();
-  await control.waitForTimeout(400);
+  if ((await pick.count()) && (await pick.first().getAttribute('aria-checked')) !== 'true') await pick.first().click();
+  await control.waitForTimeout(600);
 };
 
 if (before) {
@@ -106,7 +101,7 @@ await control.screenshot({ path: `${out}/2-obs-wrong-password.png` });
 
 await field('Contraseña').fill(PASSWORD);
 await control.locator('button:has-text("Conectar")').first().click();
-expect(await until(() => control.locator('span:text-is("Conectado")').count()), 'connects with the right password');
+expect(await until(() => control.locator('span:text-is("Conectado"), button:has-text("Iniciar transmisión")').count()), 'connects with the right password');
 await control.screenshot({ path: `${out}/2b-setup-connected.png` });
 await openTab();
 expect(await until(() => control.locator('button[aria-pressed]:has-text("Cámara + letra")').count()), 'scene buttons listed');

@@ -3,7 +3,7 @@ import { useUi } from '../../state/uiStore';
 import { Button } from '../../ui';
 import { t } from '../../lib/i18n';
 import { ObsAudio, ObsConnection, ObsHere, ObsPreview, ObsScenes, ObsStatusStrip } from './ObsControl';
-import { useObsWhere } from './ObsSetup';
+import { SetupSteps } from './SetupSteps';
 import { useSettings } from '../../state/settingsStore';
 import { obsWhere } from '../../../shared/types';
 import { DEFAULT_SETTINGS } from '../../../shared/schema';
@@ -26,50 +26,32 @@ import { LowerThirds } from './StreamControl';
  */
 export function StreamPanel() {
   const poppedOut = useUi((s) => s.streamWindowOpen);
-  const where = useSettings((s) => obsWhere(s.settings.obs ?? DEFAULT_SETTINGS.obs!));
-  if (where === null) return <StreamWelcome />;
+  // Setup is done once OBS has answered. Until then the tab is the setup and
+  // nothing else: lower thirds and scenes for an OBS that was never reached
+  // looked ready and did nothing.
+  const ready = useSettings((s) => !!s.settings.obs?.ready);
+  const connected = useObs((s) => s.status.state === 'connected');
+  if (!ready && !connected) return <StreamSetup />;
   return poppedOut ? <StreamAway /> : <StreamControls />;
 }
 
 /**
- * Transmisión before anyone has said where OBS is.
+ * Transmisión before OBS has answered: the three setup steps, right here.
  *
- * The page used to open on an address, a port and a password (which only fit
- * OBS on another computer) and every lower-third tool, none of which does
- * anything yet. Now it asks the one question that comes first, and lets a
- * church that does not stream put the tab away.
+ * The tab used to ask where OBS is and then send the operator to Ajustes for
+ * the rest. Closing Ajustes there skipped every step and landed on the full
+ * page of stream controls, so the setup was easy to bypass by accident. Now
+ * the steps stay in the tab until Vea can see OBS, and a church that does not
+ * stream can still put the tab away.
  */
-function StreamWelcome() {
-  const [, pick] = useObsWhere();
-  const openSettings = useUi((s) => s.openSettings);
+function StreamSetup() {
   const setTab = useUi((s) => s.setTab);
   const update = useSettings((s) => s.update);
   const toast = useUi((s) => s.toast);
 
-  const choose = (where: 'here' | 'other') => {
-    pick(where);
-    // The steps for each are in Ajustes, once; the tab is for the service.
-    openSettings('stream');
-  };
-
-  const option = (value: 'here' | 'other') => (
-    <button
-      type="button"
-      onClick={() => choose(value)}
-      className="flex min-w-0 flex-1 flex-col gap-1 rounded-panel border border-ink-600 bg-ink-850 px-4 py-3.5 text-left transition-colors hover:border-signal-edge hover:bg-signal-soft"
-    >
-      <span className="text-base font-semibold text-bone">
-        {t(value === 'here' ? 'obs.whereHere' : 'obs.whereOther')}
-      </span>
-      <span className="text-small leading-snug text-bone-dim">
-        {t(value === 'here' ? 'obs.whereHereHint' : 'obs.whereOtherHint')}
-      </span>
-    </button>
-  );
-
   return (
-    <div className="flex h-full min-h-0 items-center justify-center overflow-y-auto p-6">
-      <section className="flex w-full max-w-[calc(520px*var(--ui-scale))] flex-col gap-4 rounded-panel border border-ink-600 bg-ink-800 p-5">
+    <div className="flex h-full min-h-0 justify-center overflow-y-auto p-6" data-stream-setup>
+      <section className="flex h-fit w-full max-w-[calc(620px*var(--ui-scale))] flex-col gap-5 rounded-panel border border-ink-600 bg-ink-800 p-5">
         <div className="flex items-start gap-3">
           <Radio size={20} className="mt-0.5 shrink-0 text-bone-dim" />
           <div className="flex flex-col gap-1">
@@ -77,11 +59,8 @@ function StreamWelcome() {
             <p className="text-small leading-relaxed text-bone-dim">{t('stream.welcomeHint')}</p>
           </div>
         </div>
-        <p className="label">{t('obs.where')}</p>
-        <div className="flex gap-2">
-          {option('here')}
-          {option('other')}
-        </div>
+        <SetupSteps more={false} />
+        <p className="text-small leading-snug text-bone-faint">{t('stream.setupUntil')}</p>
         <button
           type="button"
           onClick={() => {
