@@ -150,7 +150,7 @@ export function TitleRail() {
         onClick={openPalette}
         aria-label={t('nav.search')}
         title={t('nav.search')}
-        className="no-drag flex h-[calc(30px*var(--ui-scale))] items-center gap-2 rounded-control border border-ink-600 bg-ink-850 pl-2.5 pr-1.5 text-small text-bone-faint transition-colors hover:border-ink-500 hover:text-bone-dim"
+        className="no-drag flex h-[calc(30px*var(--ui-scale))] items-center gap-2 rounded-control border border-ink-600 bg-ink-850 pl-2.5 pr-1.5 text-small text-bone-soft transition-colors hover:border-ink-500 hover:text-bone"
       >
         <Search size={13} />
         {/*
@@ -173,7 +173,7 @@ export function TitleRail() {
           'no-drag ml-1.5 flex h-[calc(30px*var(--ui-scale))] items-center gap-1.5 rounded-control px-2 text-small transition-colors',
           tab === 'settings'
             ? 'bg-signal-soft text-signal'
-            : 'text-bone-dim hover:bg-ink-700 hover:text-bone',
+            : 'text-bone-soft hover:bg-ink-700 hover:text-bone',
         )}
       >
         {/* Named like Teléfono and Buscar beside it: a bare sliders glyph was
@@ -224,7 +224,7 @@ function PhoneButton() {
         'no-drag mr-1.5 flex h-[calc(30px*var(--ui-scale))] items-center gap-1.5 rounded-control border px-2.5 text-small transition-colors',
         online
           ? 'border-signal-edge bg-signal-soft font-medium text-signal hover:border-signal'
-          : 'border-ink-600 text-bone-faint hover:border-ink-500 hover:text-bone-dim',
+          : 'border-ink-600 text-bone-soft hover:border-ink-500 hover:text-bone',
       )}
     >
       <Smartphone size={13} />

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { Ban, ChevronDown, FileUp, Monitor, Plus, X } from 'lucide-react';
+import { Ban, Plus, X } from 'lucide-react';
 import type { Asset } from '../../../shared/types';
 import { baseName } from '../../lib/assetUrl';
 import { t } from '../../lib/i18n';
-import { applyHouseBackground, showBackground } from '../../state/actions';
+import { showBackground } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
@@ -63,7 +63,6 @@ export function BackgroundPopover({ onClose }: { onClose(): void }) {
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <BackgroundSection />
-        <TemplateSection />
         <div className="rule-t" />
         <EffectsGallery compact />
       </div>
@@ -71,178 +70,43 @@ export function BackgroundPopover({ onClose }: { onClose(): void }) {
   );
 }
 
-/** The picture behind the words: now, and by default. */
+/**
+ * The picture behind the words, in one grid.
+ *
+ * It was two grids, Fondo and Plantillas, so a template once picked showed up
+ * in both, each marked Ahora, and a second choice ("Usar de espera") decided
+ * what showed when nothing was on screen. Now there is one choice: the picture
+ * you tap is the background, now and the next time Vea opens.
+ */
 function BackgroundSection() {
   const assets = useLibrary((s) => s.assets);
   const addAssets = useLibrary((s) => s.addAssets);
-  const houseId = useSettings((s) => s.settings.houseBackgroundId);
   const updateSettings = useSettings((s) => s.update);
   const backdrop = useOutput((s) => s.live.backdrop);
   const setBackdrop = useOutput((s) => s.setBackdrop);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
 
-  const pictures = assets.filter((asset) => asset.kind === 'image' || asset.kind === 'video');
+  const isTemplate = (asset: Asset) => BACKGROUND_TEMPLATES.some((tpl) => isTemplatePath(asset.path, tpl.id));
+  const pictures = assets.filter((asset) => (asset.kind === 'image' || asset.kind === 'video') && !isTemplate(asset));
 
-  const toggleHouse = (asset: Asset) => {
-    const becoming = houseId !== asset.id;
-    updateSettings({ houseBackgroundId: becoming ? asset.id : null });
-    if (becoming) applyHouseBackground();
+  const use = (asset: Asset) => {
+    updateSettings({ houseBackgroundId: asset.id });
+    showBackground(asset);
   };
 
-  const importWallpaper = async () => {
-    setBusy(true);
-    try {
-      const result = await window.vea.importWallpaper();
-      if (!result.ok) {
-        toast(t('assets.wallpaperMissing'), { tone: 'warn' });
-        return;
-      }
-      const asset =
-        addAssets([{ path: result.path, name: t('assets.wallpaper') }])[0] ??
-        useLibrary.getState().assets.find((a) => a.path === result.path);
-      if (!asset) return;
-      updateSettings({ houseBackgroundId: asset.id });
-      showBackground(asset);
-      toast(t('assets.wallpaperDone'), { tone: 'good' });
-    } finally {
-      setBusy(false);
-    }
+  const clear = () => {
+    updateSettings({ houseBackgroundId: null });
+    setBackdrop(null, null);
   };
 
   const addPicture = async () => {
     const files = await window.vea.pickFiles('media');
     const added = addAssets(files.map((file) => ({ path: file.path, name: baseName(file.path) })));
     const first = added.find((asset) => asset.kind === 'image' || asset.kind === 'video');
-    if (first) showBackground(first);
+    if (first) use(first);
   };
 
-  return (
-    <section className="flex flex-col gap-2 p-3">
-      <header className="flex items-end gap-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h2 className="label">{t('fondo.background')}</h2>
-          <p className="text-small text-bone-faint">{t('fondo.backgroundHint')}</p>
-        </div>
-        <AddPictureMenu busy={busy} onFiles={() => void addPicture()} onWallpaper={() => void importWallpaper()} />
-      </header>
-
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(150px*var(--ui-scale)),1fr))] gap-2.5">
-        <button
-          type="button"
-          aria-pressed={!backdrop}
-          onClick={() => setBackdrop(null, null)}
-          className={clsx(
-            'group overflow-hidden rounded-panel border bg-ink-850 text-left transition-colors',
-            !backdrop ? 'border-signal shadow-[0_0_0_1px_var(--signal)]' : 'border-ink-600 hover:border-ink-500',
-          )}
-        >
-          <div className="flex aspect-video items-center justify-center bg-black text-bone-faint">
-            <Ban size={18} />
-          </div>
-          <span className="block truncate px-2 py-1.5 text-small text-bone-soft">{t('fondo.none')}</span>
-        </button>
-
-        {pictures.map((asset) => {
-          const now = backdrop?.src === asset.path;
-          const house = houseId === asset.id;
-          return (
-            <figure
-              key={asset.id}
-              className={clsx(
-                'group relative overflow-hidden rounded-panel border bg-ink-850 transition-colors',
-                now ? 'border-signal shadow-[0_0_0_1px_var(--signal)]' : 'border-ink-600 hover:border-ink-500',
-              )}
-            >
-              <button
-                type="button"
-                aria-pressed={now}
-                title={t('assets.asBackdrop')}
-                onClick={() => (now ? setBackdrop(null, null) : showBackground(asset))}
-                className="block w-full text-left"
-              >
-                <div className="relative aspect-video bg-black">
-                  <Thumbnail path={asset.path} kind={asset.kind} />
-                  {(now || house) && (
-                    <div className="pointer-events-none absolute left-1 top-1 flex gap-1">
-                      {now && <Chip tone="signal" solid>{t('fondo.now')}</Chip>}
-                      {house && <Chip tone="stage" solid>{t('fondo.house')}</Chip>}
-                    </div>
-                  )}
-                </div>
-                <span className="block truncate px-2 py-1.5 text-small text-bone-soft" title={asset.name}>
-                  {asset.name}
-                </span>
-              </button>
-              {/* Said in words, on the picture: a bare star needed explaining. */}
-              <button
-                type="button"
-                aria-pressed={house}
-                onClick={() => toggleHouse(asset)}
-                className={clsx(
-                  'absolute right-1 top-1 rounded-control border bg-ink-900 px-1.5 py-0.5 text-micro font-medium opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100',
-                  house ? 'border-stage text-stage' : 'border-ink-500 text-bone-soft hover:text-bone',
-                )}
-              >
-                {house ? t('fondo.houseOff') : t('assets.setHouse')}
-              </button>
-            </figure>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-/** Añadir imagen: from a file, or the computer's own desktop picture. */
-function AddPictureMenu({ busy, onFiles, onWallpaper }: { busy: boolean; onFiles(): void; onWallpaper(): void }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', onDown, true);
-    return () => document.removeEventListener('pointerdown', onDown, true);
-  }, [open]);
-  const item =
-    'flex w-full items-center gap-2 rounded-control px-2.5 py-1.5 text-left text-base text-bone-soft transition-colors hover:bg-ink-700 hover:text-bone disabled:opacity-50';
-  return (
-    <div ref={ref} className="relative shrink-0">
-      <Button tone="outline" size="sm" icon={<Plus size={12} />} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(!open)}>
-        {t('fondo.addPicture')}
-        <ChevronDown size={11} />
-      </Button>
-      {open && (
-        <div role="menu" className="rise absolute right-0 top-[calc(100%+4px)] z-40 w-[240px] rounded-float border border-ink-600 bg-ink-800 p-1 shadow-lift">
-          <button type="button" role="menuitem" className={item} onClick={() => { setOpen(false); onFiles(); }}>
-            <FileUp size={13} className="shrink-0 text-bone-faint" />
-            {t('fondo.fromFiles')}
-          </button>
-          <button type="button" role="menuitem" className={item} disabled={busy} title={t('assets.wallpaperHint')} onClick={() => { setOpen(false); onWallpaper(); }}>
-            <Monitor size={13} className="shrink-0 text-bone-faint" />
-            {t('assets.wallpaper')}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/**
- * The backgrounds that come with Vea.
- *
- * A new church opens the Fondo panel to a library with nothing in it. These
- * give it something to put up on the first Sabbath, and a picture for the
- * seasons the year brings round: the cross, Communion, a baptism.
- */
-function TemplateSection() {
-  const assets = useLibrary((s) => s.assets);
-  const addAssets = useLibrary((s) => s.addAssets);
-  const backdrop = useOutput((s) => s.live.backdrop);
-  const [busy, setBusy] = useState<string | null>(null);
-
-  const pick = async (id: string, name: string) => {
+  const pickTemplate = async (id: string, name: string) => {
     setBusy(id);
     try {
       const result = await window.vea.installTemplateBackground(id);
@@ -253,57 +117,107 @@ function TemplateSection() {
       const asset =
         addAssets([{ path: result.path, name }])[0] ??
         useLibrary.getState().assets.find((a) => a.path === result.path);
-      if (asset) showBackground(asset);
+      if (asset) use(asset);
     } finally {
       setBusy(null);
     }
   };
 
   return (
-    <section className="flex flex-col gap-2 p-3 pt-1">
-      <header className="flex flex-col gap-0.5">
-        <h2 className="label">{t('fondo.templates')}</h2>
-        <p className="text-small text-bone-faint">{t('fondo.templatesHint')}</p>
+    <section className="flex flex-col gap-2 p-3">
+      <header className="flex items-end gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 className="label">{t('fondo.background')}</h2>
+          <p className="text-small text-bone-faint">{t('fondo.backgroundHint')}</p>
+        </div>
+        <Button tone="outline" size="sm" icon={<Plus size={12} />} onClick={() => void addPicture()}>
+          {t('fondo.addPicture')}
+        </Button>
       </header>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(110px*var(--ui-scale)),1fr))] gap-2">
+
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(120px*var(--ui-scale)),1fr))] gap-2">
+        <Tile now={!backdrop} name={t('fondo.none')} onClick={clear}>
+          <div className="flex h-full items-center justify-center text-bone-faint">
+            <Ban size={18} />
+          </div>
+        </Tile>
+
+        {pictures.map((asset) => {
+          const now = backdrop?.src === asset.path;
+          return (
+            <Tile key={asset.id} now={now} name={asset.name} onClick={() => (now ? clear() : use(asset))}>
+              <Thumbnail path={asset.path} kind={asset.kind} />
+            </Tile>
+          );
+        })}
+
         {BACKGROUND_TEMPLATES.map((template) => {
           const name = t(template.name);
           const installed = assets.find((a) => isTemplatePath(a.path, template.id));
           const now = !!installed && backdrop?.src === installed.path;
           return (
-            <button
+            <Tile
               key={template.id}
-              type="button"
-              aria-pressed={now}
+              now={now}
+              name={name}
               disabled={busy !== null}
               data-template={template.id}
-              title={name}
-              onClick={() => (installed ? showBackground(installed) : void pick(template.id, name))}
-              className={clsx(
-                'group overflow-hidden rounded-panel border bg-ink-850 text-left transition-colors disabled:cursor-wait',
-                now ? 'border-signal shadow-[0_0_0_1px_var(--signal)]' : 'border-ink-600 hover:border-ink-500',
-              )}
+              onClick={() => (now ? clear() : installed ? use(installed) : void pickTemplate(template.id, name))}
             >
-              <div className="relative aspect-video bg-black">
-                <img
-                  src={templatePreviewUrl(template.id)}
-                  alt=""
-                  loading="lazy"
-                  draggable={false}
-                  className="h-full w-full object-cover"
-                />
-                {now && (
-                  <Chip tone="signal" solid className="pointer-events-none absolute left-1 top-1">
-                    {t('fondo.now')}
-                  </Chip>
-                )}
-              </div>
-              <span className="block truncate px-2 py-1 text-small text-bone-soft">{name}</span>
-            </button>
+              <img
+                src={templatePreviewUrl(template.id)}
+                alt=""
+                loading="lazy"
+                draggable={false}
+                className="h-full w-full object-cover"
+              />
+            </Tile>
           );
         })}
       </div>
     </section>
+  );
+}
+
+/** One picture in the grid, ringed and marked Ahora while it is up. */
+function Tile({
+  now,
+  name,
+  disabled,
+  onClick,
+  children,
+  ...rest
+}: {
+  now: boolean;
+  name: string;
+  disabled?: boolean;
+  onClick(): void;
+  children: React.ReactNode;
+  'data-template'?: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={now}
+      disabled={disabled}
+      title={name}
+      onClick={onClick}
+      {...rest}
+      className={clsx(
+        'group overflow-hidden rounded-panel border bg-ink-850 text-left transition-colors disabled:cursor-wait',
+        now ? 'border-signal shadow-[0_0_0_1px_var(--signal)]' : 'border-ink-600 hover:border-ink-500',
+      )}
+    >
+      <div className="relative aspect-video bg-black">
+        {children}
+        {now && (
+          <Chip tone="signal" solid className="pointer-events-none absolute left-1 top-1">
+            {t('fondo.now')}
+          </Chip>
+        )}
+      </div>
+      <span className="block truncate px-2 py-1 text-small text-bone-soft">{name}</span>
+    </button>
   );
 }
 

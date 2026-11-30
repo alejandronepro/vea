@@ -54,7 +54,7 @@ export function PresenterView() {
 function Presenter({ onClose }: { onClose(): void }) {
   const live = useOutput((s) => s.live);
   const setBlack = useOutput((s) => s.setBlack);
-  const { current, slideIndex, upNext } = usePlayback();
+  const { current, slideIndex, upNext, deck, cueIndex, live: running } = usePlayback();
   const playback = usePlayback();
 
   const [notesSize, setNotesSize] = useState(readNotesSize);
@@ -78,6 +78,11 @@ function Presenter({ onClose }: { onClose(): void }) {
     (current && slideDescription(current, index)) || `${t('slides.slide')} ${index + 1} ${t('common.of')} ${total}`;
   const nextLabel = current && slideIndex + 1 < total ? describe(slideIndex + 1) : (upNext?.label ?? '');
   const hasNotes = Boolean(notes.trim());
+  // The column under Siguiente was empty unless the slide had notes. During a
+  // programa it lists what is coming, so the operator sees the whole order.
+  const program = running && deck.filter((cue) => !cue.skipped).length > 1 ? deck : null;
+  const sections = !program && current?.sections && current.sections.length > 1 ? current.sections : null;
+  const hasBelow = hasNotes || !!program || !!sections;
   const nextState: OutputState | null = nextSlide ? { ...live, slide: nextSlide, black: false, freeze: false } : null;
 
   return (
@@ -111,7 +116,7 @@ function Presenter({ onClose }: { onClose(): void }) {
         </section>
 
         <section className="flex min-w-0 flex-1 flex-col gap-4">
-          <div className={clsx('flex min-h-0 flex-col gap-2', hasNotes ? 'h-[38%]' : 'flex-1')}>
+          <div className={clsx('flex min-h-0 flex-col gap-2', hasBelow ? 'h-[38%]' : 'flex-1')}>
             {/* What comes next is named beside its heading, so it stays by
                 the picture however tall this column is. */}
             <div className="flex shrink-0 items-baseline gap-2">
@@ -122,6 +127,67 @@ function Presenter({ onClose }: { onClose(): void }) {
               <FitCanvas state={nextState} empty={t('presenter.end')} />
             </StillMedia.Provider>
           </div>
+
+          {!hasNotes && program && (
+            <div className="flex min-h-0 flex-1 flex-col gap-2">
+              <h2 className="label shrink-0">{t('presenter.program')}</h2>
+              <ol data-presenter-program className="min-h-0 flex-1 overflow-y-auto rounded-panel border border-ink-600 bg-ink-850 py-1">
+                {program.map((cue, index) =>
+                  cue.skipped ? null : (
+
+                    <li key={cue.id ?? index}>
+                      <button
+                        type="button"
+                        onMouseDown={refusePointerFocus}
+                        onClick={() => void playback.go(index)}
+                        className={clsx(
+                          'flex w-full items-center gap-3 px-3 py-2 text-left text-mid transition-colors',
+                          index === cueIndex
+                            ? 'bg-onair-soft font-semibold text-onair'
+                            : index < cueIndex
+                              ? 'text-bone-faint hover:bg-ink-700'
+                              : 'text-bone-soft hover:bg-ink-700 hover:text-bone',
+                        )}
+                      >
+                        <span className="num w-6 shrink-0 text-right text-small opacity-70">
+                          {program.slice(0, index + 1).filter((c) => !c.skipped).length}
+                        </span>
+                        <span className="min-w-0 truncate">{cueTitle(cue)}</span>
+                      </button>
+                    </li>
+                  ),
+                )}
+              </ol>
+            </div>
+          )}
+
+          {!hasNotes && sections && current && (
+            <div className="flex min-h-0 flex-1 flex-col gap-2">
+              <h2 className="label shrink-0">{t('presenter.stanzas')}</h2>
+              <div className="flex flex-wrap gap-2">
+                {sections.map((section, index) => {
+                  const after = sections[index + 1];
+                  const active = slideIndex >= section.slideIndex && (!after || slideIndex < after.slideIndex);
+                  return (
+                    <button
+                      key={`${section.variant}-${section.slideIndex}`}
+                      type="button"
+                      onMouseDown={refusePointerFocus}
+                      onClick={() => void playback.goToSlide(section.slideIndex)}
+                      className={clsx(
+                        'h-11 min-w-[52px] rounded-control border px-3 text-mid transition-colors',
+                        active
+                          ? 'border-onair-edge bg-onair-soft font-semibold text-onair'
+                          : 'border-ink-600 text-bone-soft hover:border-ink-500 hover:text-bone',
+                      )}
+                    >
+                      {section.variant === 'chorus' ? t('hymnal.chorus') : section.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {hasNotes && <div className="flex min-h-0 flex-1 flex-col gap-2">
             <div className="flex shrink-0 items-center gap-1">
@@ -153,6 +219,7 @@ function Presenter({ onClose }: { onClose(): void }) {
           <ChevronLeft size={22} />
         </BigButton>
         <BigButton label={t('transport.next')} onClick={() => void playback.next()} primary>
+          <span className="text-mid font-semibold">{t('transport.next')}</span>
           <ChevronRight size={22} />
         </BigButton>
         <SlideVideo />
@@ -407,7 +474,8 @@ function BigButton({
       onMouseDown={refusePointerFocus}
       onClick={onClick}
       className={clsx(
-        'flex h-11 w-24 items-center justify-center rounded-control border transition-colors',
+        'flex h-11 items-center justify-center gap-1.5 rounded-control border transition-colors',
+        primary ? 'w-64' : 'w-24',
         primary
           ? 'border-signal-edge bg-signal-soft text-signal hover:bg-signal hover:text-ink-900'
           : 'border-ink-600 text-bone-soft hover:border-ink-500 hover:text-bone',

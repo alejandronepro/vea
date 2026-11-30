@@ -19,6 +19,8 @@ import { useSettings } from '../state/settingsStore';
 import { tickerLines } from '../output/OutputCanvas';
 import { usePlayback } from '../state/playbackStore';
 import { slideMediaOf, useSlideMedia } from '../state/slideMedia';
+import { useLibrary } from '../state/libraryStore';
+import { startService } from '../state/actions';
 import { cueTitle, type ResolvedCue } from '../domain/deck';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
@@ -267,6 +269,40 @@ export function SlideNav() {
   const hasDeck = !!current;
   const atStart = cueIndex <= firstPlayable(deck) && slideIndex === 0;
   const atEnd = cueIndex >= lastPlayable(deck) && slideIndex >= slides - 1;
+  const service = useLibrary((s) => s.services.find((item) => item.id === s.activeServiceId) ?? null);
+
+  /*
+   * With nothing running, a greyed Siguiente did nothing and said nothing.
+   * The big button does the obvious next thing instead: start the programa
+   * that is ready, or say how to put something on screen.
+   */
+  if (!hasDeck) {
+    const first = service?.cues.find((cue) => !cue.skipped);
+    if (service && first) {
+      return (
+        <button
+          type="button"
+          data-start-service
+          title={t('transport.goLive')}
+          onMouseDown={refusePointerFocus}
+          onClick={() => void startService(service.id)}
+          className="flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-control border border-signal-edge bg-signal-soft px-3 text-signal transition-colors duration-100 hover:bg-signal hover:text-ink-900"
+        >
+          <Play size={14} className="shrink-0" />
+          <span className="shrink-0 text-base font-semibold">{t('service.start')}:</span>
+          <span className="min-w-0 truncate text-base">{cueTitle(first)}</span>
+        </button>
+      );
+    }
+    return (
+      <div
+        data-idle-hint
+        className="flex h-11 items-center justify-center rounded-control border border-dashed border-ink-600 px-3 text-center text-small text-bone-dim"
+      >
+        {t('transport.idleHint')}
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-11 items-stretch overflow-hidden rounded-control border border-ink-600">

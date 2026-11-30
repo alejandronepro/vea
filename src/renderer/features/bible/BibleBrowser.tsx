@@ -7,7 +7,6 @@ import {
   ChevronRight,
   ChevronUp,
   Columns2,
-  MonitorUp,
   PanelLeftClose,
   PanelLeftOpen,
   Play,
@@ -41,6 +40,7 @@ import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
 import { AddToProgram } from '../services/AddToProgram';
+import { RowActions } from '../../app/RowActions';
 import { t } from '../../lib/i18n';
 
 /** What the pending chapter load should leave selected once it arrives. */
@@ -628,35 +628,18 @@ export function BibleBrowser() {
         >
           {/* The left side gives way first, so Enviar is always whole. */}
           <div className="flex min-w-0 items-center gap-2 overflow-hidden">
-          <div className="flex shrink-0 items-center gap-0.5">
-            <IconButton
-              label={t('bible.previousChapter')}
-              tone="outline"
-              onClick={() => stepChapter(-1)}
-            >
-              <ChevronLeft size={15} />
-            </IconButton>
-            <IconButton
-              label={t('bible.previousVerse')}
-              tone="outline"
-              onClick={() => stepVerse(-1)}
-            >
-              <ChevronUp size={15} />
-            </IconButton>
-            <IconButton
-              label={t('bible.nextVerse')}
-              tone="outline"
-              onClick={() => stepVerse(1)}
-            >
-              <ChevronDown size={15} />
-            </IconButton>
-            <IconButton
-              label={t('bible.nextChapter')}
-              tone="outline"
-              onClick={() => stepChapter(1)}
-            >
-              <ChevronRight size={15} />
-            </IconButton>
+          {/* The four arrows were bare; each pair now says what it steps. */}
+          <div className="flex shrink-0 items-center gap-2">
+            <Stepper
+              label={t('bible.stepChapter')}
+              back={{ label: t('bible.previousChapter'), icon: <ChevronLeft size={15} />, run: () => stepChapter(-1) }}
+              forward={{ label: t('bible.nextChapter'), icon: <ChevronRight size={15} />, run: () => stepChapter(1) }}
+            />
+            <Stepper
+              label={t('bible.stepVerse')}
+              back={{ label: t('bible.previousVerse'), icon: <ChevronUp size={15} />, run: () => stepVerse(-1) }}
+              forward={{ label: t('bible.nextVerse'), icon: <ChevronDown size={15} />, run: () => stepVerse(1) }}
+            />
           </div>
 
           <Button
@@ -1106,12 +1089,7 @@ function VerseRow({
           {text}
         </span>
       </button>
-      <IconButton label={t('common.stage')} size="sm" className="reveal mt-px" onClick={onStage}>
-        <MonitorUp size={12} />
-      </IconButton>
-      <IconButton label={t('common.send')} size="sm" className="reveal mt-px" onClick={onSend}>
-        <Play size={11} />
-      </IconButton>
+      <RowActions onStage={onStage} onSend={onSend} className="mt-px" />
     </div>
   );
 }
@@ -1270,6 +1248,29 @@ function SearchResults({
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** A pair of arrows with the thing they step named between them. */
+function Stepper({
+  label,
+  back,
+  forward,
+}: {
+  label: string;
+  back: { label: string; icon: React.ReactNode; run(): void };
+  forward: { label: string; icon: React.ReactNode; run(): void };
+}) {
+  return (
+    <div className="flex h-row items-stretch overflow-hidden rounded-control border border-ink-600">
+      <IconButton label={back.label} className="rounded-none" onClick={back.run}>
+        {back.icon}
+      </IconButton>
+      <span className="flex items-center px-1 text-small text-bone-dim">{label}</span>
+      <IconButton label={forward.label} className="rounded-none" onClick={forward.run}>
+        {forward.icon}
+      </IconButton>
     </div>
   );
 }

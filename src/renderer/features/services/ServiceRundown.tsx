@@ -244,7 +244,10 @@ function ServicePicker({ service }: { service: Service | null }) {
        * and it turned into a second Terminar once running: the bottom bar
        * already has the one Terminar.
        */}
-      {service && !runningHere && service.cues.length > 0 && (
+      {/* With nothing running, the big button under the monitor already
+          starts this programa, so a second Comenzar here only appears while
+          something else is on screen. */}
+      {service && !runningHere && !!playback.current && service.cues.length > 0 && (
         <Button
           tone="outline"
           size="sm"

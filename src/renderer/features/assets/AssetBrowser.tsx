@@ -342,7 +342,7 @@ function AssetTile({
               </Chip>
             )}
             {isBackdrop && <Chip tone="signal" solid>{t('assets.inUse')}</Chip>}
-            {isHouse && (
+            {isHouse && !isBackdrop && (
               <Chip tone="stage" solid>
                 {t('assets.houseBackground')}
               </Chip>
