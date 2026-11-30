@@ -10,6 +10,7 @@ import type {
   Asset,
   CountdownStyle,
   MessagePreset,
+  TickerPreset,
   MessageSlideData,
   OutputTheme,
   Service,
@@ -27,6 +28,7 @@ export const STORE_KEYS = [
   'service-folders',
   'assets',
   'message-presets',
+  'ticker-presets',
   'recents',
   'session',
   'ui',
@@ -172,7 +174,7 @@ export interface PanelState {
     combine: boolean;
     panes: boolean;
   };
-  assets: { mode: 'library' | 'browse' | 'download' | 'effects'; filter: 'all' | 'image' | 'video' | 'document' | 'received'; query: string };
+  assets: { mode: 'library' | 'browse' | 'download' | 'effects'; filter: 'all' | 'image' | 'video' | 'document' | 'audio' | 'received'; query: string };
   messages: { text: string; style: Omit<MessageSlideData, 'text'>; /** 'stream' and 'obs' are read from files written before Transmisión had its own tab. */
     mode?: 'message' | 'ticker' | 'stream' | 'obs' };
   timer: {
@@ -225,6 +227,7 @@ export const DEFAULTS: { [K in StoreKey]: unknown } = {
   'service-folders': [] as ServiceFolder[],
   assets: [] as Asset[],
   'message-presets': [] as MessagePreset[],
+  'ticker-presets': [] as TickerPreset[],
   recents: DEFAULT_RECENTS,
   session: DEFAULT_SESSION,
   ui: DEFAULT_PANELS,

@@ -17,7 +17,7 @@ import { useOutput } from '../../state/outputStore';
 import { usePlayback } from '../../state/playbackStore';
 import { useUi } from '../../state/uiStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
-import { Button, IconButton, Input, PanelBar, refusePointerFocus, Segmented } from '../../ui';
+import { Button, IconButton, Input, PanelBar, refusePointerFocus, Segmented, Select } from '../../ui';
 import { AddToProgram } from '../services/AddToProgram';
 import { t, type MessageKey } from '../../lib/i18n';
 import { clockTarget, countdownDigits } from '../../lib/util';
@@ -198,260 +198,216 @@ export function TimerPanel() {
     setClock(Math.max(0, typed + deltaMinutes * 60));
   };
 
+  const pickMessage = (value: string) => {
+    setMessage(value);
+    if (running) update({ message: value });
+  };
+  const pickDone = (value: string) => {
+    setDoneMessage(value);
+    if (running) update({ doneMessage: value });
+  };
+
   return (
     <div className="flex h-full min-h-0 flex-col">
+      {/*
+       * Two columns, so the whole countdown fits without scrolling: on the
+       * left what is set (the clock and its two lines of text), on the right
+       * what the room will see and how it looks. The scroll stays only as a
+       * fallback for a very small window.
+       */}
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex max-w-[620px] flex-col gap-4 px-6 py-6">
-          {/*
-           * The clock and everything that sets it, in one panel. It used to be
-           * a bare run of numerals floating over the page with its controls
-           * scattered below; giving it an edge makes it the object the panel is
-           * about rather than a heading.
-           */}
-          <section className="rounded-panel border border-ink-600 bg-ink-850 px-5 py-4">
-            <div className="mb-3 flex items-center justify-center gap-2">
-              <Segmented
-                size="sm"
-                value={mode}
-                onChange={setMode}
-                options={[
-                  { value: 'duration', label: t('timer.duration') },
-                  { value: 'until', label: t('timer.untilTime') },
-                ]}
-              />
-              {mode === 'until' && (
-                <Input
-                  type="time"
-                  value={until}
-                  onChange={(event) => setUntil(event.target.value)}
-                  aria-label={t('timer.untilTime')}
-                  className="num h-6 w-[110px] px-1.5 text-small"
+        <div className="grid gap-4 p-4 min-[900px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" data-countdown-layout>
+          <div className="flex min-w-0 flex-col gap-3">
+            <section className="rounded-panel border border-ink-600 bg-ink-850 px-4 py-3">
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Segmented
+                  size="sm"
+                  value={mode}
+                  onChange={setMode}
+                  options={[
+                    { value: 'duration', label: t('timer.duration') },
+                    { value: 'until', label: t('timer.untilTime') },
+                  ]}
                 />
-              )}
-            </div>
+                {mode === 'until' && (
+                  <Input
+                    type="time"
+                    value={until}
+                    onChange={(event) => setUntil(event.target.value)}
+                    aria-label={t('timer.untilTime')}
+                    className="num h-6 w-[110px] px-1.5 text-small"
+                  />
+                )}
+              </div>
 
-            <div className="flex justify-center">
-              {running ? (
-                <RunningClock data={running} paused={paused} />
-              ) : (
-                <DigitField
-                  digits={digits}
-                  caret={caret}
-                  onCaret={setCaret}
-                  onDigit={typeDigit}
-                  onBackspace={backspace}
-                  disabled={mode === 'until'}
-                  preview={mode === 'until' ? countdownDigits(seconds * 1000) : null}
-                  onFocusMode={() => setMode('duration')}
-                />
-              )}
-            </div>
+              <div className="mt-1 flex justify-center">
+                {running ? (
+                  <RunningClock data={running} paused={paused} />
+                ) : (
+                  <DigitField
+                    digits={digits}
+                    caret={caret}
+                    onCaret={setCaret}
+                    onDigit={typeDigit}
+                    onBackspace={backspace}
+                    disabled={mode === 'until'}
+                    preview={mode === 'until' ? countdownDigits(seconds * 1000) : null}
+                    onFocusMode={() => setMode('duration')}
+                  />
+                )}
+              </div>
 
-            <p className="mt-2 text-center text-small text-bone-faint">
-              {running
-                ? paused
-                  ? t('transport.pause')
-                  : t('timer.running')
-                : mode === 'until'
-                  ? t('timer.untilHint')
-                  : t('timer.hint')}
-            </p>
+              <p className="text-center text-small text-bone-faint">
+                {running
+                  ? paused
+                    ? t('transport.pause')
+                    : t('timer.running')
+                  : mode === 'until'
+                    ? t('timer.untilHint')
+                    : t('timer.hint')}
+              </p>
 
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
-              <IconButton label={t('timer.shorten')} tone="outline" onClick={() => nudge(-1)}>
-                <Minus size={14} />
-              </IconButton>
-              <IconButton label={t('timer.extend')} tone="outline" onClick={() => nudge(1)}>
-                <Plus size={14} />
-              </IconButton>
-              <span className="mx-1 h-5 w-px bg-ink-600" />
-              {PRESETS.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  title={`${value} ${t('timer.minutesLabel')}`}
-                  onMouseDown={refusePointerFocus}
-                  onClick={() => {
-                    setMode('duration');
-                    setClock(value * 60);
-                    setCaret(0);
-                    if (running) update({ endsAt: Date.now() + value * 60_000, frozenMs: null });
-                  }}
-                  className="num h-row min-w-[44px] whitespace-nowrap px-2 rounded-control border border-ink-600 text-base text-bone-soft transition-colors hover:border-signal-edge hover:text-signal"
-                >
-                  {value} min
-                </button>
-              ))}
-            </div>
-          </section>
+              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1">
+                <IconButton label={t('timer.shorten')} tone="outline" size="sm" onClick={() => nudge(-1)}>
+                  <Minus size={13} />
+                </IconButton>
+                <IconButton label={t('timer.extend')} tone="outline" size="sm" onClick={() => nudge(1)}>
+                  <Plus size={13} />
+                </IconButton>
+                <span className="mx-1 h-4 w-px bg-ink-600" />
+                {PRESETS.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    title={`${value} ${t('timer.minutesLabel')}`}
+                    onMouseDown={refusePointerFocus}
+                    onClick={() => {
+                      setMode('duration');
+                      setClock(value * 60);
+                      setCaret(0);
+                      if (running) update({ endsAt: Date.now() + value * 60_000, frozenMs: null });
+                    }}
+                    className="num h-6 min-w-[40px] whitespace-nowrap rounded-control border border-ink-600 px-1.5 text-small text-bone-soft transition-colors hover:border-signal-edge hover:text-signal"
+                  >
+                    {value} min
+                  </button>
+                ))}
+              </div>
+            </section>
 
-          {/* What the room will see. A countdown is mostly its caption, and the
-              caption had no picture attached to it until now. */}
-          <section>
-            <h2 className="label mb-1.5">{t('timer.onScreen')}</h2>
+            {/* The two lines. Ready-made wordings are one menu beside each
+                field instead of two rows of chips under it. */}
+            <section className="flex flex-col gap-2.5">
+              <TextRow label={t('timer.label')}>
+                <ClearableInput value={message} label={t('timer.label')} onChange={pickMessage} />
+                <Templates keys={SUGGESTIONS} value={message} onPick={pickMessage} />
+              </TextRow>
+              <TextRow label={t('timer.done')}>
+                <ClearableInput value={doneMessage} label={t('timer.done')} onChange={pickDone} />
+                <Templates keys={DONE_SUGGESTIONS} value={doneMessage} onPick={pickDone} />
+              </TextRow>
+            </section>
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-3">
             <CountdownPreview
               seconds={seconds}
               message={message}
               doneMessage={doneMessage}
               style={style}
             />
-          </section>
 
-          {/*
-           * The two lines, each with its own set of ready-made wordings and its
-           * own way out.
-           *
-           * Removing the text used to be a button that appeared at the end of a
-           * row of suggestions — in the place the eye reads last, and only for
-           * one of the two fields. It is now an × inside the field it clears,
-           * which is where every other field in the app puts it.
-           */}
-          <section className="flex flex-col gap-3">
-            <Row label={t('timer.label')}>
-              <ClearableInput
-                value={message}
-                label={t('timer.label')}
-                onChange={(value) => {
-                  setMessage(value);
-                  if (running) update({ message: value });
-                }}
-              />
-            </Row>
+            {/* How the clock looks, in short rows under the picture it changes. */}
+            <section className="flex flex-col gap-1.5" data-countdown-look>
+              <div className="flex items-center gap-2.5">
+                <h2 className="label">{t('timer.look')}</h2>
+                <div className="h-px flex-1 bg-ink-600" />
+                <IconButton
+                  label={t('timer.resetLook')}
+                  size="sm"
+                  onClick={() => {
+                    setPanel('timer', { style: DEFAULT_COUNTDOWN_STYLE });
+                    update(DEFAULT_COUNTDOWN_STYLE);
+                  }}
+                >
+                  <RotateCcw size={12} />
+                </IconButton>
+              </div>
 
-            <Row label="">
-              <Templates
-                keys={SUGGESTIONS}
-                value={message}
-                onPick={(value) => {
-                  setMessage(value);
-                  if (running) update({ message: value });
-                }}
-              />
-            </Row>
+              <Row label={t('timer.position')}>
+                <Segmented
+                  size="sm"
+                  value={style.vAlign}
+                  onChange={(value: MessageVAlign) => setStyle('vAlign', value)}
+                  options={[
+                    { value: 'top', label: t('messages.top') },
+                    { value: 'middle', label: t('messages.middle') },
+                    { value: 'bottom', label: t('messages.bottom') },
+                  ]}
+                />
+                <Segmented
+                  size="sm"
+                  value={style.align}
+                  onChange={(value: MessageAlign) => setStyle('align', value)}
+                  options={[
+                    { value: 'left', label: t('messages.alignLeft') },
+                    { value: 'center', label: t('messages.alignCenter') },
+                    { value: 'right', label: t('messages.alignRight') },
+                  ]}
+                />
+              </Row>
 
-            <Row label={t('timer.done')}>
-              <ClearableInput
-                value={doneMessage}
-                label={t('timer.done')}
-                onChange={(value) => {
-                  setDoneMessage(value);
-                  if (running) update({ doneMessage: value });
-                }}
-              />
-            </Row>
+              <Row label={t('timer.colour')}>
+                <Swatches value={style.color ?? null} onPick={(value) => setStyle('color', value)} />
+              </Row>
 
-            <Row label="">
-              <Templates
-                keys={DONE_SUGGESTIONS}
-                value={doneMessage}
-                onPick={(value) => {
-                  setDoneMessage(value);
-                  if (running) update({ doneMessage: value });
-                }}
-              />
-            </Row>
-          </section>
+              <Row label={t('timer.warnColour')}>
+                <Swatches
+                  value={style.warnColor ?? null}
+                  onPick={(value) => setStyle('warnColor', value)}
+                />
+              </Row>
 
-          {/*
-           * How the clock looks.
-           *
-           * A countdown is the one slide that holds the screen for twenty
-           * minutes before anybody has sung a note, so it is the slide most
-           * worth letting a church make its own — where it sits over their
-           * photograph, what colour it is against it, how large.
-           */}
-          <section className="flex flex-col gap-3">
-            <div className="flex items-center gap-2.5">
-              <h2 className="label">{t('timer.look')}</h2>
-              <div className="h-px flex-1 bg-ink-600" />
-              <IconButton
-                label={t('timer.resetLook')}
-                size="sm"
-                onClick={() => {
-                  setPanel('timer', { style: DEFAULT_COUNTDOWN_STYLE });
-                  update(DEFAULT_COUNTDOWN_STYLE);
-                }}
-              >
-                <RotateCcw size={12} />
-              </IconButton>
-            </div>
+              <Row label={t('timer.size')}>
+                <input
+                  type="range"
+                  min={0.5}
+                  max={1.5}
+                  step={0.05}
+                  value={style.scale}
+                  aria-label={t('timer.size')}
+                  onChange={(event) => setStyle('scale', Number(event.target.value))}
+                  className="h-1 w-[110px] cursor-pointer accent-[var(--signal)]"
+                />
+                <span className="num w-[38px] text-small text-bone-dim">
+                  {Math.round(style.scale * 100)}%
+                </span>
+                <Segmented
+                  size="sm"
+                  value={style.messagePlacement}
+                  onChange={(value: 'above' | 'below') => setStyle('messagePlacement', value)}
+                  options={[
+                    { value: 'above', label: t('timer.captionAbove') },
+                    { value: 'below', label: t('timer.captionBelow') },
+                  ]}
+                />
+              </Row>
 
-            <Row label={t('timer.position')}>
-              <Segmented
-                size="sm"
-                value={style.vAlign}
-                onChange={(value: MessageVAlign) => setStyle('vAlign', value)}
-                options={[
-                  { value: 'top', label: t('messages.top') },
-                  { value: 'middle', label: t('messages.middle') },
-                  { value: 'bottom', label: t('messages.bottom') },
-                ]}
-              />
-              <Segmented
-                size="sm"
-                value={style.align}
-                onChange={(value: MessageAlign) => setStyle('align', value)}
-                options={[
-                  { value: 'left', label: t('messages.alignLeft') },
-                  { value: 'center', label: t('messages.alignCenter') },
-                  { value: 'right', label: t('messages.alignRight') },
-                ]}
-              />
-            </Row>
-
-            <Row label={t('timer.colour')}>
-              <Swatches value={style.color ?? null} onPick={(value) => setStyle('color', value)} />
-            </Row>
-
-            <Row label={t('timer.warnColour')}>
-              <Swatches
-                value={style.warnColor ?? null}
-                onPick={(value) => setStyle('warnColor', value)}
-              />
-            </Row>
-
-            <Row label={t('timer.size')}>
-              <input
-                type="range"
-                min={0.5}
-                max={1.5}
-                step={0.05}
-                value={style.scale}
-                aria-label={t('timer.size')}
-                onChange={(event) => setStyle('scale', Number(event.target.value))}
-                className="h-1 w-[160px] cursor-pointer accent-[var(--signal)]"
-              />
-              <span className="num w-[44px] text-small text-bone-dim">
-                {Math.round(style.scale * 100)}%
-              </span>
-            </Row>
-
-            <Row label={t('timer.caption')}>
-              <Segmented
-                size="sm"
-                value={style.messagePlacement}
-                onChange={(value: 'above' | 'below') => setStyle('messagePlacement', value)}
-                options={[
-                  { value: 'above', label: t('timer.captionAbove') },
-                  { value: 'below', label: t('timer.captionBelow') },
-                ]}
-              />
-            </Row>
-
-            <Row label={t('timer.scrim')}>
-              <Segmented
-                size="sm"
-                value={style.scrim}
-                onChange={(value: MessageScrim) => setStyle('scrim', value)}
-                options={[
-                  { value: 'none', label: t('messages.scrimNone') },
-                  { value: 'shade', label: t('messages.scrimShade') },
-                  { value: 'solid', label: t('messages.scrimSolid') },
-                  { value: 'accent', label: t('messages.scrimAccent') },
-                ]}
-              />
-            </Row>
-          </section>
+              <Row label={t('timer.scrim')}>
+                <Segmented
+                  size="sm"
+                  value={style.scrim}
+                  onChange={(value: MessageScrim) => setStyle('scrim', value)}
+                  options={[
+                    { value: 'none', label: t('messages.scrimNone') },
+                    { value: 'shade', label: t('messages.scrimShade') },
+                    { value: 'solid', label: t('messages.scrimSolid') },
+                    { value: 'accent', label: t('messages.scrimAccent') },
+                  ]}
+                />
+              </Row>
+            </section>
+          </div>
         </div>
       </div>
 
@@ -539,7 +495,7 @@ function ClearableInput({
   );
 }
 
-/** Ready-made wordings. Picking one twice is not a toggle — it is a choice. */
+/** Ready-made wordings, as one small menu beside the field. */
 function Templates({
   keys,
   value,
@@ -549,28 +505,22 @@ function Templates({
   value: string;
   onPick(value: string): void;
 }) {
+  const texts = keys.map((key) => t(key));
   return (
-    <>
-      {keys.map((key) => {
-        const text = t(key);
-        return (
-          <button
-            key={key}
-            type="button"
-            onMouseDown={refusePointerFocus}
-            onClick={() => onPick(text)}
-            className={clsx(
-              'h-6 rounded-control border px-2 text-small transition-colors',
-              value === text
-                ? 'border-signal-edge bg-signal-soft text-signal'
-                : 'border-ink-600 text-bone-dim hover:text-bone',
-            )}
-          >
-            {text}
-          </button>
-        );
-      })}
-    </>
+    <Select
+      aria-label={t('timer.templates')}
+      title={t('timer.templates')}
+      value={texts.includes(value) ? value : ''}
+      onChange={(event) => event.target.value && onPick(event.target.value)}
+      className="!h-[var(--row)] !w-[calc(124px*var(--ui-scale))] shrink-0 text-small"
+    >
+      <option value="">{t('timer.templates')}</option>
+      {texts.map((text) => (
+        <option key={text} value={text}>
+          {text}
+        </option>
+      ))}
+    </Select>
   );
 }
 
@@ -608,11 +558,21 @@ function Swatches({
   );
 }
 
+/** A text field with its label above it and its ready-made lines beside it. */
+function TextRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="label">{label}</span>
+      <div className="flex min-w-0 items-center gap-1.5">{children}</div>
+    </div>
+  );
+}
+
 /** A label and whatever controls belong to it, on one line. */
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="label w-[calc(124px*var(--ui-scale))] shrink-0">{label}</span>
+    <div className="flex items-center gap-2">
+      <span className="label w-[calc(112px*var(--ui-scale))] shrink-0 leading-tight">{label}</span>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">{children}</div>
     </div>
   );
@@ -654,7 +614,7 @@ function DigitField({
 
   if (preview !== null) {
     return (
-      <div className="num px-4 py-1 text-[84px] font-medium leading-none tracking-tight text-bone-faint">
+      <div className="num px-4 py-1 text-[60px] font-medium leading-none tracking-tight text-bone-faint">
         {preview}
       </div>
     );
@@ -708,7 +668,7 @@ function DigitField({
           onCaret(caret + 1);
         }
       }}
-      className="num flex cursor-text select-none items-baseline py-1 text-[84px] font-medium leading-none tracking-tight focus:outline-none"
+      className="num flex cursor-text select-none items-baseline py-1 text-[60px] font-medium leading-none tracking-tight focus:outline-none"
     >
       <Digit value={digits[0]} active={caret === 0} caret={showCaret && caret === 0} onPick={() => pick(0)} />
       <Digit value={digits[1]} active={caret === 1} caret={showCaret && caret === 1} onPick={() => pick(1)} />
@@ -768,7 +728,7 @@ function RunningClock({ data, paused }: { data: CountdownSlideData; paused: bool
 
   return (
     <p
-      className="num py-1 text-[84px] font-medium leading-none tracking-tight"
+      className="num py-1 text-[60px] font-medium leading-none tracking-tight"
       style={{ color: 'var(--onair)', opacity: paused ? 0.5 : 1 }}
     >
       {countdownDigits(remaining)}

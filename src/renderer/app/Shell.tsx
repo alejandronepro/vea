@@ -51,6 +51,7 @@ export function TitleRail() {
   const tab = useUi((s) => s.tab);
   const setTab = useUi((s) => s.setTab);
   const openPalette = useUi((s) => s.openPalette);
+  const openSettings = useUi((s) => s.openSettings);
   const update = useUpdateStatus();
   // The stream is a second output: while it is up, its tab carries a red lamp
   // so the operator can see it from any other tab.
@@ -132,7 +133,7 @@ export function TitleRail() {
       {update?.state === 'ready' && (
         <button
           type="button"
-          onClick={() => setTab('settings')}
+          onClick={() => openSettings('updates')}
           title={`${t('settings.updateReady')} (${update.version})`}
           className="no-drag mr-1.5 flex h-[calc(30px*var(--ui-scale))] items-center gap-1.5 rounded-control border border-signal-edge bg-signal-soft px-2.5 text-small font-medium text-signal transition-colors hover:border-signal"
         >

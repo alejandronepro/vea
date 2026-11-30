@@ -8,8 +8,6 @@ import {
   AlignVerticalJustifyEnd,
   AlignVerticalJustifyStart,
   Bookmark,
-  ChevronDown,
-  MonitorUp,
   Play,
   RotateCcw,
   Trash2,
@@ -24,7 +22,7 @@ import type {
   OutputState,
 } from '../../../shared/types';
 import { MESSAGE_DEFAULTS, messageCue } from '../../domain/deck';
-import { addCueToService, sendCue, stageCue } from '../../state/actions';
+import { addCueToService, sendCue } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
 import { useUi } from '../../state/uiStore';
@@ -41,6 +39,8 @@ import {
 import { AddToProgram } from '../services/AddToProgram';
 import { t } from '../../lib/i18n';
 import { TickerControl } from './TickerControl';
+import { MiniSlide, PickList, PickRow } from './PickList';
+import { MESSAGE_TEMPLATES, pick } from '../../domain/messageTemplates';
 
 type Style = Omit<MessageSlideData, 'text'>;
 
@@ -127,8 +127,6 @@ export function MessageComposer() {
   const setText = (value: string) => setPanel('messages', { text: value });
   const setStyle = (value: Style) => setPanel('messages', { style: value });
 
-  const [styleOpen, setStyleOpen] = useState(false);
-
   const set = <K extends keyof Style>(key: K, value: Style[K]) =>
     setStyle({ ...style, [key]: value });
 
@@ -141,58 +139,51 @@ export function MessageComposer() {
         <TickerControl />
       ) : (
     <div className="flex min-h-0 flex-1">
-      {/* Saved notices sit on the left, where every other panel keeps the list
-          you pick from. The thing being made is in the middle. */}
-      {/* Until the first notice is saved the column would only explain
-          itself, so it stays out of the way; Guardar aviso is in the footer. */}
-      {presets.length > 0 && <aside className="rule-r flex w-[calc(250px*var(--ui-scale))] shrink-0 flex-col">
-        <header className="rule-b flex h-row shrink-0 items-center px-3">
-          <h2 className="label">{t('messages.presets')}</h2>
-        </header>
-
-          <ul className="min-h-0 flex-1 overflow-y-auto">
-            {presets.map((preset) => {
-              // A notice saved before an option existed keeps the look it had.
-              const saved: Style = {
-                ...MESSAGE_DEFAULTS,
-                layout: preset.layout === 'ticker' ? 'lower-third' : preset.layout,
-                scale: preset.scale,
-                bold: preset.bold,
-                italic: preset.italic,
-                uppercase: preset.uppercase,
-                align: preset.align ?? MESSAGE_DEFAULTS.align,
-                vAlign: preset.vAlign ?? MESSAGE_DEFAULTS.vAlign,
-                color: preset.color ?? MESSAGE_DEFAULTS.color,
-                scrim: preset.scrim ?? MESSAGE_DEFAULTS.scrim,
-                lineHeight: preset.lineHeight ?? MESSAGE_DEFAULTS.lineHeight,
-                tickerSeconds: preset.tickerSeconds ?? MESSAGE_DEFAULTS.tickerSeconds,
-              };
-
-              return (
-                <li
-                  key={preset.id}
-                  className="group flex items-start gap-1 px-2.5 py-2 hover:bg-ink-800"
-                >
-                  <button
-                    type="button"
-                    className="min-w-0 flex-1 text-left"
-                    onClick={() => {
-                      setPanel('messages', { text: preset.text, style: saved });
-                    }}
-                  >
-                    <p className="truncate text-base text-bone">{preset.name}</p>
-                    <p className="line-clamp-2 text-small leading-snug text-bone-faint">
-                      {preset.text}
-                    </p>
-                  </button>
-                  <IconButton
-                    label={t('common.stage')}
-                    size="sm"
-                    className="reveal"
-                    onClick={() => void stageCue(messageCue(preset.text, saved))}
-                  >
-                    <MonitorUp size={12} />
-                  </IconButton>
+      {/* Templates and saved notices sit on the left, where every other
+          panel keeps the list you pick from. The thing being made is in the
+          middle. Picking one fills the words and the style; nothing goes to
+          the screen until Enviar. */}
+      <PickList
+        savedCount={presets.length}
+        templates={MESSAGE_TEMPLATES.map((template) => {
+          const words = pick(template.text);
+          return (
+            <PickRow
+              key={template.id}
+              name={pick(template.name)}
+              detail={words.split('\n')[0]}
+              active={text === words}
+              picture={<MiniSlide patch={{ slide: { kind: 'message', data: { ...template.style, text: words } } }} />}
+              onPick={() => setPanel('messages', { text: words, style: template.style })}
+            />
+          );
+        })}
+        saved={presets.map((preset) => {
+          // A notice saved before an option existed keeps the look it had.
+          const saved: Style = {
+            ...MESSAGE_DEFAULTS,
+            layout: preset.layout === 'ticker' ? 'lower-third' : preset.layout,
+            scale: preset.scale,
+            bold: preset.bold,
+            italic: preset.italic,
+            uppercase: preset.uppercase,
+            align: preset.align ?? MESSAGE_DEFAULTS.align,
+            vAlign: preset.vAlign ?? MESSAGE_DEFAULTS.vAlign,
+            color: preset.color ?? MESSAGE_DEFAULTS.color,
+            scrim: preset.scrim ?? MESSAGE_DEFAULTS.scrim,
+            lineHeight: preset.lineHeight ?? MESSAGE_DEFAULTS.lineHeight,
+            tickerSeconds: preset.tickerSeconds ?? MESSAGE_DEFAULTS.tickerSeconds,
+          };
+          return (
+            <PickRow
+              key={preset.id}
+              name={preset.name}
+              detail={preset.text}
+              active={text === preset.text}
+              picture={<MiniSlide patch={{ slide: { kind: 'message', data: { ...saved, text: preset.text } } }} />}
+              onPick={() => setPanel('messages', { text: preset.text, style: saved })}
+              actions={
+                <>
                   <IconButton
                     label={t('common.send')}
                     size="sm"
@@ -210,11 +201,12 @@ export function MessageComposer() {
                   >
                     <Trash2 size={11} />
                   </IconButton>
-                </li>
-              );
-            })}
-          </ul>
-      </aside>}
+                </>
+              }
+            />
+          );
+        })}
+      />
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* The words come first: most weeks the operator types a line and
@@ -231,21 +223,10 @@ export function MessageComposer() {
             className="!text-lead min-h-[calc(var(--row)*2.5)] shrink-0 leading-[1.45]"
           />
 
-          <div className="flex flex-col overflow-hidden rounded-control border border-ink-600">
-            <button
-              type="button"
-              aria-expanded={styleOpen}
-              onClick={() => setStyleOpen(!styleOpen)}
-              className="flex h-row items-center gap-2 px-2.5 text-left text-base text-bone-soft transition-colors hover:bg-ink-800"
-            >
-              <ChevronDown
-                size={13}
-                className={clsx('shrink-0 transition-transform', !styleOpen && '-rotate-90')}
-              />
-              <span className="font-medium text-bone">{t('messages.style')}</span>
-              <span className="truncate text-small text-bone-faint">{styleSummary(style)}</span>
-            </button>
-            {styleOpen && <Ribbon style={style} set={set} onReset={() => setStyle(MESSAGE_DEFAULTS)} />}
+          {/* The style is always open: it is one ribbon, and a fold that
+              hid it was one more click every week to reach the size. */}
+          <div className="shrink-0 overflow-hidden rounded-control border border-ink-600" data-message-style>
+            <Ribbon style={style} set={set} onReset={() => setStyle(MESSAGE_DEFAULTS)} />
           </div>
 
           <MessagePreview text={text} style={style} />
@@ -311,7 +292,7 @@ function Ribbon({
   const positioned = style.layout === 'full';
 
   return (
-    <div className="rule-b flex shrink-0 flex-wrap items-stretch gap-x-1 gap-y-1 bg-ink-850 px-2 py-1.5">
+    <div className="flex shrink-0 flex-wrap items-stretch gap-x-1 gap-y-1 bg-ink-850 px-2 py-1.5">
       <Group label={t('messages.layout')}>
         <Segmented
           size="sm"
@@ -603,21 +584,4 @@ function Slider({
       <span className="num w-[32px] shrink-0 text-micro text-bone-dim">{format(value)}</span>
     </div>
   );
-}
-
-/** "Pantalla completa · M · centro": the folded style row says what it is set to. */
-function styleSummary(style: Style): string {
-  const layout = {
-    full: t('messages.full'),
-    banner: t('messages.banner'),
-    'lower-third': t('messages.lowerThird'),
-    ticker: t('messages.lowerThird'),
-  }[style.layout];
-  const align = {
-    left: t('messages.alignLeft'),
-    center: t('messages.alignCenter'),
-    right: t('messages.alignRight'),
-  }[style.align];
-  const size = { xs: 'XS', sm: 'S', md: 'M', lg: 'L', xl: 'XL' }[style.scale];
-  return [layout, size, align].filter(Boolean).join(' · ');
 }
