@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { OutputScreen } from './output/OutputScreen';
 import { ErrorBoundary } from './app/ErrorBoundary';
+import { Splash } from './app/Splash';
 import { useLibrary } from './state/libraryStore';
 import { useSettings } from './state/settingsStore';
 import { useTiming } from './state/timingStore';
@@ -55,6 +56,7 @@ if (isOutput) {
       <ErrorBoundary>
         <App />
       </ErrorBoundary>
+      <Splash />
     </React.StrictMode>,
   );
 }

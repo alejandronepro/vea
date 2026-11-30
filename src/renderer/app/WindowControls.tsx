@@ -18,18 +18,28 @@ export function VeaMark({ size = 20 }: { size?: number }) {
           <stop offset="0" stopColor="#2a2421" />
           <stop offset="1" stopColor="#14110f" />
         </linearGradient>
-        <linearGradient id="vea-mark-beam" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#f6f3ee" />
-          <stop offset="1" stopColor="#cfc6bd" />
+        <linearGradient id="vea-mark-flame" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#ff4a35" />
+          <stop offset=".55" stopColor="#f5a623" />
+          <stop offset="1" stopColor="#ffe3a3" />
         </linearGradient>
       </defs>
       <rect x="16" y="16" width="992" height="992" rx="200" fill="url(#vea-mark-tile)" />
-      <rect x="150" y="170" width="724" height="70" rx="16" fill="#f6f3ee" />
-      <path d="M170 300 L360 300 L512 650 L664 300 L854 300 L590 840 L434 840 Z" fill="url(#vea-mark-beam)" />
-      <circle cx="512" cy="852" r="66" fill="#ff4a35" />
+      <g transform="translate(512 500) scale(1.24) translate(-512 -493)">
+        <path d={VEA_PAGE_LEFT} fill="#efe9e1" />
+        <path d={VEA_PAGE_RIGHT} fill="#efe9e1" />
+        <path d={VEA_FLAME} fill="url(#vea-mark-flame)" />
+      </g>
     </svg>
   );
 }
+
+// The logo's three shapes, in a 1024 box: two pages that form the V, and the
+// flame above the spine. build/icon.svg and Splash.tsx draw the same paths.
+export const VEA_PAGE_LEFT = 'M492 790 L492 500 C430 440 330 400 210 392 L292 700 C380 708 450 740 492 790 Z';
+export const VEA_PAGE_RIGHT = 'M532 790 L532 500 C594 440 694 400 814 392 L732 700 C644 708 574 740 532 790 Z';
+export const VEA_FLAME =
+  'M512 196 C566 262 590 330 556 392 C540 420 526 436 512 448 C498 436 484 420 468 392 C434 330 458 262 512 196 Z';
 
 function useMaximized(): boolean {
   const [maximized, setMaximized] = useState(false);
