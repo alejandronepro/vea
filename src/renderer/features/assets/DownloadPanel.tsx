@@ -44,6 +44,13 @@ export function DownloadPanel() {
     void window.vea.downloaderInfo().then(setInfo);
   }, []);
 
+  // On a Mac the tools are fetched the first time; check back until they are in.
+  useEffect(() => {
+    if (!info?.preparing) return;
+    const timer = setTimeout(() => void window.vea.downloaderInfo().then(setInfo), 2000);
+    return () => clearTimeout(timer);
+  }, [info]);
+
   async function check() {
     const link = url.trim();
     if (!link || probing) return;
@@ -236,12 +243,12 @@ export function DownloadPanel() {
           <Button size="sm" tone="quiet" icon={<FolderOpen size={12} />} onClick={() => void window.vea.revealDownloads()}>
             {t('download.openFolder')}
           </Button>
-          <span className="ml-auto">yt-dlp {info?.version ?? '…'}</span>
+          <span className="ml-auto">{info?.preparing ? t('download.preparing') : `yt-dlp ${info?.version ?? '…'}`}</span>
           <Button
             size="sm"
             tone="quiet"
             icon={<RefreshCw size={12} className={clsx(updating === '…' && 'animate-spin')} />}
-            disabled={updating === '…'}
+            disabled={updating === '…' || !!info?.preparing}
             onClick={() => void updateTool()}
             title={t('download.updateHint')}
           >

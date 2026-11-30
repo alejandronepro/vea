@@ -391,7 +391,8 @@ const dict = {
   'download.updateHint': ['Los sitios cambian a menudo; si un enlace falla, actualiza y vuelve a intentar.', 'Sites change often; if a link fails, update and try again.'],
   'download.tryUpdate':  ['Si el enlace es público, prueba Actualizar descargador.', 'If the link is public, try Update downloader.'],
   'download.noFfmpeg':   ['Falta ffmpeg: algunas resoluciones no se podrán unir con su audio.', 'ffmpeg is missing: some resolutions cannot be joined with their audio.'],
-  'download.unavailable':['El descargador viene incluido en la versión de Windows de Vea. En este equipo no está instalado.', 'The downloader ships with the Windows version of Vea. It is not installed on this computer.'],
+  'download.unavailable':['No se pudo preparar el descargador. Revisa la conexión a internet y vuelve a abrir Descargar.', 'The downloader could not be set up. Check the internet connection and open Download again.'],
+  'download.preparing':  ['Preparando el descargador (solo la primera vez)…', 'Setting up the downloader (first time only)…'],
 
   // ── Messages ──────────────────────────────────────────────────────────────
   'messages.text':       ['Mensaje', 'Message'],
