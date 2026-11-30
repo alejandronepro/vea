@@ -1,5 +1,6 @@
 import type { MessageScrim, MessageSlideData, OutputTheme } from '../../../shared/types';
 import { AutoFit } from '../AutoFit';
+import { PROJECTOR_SHADOW } from './textShadow';
 
 const SCALE = { xs: 0.5, sm: 0.7, md: 1, lg: 1.35, xl: 1.75 } as const;
 
@@ -30,12 +31,12 @@ const BOX = { xs: 0.44, sm: 0.6, md: 0.78, lg: 0.9, xl: 1 } as const;
  */
 export function MessageSlideView({ data, theme }: { data: MessageSlideData; theme: OutputTheme }) {
   const text = data.uppercase ? data.text.toUpperCase() : data.text;
-  const shadow = theme.textShadow ? '0 2px 14px rgba(0,0,0,0.62)' : undefined;
+  const shadow = theme.textShadow ? PROJECTOR_SHADOW : undefined;
   const scale = SCALE[data.scale] ?? 1;
   const box = BOX[data.scale] ?? 1;
 
   const type: React.CSSProperties = {
-    fontWeight: data.bold ? 600 : 400,
+    fontWeight: data.bold ? 700 : 500,
     fontStyle: data.italic ? 'italic' : 'normal',
     color: data.color ?? theme.textColor,
     textShadow: shadow,

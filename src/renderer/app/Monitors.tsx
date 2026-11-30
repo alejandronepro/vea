@@ -27,6 +27,7 @@ import { AudioRow, ObsCpu, SceneButtons, StreamButton, StreamState, isLive } fro
 import type { ObsStatus } from '../../shared/ipc';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
+import { Transport } from './Transport';
 
 type View = 'preview' | 'program';
 
@@ -115,6 +116,7 @@ export function Monitors() {
         flashKey={takeSignal}
         onThaw={() => setFreeze(false)}
         empty={outputWindow.open ? t('monitor.empty') : t('monitor.noOutput')}
+        footer={<Transport />}
       />
 
       {nextSlide && (

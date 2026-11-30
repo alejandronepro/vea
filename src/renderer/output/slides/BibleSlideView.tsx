@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { BibleSlideData, OutputTheme } from '../../../shared/types';
 import { AutoFit } from '../AutoFit';
+import { PROJECTOR_SHADOW } from './textShadow';
 
 /**
  * A Bible slide, in one version or several.
@@ -14,7 +15,7 @@ import { AutoFit } from '../AutoFit';
  * language, so the English reader sees "John 3:16" rather than "Juan 3:16".
  */
 export function BibleSlideView({ data, theme }: { data: BibleSlideData; theme: OutputTheme }) {
-  const shadow = theme.textShadow ? '0 2px 14px rgba(0,0,0,0.62)' : undefined;
+  const shadow = theme.textShadow ? PROJECTOR_SHADOW : undefined;
   const columns = data.columns;
   const parallel = columns.length > 1;
   const stacked = parallel && theme.bibleLayout !== 'columns';
@@ -68,7 +69,8 @@ export function BibleSlideView({ data, theme }: { data: BibleSlideData; theme: O
               style={{
                 width: '100%',
                 textShadow: shadow,
-                fontWeight: 400,
+                // Read from the back of the room over a photo: 400 was thin.
+                fontWeight: 500,
                 // The first version leads; the others read as its companion.
                 opacity: parallel && index > 0 ? 0.84 : undefined,
               }}

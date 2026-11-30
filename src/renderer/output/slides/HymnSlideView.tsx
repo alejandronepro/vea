@@ -1,5 +1,6 @@
 import type { HymnSlideData, OutputTheme } from '../../../shared/types';
 import { AutoFit } from '../AutoFit';
+import { PROJECTOR_SHADOW } from './textShadow';
 
 /**
  * A hymn slide.
@@ -14,7 +15,7 @@ import { AutoFit } from '../AutoFit';
  * centred on the screen, so a short stanza never sits off to one side.
  */
 export function HymnSlideView({ data, theme }: { data: HymnSlideData; theme: OutputTheme }) {
-  const shadow = theme.textShadow ? '0 2px 14px rgba(0,0,0,0.62)' : undefined;
+  const shadow = theme.textShadow ? PROJECTOR_SHADOW : undefined;
 
   if (data.variant === 'title') {
     return (
@@ -49,7 +50,7 @@ export function HymnSlideView({ data, theme }: { data: HymnSlideData; theme: Out
           style={{
             margin: '0.34em 0 0',
             fontSize: '2.9rem',
-            fontWeight: 500,
+            fontWeight: 600,
             lineHeight: 1.14,
             maxWidth: '18ch',
             letterSpacing: '-0.012em',
@@ -83,7 +84,7 @@ export function HymnSlideView({ data, theme }: { data: HymnSlideData; theme: Out
         min={theme.lyricSize * 0.52}
         mode="lines"
         textAlign="left"
-        style={{ width: '100%', textShadow: shadow, fontWeight: 500 }}
+        style={{ width: '100%', textShadow: shadow, fontWeight: 600 }}
       />
 
       {theme.showSlideLabel && data.marker && (

@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import type { CountdownSlideData, OutputTheme } from '../../../shared/types';
 import { DEFAULT_COUNTDOWN_STYLE } from '../../../shared/schema';
 import { countdownDigits } from '../../lib/util';
+import { PROJECTOR_SHADOW } from './textShadow';
 
 /**
  * The pre-service clock.
@@ -36,7 +37,7 @@ export function CountdownSlideView({
 
   const style = { ...DEFAULT_COUNTDOWN_STYLE, ...stripUndefined(data) };
   const done = remaining <= 0;
-  const shadow = theme.textShadow ? '0 3px 20px rgba(0,0,0,0.6)' : undefined;
+  const shadow = theme.textShadow ? PROJECTOR_SHADOW : undefined;
   const last = remaining <= 60_000;
 
   const caption = data.message && !done && (
