@@ -483,11 +483,18 @@ function byUpdated(a: Service, b: Service): number {
   return b.updatedAt.localeCompare(a.updatedAt);
 }
 
-/** "Culto del sábado 26 de septiembre" — the name an operator would have typed. */
+/**
+ * "Culto del sábado 5 de diciembre" — the name an operator would have typed.
+ *
+ * Programs are usually prepared during the week for the coming Sabbath, so the
+ * name is for the next Saturday (today, if today is Saturday), not for the day
+ * the program happened to be made.
+ */
 function defaultServiceName(): string {
-  const now = new Date();
-  const weekday = now.toLocaleDateString('es', { weekday: 'long' });
-  const date = now.toLocaleDateString('es', { day: 'numeric', month: 'long' });
+  const day = new Date();
+  day.setDate(day.getDate() + ((6 - day.getDay() + 7) % 7));
+  const weekday = day.toLocaleDateString('es', { weekday: 'long' });
+  const date = day.toLocaleDateString('es', { day: 'numeric', month: 'long' });
   return `Culto del ${weekday} ${date}`;
 }
 

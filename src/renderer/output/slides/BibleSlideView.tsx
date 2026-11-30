@@ -62,6 +62,8 @@ export function BibleSlideView({ data, theme }: { data: BibleSlideData; theme: O
               text={theme.uppercase ? column.text.toUpperCase() : column.text}
               size={parallel && !stacked ? theme.verseSize * 0.82 : theme.verseSize}
               min={0.95}
+              // A short verse grows to fill the screen, up to about half again.
+              max={(parallel && !stacked ? theme.verseSize * 0.82 : theme.verseSize) * 1.6}
               mode="wrap"
               style={{
                 width: '100%',

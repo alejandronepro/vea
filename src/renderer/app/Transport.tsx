@@ -22,7 +22,7 @@ import { slideMediaOf, useSlideMedia } from '../state/slideMedia';
 import { cueTitle, type ResolvedCue } from '../domain/deck';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
-import { Chip, IconButton, refusePointerFocus } from '../ui';
+import { IconButton, refusePointerFocus } from '../ui';
 import { BackgroundPopover } from '../features/screen/BackgroundPopover';
 
 /**
@@ -88,11 +88,16 @@ export function Transport() {
           <ChevronLeft size={18} />
         </NavButton>
         <span className="w-px shrink-0 bg-ink-600" />
+        {/* Named, and the widest thing on the bar: it is the one button a
+            volunteer presses all service long, and an unlabelled arrow had to
+            be learned. */}
         <NavButton
           label={t('transport.next')}
           disabled={!hasDeck || atEnd}
           onClick={() => void playback.next()}
+          wide
         >
+          <span className="text-base font-semibold">{t('transport.next')}</span>
           <ChevronRight size={18} />
         </NavButton>
       </div>
@@ -350,11 +355,13 @@ function NavButton({
   label,
   disabled,
   onClick,
+  wide,
   children,
 }: {
   label: string;
   disabled: boolean;
   onClick(): void;
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -365,7 +372,12 @@ function NavButton({
       disabled={disabled}
       onMouseDown={refusePointerFocus}
       onClick={onClick}
-      className="flex w-11 shrink-0 items-center justify-center text-bone-soft transition-colors duration-100 hover:bg-ink-700 hover:text-bone disabled:pointer-events-none disabled:opacity-30"
+      className={clsx(
+        'flex shrink-0 items-center justify-center transition-colors duration-100 disabled:pointer-events-none disabled:opacity-30',
+        wide
+          ? 'gap-1.5 bg-signal-soft pl-4 pr-3 text-signal hover:bg-signal hover:text-ink-900'
+          : 'w-11 text-bone-soft hover:bg-ink-700 hover:text-bone',
+      )}
     >
       {children}
     </button>
@@ -491,8 +503,9 @@ function Elapsed({ since }: { since: number }) {
   }, []);
 
   return (
-    <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
-      <Chip tone="live">{t('transport.elapsed')}</Chip>
+    // A clock is not on air, so it stays grey; red is for what the room sees.
+    <div className="hidden shrink-0 items-center gap-1.5 lg:flex" title={t('transport.elapsed')}>
+      <span className="text-small text-bone-dim">{t('transport.elapsed')}</span>
       <span className="num text-mid text-bone-soft">{timecode((now - since) / 1000)}</span>
     </div>
   );

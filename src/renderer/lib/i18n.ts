@@ -66,7 +66,7 @@ const dict = {
   'monitor.openOutput':  ['Abrir pantalla', 'Open output'],
   'monitor.closeOutput': ['Cerrar pantalla', 'Close output'],
   'live.go':             ['Abrir proyector', 'Open projector'],
-  'live.on':             ['Proyector', 'Projector'],
+  'live.on':             ['Proyector abierto', 'Projector open'],
   'live.confirm':        ['¿Cerrar proyector?', 'Close projector?'],
   'live.goHint':         ['Abre la pantalla del proyector', 'Opens the projector screen'],
   'live.onHint':         ['La pantalla del proyector está abierta. Toca dos veces para cerrarla.', 'The projector screen is open. Click twice to close it.'],
@@ -100,7 +100,7 @@ const dict = {
   'transport.effect':    ['Efecto', 'Effect'],
   'transport.effectOn':  ['Hay un efecto en pantalla. Se quita en Fondo.', 'An effect is on screen. Turn it off under Background.'],
   'transport.slideOf':   ['{n} de {total}', '{n} of {total}'],
-  'transport.itemOf':    ['programa {n} de {total}', 'service {n} of {total}'],
+  'transport.itemOf':    ['Programa: {n} de {total}', 'Service: {n} of {total}'],
   'transport.effectHint':['Muestra u oculta el efecto sobre el fondo. Se elige en Fondo.', 'Shows or hides the effect over the background. Choose it under Background.'],
   'transport.tickerHint':['Muestra u oculta la cinta de anuncios sobre la pantalla. Se escribe en Mensajes.', 'Shows or hides the announcements ticker over the screen. Write it in Messages.'],
 
