@@ -606,6 +606,11 @@ export interface ObsSettings {
   where?: 'here' | 'other';
   /** With OBS on this computer: open it when Vea opens. */
   launchWithVea?: boolean;
+  /**
+   * OBS has answered at least once, so setup is done. Until then the
+   * Transmisión tab is the setup steps and nothing else.
+   */
+  ready?: boolean;
 }
 
 /** Where OBS runs, reading settings written before the choice existed from the address. */

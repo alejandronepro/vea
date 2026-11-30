@@ -79,7 +79,7 @@ expect((await control.locator('button:has-text("En otra computadora")').count())
 expect((await control.locator('text=Dirección de la computadora de transmisión').count()) === 0, 'no address field before choosing');
 await control.screenshot({ path: `${out}/after-1-choice.png` });
 
-// 2. Same computer: picking it opens the steps in Ajustes. Vea tries localhost straight away; OBS wants a password.
+// 2. Same computer: picking it shows the steps right in the tab. Vea tries localhost straight away; OBS wants a password.
 await control.click('button:has-text("En esta computadora")');
 await control.waitForTimeout(600);
 expect((await control.locator('text=Dirección de la computadora de transmisión').count()) === 0, 'no address field on this computer');
@@ -89,8 +89,10 @@ expect((await control.locator('button:has-text("Guardar herramienta de preparaci
 expect((await control.locator('text=Abrir OBS junto con Vea').count()) === 1, 'offers to open OBS with Vea');
 await control.click('button:has-text("Cambiar")');
 await field('Contraseña').fill(PASSWORD);
-expect(await until(() => control.locator('span:text-is("Conectado")').count()), 'connects to localhost once the password is in');
-await control.click('button:has-text("Ocultar")');
+expect(await until(() => control.locator('button:has-text("Iniciar transmisión")').count()), 'connects to localhost once the password is in');
+// Connected, the tab runs the stream; the rest of the steps are in Ajustes.
+expect((await control.locator('[data-stream-setup]').count()) === 0, 'the tab leaves setup once OBS answers');
+await openSetup();
 await control.waitForTimeout(300);
 await control.screenshot({ path: `${out}/after-2-here.png` });
 

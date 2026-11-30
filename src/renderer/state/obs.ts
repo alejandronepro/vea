@@ -83,6 +83,21 @@ export function guessScenes(scenes: string[]): Record<ObsSceneMoment, string> {
   };
 }
 
+/** OBS answered: setup is done, and the Transmisión tab can run the stream. */
+function markReady(): void {
+  const save = () => {
+    const { settings, update } = useSettings.getState();
+    if (settings.obs && !settings.obs.ready) update({ obs: { ...settings.obs, ready: true } });
+  };
+  // Written before the stored settings arrive, it would be overwritten by them.
+  if (useSettings.getState().ready) return save();
+  const stop = useSettings.subscribe((state) => {
+    if (!state.ready) return;
+    stop();
+    save();
+  });
+}
+
 /** Mounted once, at the App root: mirrors OBS and runs automatic scenes. */
 export function useObsLink(): void {
   useEffect(() => {
@@ -93,6 +108,7 @@ export function useObsLink(): void {
       if (!alive) return;
       useObs.setState({ status });
       if (status.state === 'connected') {
+        markReady();
         void serveBand().catch(() => {});
         void refreshBandScenes();
       }
@@ -103,6 +119,7 @@ export function useObsLink(): void {
       // OBS just answered: serve the band without being asked, and learn
       // which scenes carry it, so the Transmisión tab can say what is missing.
       if (status.state === 'connected' && was !== 'connected') {
+        markReady();
         void serveBand().catch(() => {});
         void refreshBandScenes();
       }

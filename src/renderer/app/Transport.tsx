@@ -63,6 +63,12 @@ export function Transport() {
   // moving it. The bar names what the room sees, not the hymn waiting under it.
   const offDeck = screenSlide && !!current && liveSlide !== current.slides[slideIndex];
 
+  const sections = current?.sections && current.sections.length > 1 ? current.sections : null;
+  // A passage or a slide deck gets numbered chips in the same row the hymn's
+  // stanzas use, so the row is never an empty gap and any slide is one press
+  // away. Long decks keep only the count.
+  const pages = !sections && current && slides > 1 && slides <= MAX_PAGE_CHIPS ? slides : 0;
+
   // After Terminar the picture behind the words stays up. "Nada en pantalla"
   // over a projector showing a cross was the one caption that lied.
   const backdropOnly = !hasDeck && !screenSlide && backdrop && !black;
@@ -72,7 +78,7 @@ export function Transport() {
     // count them, so it is not said a third time here.
     // A hymn already says which stanza; a slide count beside it was a second
     // numbering for the same moment.
-    current && slides > 1 && !offDeck && current.slides[slideIndex]?.kind !== 'hymn'
+    current && slides > 1 && !offDeck && !pages && current.slides[slideIndex]?.kind !== 'hymn'
       ? t('transport.slideOf').replace('{n}', String(slideIndex + 1)).replace('{total}', String(slides))
       : '',
     live && playable.length > 1
@@ -83,9 +89,17 @@ export function Transport() {
   ]
     .filter(Boolean)
     .join('  ·  ');
-  const sections = current?.sections && current.sections.length > 1 ? current.sections : null;
   const hymnMissing = audio.missing && !!current?.hymn && audio.hymnNumber === current.hymn.number;
-  const media = slideMedia.length > 0 && !audio.hasTrack;
+  // The recording of the hymn on screen, not one still fading out under the
+  // next item: that used to hold the scrubber up for half a second into the
+  // passage after it, and then drop it.
+  const track = audio.hasTrack && !!current?.hymn && audio.hymnNumber === current.hymn.number;
+  const media = slideMedia.length > 0 && !track;
+  // While anything is running, the row of stanzas and the recording keeps its
+  // place even when the item has neither. It used to appear and vanish with
+  // the hymn, so every change between a hymn and a passage moved Fondo,
+  // Terminar, the next slide and the program under the operator's hand.
+  const mediaRow = hasDeck || !!sections || track || hymnMissing || media;
 
   /*
    * Every live control, in one block under the monitor that shows their
@@ -118,8 +132,8 @@ export function Transport() {
 
       <SlideNav />
 
-      {(sections || audio.hasTrack || hymnMissing || media) && (
-        <div className="flex min-w-0 items-center gap-2">
+      {mediaRow && (
+        <div data-media-row className="flex h-7 min-w-0 items-center gap-2">
           {sections && current && (
             <div className="flex shrink-0 items-center gap-0.5">
               {sections.map((section, index) => {
@@ -151,8 +165,8 @@ export function Transport() {
             </div>
           )}
 
-          {audio.hasTrack && (
-            <div className="ml-auto flex min-w-0 items-center gap-2">
+          {track && (
+            <div className="fade-in ml-auto flex min-w-0 items-center gap-2">
               <IconButton
                 label={audio.playing ? t('transport.pause') : t('transport.play')}
                 onClick={playback.toggleTrack}
@@ -165,6 +179,28 @@ export function Transport() {
                 {timecode(audio.position / 1000)}
                 <span className="text-bone-faint"> / {timecode(audio.duration / 1000)}</span>
               </span>
+            </div>
+          )}
+
+          {pages > 0 && (
+            <div className="flex min-w-0 shrink items-center gap-0.5 overflow-hidden">
+              {Array.from({ length: pages }, (_, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  title={t('transport.slideOf').replace('{n}', String(index + 1)).replace('{total}', String(pages))}
+                  onMouseDown={refusePointerFocus}
+                  onClick={() => void playback.goToSlide(index)}
+                  className={clsx(
+                    'h-7 min-w-[28px] shrink-0 rounded-control border px-1.5 text-small transition-colors',
+                    index === slideIndex && !offDeck
+                      ? 'border-signal bg-signal-soft font-semibold text-signal'
+                      : 'border-ink-600 text-bone-dim hover:text-bone',
+                  )}
+                >
+                  {index + 1}
+                </button>
+              ))}
             </div>
           )}
 
@@ -519,6 +555,9 @@ export function slideDescription(current: ResolvedCue, slideIndex: number): stri
     ? `${t('hymnal.stanza')} ${slide.data.marker} ${t('common.of')} ${stanzas}`
     : `${t('hymnal.stanza')} ${slide.data.marker}`;
 }
+
+/** More slides than this and the row of numbered chips would not fit beside the controls. */
+const MAX_PAGE_CHIPS = 12;
 
 function firstPlayable(deck: Cue[]): number {
   return deck.findIndex((cue) => !cue.skipped);
