@@ -159,6 +159,9 @@ export type FilePickKind = 'image' | 'video' | 'audio' | 'media' | 'document';
  * a PDF the control window must rasterise page by page (LibreOffice, or the
  * source was a PDF), or why nothing could be done.
  */
+/** The user folders the file browser starts from. */
+export type FileRootName = 'home' | 'desktop' | 'documents' | 'downloads' | 'pictures' | 'videos' | 'music';
+
 export type SlidesConvertResult =
   | { ok: true; deck: SlideDeck; pdf?: undefined }
   | { ok: true; pdf: string; deck?: undefined }
@@ -570,7 +573,7 @@ export interface VeaAPI {
   // ── Files ─────────────────────────────────────────────────────────────────
   pickFiles(kind: FilePickKind): Promise<PickedFile[]>;
   /** Home, Desktop, Documents, Downloads, Pictures, Movies, Music. */
-  fileRoots(): Promise<{ name: string; path: string }[]>;
+  fileRoots(): Promise<{ name: FileRootName; path: string }[]>;
   listDir(dir: string): Promise<{ entries: DirEntry[]; error?: string }>;
   statFile(path: string): Promise<PickedFile | null>;
   /** The disk path of a dropped file. `File.path` was removed in Electron 32. */
