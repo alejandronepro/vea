@@ -355,6 +355,16 @@ export function sectionCue(name: string): Cue {
   return cue('section', '', name);
 }
 
+/** A reminder in the rundown ("El pastor anuncia la ofrenda"). Never projected. */
+export function noteCue(text: string): Cue {
+  return cue('note', '', text);
+}
+
+/** Headers and notes: rows the operator reads that never reach the screen. */
+export function isRundownOnly(item: Cue): boolean {
+  return item.kind === 'section' || item.kind === 'note';
+}
+
 /** A presenter's laptop screen, live, for as long as they share it. */
 export function screenCue(id: string, presenter: string, label: string): Cue {
   return cue('screen', id, label, { options: { presenter } });
@@ -390,8 +400,8 @@ export function expandCues(
   seen: ReadonlySet<string> = new Set(),
 ): Cue[] {
   return cues.flatMap((item) => {
-    // Headers organise the rundown; there is nothing in them to show.
-    if (item.kind === 'section') return [];
+    // Headers and notes are for the operator; there is nothing in them to show.
+    if (isRundownOnly(item)) return [];
     if (item.kind !== 'service') return [item];
     if (seen.has(item.ref)) return [];
     const nested = services.find((service) => service.id === item.ref);
@@ -402,7 +412,7 @@ export function expandCues(
 
 /** How many cues a rundown row stands for, following one level of nesting. */
 export function cueCount(item: Cue, services: Service[]): number {
-  if (item.kind === 'section') return 0;
+  if (isRundownOnly(item)) return 0;
   if (item.kind !== 'service') return 1;
   return expandCues([item], services).length;
 }
