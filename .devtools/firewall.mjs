@@ -84,6 +84,7 @@ async function mac() {
   check(R('Firewall is enabled. (State = 1)', 'Firewall has block all state set to disabled.', `${bundle} is permitted to accept incoming connections`).state === 'open', 'reads permitted');
   check(R('Firewall is enabled. (State = 1)', 'Firewall has block all state set to disabled.', `${bundle} is blocked from accepting incoming connections`).state === 'blocked', 'reads blocked');
   check(R('Firewall is enabled. (State = 1)', 'Firewall has block all state set to enabled.', '').blockAll === true, 'reads block all');
+  check(R('Firewall is enabled. (State = 1)', 'Firewall is blocking all non-essential incoming connections.', '').blockAll === true, 'reads block all (newer wording)');
 
   // The AppleScript the button runs must compile (osacompile does not run it).
   for (const all of [false, true]) {

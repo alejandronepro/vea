@@ -118,7 +118,10 @@ export function macBundle(exe: string): string {
 export function readMacStatus(global: string, blockAll: string, app: string): FirewallInfo {
   const enabled = /enabled|state = [12]/i.test(global) && !/disabled|state = 0/i.test(global);
   if (!enabled) return { platform: 'mac', state: 'off' };
-  const all = /(enabled|\bon\b)/i.test(blockAll) && !/(disabled|\boff\b)/i.test(blockAll);
+  // "…block all state set to enabled." on older macOS, "Firewall is blocking all
+  // non-essential incoming connections." on newer ones.
+  const all =
+    !/(disabled|\boff\b|not blocking)/i.test(blockAll) && /(enabled|\bon\b|is blocking all)/i.test(blockAll);
   if (all) return { platform: 'mac', state: 'blocked', blockAll: true };
   if (/not part of|not in the|does not exist|no such/i.test(app)) return { platform: 'mac', state: 'missing' };
   if (/permit|allow/i.test(app)) return { platform: 'mac', state: 'open' };
