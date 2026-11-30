@@ -5,7 +5,9 @@
  * PowerPoint does. So the deck is rendered once, when it is imported, by the
  * best engine on this computer, and the projector shows the pictures:
  *
- *   1. PowerPoint, driven over COM (Windows only). Pixel-exact.
+ *   1. PowerPoint. On Windows it is driven over COM and exports each slide as a
+ *      picture: pixel-exact. On a Mac it is asked over AppleScript for a PDF,
+ *      which the control window rasterises like LibreOffice's.
  *   2. LibreOffice, headless, to a PDF that the control window rasterises with
  *      pdf.js. Close, and free, for the PCs without Office.
  *   3. A PDF is already pictures: it skips straight to the rasteriser.
@@ -223,6 +225,20 @@ export async function convertDeck(source: string): Promise<SlidesConvertResult> 
     }
   }
 
+  if (process.platform === 'darwin' && findMacPowerPoint() && process.env.VEA_SKIP_POWERPOINT !== '1') {
+    try {
+      const dir = freshDir(source);
+      const pdf = await convertWithMacPowerPoint(source, dir);
+      const media = await extractPptxMedia(source, dir);
+      pending.set(source, { dir, engine: 'powerpoint', notes: readPptxNotes(source), media });
+      return { ok: true, pdf };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      errors.push(`PowerPoint: ${message}`);
+      appendErrorLog(`slides: PowerPoint could not render ${source}`, message);
+    }
+  }
+
   const soffice = findLibreOffice();
   if (soffice) {
     try {
@@ -330,6 +346,57 @@ async function renderWithPowerPoint(
   if (!Number.isInteger(count) || count < 1) throw new Error('La presentación no tiene diapositivas visibles');
   const notes = Array.isArray(result.notes) ? result.notes.map(String) : typeof result.notes === 'string' ? [result.notes] : [];
   return { count, width: Number(result.width), height: Number(result.height), notes };
+}
+
+/** PowerPoint for Mac, when it is installed where Office puts it. */
+function findMacPowerPoint(): boolean {
+  return ['/Applications/Microsoft PowerPoint.app', path.join(os.homedir(), 'Applications/Microsoft PowerPoint.app')].some(
+    (candidate) => fs.existsSync(candidate),
+  );
+}
+
+/**
+ * Asks PowerPoint for Mac to save the deck as a PDF. PowerPoint is sandboxed
+ * and asks the operator before it opens or writes a file anywhere new, so the
+ * deck is copied into one fixed folder and the PDF written beside it: macOS
+ * asks once ("Vea wants to control PowerPoint") and PowerPoint asks once for
+ * that folder, and both remember. PowerPoint is quit afterwards unless the
+ * operator already had it open.
+ */
+const MAC_POWERPOINT_SCRIPT = `
+on run argv
+  set src to POSIX file (item 1 of argv)
+  set out to (POSIX file (item 2 of argv)) as string
+  set wasRunning to application "Microsoft PowerPoint" is running
+  tell application "Microsoft PowerPoint"
+    with timeout of 170 seconds
+      open src
+      set pres to active presentation
+      save pres in out as save as PDF
+      close pres saving no
+      if not wasRunning then quit
+    end timeout
+  end tell
+end run
+`;
+
+async function convertWithMacPowerPoint(source: string, dir: string): Promise<string> {
+  const stage = path.join(app.getPath('userData'), 'powerpoint');
+  ensureDir(stage);
+  for (const old of fs.readdirSync(stage)) fs.rmSync(path.join(stage, old), { force: true, recursive: true });
+  const input = path.join(stage, `deck${path.extname(source).toLowerCase()}`);
+  const output = path.join(stage, 'deck.pdf');
+  fs.copyFileSync(source, input);
+  try {
+    await run('/usr/bin/osascript', ['-e', MAC_POWERPOINT_SCRIPT, input, output], 180_000);
+    if (!fs.existsSync(output)) throw new Error('PowerPoint no produjo un PDF');
+    const pdf = path.join(dir, 'deck.pdf');
+    fs.copyFileSync(output, pdf);
+    return pdf;
+  } finally {
+    fs.rmSync(input, { force: true });
+    fs.rmSync(output, { force: true });
+  }
 }
 
 // ── LibreOffice ─────────────────────────────────────────────────────────────

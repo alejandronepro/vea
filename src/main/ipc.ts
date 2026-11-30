@@ -5,7 +5,7 @@
 import { app, dialog, ipcMain, shell } from 'electron';
 import fs from 'fs';
 import path from 'path';
-import { CH, type AppInfo, type FilePickKind } from '../shared/ipc';
+import { CH, type AppInfo, type FileRootName, type FilePickKind } from '../shared/ipc';
 import type { DirEntry, OutputState, PickedFile } from '../shared/types';
 import { dataDir, ensureDir, hymnAudioDir, isAllowedPath } from './paths';
 import { appendErrorLog, didMigrateFromLegacy, load, save } from './store';
@@ -221,15 +221,10 @@ export function registerIpc(): void {
   });
 
   ipcMain.handle(CH.fileRoots, () => {
-    const roots: { name: string; path: string }[] = [
-      { name: 'Inicio', path: app.getPath('home') },
-      { name: 'Escritorio', path: app.getPath('desktop') },
-      { name: 'Documentos', path: app.getPath('documents') },
-      { name: 'Descargas', path: app.getPath('downloads') },
-      { name: 'Imágenes', path: app.getPath('pictures') },
-      { name: 'Videos', path: app.getPath('videos') },
-      { name: 'Música', path: app.getPath('music') },
-    ];
+    // Named by key; the control window shows them in its language.
+    const roots: { name: FileRootName; path: string }[] = (
+      ['home', 'desktop', 'documents', 'downloads', 'pictures', 'videos', 'music'] as const
+    ).map((name) => ({ name, path: app.getPath(name) }));
     return roots.filter((r) => {
       try {
         return fs.statSync(r.path).isDirectory();

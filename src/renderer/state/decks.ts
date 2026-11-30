@@ -31,10 +31,20 @@ export async function ensureDeck(path: string): Promise<SlideDeck | null> {
     window.dispatchEvent(new CustomEvent(DECK_READY, { detail: path }));
     return deck;
   } catch (err) {
-    const message = err instanceof DeckError || err instanceof Error ? err.message : String(err);
-    toast(`${name}: ${message}`, { tone: 'warn' });
+    // Main's detail is for the error log; the operator gets a sentence in
+    // their language that says what to do.
+    console.warn('[vea] deck could not be prepared', path, err);
+    toast(`${name}: ${deckErrorText(err)}`, { tone: 'warn' });
     return null;
   }
+}
+
+function deckErrorText(err: unknown): string {
+  const reason = err instanceof DeckError ? err.reason : 'failed';
+  if (reason === 'no-converter') return t('slides.noConverter');
+  if (reason === 'missing') return t('slides.missing');
+  if (reason === 'unsupported') return t('slides.unsupported');
+  return t('slides.failed');
 }
 
 /**
