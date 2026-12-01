@@ -218,7 +218,8 @@ ${HEAD}
   .slot { flex: 1 1 auto; min-height: 0; display: flex; padding: 8px; }
   .slot #closeSearch { display: none; }
 
-  @media (max-width: 420px) { .sub { display: none; } }
+  .clock, .elapsed { white-space: nowrap; }
+  @media (max-width: 420px) { .sub, .brand { display: none; } header { gap: 8px; } .stagelink { padding: 0 9px; } }
 
   /* Tablets, laptops, and phones turned sideways. */
   @media (min-width: 720px), (orientation: landscape) and (min-width: 560px) {
