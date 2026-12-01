@@ -8,8 +8,6 @@ import {
   AlignVerticalJustifyEnd,
   AlignVerticalJustifyStart,
   Bookmark,
-  Eye,
-  EyeOff,
   Play,
   RotateCcw,
   Trash2,
@@ -45,8 +43,6 @@ import { MiniSlide, PickCard, PickList, PickRow } from './PickList';
 import { MESSAGE_TEMPLATES, pick } from '../../domain/messageTemplates';
 
 type Style = Omit<MessageSlideData, 'text'>;
-
-const PREVIEW_KEY = 'vea.messages.preview';
 
 /** Text colours worth one click. `null` follows the slide theme. */
 const COLOURS: { value: string | null; label: string; swatch: string }[] = [
@@ -133,22 +129,6 @@ export function MessageComposer() {
 
   const set = <K extends keyof Style>(key: K, value: Style[K]) =>
     setStyle({ ...style, [key]: value });
-
-  const [showPreview, setShowPreview] = useState(() => {
-    try {
-      return localStorage.getItem(PREVIEW_KEY) !== '0';
-    } catch {
-      return true;
-    }
-  });
-  const togglePreview = (value: boolean) => {
-    setShowPreview(value);
-    try {
-      localStorage.setItem(PREVIEW_KEY, value ? '1' : '0');
-    } catch {
-      /* remembering is a convenience */
-    }
-  };
 
   const ready = text.trim().length > 0;
   usePreviewPick(
@@ -240,26 +220,8 @@ export function MessageComposer() {
         {/* The slide is the only thing here that says whether the
             announcement is any good, so it sits on top and stays in view;
             the words and the look scroll underneath it. */}
-        <div
-          className={clsx('rule-b shrink-0 bg-ink-850 px-4', showPreview ? 'pb-3 pt-1.5' : 'py-1')}
-          data-message-preview={showPreview ? 'shown' : 'hidden'}
-        >
-          {/* It can be folded away: while something is on air the operator
-              may want the room for the words, and the monitor on the right
-              already shows what is up. The choice is remembered. */}
-          <div className="flex h-7 items-center justify-between">
-            <span className="label">{t('messages.preview')}</span>
-            <button
-              type="button"
-              onClick={() => togglePreview(!showPreview)}
-              className="flex items-center gap-1 rounded-control px-1.5 text-small text-bone-dim hover:bg-ink-800 hover:text-bone"
-              data-preview-toggle
-            >
-              {showPreview ? <EyeOff size={12} /> : <Eye size={12} />}
-              {showPreview ? t('messages.hidePreview') : t('messages.showPreview')}
-            </button>
-          </div>
-          {showPreview && <MessagePreview text={text} style={style} />}
+        <div className="rule-b shrink-0 bg-ink-850 px-4 py-3" data-message-preview>
+          <MessagePreview text={text} style={style} />
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
           <Textarea

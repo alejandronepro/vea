@@ -35,10 +35,6 @@ if (after) {
   expect(await control.locator('[data-pick-cards] li').count() >= 6, 'templates are cards');
   const box = await control.locator('[data-message-preview]').boundingBox();
   expect(!!box && box.y + box.height < 768, 'preview fully in view');
-  await tryc('[data-preview-toggle]');
-  await shot('1b-messages-hidden');
-  expect(await control.locator('[data-message-preview="hidden"]').count() === 1, 'preview can be hidden');
-  await tryc('[data-preview-toggle]');
 }
 
 // 4. A hymn with a chorus, on air.
@@ -72,6 +68,25 @@ await control.keyboard.press('Escape');
 await tryc('button:has-text("Terminar")');
 await tryc('button:has-text("Terminar")');
 await wait(600);
+
+// 7. Programas as cards: one program with a hymn and a verse, then a second.
+await tryc('button:has-text("Nuevo programa")');
+await wait();
+await tryc('nav button:has-text("Himnario")');
+await control.locator('input').first().fill('246');
+await control.keyboard.press('Enter');
+await tryc('button:has-text("Al programa")');
+await tryc('nav button:has-text("Biblia")');
+await control.locator('[data-verse-list] li').nth(0).click().catch(() => console.log('miss verse'));
+await tryc('button:has-text("Al programa")');
+await wait(5500);
+await tryc('button:has-text("Culto del")');
+await tryc('.shadow-lift button:has-text("Nuevo programa")');
+await wait();
+await tryc('button:has-text("Culto del")');
+await shot('7-programs');
+if (after) expect(await control.locator('[data-program-cards] > div').count() >= 2, 'programs are cards');
+await control.keyboard.press('Escape');
 
 // 6. Ajustes.
 await tryc('[aria-label="Ajustes"]');

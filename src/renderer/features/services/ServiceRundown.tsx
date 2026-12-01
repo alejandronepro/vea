@@ -586,7 +586,7 @@ function ServiceBrowser({ open, onClose }: { open: Service | null; onClose(): vo
         ))}
       </div>}
 
-      <div className="max-h-[300px] overflow-y-auto py-1">
+      <div className="max-h-[340px] overflow-y-auto py-1">
         {empty && (
           <p className="px-3 py-4 text-small leading-relaxed text-bone-faint">
             {showFolders ? t('service.emptyFolder') : t('service.noneYet')}
@@ -605,38 +605,73 @@ function ServiceBrowser({ open, onClose }: { open: Service | null; onClose(): vo
           />
         ))}
 
-        {childServices.map((item) => (
-          <div key={item.id} className="group flex items-center gap-1 px-1.5 hover:bg-ink-700">
-            <button
-              type="button"
-              onClick={() => {
-                setActive(item.id);
-                onClose();
-              }}
-              className="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-left"
-            >
-              <span className="w-[13px] shrink-0" />
-              <span className="min-w-0 flex-1 truncate text-base text-bone-soft">{item.name}</span>
-              <span className="num shrink-0 text-micro text-bone-faint">{item.cues.length}</span>
-              {item.id === open?.id && <Check size={12} className="shrink-0 text-signal" />}
-            </button>
-            {/* Nesting, where the service to nest is: pick the one you want
-                inside the open rundown from the same list you browse with. */}
-            {open && item.id !== open.id && (
-              <IconButton
-                label={t('service.nest')}
-                size="sm"
-                className="reveal"
-                onClick={() => {
-                  addCues(open.id, [serviceCue(item)]);
-                  onClose();
-                }}
-              >
-                <CornerDownRight size={12} />
-              </IconButton>
-            )}
+        {/* Each program is a card: its name, when it is for, how long it
+            is and what is in it, so the right one is picked by looking
+            rather than by reading every title. */}
+        {childServices.length > 0 && (
+          <div className="flex flex-col gap-1.5 px-1.5 py-1" data-program-cards>
+            {childServices.map((item) => {
+              const current = item.id === open?.id;
+              const kinds = item.cues.filter((cue) => cue.kind !== 'section' && cue.kind !== 'note');
+              return (
+                <div
+                  key={item.id}
+                  className={clsx(
+                    'group flex items-start gap-1 rounded-control border px-2.5 py-2 transition-colors',
+                    current
+                      ? 'border-signal-edge bg-signal-soft'
+                      : 'border-ink-600 bg-ink-850 hover:border-ink-500 hover:bg-ink-750',
+                  )}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActive(item.id);
+                      onClose();
+                    }}
+                    className="flex min-w-0 flex-1 flex-col gap-1 text-left"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className={clsx('min-w-0 flex-1 truncate text-base', current ? 'font-medium text-signal' : 'text-bone')}>
+                        {item.name}
+                      </span>
+                      {current && <Check size={12} className="shrink-0 text-signal" />}
+                    </span>
+                    <span className="flex items-center gap-2 text-small text-bone-faint">
+                      <span className="shrink-0">
+                        {kinds.length} {kinds.length === 1 ? t('service.item') : t('service.items')}
+                      </span>
+                      {kinds.length > 0 && (
+                        <span className="flex min-w-0 items-center gap-1 overflow-hidden">
+                          {kinds.slice(0, 8).map((cue, index) => {
+                            const Icon = KIND_ICONS[cue.kind];
+                            return Icon ? <Icon key={index} size={11} className="shrink-0" /> : null;
+                          })}
+                          {kinds.length > 8 && <span className="shrink-0">…</span>}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                  {/* Nesting, where the service to nest is: pick the one you want
+                      inside the open rundown from the same list you browse with. */}
+                  {open && !current && (
+                    <IconButton
+                      label={t('service.nest')}
+                      size="sm"
+                      className="reveal"
+                      onClick={() => {
+                        addCues(open.id, [serviceCue(item)]);
+                        onClose();
+                      }}
+                    >
+                      <CornerDownRight size={12} />
+                    </IconButton>
+                  )}
+                </div>
+              );
+            })}
           </div>
-        ))}
+        )}
       </div>
 
       <div className="rule-t flex items-center gap-1 p-1.5">
