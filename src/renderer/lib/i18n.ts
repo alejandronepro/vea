@@ -359,6 +359,10 @@ const dict = {
   'phone.devicesLink':   ['Ver teléfonos guardados', 'See saved phones'],
   'phone.devicesTitle':  ['Teléfonos guardados', 'Saved phones'],
   'hymnal.sections':     ['Secciones del himnario', 'Hymnal sections'],
+  'hymnal.howTo':       ['Formas de buscar', 'Ways to search'],
+  'hymnal.byNumber':    ['Por número', 'By number'],
+  'hymnal.byTitle':     ['Por título', 'By title'],
+  'hymnal.byLyrics':    ['Por una línea de la letra', 'By a line of the lyrics'],
   'hymnal.sectionsHint': ['Toca una sección para ir a ella en la lista.', 'Click a section to jump to it in the list.'],
 
   // ── Downloads from the web ────────────────────────────────────────────────

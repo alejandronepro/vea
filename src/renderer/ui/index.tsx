@@ -377,11 +377,41 @@ export function PanelBar({
  * An empty state. It says what to do, not that there is nothing — the screen is
  * already visibly empty.
  */
-export function Empty({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
+export function Empty({
+  icon,
+  children,
+  action,
+  dropZone,
+}: {
+  icon?: ReactNode;
+  children: ReactNode;
+  /** The next step, as a button under the words. */
+  action?: ReactNode;
+  /** Drawn as a dashed well, for a place that takes dropped files. */
+  dropZone?: boolean;
+}) {
+  // The icon sits in a soft disc so an empty pane reads as a deliberate
+  // resting state rather than a pane that failed to load.
+  const body = (
+    <>
+      {icon && (
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-ink-800 text-bone-dim">
+          {icon}
+        </div>
+      )}
+      <p className="max-w-[36ch] text-base leading-relaxed text-bone-dim">{children}</p>
+      {action && <div className="mt-1">{action}</div>}
+    </>
+  );
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-2.5 px-8 text-center">
-      {icon && <div className="text-bone-faint opacity-50">{icon}</div>}
-      <p className="max-w-[34ch] text-base leading-relaxed text-bone-dim">{children}</p>
+    <div className="flex h-full flex-col items-center justify-center px-6 py-6 text-center">
+      {dropZone ? (
+        <div className="flex w-full max-w-[520px] flex-col items-center gap-3 rounded-float border border-dashed border-ink-500 px-8 py-10">
+          {body}
+        </div>
+      ) : (
+        <div className="flex flex-col items-center gap-3">{body}</div>
+      )}
     </div>
   );
 }

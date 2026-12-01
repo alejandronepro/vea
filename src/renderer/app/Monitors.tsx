@@ -75,7 +75,9 @@ export function Monitors() {
             onAir ? 'lamp bg-onair' : 'bg-ink-500',
           )}
         />
-        <span className="text-small font-semibold text-bone">{t('monitor.program')}</span>
+        <span className={clsx('text-small font-semibold', onAir ? 'text-onair' : 'text-bone')}>
+          {t('monitor.program')}
+        </span>
 
         <div className="ml-auto flex items-center gap-0.5">
           {/* The presenter view opens a window; it changes nothing on the
@@ -381,11 +383,16 @@ function Monitor({
   // Frozen outranks on-air in the frame, because it is the state an operator
   // forgets they left on: what they are looking at here is not what the room is
   // looking at, and the amber says so before they wonder why nothing changed.
+  //
+  // The frame is drawn on a layer above the picture: an inset shadow on the
+  // box itself is painted under its children, so the slide covered it and
+  // the on-air red never showed. A full red tally is the broadcast cue for
+  // "this is what the room sees", readable from across the desk.
   const edge = frozen
-    ? 'shadow-[inset_0_0_0_2px_var(--stage)]'
+    ? 'shadow-[inset_0_0_0_3px_var(--stage)]'
     : kind === 'program'
       ? armed
-        ? 'shadow-[inset_0_0_0_2px_var(--onair-edge)]'
+        ? 'shadow-[inset_0_0_0_3px_var(--onair)]'
         : 'shadow-[inset_0_0_0_1px_var(--ink-600)]'
       : armed
         ? 'shadow-[inset_0_0_0_2px_var(--stage-edge)]'
@@ -397,7 +404,6 @@ function Monitor({
         ref={ref}
         className={clsx(
           'relative mx-auto w-full overflow-hidden rounded-none bg-black',
-          edge,
           flash && 'take-flash',
         )}
         // A monitor is a picture of a screen, so it keeps 16:9 — but it is
@@ -425,10 +431,12 @@ function Monitor({
             </StillMedia.Provider>
           </div>
         ) : (
-          <p className="absolute inset-0 flex items-center justify-center px-4 text-center text-small text-white/20">
+          <p className="absolute inset-0 flex items-center justify-center px-4 text-center text-small text-white/35">
             {empty}
           </p>
         )}
+
+        <div data-tally={kind === 'program' && armed ? 'on' : undefined} className={clsx('pointer-events-none absolute inset-0 z-10', edge)} />
 
         {blacked && (
           <button

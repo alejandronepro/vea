@@ -67,7 +67,7 @@ export function Transport() {
   // A passage or a slide deck gets numbered chips in the same row the hymn's
   // stanzas use, so the row is never an empty gap and any slide is one press
   // away. Long decks keep only the count.
-  const pages = !sections && current && slides > 1 && slides <= MAX_PAGE_CHIPS ? slides : 0;
+  const pages = !sections && current && slides >= 1 && slides <= MAX_PAGE_CHIPS ? slides : 0;
 
   // After Terminar the picture behind the words stays up. "Nada en pantalla"
   // over a projector showing a cross was the one caption that lied.
@@ -114,7 +114,7 @@ export function Transport() {
       {/* Where you are: "Programa: 2 de 5" and the time since it started. */}
       {(status || (live && startedAt)) && (
         <div className="flex min-h-[18px] items-center gap-2">
-          <p className="num min-w-0 flex-1 truncate text-small text-bone-dim">{status}</p>
+          <p className="min-w-0 flex-1 truncate text-small tabular-nums text-bone-dim">{status}</p>
           {live && startedAt && <Elapsed since={startedAt} />}
           {backdropOnly && (
             <button
