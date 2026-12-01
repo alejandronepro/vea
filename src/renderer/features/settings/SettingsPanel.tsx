@@ -30,6 +30,7 @@ import { flushAll } from '../../state/persist';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { Button, Field, IconButton, Segmented, Select, Toggle } from '../../ui';
 import { t } from '../../lib/i18n';
+import { MOD_KEY } from '../../lib/util';
 import { SetupSteps } from '../stream/SetupSteps';
 
 const CLOCK_POSITIONS: { value: ClockPosition; label: string }[] = [
@@ -250,7 +251,7 @@ function GeneralSection() {
 
       {/* Panel size. The volunteer running the screen may be seventy, and the
           room is dim; this is the first thing they should be able to fix. */}
-      <Field label={t('settings.uiScale')} hint={t('settings.uiScaleHelp')}>
+      <Field label={t('settings.uiScale')} hint={t('settings.uiScaleHelp').replace(/{mod}/g, MOD_KEY === '⌘' ? '⌘' : 'Ctrl')}>
         <Segmented
           value={settings.uiScale}
           onChange={(uiScale) => update({ uiScale })}

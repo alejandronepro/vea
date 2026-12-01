@@ -37,7 +37,7 @@ import { pick } from '../../domain/messageTemplates';
 import { addCueToService, sendCue } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
-import { toast, useUi } from '../../state/uiStore';
+import { toast, usePreviewPick, useUi } from '../../state/uiStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { StillMedia } from '../../output/slides/deckMedia';
 import { baseName } from '../../lib/assetUrl';
@@ -193,6 +193,7 @@ function SetEditor({
   const [picking, setPicking] = useState<Picking>(null);
   const at = Math.min(index, set.slides.length - 1);
   const slide = set.slides[at];
+  usePreviewPick('assets', { cue: slideSetCue(set), slideIndex: at }, JSON.stringify([set, at]));
 
   const update = (patch: Partial<SlideSet>) => onChange({ ...set, ...patch });
   const updateSlide = (patch: Partial<CustomSlide>) =>

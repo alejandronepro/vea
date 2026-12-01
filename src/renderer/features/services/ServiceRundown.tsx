@@ -22,7 +22,19 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-react';
-import type { Cue, Service, ServiceFolder } from '../../../shared/types';
+import {
+  BookOpen,
+  Film,
+  Image as ImageIcon,
+  LayoutTemplate,
+  ListMusic,
+  Megaphone,
+  Presentation,
+  Timer,
+  MonitorUp,
+  type LucideIcon,
+} from 'lucide-react';
+import type { Cue, CueKind, Service, ServiceFolder } from '../../../shared/types';
 import {
   cueCount,
   cueTitle,
@@ -916,12 +928,18 @@ function CueList({ service }: { service: Service }) {
                 <p
                   className={clsx(
                     'flex items-center gap-1.5 truncate text-base',
-                    isLive ? 'font-medium text-bone' : 'text-bone-soft',
+                    // Done items step back, so the eye lands on what is
+                    // live and what is still to come.
+                    isLive ? 'font-medium text-bone' : isDone ? 'text-bone-faint' : 'text-bone-soft',
                     cue.skipped && 'line-through',
                   )}
                 >
-                  {nested && <CornerDownRight size={11} className="shrink-0 text-signal" />}
-                  {cueTitle(cue)}
+                  {nested ? (
+                    <CornerDownRight size={11} className="shrink-0 text-signal" />
+                  ) : (
+                    <KindIcon kind={cue.kind} live={isLive} />
+                  )}
+                  <span className="min-w-0 truncate">{cueTitle(cue)}</span>
                 </p>
                 {cue.note && <p className="truncate text-small text-bone-faint">{cue.note}</p>}
               </button>
@@ -987,6 +1005,25 @@ function CueList({ service }: { service: Service }) {
 
     </>
   );
+}
+
+/** The same pictures as the tabs the items come from, so a row reads at a glance. */
+const KIND_ICONS: Partial<Record<CueKind, LucideIcon>> = {
+  hymn: ListMusic,
+  bible: BookOpen,
+  message: Megaphone,
+  countdown: Timer,
+  media: Film,
+  image: ImageIcon,
+  slides: Presentation,
+  screen: MonitorUp,
+  custom: LayoutTemplate,
+};
+
+function KindIcon({ kind, live }: { kind: CueKind; live: boolean }) {
+  const Icon = KIND_ICONS[kind];
+  if (!Icon) return null;
+  return <Icon size={12} aria-hidden className={clsx('shrink-0', live ? 'text-onair' : 'text-bone-faint')} />;
 }
 
 /**

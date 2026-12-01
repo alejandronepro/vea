@@ -19,7 +19,6 @@ import {
   type InputHTMLAttributes,
   type MouseEvent,
   type ReactNode,
-  type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
 
@@ -184,14 +183,7 @@ export function Textarea({ className, id, ...rest }: TextareaHTMLAttributes<HTML
   );
 }
 
-export function Select({ className, id, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
-  const fieldId = useFieldId();
-  return (
-    <select id={id ?? fieldId} {...rest} className={clsx(FIELD, 'cursor-pointer pr-1.5', className)}>
-      {children}
-    </select>
-  );
-}
+export { Select } from './Select';
 
 /** A labelled control. The label is a real <label>, bound by id. */
 export function Field({
@@ -498,6 +490,8 @@ export function Dialog({
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // An open dropdown closes first; the dialog on the next Escape.
+        if ((event.target as HTMLElement | null)?.closest?.('[data-select][aria-expanded="true"]')) return;
         event.stopPropagation();
         onClose();
         return;

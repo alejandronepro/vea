@@ -113,7 +113,8 @@ expect(await until(() => obs.state.scene === 'Pantalla completa'), `scene button
 // Automatic scenes: hymn → Cámara + letra, black → Cámara.
 await control.click('button[role="switch"][aria-label="Cambiar de escena automáticamente"]');
 const pick = async (label, scene) => {
-  await control.locator(`label:has-text("${label}") select`).selectOption(scene);
+  await control.locator(`label:has-text("${label}") [data-select]`).click();
+  await control.locator('[data-select-list] [role=option]').filter({ hasText: new RegExp(`^${scene.replace(/[+]/g, '\\+')}$`) }).first().click();
 };
 await pick('Pantalla vacía o en negro', 'Cámara');
 await pick('Himno', 'Cámara + letra');

@@ -37,7 +37,7 @@ import { cueDragProps } from '../../state/cueDrag';
 import { useOutput } from '../../state/outputStore';
 import { usePlayback } from '../../state/playbackStore';
 import { useSettings } from '../../state/settingsStore';
-import { useUi } from '../../state/uiStore';
+import { usePreviewPick, useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented } from '../../ui';
 import { AddToProgram } from '../services/AddToProgram';
 import { RowActions } from '../../app/RowActions';
@@ -115,6 +115,10 @@ export function BibleBrowser() {
   const primaryVersion = settings.bibleVersions[0] ?? 'rvr1960';
   const ref = useMemo<BibleRef>(() => ({ book, chapter, verses: selected }), [book, chapter, selected]);
   const canSend = selected.length > 0;
+  const previewCue = canSend
+    ? bibleCue(ref, language, { versions: settings.bibleVersions, combineVerses: combine })
+    : null;
+  usePreviewPick('bible', previewCue ? { cue: previewCue } : null, previewCue ? JSON.stringify(previewCue) : '');
 
   // The passage on the screen, if it is scripture. A service puts a passage up
   // without this panel knowing; the panel follows it rather than claiming the

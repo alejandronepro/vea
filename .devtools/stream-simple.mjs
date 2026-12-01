@@ -128,7 +128,7 @@ await c.click('button[role="switch"][aria-label="Cambiar de escena automáticame
 await c.waitForTimeout(500);
 await shot('5-auto-on');
 if (!before) {
-  const values = await c.locator('[data-auto-scenes] select').evaluateAll((els) => els.map((e) => e.value));
+  const values = await c.locator('[data-auto-scenes] [data-select]').evaluateAll((els) => els.map((e) => e.dataset.value));
   console.log('guessed', values.join(' | '));
   expect(
     JSON.stringify(values) === JSON.stringify(['Cámara', 'Cámara + letra', 'Cámara + letra', 'Pantalla completa', 'Anuncios']),
