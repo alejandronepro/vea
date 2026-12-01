@@ -4,6 +4,7 @@ import {
   CircleSlash,
   CornerUpRight,
   ExternalLink,
+  Eye,
   Presentation,
   Monitor as MonitorIcon,
   Pause,
@@ -19,7 +20,7 @@ import { isOnAir, useOutput } from '../state/outputStore';
 import { usePlayback } from '../state/playbackStore';
 import { takeToAir } from '../state/actions';
 import { useSettings } from '../state/settingsStore';
-import { useUi } from '../state/uiStore';
+import { useUi, type PreviewPick } from '../state/uiStore';
 import { Button, IconButton, Kbd, refusePointerFocus } from '../ui';
 import { useObs, useObsShot } from '../state/obs';
 import { AudioRow, ObsCpu, SceneButtons, StreamButton, StreamState, isLive } from '../features/stream/ObsControl';
@@ -59,6 +60,7 @@ export function Monitors() {
 
   const onAir = isOnAir(live);
   const frozen = live.freeze;
+  const pick = useIdlePick(!onAir && !staged && !programLive);
   const nextSlide = staged?.slide ?? upNext?.slide ?? null;
   const nextLabel = staged?.label ?? upNext?.label ?? '';
   // During a program the small monitor keeps its place on the last item too,
@@ -103,9 +105,10 @@ export function Monitors() {
 
       <Monitor
         kind="program"
-        slide={live.slide}
+        slide={pick ? pick.slide : live.slide}
+        ghost={!!pick}
         base={live}
-        label={liveLabel}
+        label={pick ? pick.label : liveLabel}
         armed={onAir}
         frozen={frozen}
         flashKey={takeSignal}
@@ -348,6 +351,8 @@ interface MonitorProps {
   flashKey?: number;
   /** The small second monitor: no gutter, no caption, its own media bar below. */
   compact?: boolean;
+  /** Not on screen: the selected item, shown dimmed so it is never mistaken for air. */
+  ghost?: boolean;
 }
 
 function Monitor({
@@ -362,6 +367,7 @@ function Monitor({
   empty,
   flashKey,
   compact,
+  ghost,
 }: MonitorProps) {
   const { ref, scale } = useCanvasScale();
   const flash = useTakeFlash(flashKey);
@@ -419,7 +425,7 @@ function Monitor({
               transform: `scale(${scale})`,
               transformOrigin: 'top left',
               pointerEvents: 'none',
-              opacity: blacked ? 0.18 : 1,
+              opacity: blacked ? 0.18 : ghost ? 0.5 : 1,
             }}
           >
             {/* A PowerPoint video waits for the screen: only Program plays it. */}
@@ -452,6 +458,16 @@ function Monitor({
           </button>
         )}
 
+        {ghost && (
+          <span
+            data-ghost
+            className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-control border border-signal-edge bg-ink-900/90 px-1.5 py-0.5 text-micro font-bold tracking-[0.06em] text-signal"
+          >
+            <Eye size={10} />
+            {t('monitor.ghost')}
+          </span>
+        )}
+
         {/* Clicking the badge lifts the hold, so getting out of it never means
             hunting for the button that put you in it. */}
         {frozen && (
@@ -469,7 +485,9 @@ function Monitor({
 
       {!compact && (
         <div className="mt-1.5 flex h-[18px] items-center gap-1.5">
-          <p className="min-w-0 flex-1 truncate text-small text-bone-soft">{label}</p>
+          <p className={clsx('min-w-0 flex-1 truncate text-small', ghost ? 'text-bone-faint' : 'text-bone-soft')}>
+            {ghost ? `${t('monitor.ghostLabel')}: ${label}` : label}
+          </p>
         </div>
       )}
 
@@ -668,6 +686,47 @@ function useAudioLevel(element: HTMLMediaElement | null): number {
   }, [element]);
 
   return level;
+}
+
+/**
+ * The tab in front's pick, as a slide, while nothing is on screen.
+ *
+ * With the screen empty the big monitor was a black box. It now shows what
+ * Enviar would put up, dimmed and badged, so the look is checked before the
+ * room sees it — without staging anything.
+ */
+function useIdlePick(idle: boolean): { slide: SlidePayload; label: string } | null {
+  const tab = useUi((s) => s.tab);
+  const pick = useUi((s) => s.previews[tab] ?? null);
+  const [resolved, setResolved] = useState<{ pick: PreviewPick; slide: SlidePayload; label: string } | null>(null);
+
+  useEffect(() => {
+    if (!idle || !pick) return;
+    let cancelled = false;
+    void usePlayback
+      .getState()
+      .prepare(pick.cue, pick.slideIndex ?? 0)
+      .then((done) => {
+        if (!cancelled) setResolved(done ? { pick, ...done } : null);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [idle, pick]);
+
+  if (!idle || !pick || !resolved || resolved.pick !== pick) return null;
+  // Only words and still pictures: a clip, a PowerPoint or a shared screen
+  // would start playing (and sounding) on a monitor that is only a preview.
+  const slide = resolved.slide;
+  const still =
+    slide.kind === 'hymn' ||
+    slide.kind === 'bible' ||
+    slide.kind === 'message' ||
+    slide.kind === 'image' ||
+    (slide.kind === 'custom' && slide.data.layout !== 'video');
+  if (!still) return null;
+  return { slide: resolved.slide, label: resolved.label };
 }
 
 /** Scale the 1280x720 canvas to the monitor's measured width. */

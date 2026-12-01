@@ -25,7 +25,7 @@ import { MESSAGE_DEFAULTS, messageCue } from '../../domain/deck';
 import { addCueToService, sendCue } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
-import { useUi } from '../../state/uiStore';
+import { usePreviewPick, useUi } from '../../state/uiStore';
 import { useSettings } from '../../state/settingsStore';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import {
@@ -131,6 +131,11 @@ export function MessageComposer() {
     setStyle({ ...style, [key]: value });
 
   const ready = text.trim().length > 0;
+  usePreviewPick(
+    'messages',
+    ready && mode === 'message' ? { cue: messageCue(text.trim(), style) } : null,
+    ready && mode === 'message' ? JSON.stringify([text.trim(), style]) : '',
+  );
 
   return (
     <div className="flex h-full min-h-0 flex-col">

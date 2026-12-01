@@ -1,8 +1,16 @@
+import { useEffect, useRef } from 'react';
 import { create } from 'zustand';
 import type { PanelState } from '../../shared/schema';
 import { DEFAULT_MESSAGE_STYLE, DEFAULT_PANELS } from '../../shared/schema';
 import { hydrate, persist } from './persist';
 import { uid } from '../lib/util';
+import type { Cue } from '../../shared/types';
+
+/** What a panel would put on screen if Enviar were pressed now. */
+export interface PreviewPick {
+  cue: Cue;
+  slideIndex?: number;
+}
 
 export type LibraryTab =
   | 'hymnal'
@@ -36,6 +44,14 @@ interface UiState {
   /** Bumped to bring that window to the front when it is already open. */
   streamWindowFocus: number;
   toasts: Toast[];
+
+  /**
+   * Each panel's current pick, by tab. With nothing on screen the big monitor
+   * shows the pick of the tab in front, dimmed, so the operator sees how it
+   * will look before sending it.
+   */
+  previews: Partial<Record<LibraryTab, PreviewPick | null>>;
+  setPreview(tab: LibraryTab, pick: PreviewPick | null): void;
 
   /**
    * Where the operator had got to in each library panel.
@@ -108,6 +124,8 @@ export const useUi = create<UiState>((set, get) => ({
   streamWindowOpen: false,
   streamWindowFocus: 0,
   toasts: [],
+  previews: {},
+  setPreview: (tab, pick) => set((s) => ({ previews: { ...s.previews, [tab]: pick } })),
   panels: DEFAULT_PANELS,
   panelsReady: false,
   settingsSection: null,
@@ -183,4 +201,19 @@ export const useUi = create<UiState>((set, get) => ({
 
 export function toast(message: string, options?: { tone?: Toast['tone']; action?: Toast['action'] }): void {
   useUi.getState().toast(message, options);
+}
+
+/**
+ * Publish a panel's pick for the idle monitor while the panel is mounted.
+ * `key` says when the pick really changed, so a fresh cue object each render
+ * does not resolve the slide again.
+ */
+export function usePreviewPick(tab: LibraryTab, pick: PreviewPick | null, key: string): void {
+  const setPreview = useUi((s) => s.setPreview);
+  const latest = useRef(pick);
+  latest.current = pick;
+  useEffect(() => {
+    setPreview(tab, latest.current);
+  }, [tab, key, setPreview]);
+  useEffect(() => () => setPreview(tab, null), [tab, setPreview]);
 }

@@ -2,10 +2,21 @@ import { useEffect } from 'react';
 import { useOutput } from '../state/outputStore';
 import { usePlayback } from '../state/playbackStore';
 import { useSlideMedia } from '../state/slideMedia';
-import { useUi, type LibraryTab } from '../state/uiStore';
+import { toast, useUi, type LibraryTab } from '../state/uiStore';
+import { useSettings } from '../state/settingsStore';
+import { t } from '../lib/i18n';
+import type { UiScale } from '../../shared/types';
 import { takeToAir } from '../state/actions';
 import { useLibrary } from '../state/libraryStore';
 import { MOD_KEY } from '../lib/util';
+
+const SCALE_STEPS: UiScale[] = ['compact', 'normal', 'large', 'xlarge'];
+const SCALE_LABELS = {
+  compact: 'settings.scaleCompact',
+  normal: 'settings.scaleNormal',
+  large: 'settings.scaleLarge',
+  xlarge: 'settings.scaleXLarge',
+} as const;
 
 const TAB_ORDER: LibraryTab[] = ['hymnal', 'bible', 'assets', 'messages', 'stream'];
 
@@ -17,6 +28,7 @@ function isTyping(target: EventTarget | null): boolean {
     node.tagName === 'INPUT' ||
     node.tagName === 'TEXTAREA' ||
     node.tagName === 'SELECT' ||
+    node.dataset?.select !== undefined ||
     node.isContentEditable
   );
 }
@@ -44,6 +56,22 @@ export function useHotkeys(): void {
       if (mod && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         ui.togglePalette();
+        return;
+      }
+
+      // Bigger or smaller text in Vea, as in a browser. The setting has been in
+      // Ajustes all along, but the person who needs it most is the one least
+      // likely to go looking for it there.
+      if (mod && (event.key === '+' || event.key === '=' || event.key === '-' || event.key === '0')) {
+        event.preventDefault();
+        const settings = useSettings.getState();
+        const now = SCALE_STEPS.indexOf(settings.settings.uiScale);
+        const next =
+          event.key === '0'
+            ? SCALE_STEPS.indexOf('normal')
+            : Math.max(0, Math.min(SCALE_STEPS.length - 1, now + (event.key === '-' ? -1 : 1)));
+        if (next !== now) void settings.update({ uiScale: SCALE_STEPS[next] });
+        toast(`${t('settings.uiScale')}: ${t(SCALE_LABELS[SCALE_STEPS[next]])}`);
         return;
       }
 
@@ -216,5 +244,6 @@ export const SHORTCUTS: { keys: string[]; description: string }[] = [
   { keys: ['Esc'], description: 'Salir del presentador o descartar lo preparado. Nunca vacía la pantalla' },
   { keys: [MOD_KEY, 'K'], description: 'Buscar en todo' },
   { keys: [MOD_KEY, '1'], description: 'Ir a una pestaña de la biblioteca' },
+  { keys: [MOD_KEY, '+'], description: 'Letra más grande en Vea (con − más pequeña, con 0 normal)' },
   { keys: ['?'], description: 'Ver estos atajos' },
 ];

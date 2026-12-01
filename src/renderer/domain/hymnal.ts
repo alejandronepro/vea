@@ -7,6 +7,7 @@
  */
 
 import raw from './hymnal-data.json';
+import type { SlidePayload } from '../../shared/types';
 
 export interface Hymn {
   number: number;
@@ -336,6 +337,16 @@ export function hymnSections(slides: HymnSlide[]): HymnSection[] {
     });
   });
   return out;
+}
+
+/**
+ * The first sung line of a section, to name it beside its number: "2" alone
+ * says nothing to someone who does not know the hymn by heart.
+ */
+export function sectionFirstLine(slides: readonly SlidePayload[], section: HymnSection): string {
+  const slide = slides[section.slideIndex];
+  if (!slide || slide.kind !== 'hymn') return '';
+  return (slide.data.content.split('\n').find((line) => line.trim()) ?? '').replace(/\*/g, '').trim();
 }
 
 /** When a slide's first line is sung, or null for the title slide. */

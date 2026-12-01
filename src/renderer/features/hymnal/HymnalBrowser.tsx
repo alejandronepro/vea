@@ -9,7 +9,7 @@ import { useLibrary } from '../../state/libraryStore';
 import { usePlayback } from '../../state/playbackStore';
 import { useSettings } from '../../state/settingsStore';
 import { useTiming } from '../../state/timingStore';
-import { useUi } from '../../state/uiStore';
+import { usePreviewPick, useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented, Select } from '../../ui';
 import { AddToProgram } from '../services/AddToProgram';
 import { RowActions } from '../../app/RowActions';
@@ -416,6 +416,7 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
   const missing = usePlayback((s) => s.audio.missing && s.audio.hymnNumber === hymn.number) && liveHere;
   const follows = !!hymn.timing?.length && settings.hymnTrack !== 'none' && !missing;
   const adjusted = useTiming((s) => !!s.overrides[hymn.number]);
+  usePreviewPick('hymnal', { cue: hymnCue(hymn.number) }, String(hymn.number));
 
   // The editor plays the recording itself, off air, so it is closed whenever
   // the hymn changes or something goes to the screen.

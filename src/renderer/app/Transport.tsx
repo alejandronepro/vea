@@ -20,8 +20,10 @@ import { tickerLines } from '../output/OutputCanvas';
 import { usePlayback } from '../state/playbackStore';
 import { slideMediaOf, useSlideMedia } from '../state/slideMedia';
 import { useLibrary } from '../state/libraryStore';
-import { startService } from '../state/actions';
+import { sendCue, startService } from '../state/actions';
+import { useUi } from '../state/uiStore';
 import { cueTitle, isRundownOnly, type ResolvedCue } from '../domain/deck';
+import { sectionFirstLine } from '../domain/hymnal';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
 import { IconButton, refusePointerFocus } from '../ui';
@@ -64,6 +66,10 @@ export function Transport() {
   const offDeck = screenSlide && !!current && liveSlide !== current.slides[slideIndex];
 
   const sections = current?.sections && current.sections.length > 1 ? current.sections : null;
+  // Whole words while they fit; a hymn with many stanzas and a chorus after
+  // each falls back to P and C (the hover text still says Portada and Coro).
+  const shortChips = !!sections && sections.length > 6;
+  const titleSlide = !!sections && current?.slides[0]?.kind === 'hymn' && current.slides[0].data.variant === 'title';
   // A passage or a slide deck gets numbered chips in the same row the hymn's
   // stanzas use, so the row is never an empty gap and any slide is one press
   // away. Long decks keep only the count.
@@ -133,9 +139,30 @@ export function Transport() {
       <SlideNav />
 
       {mediaRow && (
-        <div data-media-row className="flex h-7 min-w-0 items-center gap-2">
+        // Wraps rather than spills: a long hymn's chips with a recording's
+        // scrubber beside them did not fit one line on a laptop.
+        <div data-media-row className="flex min-h-[28px] min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           {sections && current && (
-            <div className="flex shrink-0 items-center gap-0.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-0.5">
+              {/* The title slide gets a chip too: going back to it between
+                  stanzas used to mean pressing Anterior until it came round. */}
+              {titleSlide && (
+                <button
+                  type="button"
+                  data-title-chip
+                  title={`${t('hymnal.titleSlide')} — ${current.hymn?.title ?? cueTitle(current.cue)}`}
+                  onMouseDown={refusePointerFocus}
+                  onClick={() => void playback.goToSlide(0)}
+                  className={clsx(
+                    'h-7 min-w-[28px] rounded-control border px-1.5 text-small transition-colors',
+                    slideIndex === 0
+                      ? 'border-signal bg-signal-soft font-semibold text-signal'
+                      : 'border-ink-600 text-bone-dim hover:text-bone',
+                  )}
+                >
+                  {shortChips ? t('hymnal.titleShort') : t('hymnal.titleSlide')}
+                </button>
+              )}
               {sections.map((section, index) => {
                 const next = sections[index + 1];
                 const active = slideIndex >= section.slideIndex && (!next || slideIndex < next.slideIndex);
@@ -143,11 +170,14 @@ export function Transport() {
                   <button
                     key={`${section.variant}-${section.slideIndex}`}
                     type="button"
-                    title={
+                    // The first line, so the operator can find the stanza
+                    // the pastor asked for without counting.
+                    title={`${
                       section.variant === 'chorus'
                         ? t('hymnal.chorus')
                         : `${t('hymnal.stanza')} ${section.label}`
-                    }
+                    } — ${sectionFirstLine(current.slides, section)}`}
+                    onMouseDown={refusePointerFocus}
                     onClick={() => void playback.goToSlide(section.slideIndex)}
                     className={clsx(
                       'h-7 min-w-[28px] rounded-control border px-1.5 text-small transition-colors',
@@ -158,7 +188,7 @@ export function Transport() {
                           : 'border-ink-600 text-bone-dim hover:text-bone',
                     )}
                   >
-                    {section.variant === 'chorus' ? 'C' : section.label}
+                    {section.variant === 'chorus' ? (shortChips ? t('hymnal.chorusShort') : t('hymnal.chorus')) : section.label}
                   </button>
                 );
               })}
@@ -322,6 +352,8 @@ export function SlideNav() {
   const atStart = cueIndex <= firstPlayable(deck) && slideIndex === 0;
   const atEnd = cueIndex >= lastPlayable(deck) && slideIndex >= slides - 1;
   const service = useLibrary((s) => s.services.find((item) => item.id === s.activeServiceId) ?? null);
+  // What the panel in front would send: the same pick the monitor previews.
+  const pick = useUi((s) => s.previews[s.tab] ?? null);
 
   /*
    * With nothing running, a greyed Siguiente did nothing and said nothing.
@@ -343,6 +375,21 @@ export function SlideNav() {
           <Play size={14} className="shrink-0" />
           <span className="shrink-0 text-base font-semibold">{t('service.start')}:</span>
           <span className="min-w-0 truncate text-base">{cueTitle(first)}</span>
+        </button>
+      );
+    }
+    if (pick) {
+      return (
+        <button
+          type="button"
+          data-send-pick
+          onMouseDown={refusePointerFocus}
+          onClick={() => void sendCue(pick.cue, pick.slideIndex ?? 0)}
+          className="flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-control border border-signal-edge bg-signal-soft px-3 text-signal transition-colors duration-100 hover:bg-signal hover:text-ink-900"
+        >
+          <Play size={14} className="shrink-0" />
+          <span className="shrink-0 text-base font-semibold">{t('common.send')}:</span>
+          <span className="min-w-0 truncate text-base">{cueTitle(pick.cue)}</span>
         </button>
       );
     }

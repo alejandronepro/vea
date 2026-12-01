@@ -18,6 +18,7 @@ import { useOutput } from '../../state/outputStore';
 import { usePlayback } from '../../state/playbackStore';
 import { useUi } from '../../state/uiStore';
 import { cueTitle } from '../../domain/deck';
+import { sectionFirstLine } from '../../domain/hymnal';
 import { assetUrl } from '../../lib/assetUrl';
 import { timecode } from '../../lib/util';
 import { t } from '../../lib/i18n';
@@ -164,28 +165,42 @@ function Presenter({ onClose }: { onClose(): void }) {
           {!hasNotes && sections && current && (
             <div className="flex min-h-0 flex-1 flex-col gap-2">
               <h2 className="label shrink-0">{t('presenter.stanzas')}</h2>
-              <div className="flex flex-wrap gap-2">
+              {/* Each stanza with its first line, so the one to jump to is
+                  found by its words, not by counting. */}
+              <ol data-presenter-stanzas className="min-h-0 flex-1 overflow-y-auto rounded-panel border border-ink-600 bg-ink-850 py-1">
                 {sections.map((section, index) => {
                   const after = sections[index + 1];
                   const active = slideIndex >= section.slideIndex && (!after || slideIndex < after.slideIndex);
+                  const done = !active && slideIndex >= section.slideIndex;
                   return (
-                    <button
-                      key={`${section.variant}-${section.slideIndex}`}
-                      type="button"
-                      onMouseDown={refusePointerFocus}
-                      onClick={() => void playback.goToSlide(section.slideIndex)}
-                      className={clsx(
-                        'h-11 min-w-[52px] rounded-control border px-3 text-mid transition-colors',
-                        active
-                          ? 'border-onair-edge bg-onair-soft font-semibold text-onair'
-                          : 'border-ink-600 text-bone-soft hover:border-ink-500 hover:text-bone',
-                      )}
-                    >
-                      {section.variant === 'chorus' ? t('hymnal.chorus') : section.label}
-                    </button>
+                    <li key={`${section.variant}-${section.slideIndex}`}>
+                      <button
+                        type="button"
+                        onMouseDown={refusePointerFocus}
+                        onClick={() => void playback.goToSlide(section.slideIndex)}
+                        className={clsx(
+                          'flex w-full items-baseline gap-3 px-3 py-2 text-left text-mid transition-colors',
+                          active
+                            ? 'bg-onair-soft font-semibold text-onair'
+                            : done
+                              ? 'text-bone-faint hover:bg-ink-700'
+                              : 'text-bone-soft hover:bg-ink-700 hover:text-bone',
+                        )}
+                      >
+                        <span
+                          className={clsx(
+                            'w-12 shrink-0 text-right text-small',
+                            section.variant === 'chorus' && !active ? 'text-signal' : 'opacity-70',
+                          )}
+                        >
+                          {section.variant === 'chorus' ? t('hymnal.chorus') : section.label}
+                        </span>
+                        <span className="min-w-0 truncate">{sectionFirstLine(current.slides, section)}</span>
+                      </button>
+                    </li>
                   );
                 })}
-              </div>
+              </ol>
             </div>
           )}
 

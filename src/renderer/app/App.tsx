@@ -244,13 +244,13 @@ function Toasts() {
   if (toasts.length === 0) return null;
 
   return (
-    // Over the foot of the programa, not the middle of the window: centred,
-    // a toast landed on each panel's Enviar and track picker at the moment the
-    // operator reached for them.
+    // Bottom left, just above each panel's bar of buttons. Centred, a toast
+    // landed on Enviar; at the right it covered the foot of the programa,
+    // which is exactly where "Añadido al programa" had just put the new item.
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed bottom-[calc(var(--transport)+12px)] right-3 z-40 flex w-[calc(416px*var(--ui-scale))] flex-col items-end gap-1.5"
+      className="pointer-events-none fixed bottom-[calc(var(--transport)+64px*var(--ui-scale))] left-3 z-40 flex w-[calc(416px*var(--ui-scale))] flex-col items-start gap-1.5"
     >
       {toasts.map((entry) => (
         <div
