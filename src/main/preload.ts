@@ -164,6 +164,12 @@ const api: VeaAPI = {
   obsLocal: () => ipcRenderer.invoke(CH.obsLocal),
   obsLaunch: () => ipcRenderer.invoke(CH.obsLaunch),
 
+  // Backups
+  backupInfo: () => ipcRenderer.invoke(CH.backupInfo),
+  backupSave: () => ipcRenderer.invoke(CH.backupSave),
+  backupRestore: () => ipcRenderer.invoke(CH.backupRestore),
+  backupReveal: () => ipcRenderer.invoke(CH.backupReveal),
+
   // App
   appInfo: () => ipcRenderer.invoke(CH.appInfo),
   reportError: (message: string, stack?: string) => ipcRenderer.send(CH.appError, message, stack),

@@ -71,6 +71,15 @@ function unwrap(key: StoreKey, raw: unknown): unknown | undefined {
   return migrate(key, env.data, env.version);
 }
 
+/**
+ * The data inside a stored file's envelope, migrated to this build's shape, or
+ * undefined when it is not one or a newer build wrote it. For restoring a
+ * backup, which holds the same envelopes the store writes.
+ */
+export function readEnvelope(key: StoreKey, raw: unknown): unknown | undefined {
+  return unwrap(key, raw);
+}
+
 export function load(key: string): unknown {
   if (!isStoreKey(key)) throw new Error(`Unknown store key: ${String(key)}`);
 
@@ -98,8 +107,20 @@ export function load(key: string): unknown {
   return DEFAULTS[key];
 }
 
+/**
+ * While a backup is being restored, the control window still holds the old
+ * data and saves it as it closes. Those saves are dropped so they cannot write
+ * over what was just restored.
+ */
+let frozen = false;
+
+export function freezeStore(): void {
+  frozen = true;
+}
+
 export function save(key: string, data: unknown): void {
   if (!isStoreKey(key)) throw new Error(`Unknown store key: ${String(key)}`);
+  if (frozen) return;
 
   const envelope: Envelope<unknown> = { version: SCHEMA_VERSION, data };
   const json = JSON.stringify(envelope, null, 2);

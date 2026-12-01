@@ -16,11 +16,26 @@ import { kindOf } from '../lib/assetUrl';
 import { reorder, uid } from '../lib/util';
 import { hydrate, persist } from './persist';
 import { usePlayback } from './playbackStore';
+import { toast } from './uiStore';
+import { t } from '../lib/i18n';
 
 export interface UndoEntry {
   message: string;
   undo(): void;
 }
+
+/** Programs and folders as they were before one change, and what the change was. */
+interface Snapshot {
+  services: Service[];
+  folders: ServiceFolder[];
+  activeServiceId: string | null;
+  label: string;
+}
+
+/** Enough for a whole morning of edits; a snapshot shares every unchanged program. */
+const HISTORY_LIMIT = 50;
+/** Edits to the same thing this close together (typing a name) undo as one. */
+const COALESCE_MS = 1500;
 
 interface LibraryState {
   services: Service[];
@@ -35,6 +50,14 @@ interface LibraryState {
   activeServiceId: string | null;
   /** The most recent reversible action, surfaced as a toast. */
   lastUndo: UndoEntry | null;
+  /** What Deshacer would undo, newest last. Programs and folders only. */
+  past: Snapshot[];
+  /** What Rehacer would put back, after an undo. */
+  future: Snapshot[];
+
+  /** Put programs and folders back as they were before the last change. */
+  undo(): void;
+  redo(): void;
 
   init(): Promise<void>;
 
@@ -126,6 +149,51 @@ export const useLibrary = create<LibraryState>((set, get) => {
     set({ lastUndo: { message, undo } });
   }
 
+  let lastKey = '';
+  let lastAt = 0;
+
+  /**
+   * Note how programs and folders are before a change, so Deshacer can put
+   * them back. `key` names what is being edited: a second edit of the same
+   * thing straight after the first (each letter of a new name) is one step.
+   */
+  function record(label: string, key = ''): void {
+    const now = Date.now();
+    if (key && key === lastKey && now - lastAt < COALESCE_MS) {
+      lastAt = now;
+      return;
+    }
+    lastKey = key;
+    lastAt = now;
+    const { services, folders, activeServiceId, past } = get();
+    set({ past: [...past, { services, folders, activeServiceId, label }].slice(-HISTORY_LIMIT), future: [] });
+  }
+
+  /** Swap the current programs and folders for a snapshot, and save. */
+  function restore(to: Snapshot): Snapshot {
+    const { services, folders, activeServiceId } = get();
+    const stamp = new Date().toISOString();
+    // Stamped, so a shared folder takes the undo as the newer edit.
+    const touched = new Set(
+      [...to.services, ...services]
+        .filter((s) => !services.includes(s) || !to.services.includes(s))
+        .map((s) => s.id),
+    );
+    const next = to.services.map((s) => (touched.has(s.id) ? { ...s, updatedAt: stamp } : s));
+    const active =
+      to.activeServiceId && next.some((s) => s.id === to.activeServiceId)
+        ? to.activeServiceId
+        : activeServiceId && next.some((s) => s.id === activeServiceId)
+          ? activeServiceId
+          : (next[0]?.id ?? null);
+    set({ services: next, folders: to.folders, activeServiceId: active, lastUndo: null });
+    persist('services', next);
+    persist('service-folders', to.folders);
+    resyncLiveDeck(next);
+    lastKey = '';
+    return { services, folders, activeServiceId, label: to.label };
+  }
+
   return {
     services: [],
     folders: [],
@@ -136,6 +204,26 @@ export const useLibrary = create<LibraryState>((set, get) => {
     ready: false,
     activeServiceId: null,
     lastUndo: null,
+    past: [],
+    future: [],
+
+    undo() {
+      const { past, future } = get();
+      const to = past[past.length - 1];
+      if (!to) return;
+      const now = restore(to);
+      set({ past: past.slice(0, -1), future: [...future, now] });
+      toast(`${t('undo.done')}: ${to.label}`);
+    },
+
+    redo() {
+      const { past, future } = get();
+      const to = future[future.length - 1];
+      if (!to) return;
+      const now = restore(to);
+      set({ future: future.slice(0, -1), past: [...past, now] });
+      toast(`${t('undo.redone')}: ${to.label}`);
+    },
 
     async init() {
       const [services, folders, assets, presets, recents, tickerPresets] = await Promise.all([
@@ -169,6 +257,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
 
     // ── Services ────────────────────────────────────────────────────────────
     createService(name, folderId = null) {
+      record(t('undo.createService'));
       const now = new Date().toISOString();
       const service: Service = {
         id: uid('svc'),
@@ -186,6 +275,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
     },
 
     updateService(id, patch) {
+      record(patch.name !== undefined ? t('undo.renameService') : t('undo.editService'), `service:${id}:${Object.keys(patch).join(',')}`);
       withService(id, (service) => ({ ...service, ...patch }));
     },
 
@@ -194,6 +284,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
       const index = services.findIndex((service) => service.id === id);
       if (index === -1) return;
       const removed = services[index];
+      record(`${t('undo.deleteService')} "${removed.name}"`);
 
       const next = services.filter((service) => service.id !== id);
       set({
@@ -202,18 +293,13 @@ export const useLibrary = create<LibraryState>((set, get) => {
       });
       persist('services', next);
 
-      remember(`Se eliminó "${removed.name}"`, () => {
-        const restored = [...get().services];
-        // Stamped, so the undo is newer than the delete it reverses.
-        restored.splice(Math.min(index, restored.length), 0, stamp(removed));
-        set({ services: restored, activeServiceId: removed.id, lastUndo: null });
-        persist('services', restored);
-      });
+      remember(`${t('undo.deletedService')} "${removed.name}"`, () => get().undo());
     },
 
     duplicateService(id) {
       const source = get().services.find((service) => service.id === id);
       if (!source) return;
+      record(t('undo.duplicateService'));
       const now = new Date().toISOString();
       const copy: Service = {
         ...source,
@@ -236,6 +322,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
 
     // ── Folders ─────────────────────────────────────────────────────────────
     createFolder(name, parentId) {
+      record(t('undo.createFolder'));
       const folder: ServiceFolder = {
         id: uid('fld'),
         name: name.trim() || 'Carpeta',
@@ -250,6 +337,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
     },
 
     renameFolder(id, name) {
+      record(t('undo.renameFolder'), `folder:${id}`);
       const folders = get().folders.map((folder) =>
         folder.id === id ? stampFolder({ ...folder, name: name.trim() || folder.name }) : folder,
       );
@@ -267,6 +355,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
     deleteFolder(id) {
       const removed = get().folders.find((folder) => folder.id === id);
       if (!removed) return;
+      record(`${t('undo.deleteFolder')} "${removed.name}"`);
       const parentId = removed.parentId;
 
       const folders = get()
@@ -280,14 +369,11 @@ export const useLibrary = create<LibraryState>((set, get) => {
       persist('service-folders', folders);
       persist('services', services);
 
-      remember(`Se eliminó la carpeta "${removed.name}"`, () => {
-        const back = [...get().folders, stampFolder(removed)];
-        set({ folders: back, lastUndo: null });
-        persist('service-folders', back);
-      });
+      remember(`${t('undo.deletedFolder')} "${removed.name}"`, () => get().undo());
     },
 
     moveService(id, folderId) {
+      record(t('undo.move'));
       const services = get().services.map((service) =>
         service.id === id ? stamp({ ...service, folderId }) : service,
       );
@@ -304,6 +390,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
         if (walk === id) return;
         walk = folders.find((folder) => folder.id === walk)?.parentId ?? null;
       }
+      record(t('undo.move'));
 
       const next = folders.map((folder) => (folder.id === id ? stampFolder({ ...folder, parentId }) : folder));
       set({ folders: next });
@@ -313,6 +400,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
     // ── Cues ────────────────────────────────────────────────────────────────
     addCues(serviceId, cues, at) {
       if (cues.length === 0) return;
+      record(cues.length === 1 ? `${t('undo.add')} "${cues[0].title ?? cues[0].label}"` : t('undo.addMany'));
       withService(serviceId, (service) => {
         const next = [...service.cues];
         next.splice(at ?? next.length, 0, ...cues);
@@ -321,6 +409,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
     },
 
     updateCue(serviceId, cueId, patch) {
+      record(t('undo.editCue'), `cue:${cueId}:${Object.keys(patch).join(',')}`);
       withService(serviceId, (service) => ({
         ...service,
         cues: service.cues.map((cue) => (cue.id === cueId ? { ...cue, ...patch } : cue)),
@@ -332,20 +421,16 @@ export const useLibrary = create<LibraryState>((set, get) => {
       const index = service?.cues.findIndex((cue) => cue.id === cueId) ?? -1;
       if (!service || index === -1) return;
       const removed = service.cues[index];
+      record(`${t('undo.removeCue')} "${removed.title ?? removed.label}"`);
 
       withService(serviceId, (s) => ({ ...s, cues: s.cues.filter((cue) => cue.id !== cueId) }));
 
-      remember(`Se quitó "${removed.title ?? removed.label}"`, () => {
-        withService(serviceId, (s) => {
-          const cues = [...s.cues];
-          cues.splice(Math.min(index, cues.length), 0, removed);
-          return { ...s, cues };
-        });
-        set({ lastUndo: null });
-      });
+      remember(`${t('undo.removedCue')} "${removed.title ?? removed.label}"`, () => get().undo());
     },
 
     moveCue(serviceId, from, to) {
+      if (from === to) return;
+      record(t('undo.move'));
       withService(serviceId, (service) => ({ ...service, cues: reorder(service.cues, from, to) }));
     },
 
@@ -489,7 +574,9 @@ export const useLibrary = create<LibraryState>((set, get) => {
           ? state.activeServiceId
           : (services.find((service) => !service.archived)?.id ?? null);
 
-      set({ services, folders, assets, activeServiceId });
+      // Another computer's edits came in: an undo from before them would quietly
+      // throw them away, so the history starts again from here.
+      set({ services, folders, assets, activeServiceId, ...(changed || foldersChanged ? { past: [], future: [] } : {}) });
       if (changed) {
         persist('services', services);
         resyncLiveDeck(services);

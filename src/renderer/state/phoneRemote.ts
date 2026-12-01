@@ -177,6 +177,8 @@ function snapshot(): RemoteStatus {
         ? { items: playback.current.slides.map(firstLine), current: playback.slideIndex }
         : null,
     startedAt: playback.live ? playback.startedAt : null,
+    // Main keeps this one: it is the clock that sees every change.
+    partStartedAt: null,
     now: Date.now(),
     source: liveSource(),
   };
