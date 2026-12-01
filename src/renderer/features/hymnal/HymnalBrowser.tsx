@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { History, ListMusic, Play, Search, Timer, X } from 'lucide-react';
+import { ChevronRight, History, ListMusic, Play, Search, Timer, X } from 'lucide-react';
 import { getHymn, hymnal, hymnSlides, searchHymns, type Hymn, type HymnSlide } from '../../domain/hymnal';
 import { hymnCue } from '../../domain/deck';
 import { addCueToService, sendCue, sendCueSlide, stageCue } from '../../state/actions';
@@ -491,9 +491,13 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
             <div className="mx-auto flex max-w-[760px] flex-col gap-3.5 px-5 py-4">
               {sections.map((section, sectionIndex) => (
                 <SectionBlock
-                  key={`${section.variant}-${section.marker}-${sectionIndex}`}
+                  key={`${hymn.number}-${section.variant}-${section.marker}-${sectionIndex}`}
                   hymn={hymn}
                   section={section}
+                  repeat={
+                    section.variant === 'chorus' &&
+                    sections.slice(0, sectionIndex).some((before) => before.variant === 'chorus')
+                  }
                   liveHere={liveHere}
                   liveSlide={slideIndex}
                   scrollerRef={scrollerRef}
@@ -564,12 +568,15 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
 function SectionBlock({
   hymn,
   section,
+  repeat = false,
   liveHere,
   liveSlide,
   scrollerRef,
 }: {
   hymn: Hymn;
   section: Section;
+  /** A chorus already printed above: one line until it is sung or opened. */
+  repeat?: boolean;
   liveHere: boolean;
   liveSlide: number;
   scrollerRef: React.RefObject<HTMLDivElement>;
@@ -577,6 +584,32 @@ function SectionBlock({
   const first = section.slides[0].index;
   const last = section.slides[section.slides.length - 1].index;
   const active = liveHere && liveSlide >= first && liveSlide <= last;
+  const [opened, setOpened] = useState(false);
+
+  // The same four lines printed after every stanza made a hymn three times as
+  // long to scroll as it is to sing. A repeat is one dimmed line that still
+  // sends the chorus; it opens on its own while it is on the screen.
+  if (repeat && !active && !opened) {
+    const firstLine = section.slides[0].slide.content.replace(/\*/g, '').split('\n')[0];
+    return (
+      <section data-chorus-repeat>
+        <div className="group flex h-row items-center gap-1">
+          <IconButton label={t('hymnal.showChorus')} size="sm" onClick={() => setOpened(true)}>
+            <ChevronRight size={12} />
+          </IconButton>
+          <button
+            type="button"
+            title={t('hymnal.sendSection')}
+            onClick={() => void sendCueSlide(hymnCue(hymn.number), first)}
+            className="flex min-w-0 flex-1 items-center gap-2 rounded-control px-1.5 py-[2px] text-left hover:bg-ink-800"
+          >
+            <span className="shrink-0 text-small font-semibold text-signal">{sectionLabel(section)}</span>
+            <span className="truncate text-small italic text-bone-faint">{firstLine}…</span>
+          </button>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import type { OutputState } from '../../../shared/types';
 import { useOutput } from '../../state/outputStore';
@@ -16,15 +16,24 @@ export function PickList({
   saved,
   savedCount,
   emptySaved = t('messages.presetsEmpty'),
+  cards = false,
 }: {
   templates: React.ReactNode;
   saved: React.ReactNode;
   savedCount: number;
   emptySaved?: string;
+  /** Templates as a grid of slide cards, wide enough to read, not rows. */
+  cards?: boolean;
 }) {
   const [tab, setTab] = useState<'templates' | 'saved'>(savedCount > 0 ? 'saved' : 'templates');
   return (
-    <aside className="rule-r flex w-[calc(250px*var(--ui-scale))] shrink-0 flex-col" data-pick-list>
+    <aside
+      className={clsx(
+        'rule-r flex shrink-0 flex-col',
+        cards ? 'w-[calc(296px*var(--ui-scale))]' : 'w-[calc(250px*var(--ui-scale))]',
+      )}
+      data-pick-list
+    >
       <header className="rule-b flex h-bar shrink-0 items-center px-2">
         <Segmented
           size="sm"
@@ -37,7 +46,13 @@ export function PickList({
           ]}
         />
       </header>
-      <ul className="min-h-0 flex-1 overflow-y-auto py-1">
+      <ul
+        className={clsx(
+          'min-h-0 flex-1 overflow-y-auto',
+          cards && tab === 'templates' ? 'grid grid-cols-2 content-start gap-2 p-2' : 'py-1',
+        )}
+        data-pick-cards={cards && tab === 'templates' ? '' : undefined}
+      >
         {tab === 'templates' ? (
           templates
         ) : savedCount === 0 ? (
@@ -85,14 +100,67 @@ export function PickRow({
   );
 }
 
+/**
+ * One template as a card: the slide big enough to read what it says, its name
+ * underneath. The slide is the point of a template, so it gets the width.
+ */
+export function PickCard({
+  picture,
+  name,
+  active,
+  onPick,
+}: {
+  picture: React.ReactNode;
+  name: string;
+  active?: boolean;
+  onPick(): void;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onPick}
+        title={name}
+        className={clsx(
+          'flex w-full flex-col gap-1 rounded-control p-1 text-left',
+          active ? 'bg-signal-soft shadow-[inset_0_0_0_1px_var(--signal-edge)]' : 'hover:bg-ink-800',
+        )}
+      >
+        {picture}
+        <span className={clsx('truncate px-0.5 text-small', active ? 'text-signal' : 'text-bone-soft')}>{name}</span>
+      </button>
+    </li>
+  );
+}
+
 /** A slide drawn small: the real `OutputCanvas`, over what is up now. */
-export function MiniSlide({ patch, width = 72 }: { patch: Partial<OutputState>; width?: number }) {
+export function MiniSlide({
+  patch,
+  width = 72,
+  fill = false,
+}: {
+  patch: Partial<OutputState>;
+  width?: number;
+  /** Stretch to the parent's width instead of a fixed `width`. */
+  fill?: boolean;
+}) {
   const live = useOutput((s) => s.live);
+  const ref = useRef<HTMLSpanElement>(null);
+  const [measured, setMeasured] = useState(width);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!fill || !node) return;
+    const observer = new ResizeObserver(([entry]) => setMeasured(entry.contentRect.width));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [fill]);
+  const drawn = fill ? measured : width;
   const state: OutputState = { ...live, black: false, freeze: false, ticker: undefined, ...patch };
   return (
     <span
+      ref={ref}
       className="relative block shrink-0 overflow-hidden rounded-[2px] bg-black shadow-[inset_0_0_0_1px_var(--ink-600)]"
-      style={{ width, height: (width * 9) / 16 }}
+      style={fill ? { width: '100%', aspectRatio: '16 / 9' } : { width, height: (width * 9) / 16 }}
       aria-hidden
     >
       <span
@@ -100,7 +168,7 @@ export function MiniSlide({ patch, width = 72 }: { patch: Partial<OutputState>; 
         style={{
           width: CANVAS_WIDTH,
           height: CANVAS_HEIGHT,
-          transform: `scale(${width / CANVAS_WIDTH})`,
+          transform: `scale(${drawn / CANVAS_WIDTH})`,
           transformOrigin: 'top left',
           pointerEvents: 'none',
         }}

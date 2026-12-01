@@ -141,6 +141,8 @@ export function ServiceRundown() {
  * the stream. Each line says whether it is done; the card goes away with the
  * first program.
  */
+const FIRST_STEPS_FOLDED = 'vea.firstSteps.folded';
+
 function FirstSteps({ onCreate }: { onCreate(): void }) {
   const projector = useSettings((s) => s.outputWindow.fullscreen);
   const showStream = useSettings((s) => s.settings.showStream !== false);
@@ -167,10 +169,63 @@ function FirstSteps({ onCreate }: { onCreate(): void }) {
 
   const link = 'text-small text-signal underline-offset-2 hover:underline';
 
+  // Once something is on the screen the operator is mid-service, not setting
+  // up: the card folds to one line so it stops sitting under the monitor.
+  // Folding it by hand sticks across restarts.
+  const onAir = usePlayback((s) => !!s.current);
+  const [folded, setFolded] = useState(() => {
+    try {
+      return localStorage.getItem(FIRST_STEPS_FOLDED) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [opened, setOpened] = useState(false);
+  const fold = (value: boolean) => {
+    setFolded(value);
+    setOpened(false);
+    try {
+      localStorage.setItem(FIRST_STEPS_FOLDED, value ? '1' : '0');
+    } catch {
+      /* the fold is a convenience */
+    }
+  };
+  if ((folded || onAir) && !opened) {
+    return (
+      <div className="shrink-0 px-3 py-2" data-first-steps="folded">
+        <div className="flex h-row items-center gap-2 rounded-control border border-ink-600 bg-ink-800 pl-3 pr-1">
+          <button
+            type="button"
+            className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-small text-bone-dim hover:text-bone"
+            onClick={() => (folded ? fold(false) : setOpened(true))}
+            aria-expanded={false}
+          >
+            <ChevronRight size={12} />
+            <span className="truncate">{t('first.title')}</span>
+          </button>
+          <Button size="sm" tone="outline" icon={<Plus size={12} />} onClick={onCreate}>
+            {t('service.new')}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-3">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-3" data-first-steps="open">
       <section className="flex flex-col gap-3 rounded-panel border border-ink-600 bg-ink-800 px-4 py-3.5">
-        <h2 className="text-mid font-semibold text-bone">{t('first.title')}</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-mid font-semibold text-bone">{t('first.title')}</h2>
+          <button
+            type="button"
+            className="flex items-center gap-1 text-small text-bone-faint hover:text-bone"
+            onClick={() => fold(true)}
+            data-first-steps-fold
+          >
+            <ChevronDown size={12} />
+            {t('first.fold')}
+          </button>
+        </div>
         <ol className="flex flex-col gap-3">
           {step(
             1,
