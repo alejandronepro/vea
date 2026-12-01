@@ -73,6 +73,8 @@ ${HEAD}
   header { display: flex; align-items: center; gap: 9px; height: 36px; flex: none; }
   .brand { font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
   .sub { color: var(--bone-dim); font-size: 14px; }
+  .stagelink { height: 26px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; border: 1px solid var(--ink-600); color: var(--bone-soft); font-size: 12.5px; text-decoration: none; }
+  .stagelink:hover { border-color: var(--ink-500); color: var(--bone); }
   .clock { margin-left: auto; display: flex; align-items: baseline; gap: 12px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
   .time { font-size: 15px; color: var(--bone); }
   .elapsed { font-size: 12.5px; color: var(--bone-dim); }
@@ -216,7 +218,8 @@ ${HEAD}
   .slot { flex: 1 1 auto; min-height: 0; display: flex; padding: 8px; }
   .slot #closeSearch { display: none; }
 
-  @media (max-width: 420px) { .sub { display: none; } }
+  .clock, .elapsed { white-space: nowrap; }
+  @media (max-width: 420px) { .sub, .brand { display: none; } header { gap: 8px; } .stagelink { padding: 0 9px; } }
 
   /* Tablets, laptops, and phones turned sideways. */
   @media (min-width: 720px), (orientation: landscape) and (min-width: 560px) {
@@ -297,6 +300,7 @@ ${HEAD}
   <header>
     ${MARK}
     <span class="brand">Vea</span><span class="sub">Control remoto</span>
+    <a class="stagelink" href="/escenario" title="Letra grande, sin botones, para una tableta en el púlpito">Escenario</a>
     <span class="clock"><span class="elapsed" id="elapsed" hidden></span><span class="time" id="time"></span></span>
     <span class="conn" id="conn" role="status"><i></i><span id="connText">Conectando…</span></span>
   </header>

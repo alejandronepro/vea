@@ -144,6 +144,12 @@ export const CH = {
 
   // App
   appInfo: 'app:info',
+
+  // Backups
+  backupInfo: 'backup:info',
+  backupSave: 'backup:save',
+  backupRestore: 'backup:restore',
+  backupReveal: 'backup:reveal',
   appError: 'app:error',
 } as const;
 
@@ -174,6 +180,19 @@ export interface ForwardedKey {
   ctrl: boolean;
   meta: boolean;
   alt: boolean;
+}
+
+/** Where the daily copies go, and when the last one was written. */
+export interface BackupInfo {
+  folder: string;
+  lastAuto: number | null;
+}
+
+/** `ok: false` with no error means the operator cancelled. */
+export interface BackupResult {
+  ok: boolean;
+  file?: string;
+  error?: string;
 }
 
 export interface AppInfo {
@@ -543,6 +562,8 @@ export interface RemoteStatus {
   slides: { items: string[]; current: number } | null;
   /** When the service started, by Vea's clock, and Vea's clock now, so a device can correct its own. */
   startedAt: number | null;
+  /** When the item on screen came up, by Vea's clock: the stage screen's "Esta parte". */
+  partStartedAt: number | null;
   now: number;
   /** The file on screen (a picture or a presentation), so a presenter's phone knows it is theirs. */
   source: string | null;
@@ -724,6 +745,14 @@ export interface VeaAPI {
   firewallRepair(): Promise<FirewallRepair>;
   /** Open OBS on this computer. 'running' when it already was. */
   obsLaunch(): Promise<'opened' | 'running' | 'missing' | 'failed'>;
+
+  // ── Backups ───────────────────────────────────────────────────────────────
+  backupInfo(): Promise<BackupInfo>;
+  /** Ask where, and save a copy of everything there. */
+  backupSave(): Promise<BackupResult>;
+  /** Pick a copy, confirm, restore it and restart Vea. */
+  backupRestore(): Promise<BackupResult>;
+  backupReveal(): Promise<void>;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;
