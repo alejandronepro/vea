@@ -19,7 +19,6 @@ import {
   Play,
   Plus,
   SkipForward,
-  Type,
   Trash2,
 } from 'lucide-react';
 import type { Cue, Service, ServiceFolder } from '../../../shared/types';
@@ -28,7 +27,6 @@ import {
   cueTitle,
   estimateSlideCount,
   isRundownOnly,
-  messageCue,
   noteCue,
   sectionCue,
   serviceCue,
@@ -70,7 +68,7 @@ export function ServiceRundown() {
           onClose={() => setAdding(null)}
           onDone={(value) => {
             const made =
-              adding === 'section' ? sectionCue(value) : adding === 'note' ? noteCue(value) : messageCue(value);
+              adding === 'section' ? sectionCue(value) : noteCue(value);
             void insertCues(service.id, [made], service.cues.length);
             setAdding(null);
           }}
@@ -294,8 +292,9 @@ function ServicePicker({ service, onAdd }: { service: Service | null; onAdd(kind
         </Button>
       )}
 
-      {/* Headers, notes and text belong only to a programa, so they are added
-          from the programa's own bar rather than from a library panel. */}
+      {/* Headers and notes belong only to a programa, so they are added from
+          the programa's own bar. Text for the screen is made in Mensajes,
+          which has the styles and templates, and comes in with Al programa. */}
       {service && (
         <div className="relative shrink-0">
           <IconButton
@@ -321,7 +320,6 @@ function ServicePicker({ service, onAdd }: { service: Service | null; onAdd(kind
                 [
                   ['section', <Heading size={13} />, t('service.addSection'), t('service.addSectionHint')],
                   ['note', <StickyNote size={13} />, t('service.addNote'), t('service.addNoteHint')],
-                  ['text', <Type size={13} />, t('service.addText'), t('service.addTextHint')],
                 ] as const
               ).map(([kind, icon, label, hint]) => (
                 <button
@@ -1039,9 +1037,9 @@ function RundownOnlyRow({
   );
 }
 
-type AddKind = 'section' | 'note' | 'text';
+type AddKind = 'section' | 'note';
 
-/** Name a header, write a note, or write the words of a text slide. */
+/** Name a header or write a note. */
 function AddItemDialog({
   kind,
   initial,
@@ -1064,7 +1062,6 @@ function AddItemDialog({
   const title = {
     section: editing ? t('service.editSection') : t('service.newSection'),
     note: editing ? t('service.editNote') : t('service.newNote'),
-    text: t('service.newText'),
   }[kind];
 
   return (
@@ -1087,14 +1084,14 @@ function AddItemDialog({
           </Field>
         ) : (
           <Field
-            label={kind === 'note' ? t('service.noteLabel') : t('service.textLabel')}
-            hint={kind === 'note' ? t('service.noteHint') : t('service.textHint')}
+            label={t('service.noteLabel')}
+            hint={t('service.noteHint')}
           >
             <Textarea
               data-autofocus
-              rows={kind === 'note' ? 3 : 4}
+              rows={3}
               value={value}
-              placeholder={kind === 'note' ? t('service.noteExample') : t('service.textExample')}
+              placeholder={t('service.noteExample')}
               onChange={(event) => setValue(event.target.value)}
             />
           </Field>

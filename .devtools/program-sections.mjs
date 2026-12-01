@@ -1,4 +1,4 @@
-// 0.1.55: headers, notes and text items in a programa.
+// 0.1.55: headers and notes in a programa (text comes from Mensajes).
 //   xvfb-run node .devtools/program-sections.mjs <out> <profile>
 // Builds: Escuela Sabática / hymn 100 / Culto divino / note / text "Bienvenidos" / hymn 246,
 // then starts it and checks headers and notes are never on screen and the text is.
@@ -65,12 +65,16 @@ async function hymn(n) {
 async function text(words) {
   if (!can) return;
   await noToast();
+  // Text for the screen comes from Mensajes, with its own Al programa.
   await click('[data-add-own]');
   await shot('2-add-menu');
-  await click('[role=menuitem]:has-text("Texto en pantalla")');
-  await control.locator('[role=dialog] textarea').fill(words);
-  await shot('2-text-dialog');
-  await click('[role=dialog] button[type=submit]');
+  await control.keyboard.press('Escape');
+  await click('button:has-text("Mensajes")');
+  await wait(600);
+  await control.locator('textarea').first().fill(words);
+  await click('button.add-to-program');
+  await wait(400);
+  await click('button:has-text("Himnario")');
   await wait(400);
 }
 
