@@ -12,6 +12,7 @@ import type { SessionState } from '../../shared/schema';
 import { DEFAULT_SESSION } from '../../shared/schema';
 import { hydrate, persist } from './persist';
 import { useLibrary } from './libraryStore';
+import { expandCues } from '../domain/deck';
 import { usePlayback } from './playbackStore';
 import { toast } from './uiStore';
 import { t } from '../lib/i18n';
@@ -41,7 +42,7 @@ export async function offerSessionResume(): Promise<void> {
 
   const library = useLibrary.getState();
   const service = library.services.find((item) => item.id === saved.serviceId);
-  if (!service || service.cues.length === 0) {
+  if (!service || expandCues(service.cues, library.services).length === 0) {
     clearSession();
     return;
   }
@@ -54,7 +55,7 @@ export async function offerSessionResume(): Promise<void> {
       run: () => {
         void usePlayback
           .getState()
-          .start(service.cues, { kind: 'service', serviceId: service.id }, saved.cueIndex);
+          .start(expandCues(service.cues, library.services), { kind: 'service', serviceId: service.id }, saved.cueIndex);
       },
     },
   });

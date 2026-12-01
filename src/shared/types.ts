@@ -411,7 +411,11 @@ export type CueKind =
   /** A presenter's laptop screen, live. Never saved in a service: it lasts as long as they share. */
   | 'screen'
   /** Slides built in Recursos › Diapositivas. */
-  | 'custom';
+  | 'custom'
+  /** A header that splits a program into parts ("Escuela Sabática"). Shown in the rundown only, never projected. */
+  | 'section'
+  /** A reminder for the operator, shown in the rundown only, never projected. */
+  | 'note';
 
 /**
  * One entry in a service rundown. `ref` is interpreted per kind:
@@ -425,6 +429,8 @@ export type CueKind =
  *   service   → the id of another service, run inline here
  *   screen    → the id of a live screen share
  *   custom    → the id of the slide set; the slides travel in `options.slideSet`
+ *   section   → unused; the header's words are its label
+ *   note      → unused; the note's words are its label
  */
 export interface Cue {
   id: string;

@@ -9,6 +9,8 @@ import {
   Copy,
   CornerDownRight,
   Folder,
+  Heading,
+  StickyNote,
   FolderPlus,
   GripVertical,
   ListChecks,
@@ -21,7 +23,15 @@ import {
   Undo2,
 } from 'lucide-react';
 import type { Cue, Service, ServiceFolder } from '../../../shared/types';
-import { cueCount, cueTitle, estimateSlideCount, serviceCue } from '../../domain/deck';
+import {
+  cueCount,
+  cueTitle,
+  estimateSlideCount,
+  isRundownOnly,
+  noteCue,
+  sectionCue,
+  serviceCue,
+} from '../../domain/deck';
 import { insertCues, sendCue, startService } from '../../state/actions';
 import { acceptsDrop, cuesFromDrop, endCueDrag } from '../../state/cueDrag';
 import { useLibrary } from '../../state/libraryStore';
@@ -71,10 +81,24 @@ export function ServiceRundown() {
   const createService = useLibrary((s) => s.createService);
 
   const service = services.find((s) => s.id === activeServiceId) ?? null;
+  const [adding, setAdding] = useState<AddKind | null>(null);
 
   return (
     <section className="flex min-h-0 flex-1 flex-col">
-      <ServicePicker service={service} />
+      <ServicePicker service={service} onAdd={setAdding} />
+
+      {adding && service && (
+        <AddItemDialog
+          kind={adding}
+          onClose={() => setAdding(null)}
+          onDone={(value) => {
+            const made =
+              adding === 'section' ? sectionCue(value) : noteCue(value);
+            void insertCues(service.id, [made], service.cues.length);
+            setAdding(null);
+          }}
+        />
+      )}
 
       {!service ? (
         services.length === 0 ? (
@@ -173,7 +197,7 @@ function FirstSteps({ onCreate }: { onCreate(): void }) {
   );
 }
 
-function ServicePicker({ service }: { service: Service | null }) {
+function ServicePicker({ service, onAdd }: { service: Service | null; onAdd(kind: AddKind): void }) {
   const updateService = useLibrary((s) => s.updateService);
   const duplicateService = useLibrary((s) => s.duplicateService);
   const deleteService = useLibrary((s) => s.deleteService);
@@ -188,16 +212,18 @@ function ServicePicker({ service }: { service: Service | null }) {
 
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [addMenu, setAddMenu] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!open && !menu) return;
+    if (!open && !menu && !addMenu) return;
     const close = (event: MouseEvent) => {
       if (!menuRef.current?.contains(event.target as Node)) {
         setOpen(false);
         setMenu(false);
+        setAddMenu(false);
       }
     };
     // Escape closes it too, and so does the programa starting from anywhere
@@ -206,6 +232,7 @@ function ServicePicker({ service }: { service: Service | null }) {
       if (event.key === 'Escape') {
         setOpen(false);
         setMenu(false);
+        setAddMenu(false);
       }
     };
     document.addEventListener('mousedown', close);
@@ -214,7 +241,7 @@ function ServicePicker({ service }: { service: Service | null }) {
       document.removeEventListener('mousedown', close);
       document.removeEventListener('keydown', escape);
     };
-  }, [open, menu]);
+  }, [open, menu, addMenu]);
 
   useEffect(() => {
     if (runningHere) setOpen(false);
@@ -292,6 +319,58 @@ function ServicePicker({ service }: { service: Service | null }) {
 
       <UndoButton />
 
+      {/* Headers and notes belong only to a programa, so they are added from
+          the programa's own bar. Text for the screen is made in Mensajes,
+          which has the styles and templates, and comes in with Al programa. */}
+      {service && (
+        <div className="relative shrink-0">
+          <IconButton
+            label={t('service.addOwn')}
+            size="sm"
+            aria-haspopup="menu"
+            aria-expanded={addMenu}
+            active={addMenu}
+            data-add-own
+            onClick={() => {
+              setMenu(false);
+              setAddMenu(!addMenu);
+            }}
+          >
+            <Plus size={13} />
+          </IconButton>
+          {addMenu && (
+            <div
+              role="menu"
+              className="rise absolute right-0 top-[calc(100%+4px)] z-30 w-[250px] rounded-float border border-ink-600 bg-ink-800 p-1 shadow-lift"
+            >
+              {(
+                [
+                  ['section', <Heading size={13} />, t('service.addSection'), t('service.addSectionHint')],
+                  ['note', <StickyNote size={13} />, t('service.addNote'), t('service.addNoteHint')],
+                ] as const
+              ).map(([kind, icon, label, hint]) => (
+                <button
+                  key={kind}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setAddMenu(false);
+                    onAdd(kind);
+                  }}
+                  className="flex w-full items-start gap-2.5 rounded-control px-2.5 py-1.5 text-left transition-colors hover:bg-ink-700"
+                >
+                  <span className="mt-0.5 shrink-0 text-bone-faint">{icon}</span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="text-base text-bone">{label}</span>
+                    <span className="text-small leading-snug text-bone-faint">{hint}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Rename, date, duplicate and delete are weekly-at-most chores, so they
           sit behind one menu rather than as four bare icons beside the name. */}
       {service && (
@@ -302,7 +381,10 @@ function ServicePicker({ service }: { service: Service | null }) {
             aria-haspopup="menu"
             aria-expanded={menu}
             active={menu}
-            onClick={() => setMenu(!menu)}
+            onClick={() => {
+              setAddMenu(false);
+              setMenu(!menu);
+            }}
           >
             <MoreHorizontal size={13} />
           </IconButton>
@@ -640,6 +722,8 @@ function CueList({ service }: { service: Service }) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [insertAt, setInsertAt] = useState<number | null>(null);
   const [editing, setEditing] = useState<Cue | null>(null);
+  // Headers and notes are edited as their words; other rows get rename + note.
+  const [rewording, setRewording] = useState<Cue | null>(null);
 
   /**
    * Where each row starts in the deck the engine is actually running.
@@ -658,6 +742,11 @@ function CueList({ service }: { service: Service }) {
   }, [service.cues, services]);
 
   const count = service.cues.length;
+  // Headers are not items, so the numbers run 1, 2, 3 across them.
+  const numbers = useMemo(() => {
+    let n = 0;
+    return service.cues.map((cue) => (isRundownOnly(cue) ? 0 : ++n));
+  }, [service.cues]);
   // Dropping a row next to itself changes nothing, so no line is drawn there.
   const line =
     insertAt !== null && dragIndex !== null && (insertAt === dragIndex || insertAt === dragIndex + 1)
@@ -730,6 +819,37 @@ function CueList({ service }: { service: Service }) {
           const nested = cue.kind === 'service';
           const inside = nested ? cueCount(cue, services) : 0;
 
+          if (isRundownOnly(cue)) {
+            return (
+              <RundownOnlyRow
+                key={cue.id}
+                cue={cue}
+                first={index === 0}
+                dragging={dragIndex === index}
+                lineAbove={line === index}
+                lineBelow={line === count && index === count - 1}
+                onDragStart={(event) => {
+                  setDragIndex(index);
+                  event.dataTransfer.effectAllowed = 'move';
+                  event.dataTransfer.setData('text/plain', cueTitle(cue));
+                }}
+                onDragOver={(event) => {
+                  if (!canDrop(event)) return;
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = dragIndex !== null ? 'move' : 'copy';
+                  const box = event.currentTarget.getBoundingClientRect();
+                  setInsertAt(event.clientY < box.top + box.height / 2 ? index : index + 1);
+                }}
+                onDragEnd={() => {
+                  resetDrag();
+                  endCueDrag();
+                }}
+                onEdit={() => setRewording(cue)}
+                onRemove={() => removeCue(service.id, cue.id)}
+              />
+            );
+          }
+
           return (
             <li
               key={cue.id}
@@ -775,7 +895,7 @@ function CueList({ service }: { service: Service }) {
                 ) : isDone ? (
                   <Check size={11} className="text-bone-faint" />
                 ) : (
-                  <span className="num text-micro text-bone-faint">{index + 1}</span>
+                  <span className="num text-micro text-bone-faint">{numbers[index]}</span>
                 )}
               </span>
 
@@ -842,6 +962,18 @@ function CueList({ service }: { service: Service }) {
       )}
       </div>
 
+      {rewording && (
+        <AddItemDialog
+          kind={rewording.kind === 'note' ? 'note' : 'section'}
+          initial={cueTitle(rewording)}
+          onClose={() => setRewording(null)}
+          onDone={(value) => {
+            updateCue(service.id, rewording.id, { label: value, title: undefined });
+            setRewording(null);
+          }}
+        />
+      )}
+
       {editing && (
         <CueDialog
           cue={editing}
@@ -854,6 +986,153 @@ function CueList({ service }: { service: Service }) {
       )}
 
     </>
+  );
+}
+
+/**
+ * A row that is for the operator only: a header ("Escuela Sabática") or a
+ * note ("El pastor anuncia la ofrenda"). Neither has a number, a state or a
+ * click, because there is nothing in it to send, and playback steps over
+ * both. They drag like any row, so a part of the programa moves with its header.
+ */
+function RundownOnlyRow({
+  cue,
+  first,
+  dragging,
+  lineAbove,
+  lineBelow,
+  onDragStart,
+  onDragOver,
+  onDragEnd,
+  onEdit,
+  onRemove,
+}: {
+  cue: Cue;
+  first: boolean;
+  dragging: boolean;
+  lineAbove: boolean;
+  lineBelow: boolean;
+  onDragStart(event: React.DragEvent): void;
+  onDragOver(event: React.DragEvent): void;
+  onDragEnd(): void;
+  onEdit(): void;
+  onRemove(): void;
+}) {
+  const header = cue.kind === 'section';
+  return (
+    <li
+      draggable
+      data-rundown-only={cue.kind}
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDragEnd={onDragEnd}
+      onDoubleClick={onEdit}
+      className={clsx(
+        'group relative flex items-center gap-2 px-2 hover:bg-ink-800',
+        header ? (first ? 'pb-1 pt-1' : 'pb-1 pt-3') : 'py-[5px]',
+        dragging && 'opacity-35',
+        lineAbove && 'before:absolute before:inset-x-2 before:top-0 before:h-[2px] before:bg-signal',
+        lineBelow && 'after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-signal',
+      )}
+    >
+      <GripVertical size={11} className="reveal shrink-0 cursor-grab text-bone-faint" />
+      {header ? (
+        <span className="min-w-0 flex-1 border-b border-ink-600 pb-1">
+          <span className="block truncate text-small font-semibold uppercase tracking-wider text-bone-dim">
+            {cueTitle(cue)}
+          </span>
+        </span>
+      ) : (
+        <>
+          <span className="flex w-4 shrink-0 justify-center self-start pt-[3px]">
+            <StickyNote size={11} className="text-bone-faint" />
+          </span>
+          <p className="line-clamp-2 min-w-0 flex-1 whitespace-pre-line text-small italic leading-snug text-bone-dim">
+            {cueTitle(cue)}
+          </p>
+        </>
+      )}
+      <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <IconButton label={t('service.edit')} size="sm" onClick={onEdit}>
+          <Pencil size={11} />
+        </IconButton>
+        <IconButton label={t('service.removeCue')} size="sm" tone="danger" onClick={onRemove}>
+          <Trash2 size={11} />
+        </IconButton>
+      </div>
+    </li>
+  );
+}
+
+type AddKind = 'section' | 'note';
+
+/** Name a header or write a note. */
+function AddItemDialog({
+  kind,
+  initial,
+  onClose,
+  onDone,
+}: {
+  kind: AddKind;
+  /** Present when editing an existing header or note. */
+  initial?: string;
+  onClose(): void;
+  onDone(value: string): void;
+}) {
+  const [value, setValue] = useState(initial ?? '');
+  const section = kind === 'section';
+  const ready = value.trim().length > 0;
+  const submit = () => {
+    if (ready) onDone(section ? value.trim() : value.trim().replace(/\n{3,}/g, '\n\n'));
+  };
+  const editing = initial !== undefined;
+  const title = {
+    section: editing ? t('service.editSection') : t('service.newSection'),
+    note: editing ? t('service.editNote') : t('service.newNote'),
+  }[kind];
+
+  return (
+    <Dialog open onClose={onClose} title={title}>
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
+        {section ? (
+          <Field label={t('service.sectionName')} hint={t('service.sectionHint')}>
+            <Input
+              data-autofocus
+              value={value}
+              placeholder={t('service.sectionExample')}
+              onChange={(event) => setValue(event.target.value)}
+            />
+          </Field>
+        ) : (
+          <Field
+            label={t('service.noteLabel')}
+            hint={t('service.noteHint')}
+          >
+            <Textarea
+              data-autofocus
+              rows={3}
+              value={value}
+              placeholder={t('service.noteExample')}
+              onChange={(event) => setValue(event.target.value)}
+            />
+          </Field>
+        )}
+        <div className="flex justify-end gap-1.5">
+          <Button tone="outline" type="button" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button tone="solid" type="submit" disabled={!ready}>
+            {editing ? t('common.save') : t('service.addItem')}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 

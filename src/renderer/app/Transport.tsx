@@ -21,7 +21,7 @@ import { usePlayback } from '../state/playbackStore';
 import { slideMediaOf, useSlideMedia } from '../state/slideMedia';
 import { useLibrary } from '../state/libraryStore';
 import { startService } from '../state/actions';
-import { cueTitle, type ResolvedCue } from '../domain/deck';
+import { cueTitle, isRundownOnly, type ResolvedCue } from '../domain/deck';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
 import { IconButton, refusePointerFocus } from '../ui';
@@ -329,7 +329,7 @@ export function SlideNav() {
    * that is ready, or say how to put something on screen.
    */
   if (!hasDeck) {
-    const first = service?.cues.find((cue) => !cue.skipped);
+    const first = service?.cues.find((cue) => !cue.skipped && !isRundownOnly(cue));
     if (service && first) {
       return (
         <button
