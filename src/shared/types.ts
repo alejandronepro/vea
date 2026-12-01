@@ -312,6 +312,54 @@ export interface ScreenSlideData {
   name: string;
 }
 
+// ── Custom slides ───────────────────────────────────────────────────────────
+
+/**
+ * How a custom slide arranges its words and its picture. Fixed layouts, not
+ * free placement: a volunteer picks one and the slide is tidy by construction.
+ */
+export type CustomLayout = 'title' | 'title-text' | 'image-text' | 'image' | 'video';
+
+/** What fills the frame behind a custom slide. */
+export interface CustomBackground {
+  /** `none` lets whatever is behind the slides (the house background) show. */
+  kind: 'none' | 'color' | 'image' | 'video';
+  /** A CSS colour or gradient, for `color`. */
+  color?: string;
+  /** Absolute path of the picture or video, for `image` and `video`. */
+  src?: string;
+}
+
+/** One slide the operator built. */
+export interface CustomSlide {
+  id: string;
+  layout: CustomLayout;
+  title: string;
+  text: string;
+  /** The picture (`image-text`, `image`) or the clip (`video`). */
+  media: string | null;
+  background: CustomBackground;
+  /** `null` means the theme's own text colour. */
+  textColor: string | null;
+  align: MessageAlign;
+}
+
+/** A saved set of custom slides for an occasion: a baptism, a wedding. */
+export interface SlideSet {
+  id: string;
+  name: string;
+  slides: CustomSlide[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CustomSlideData extends CustomSlide {
+  /** The set's name, for labels. */
+  name: string;
+  index: number;
+  total: number;
+}
+
 /** A slide, fully resolved and ready to paint. */
 export type SlidePayload =
   | { kind: 'blank'; data: null }
@@ -322,7 +370,8 @@ export type SlidePayload =
   | { kind: 'media'; data: MediaSlideData }
   | { kind: 'image'; data: ImageSlideData }
   | { kind: 'deck'; data: DeckSlideData }
-  | { kind: 'screen'; data: ScreenSlideData };
+  | { kind: 'screen'; data: ScreenSlideData }
+  | { kind: 'custom'; data: CustomSlideData };
 
 /**
  * Output screen state. One object fully describes the projector at any instant,
@@ -361,6 +410,8 @@ export type CueKind =
   | 'service'
   /** A presenter's laptop screen, live. Never saved in a service: it lasts as long as they share. */
   | 'screen'
+  /** Slides built in Recursos › Diapositivas. */
+  | 'custom'
   /** A header that splits a program into parts ("Escuela Sabática"). Shown in the rundown only, never projected. */
   | 'section'
   /** A reminder for the operator, shown in the rundown only, never projected. */
@@ -377,6 +428,7 @@ export type CueKind =
  *   slides    → absolute path of the .pptx / .pdf
  *   service   → the id of another service, run inline here
  *   screen    → the id of a live screen share
+ *   custom    → the id of the slide set; the slides travel in `options.slideSet`
  *   section   → unused; the header's words are its label
  *   note      → unused; the note's words are its label
  */
@@ -419,6 +471,12 @@ export interface CueOptions {
   slideCount?: number;
   /** Screen: who is sharing. */
   presenter?: string;
+  /**
+   * Custom: the set as it was when added. A copy rather than a link, so the
+   * program still plays on another computer it was shared to; saving the set
+   * refreshes the copies in this computer's programs.
+   */
+  slideSet?: SlideSet;
 }
 
 /**

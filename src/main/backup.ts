@@ -36,6 +36,7 @@ const KEYS: StoreKey[] = [
   'service-folders',
   'message-presets',
   'ticker-presets',
+  'slide-sets',
   'assets',
   'hymn-timing',
   'recents',

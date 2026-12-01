@@ -100,7 +100,7 @@ function slideLabel(resolved: ResolvedCue, slideIndex: number): string {
     const part = variant === 'title' ? '' : variant === 'chorus' ? 'Coro' : `Estrofa ${marker}`;
     return part ? `${title} — ${part}` : title;
   }
-  if (slide.kind === 'deck') {
+  if (slide.kind === 'deck' || slide.kind === 'custom') {
     return slide.data.total > 1 ? `${title} (${slide.data.index + 1}/${slide.data.total})` : title;
   }
   if (slide.kind === 'bible') {

@@ -16,6 +16,7 @@ import type {
   MessageSlideData,
   Service,
   SlidePayload,
+  SlideSet,
 } from '../../shared/types';
 import {
   compactVerses,
@@ -66,6 +67,7 @@ function cacheKey(cue: Cue, language: Language): string {
     o.countdownStyle ? JSON.stringify(o.countdownStyle) : '',
     o.loop ? 'loop' : '',
     o.muted ? 'muted' : '',
+    o.slideSet ? o.slideSet.updatedAt : '',
   ].join('|');
 }
 
@@ -120,6 +122,8 @@ async function build(
       return { cue, slides: [buildImage(cue)] };
     case 'slides':
       return buildSlides(cue);
+    case 'custom':
+      return buildCustom(cue);
     case 'screen':
       return { cue, slides: [{ kind: 'screen', data: { id: cue.ref, name: cue.options?.presenter ?? cue.label } }] };
     default:
@@ -296,6 +300,21 @@ async function buildSlides(cue: Cue): Promise<ResolvedCue> {
   return { cue, slides, notes: deck.slides.map((slide) => slide.notes) };
 }
 
+function buildCustom(cue: Cue): ResolvedCue {
+  const set = cue.options?.slideSet;
+  if (!set || set.slides.length === 0) return { cue, slides: EMPTY };
+  const name = cue.title ?? cue.label;
+  return { cue, slides: customSlides(set, name) };
+}
+
+/** A set's slides as the projector paints them. The builder previews with it too. */
+export function customSlides(set: SlideSet, name = set.name): SlidePayload[] {
+  return set.slides.map((slide, index) => ({
+    kind: 'custom',
+    data: { ...slide, name, index, total: set.slides.length },
+  }));
+}
+
 function range(from: number, to: number): number[] {
   const out: number[] = [];
   for (let i = from; i <= to; i++) out.push(i);
@@ -370,6 +389,11 @@ export function screenCue(id: string, presenter: string, label: string): Cue {
   return cue('screen', id, label, { options: { presenter } });
 }
 
+/** A set made in the slide builder. */
+export function slideSetCue(set: SlideSet): Cue {
+  return cue('custom', set.id, set.name, { options: { slideSet: set } });
+}
+
 /** A PowerPoint or PDF, shown one slide at a time. */
 export function slidesCue(path: string, name?: string, slideCount?: number): Cue {
   return cue('slides', path, name ?? baseName(path), {
@@ -429,6 +453,7 @@ export function estimateSlideCount(item: Cue): number {
     return hymn ? hymnSlides(hymn).length : 1;
   }
   if (item.kind === 'slides') return item.options?.slideCount ?? 1;
+  if (item.kind === 'custom') return item.options?.slideSet?.slides.length ?? 1;
   if (item.kind === 'bible' && !item.options?.combineVerses) {
     const ref = decodeRef(item.ref);
     return ref && ref.verses.length > 1 ? ref.verses.length : 1;

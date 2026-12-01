@@ -40,9 +40,10 @@ import { Button, Chip, Empty, IconButton, Segmented } from '../../ui';
 import { t, type MessageKey } from '../../lib/i18n';
 import { DownloadPanel } from './DownloadPanel';
 import { EffectsGallery } from './EffectsGallery';
+import { SlideBuilder } from './SlideBuilder';
 import { useDownloads } from '../../state/downloadStore';
 
-type Mode = 'library' | 'browse' | 'download' | 'effects';
+type Mode = 'library' | 'browse' | 'download' | 'effects' | 'slides';
 /** Which kinds the library grid is showing. */
 type Filter = 'all' | 'image' | 'video' | 'document' | 'audio' | 'received';
 
@@ -68,7 +69,9 @@ export function AssetBrowser() {
   // had navigated three levels into is the same work done twice.
   const { mode: stored, filter: kind, query } = useUi((s) => s.panels.assets);
   const mode: Mode =
-    stored === 'browse' || stored === 'download' || stored === 'effects' ? stored : 'library';
+    stored === 'browse' || stored === 'download' || stored === 'effects' || stored === 'slides'
+      ? stored
+      : 'library';
   const setPanel = useUi((s) => s.setPanel);
   const setMode = (value: Mode) => setPanel('assets', { mode: value });
   const setKind = (value: Filter) => setPanel('assets', { filter: value });
@@ -95,6 +98,7 @@ export function AssetBrowser() {
               onChange={(value: Mode) => setMode(value)}
               options={[
                 { value: 'library', label: t('assets.tabFiles') },
+                { value: 'slides', label: t('builder.tab') },
                 { value: 'effects', label: t('assets.effects') },
                 {
                   value: 'download',
@@ -134,6 +138,8 @@ export function AssetBrowser() {
         <FileBrowser />
       ) : mode === 'effects' ? (
         <EffectsGallery />
+      ) : mode === 'slides' ? (
+        <SlideBuilder />
       ) : (
         <DownloadPanel />
       )}

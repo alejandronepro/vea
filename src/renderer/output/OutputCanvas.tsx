@@ -13,6 +13,7 @@ import { CountdownSlideView } from './slides/CountdownSlideView';
 import { ImageSlideView, MediaSlideView } from './slides/MediaSlideView';
 import { DeckSlideView } from './slides/DeckSlideView';
 import { ScreenSlideView } from './slides/ScreenSlideView';
+import { CustomSlideView } from './slides/CustomSlideView';
 import { EffectLayer } from './EffectLayer';
 
 /**
@@ -41,7 +42,11 @@ export function OutputCanvas({
   const overlay = slide.kind === 'message' && slide.data.layout !== 'full';
   // Pictures fill the frame edge to edge, with no safe area or scrim.
   const fullFrame =
-    slide.kind === 'image' || slide.kind === 'media' || slide.kind === 'deck' || slide.kind === 'screen';
+    slide.kind === 'image' ||
+    slide.kind === 'media' ||
+    slide.kind === 'deck' ||
+    slide.kind === 'screen' ||
+    slide.kind === 'custom';
 
   return (
     <div
@@ -148,6 +153,9 @@ function Slide({
       return <DeckSlideView data={slide.data} />;
     case 'screen':
       return <ScreenSlideView data={slide.data} />;
+    case 'custom':
+      // Keyed by the slide, so a clip starts from the top each time it comes up.
+      return <CustomSlideView key={`${slide.data.id}-${slide.data.index}`} data={slide.data} theme={theme} />;
     case 'blank':
       return null;
   }

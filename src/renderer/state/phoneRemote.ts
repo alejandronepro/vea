@@ -116,6 +116,14 @@ function describe(slide: SlidePayload): Pick<RemoteStatus, 'text' | 'position'> 
       return { text: `Video · ${slide.data.name}`, position: null, label: slide.data.name };
     case 'image':
       return { text: `Imagen · ${slide.data.name}`, position: null, label: slide.data.name };
+    case 'custom': {
+      const d = slide.data;
+      return {
+        text: d.title || d.text || `Diapositiva ${d.index + 1}`,
+        position: d.total > 1 ? { index: d.index, total: d.total } : null,
+        label: d.name,
+      };
+    }
     case 'screen':
       return { text: `Pantalla de ${slide.data.name}`, position: null, label: `Pantalla de ${slide.data.name}` };
     default:
