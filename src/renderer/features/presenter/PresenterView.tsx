@@ -97,8 +97,6 @@ function Presenter({ onClose }: { onClose(): void }) {
             {describe(slideIndex)}
           </span>
         )}
-        <Stopwatch />
-        <WallClock />
         <button
           type="button"
           onMouseDown={refusePointerFocus}
@@ -113,11 +111,23 @@ function Presenter({ onClose }: { onClose(): void }) {
       <div className="flex min-h-0 flex-1 gap-4 p-4">
         <section className="flex min-w-0 flex-[1.6] flex-col gap-2">
           <h2 className="label shrink-0">{t('presenter.current')}</h2>
-          <FitCanvas state={live.slide.kind === 'blank' ? null : live} edge={live.black ? 'onair' : 'live'} />
+          <FitCanvas
+            state={live.slide.kind === 'blank' ? null : live}
+            edge={live.black ? 'onair' : 'live'}
+            fillWidth
+            maxHeight="calc(100vh - 300px)"
+          />
+          {/* The room under the slide was empty. The two times a preacher's
+              helper actually glances at go there, big enough to read from
+              the side of the platform. */}
+          <div className="grid min-h-[104px] flex-1 grid-cols-2 gap-4 pt-2" data-presenter-times>
+            <Stopwatch />
+            <WallClock />
+          </div>
         </section>
 
         <section className="flex min-w-0 flex-1 flex-col gap-4">
-          <div className={clsx('flex min-h-0 flex-col gap-2', hasBelow ? 'h-[38%]' : 'flex-1')}>
+          <div className={clsx('flex min-h-0 flex-col gap-2', hasBelow ? 'shrink-0' : 'flex-1')}>
             {/* What comes next is named beside its heading, so it stays by
                 the picture however tall this column is. */}
             <div className="flex shrink-0 items-baseline gap-2">
@@ -125,7 +135,7 @@ function Presenter({ onClose }: { onClose(): void }) {
               <p className="min-w-0 truncate text-small text-bone-dim">{nextLabel}</p>
             </div>
             <StillMedia.Provider value>
-              <FitCanvas state={nextState} empty={t('presenter.end')} />
+              <FitCanvas state={nextState} empty={t('presenter.end')} fillWidth={hasBelow} />
             </StillMedia.Provider>
           </div>
 
@@ -263,10 +273,15 @@ function FitCanvas({
   state,
   empty,
   edge,
+  fillWidth = false,
+  maxHeight = '42vh',
 }: {
   state: OutputState | null;
   empty?: string;
   edge?: 'live' | 'onair';
+  /** Take the column's full width (16:9 tall) instead of the box it is given. */
+  fillWidth?: boolean;
+  maxHeight?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -286,7 +301,11 @@ function FitCanvas({
   const scale = box.width / CANVAS_WIDTH;
 
   return (
-    <div ref={ref} className="flex min-h-0 flex-1 items-start justify-center">
+    <div
+      ref={ref}
+      className={clsx('flex min-h-0 items-start justify-center', fillWidth ? 'w-full flex-none' : 'flex-1')}
+      style={fillWidth ? { aspectRatio: '16 / 9', maxHeight } : undefined}
+    >
       <div
         className={clsx(
           'relative overflow-hidden bg-black',
@@ -397,10 +416,33 @@ function SlideVideo() {
   );
 }
 
-/** Time since the presenter view opened, with pause and reset. */
+/** "1:05 PM": the clock on the church wall, not a 24-hour readout. */
+function clock12(date: Date): { time: string; half: string } {
+  const hours = date.getHours();
+  return {
+    time: `${hours % 12 || 12}:${String(date.getMinutes()).padStart(2, '0')}`,
+    half: hours < 12 ? 'AM' : 'PM',
+  };
+}
+
+/** Minutes and seconds, with hours once a service runs past one. */
+function elapsedText(ms: number): string {
+  const total = Math.floor(ms / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = String(total % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+}
+
+/**
+ * Time since the presenter view opened. The buttons say what they do in words
+ * and the line under the time says what the timer is doing, because two bare
+ * icons left the operator guessing whether it was running.
+ */
 function Stopwatch() {
   const [base, setBase] = useState(0);
   const [since, setSince] = useState<number | null>(() => Date.now());
+  const [startedAt, setStartedAt] = useState(() => new Date());
   const [, tick] = useState(0);
 
   useEffect(() => {
@@ -410,34 +452,72 @@ function Stopwatch() {
 
   const elapsed = base + (since ? Date.now() - since : 0);
   const running = since !== null;
+  const started = clock12(startedAt);
 
   return (
-    <div className="flex shrink-0 items-center gap-1" title={t('presenter.timer')}>
-      <span className="label">{t('presenter.timer')}</span>
-      <span className={clsx('num min-w-[64px] text-right text-head font-semibold', running ? 'text-bone' : 'text-bone-faint')}>
-        {timecode(elapsed / 1000)}
-      </span>
-      <SmallButton
-        label={t('presenter.pauseTimer')}
-        onClick={() => {
-          if (running) {
-            setBase(elapsed);
-            setSince(null);
-          } else setSince(Date.now());
-        }}
-      >
-        {running ? <Pause size={13} /> : <Play size={13} />}
-      </SmallButton>
-      <SmallButton
-        label={t('presenter.resetTimer')}
-        onClick={() => {
-          setBase(0);
-          setSince(running ? Date.now() : null);
-        }}
-      >
-        <RotateCcw size={13} />
-      </SmallButton>
-    </div>
+    <TimeTile label={t('presenter.timer')}>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className={clsx('num text-[56px] font-semibold leading-none', running ? 'text-bone' : 'text-bone-faint')}>
+          {elapsedText(elapsed)}
+        </span>
+        <span className="text-small text-bone-dim" data-timer-state>
+          {running
+            ? t(started.time.startsWith('1:') ? 'presenter.timerSinceOne' : 'presenter.timerSince')
+                .replace('{time}', `${started.time} ${started.half}`)
+            : t('presenter.timerPaused')}
+        </span>
+      </div>
+      <div className="flex shrink-0 flex-col gap-1.5 self-center">
+        <TimerButton
+          onClick={() => {
+            if (running) {
+              setBase(elapsed);
+              setSince(null);
+            } else setSince(Date.now());
+          }}
+          primary={!running}
+        >
+          {running ? <Pause size={14} /> : <Play size={14} />}
+          {running ? t('presenter.pause') : t('presenter.resume')}
+        </TimerButton>
+        <TimerButton
+          onClick={() => {
+            setBase(0);
+            setStartedAt(new Date());
+            setSince(Date.now());
+          }}
+        >
+          <RotateCcw size={14} />
+          {t('presenter.restart')}
+        </TimerButton>
+      </div>
+    </TimeTile>
+  );
+}
+
+function TimerButton({
+  onClick,
+  primary,
+  children,
+}: {
+  onClick(): void;
+  primary?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onMouseDown={refusePointerFocus}
+      onClick={onClick}
+      className={clsx(
+        'flex h-8 items-center gap-1.5 rounded-control border px-3 text-small transition-colors',
+        primary
+          ? 'border-signal-edge bg-signal-soft text-signal hover:bg-signal hover:text-ink-900'
+          : 'border-ink-600 text-bone-soft hover:border-ink-500 hover:text-bone',
+      )}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -447,11 +527,23 @@ function WallClock() {
     const id = setInterval(() => setNow(new Date()), 5000);
     return () => clearInterval(id);
   }, []);
+  const { time, half } = clock12(now);
   return (
-    <span className="flex shrink-0 items-center gap-1.5 text-mid text-bone-dim">
-      <span className="label">{t('presenter.clock')}</span>
-      <span className="num">{now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</span>
-    </span>
+    <TimeTile label={t('presenter.clock')}>
+      <span className="num text-[56px] font-semibold leading-none text-bone" data-clock>
+        {time}
+      </span>
+      <span className="pb-1 text-lead font-semibold text-bone-dim">{half}</span>
+    </TimeTile>
+  );
+}
+
+function TimeTile({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex h-full flex-col justify-center gap-2 rounded-panel border border-ink-600 bg-ink-850 px-5 py-3">
+      <span className="label">{label}</span>
+      <div className="flex items-end gap-3">{children}</div>
+    </div>
   );
 }
 

@@ -141,6 +141,8 @@ export function ServiceRundown() {
  * the stream. Each line says whether it is done; the card goes away with the
  * first program.
  */
+const FIRST_STEPS_FOLDED = 'vea.firstSteps.folded';
+
 function FirstSteps({ onCreate }: { onCreate(): void }) {
   const projector = useSettings((s) => s.outputWindow.fullscreen);
   const showStream = useSettings((s) => s.settings.showStream !== false);
@@ -167,10 +169,63 @@ function FirstSteps({ onCreate }: { onCreate(): void }) {
 
   const link = 'text-small text-signal underline-offset-2 hover:underline';
 
+  // Once something is on the screen the operator is mid-service, not setting
+  // up: the card folds to one line so it stops sitting under the monitor.
+  // Folding it by hand sticks across restarts.
+  const onAir = usePlayback((s) => !!s.current);
+  const [folded, setFolded] = useState(() => {
+    try {
+      return localStorage.getItem(FIRST_STEPS_FOLDED) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [opened, setOpened] = useState(false);
+  const fold = (value: boolean) => {
+    setFolded(value);
+    setOpened(false);
+    try {
+      localStorage.setItem(FIRST_STEPS_FOLDED, value ? '1' : '0');
+    } catch {
+      /* the fold is a convenience */
+    }
+  };
+  if ((folded || onAir) && !opened) {
+    return (
+      <div className="shrink-0 px-3 py-2" data-first-steps="folded">
+        <div className="flex h-row items-center gap-2 rounded-control border border-ink-600 bg-ink-800 pl-3 pr-1">
+          <button
+            type="button"
+            className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-small text-bone-dim hover:text-bone"
+            onClick={() => (folded ? fold(false) : setOpened(true))}
+            aria-expanded={false}
+          >
+            <ChevronRight size={12} />
+            <span className="truncate">{t('first.title')}</span>
+          </button>
+          <Button size="sm" tone="outline" icon={<Plus size={12} />} onClick={onCreate}>
+            {t('service.new')}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-3">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-3" data-first-steps="open">
       <section className="flex flex-col gap-3 rounded-panel border border-ink-600 bg-ink-800 px-4 py-3.5">
-        <h2 className="text-mid font-semibold text-bone">{t('first.title')}</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-mid font-semibold text-bone">{t('first.title')}</h2>
+          <button
+            type="button"
+            className="flex items-center gap-1 text-small text-bone-faint hover:text-bone"
+            onClick={() => fold(true)}
+            data-first-steps-fold
+          >
+            <ChevronDown size={12} />
+            {t('first.fold')}
+          </button>
+        </div>
         <ol className="flex flex-col gap-3">
           {step(
             1,
@@ -531,7 +586,7 @@ function ServiceBrowser({ open, onClose }: { open: Service | null; onClose(): vo
         ))}
       </div>}
 
-      <div className="max-h-[300px] overflow-y-auto py-1">
+      <div className="max-h-[340px] overflow-y-auto py-1">
         {empty && (
           <p className="px-3 py-4 text-small leading-relaxed text-bone-faint">
             {showFolders ? t('service.emptyFolder') : t('service.noneYet')}
@@ -550,38 +605,73 @@ function ServiceBrowser({ open, onClose }: { open: Service | null; onClose(): vo
           />
         ))}
 
-        {childServices.map((item) => (
-          <div key={item.id} className="group flex items-center gap-1 px-1.5 hover:bg-ink-700">
-            <button
-              type="button"
-              onClick={() => {
-                setActive(item.id);
-                onClose();
-              }}
-              className="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-left"
-            >
-              <span className="w-[13px] shrink-0" />
-              <span className="min-w-0 flex-1 truncate text-base text-bone-soft">{item.name}</span>
-              <span className="num shrink-0 text-micro text-bone-faint">{item.cues.length}</span>
-              {item.id === open?.id && <Check size={12} className="shrink-0 text-signal" />}
-            </button>
-            {/* Nesting, where the service to nest is: pick the one you want
-                inside the open rundown from the same list you browse with. */}
-            {open && item.id !== open.id && (
-              <IconButton
-                label={t('service.nest')}
-                size="sm"
-                className="reveal"
-                onClick={() => {
-                  addCues(open.id, [serviceCue(item)]);
-                  onClose();
-                }}
-              >
-                <CornerDownRight size={12} />
-              </IconButton>
-            )}
+        {/* Each program is a card: its name, when it is for, how long it
+            is and what is in it, so the right one is picked by looking
+            rather than by reading every title. */}
+        {childServices.length > 0 && (
+          <div className="flex flex-col gap-1.5 px-1.5 py-1" data-program-cards>
+            {childServices.map((item) => {
+              const current = item.id === open?.id;
+              const kinds = item.cues.filter((cue) => cue.kind !== 'section' && cue.kind !== 'note');
+              return (
+                <div
+                  key={item.id}
+                  className={clsx(
+                    'group flex items-start gap-1 rounded-control border px-2.5 py-2 transition-colors',
+                    current
+                      ? 'border-signal-edge bg-signal-soft'
+                      : 'border-ink-600 bg-ink-850 hover:border-ink-500 hover:bg-ink-750',
+                  )}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActive(item.id);
+                      onClose();
+                    }}
+                    className="flex min-w-0 flex-1 flex-col gap-1 text-left"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className={clsx('min-w-0 flex-1 truncate text-base', current ? 'font-medium text-signal' : 'text-bone')}>
+                        {item.name}
+                      </span>
+                      {current && <Check size={12} className="shrink-0 text-signal" />}
+                    </span>
+                    <span className="flex items-center gap-2 text-small text-bone-faint">
+                      <span className="shrink-0">
+                        {kinds.length} {kinds.length === 1 ? t('service.item') : t('service.items')}
+                      </span>
+                      {kinds.length > 0 && (
+                        <span className="flex min-w-0 items-center gap-1 overflow-hidden">
+                          {kinds.slice(0, 8).map((cue, index) => {
+                            const Icon = KIND_ICONS[cue.kind];
+                            return Icon ? <Icon key={index} size={11} className="shrink-0" /> : null;
+                          })}
+                          {kinds.length > 8 && <span className="shrink-0">…</span>}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                  {/* Nesting, where the service to nest is: pick the one you want
+                      inside the open rundown from the same list you browse with. */}
+                  {open && !current && (
+                    <IconButton
+                      label={t('service.nest')}
+                      size="sm"
+                      className="reveal"
+                      onClick={() => {
+                        addCues(open.id, [serviceCue(item)]);
+                        onClose();
+                      }}
+                    >
+                      <CornerDownRight size={12} />
+                    </IconButton>
+                  )}
+                </div>
+              );
+            })}
           </div>
-        ))}
+        )}
       </div>
 
       <div className="rule-t flex items-center gap-1 p-1.5">

@@ -159,10 +159,10 @@ export function SettingsPanel() {
       {/* The pane. `min-h-0` is the whole reason this scrolls at all: without
           it a flex child grows to its content and the overflow never engages. */}
       <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
-        <div className="w-full max-w-[660px] px-6 py-5">
+        <div className="mx-auto w-full max-w-[700px] px-6 py-5">
           {section === 'general' && <GeneralSection />}
           {section === 'screen' && (
-            <div className="flex flex-col gap-10">
+            <div className="flex flex-col gap-4">
               {/* One slide for the whole page, held at the top while the
                   sizes and colours under it are changed. */}
               <div className="sticky top-0 z-10 -mx-6 -mt-5 bg-ink-900 px-6 pb-3 pt-5">
@@ -174,14 +174,14 @@ export function SettingsPanel() {
             </div>
           )}
           {section === 'library' && (
-            <div className="flex flex-col gap-10">
+            <div className="flex flex-col gap-4">
               <HymnalSection />
               <BibleSection />
             </div>
           )}
           {section === 'stream' && <StreamSection />}
           {section === 'data' && (
-            <div className="flex flex-col gap-10">
+            <div className="flex flex-col gap-4">
               <SyncSection />
               <DataSection />
             </div>
@@ -206,10 +206,11 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3.5">
+    // A card per section, centred in the pane: a column of loose rows hugging
+    // the left edge left most of a laptop screen as an empty field.
+    <section className="flex flex-col gap-3.5 rounded-panel border border-ink-600 bg-ink-850 px-5 py-4" data-settings-card>
       <header className="flex items-baseline gap-2.5">
-        <h2 className="text-lead font-semibold text-bone">{title}</h2>
-        <div className="h-px flex-1 bg-ink-600" />
+        <h2 className="min-w-0 flex-1 text-lead font-semibold text-bone">{title}</h2>
         {actions}
       </header>
       {hint && <p className="-mt-2 text-small leading-relaxed text-bone-faint">{hint}</p>}

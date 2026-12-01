@@ -39,7 +39,7 @@ import {
 import { AddToProgram } from '../services/AddToProgram';
 import { t } from '../../lib/i18n';
 import { TickerControl } from './TickerControl';
-import { MiniSlide, PickList, PickRow } from './PickList';
+import { MiniSlide, PickCard, PickList, PickRow } from './PickList';
 import { MESSAGE_TEMPLATES, pick } from '../../domain/messageTemplates';
 
 type Style = Omit<MessageSlideData, 'text'>;
@@ -149,16 +149,16 @@ export function MessageComposer() {
           middle. Picking one fills the words and the style; nothing goes to
           the screen until Enviar. */}
       <PickList
+        cards
         savedCount={presets.length}
         templates={MESSAGE_TEMPLATES.map((template) => {
           const words = pick(template.text);
           return (
-            <PickRow
+            <PickCard
               key={template.id}
               name={pick(template.name)}
-              detail={words.split('\n')[0]}
               active={text === words}
-              picture={<MiniSlide patch={{ slide: { kind: 'message', data: { ...template.style, text: words } } }} />}
+              picture={<MiniSlide fill patch={{ slide: { kind: 'message', data: { ...template.style, text: words } } }} />}
               onPick={() => setPanel('messages', { text: words, style: template.style })}
             />
           );
@@ -217,6 +217,12 @@ export function MessageComposer() {
         {/* The words come first: most weeks the operator types a line and
             sends it in the house style. The look is one click away, folded
             into a single row that still says what it is set to. */}
+        {/* The slide is the only thing here that says whether the
+            announcement is any good, so it sits on top and stays in view;
+            the words and the look scroll underneath it. */}
+        <div className="rule-b shrink-0 bg-ink-850 px-4 py-3" data-message-preview>
+          <MessagePreview text={text} style={style} />
+        </div>
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
           <Textarea
             rows={3}
@@ -233,8 +239,6 @@ export function MessageComposer() {
           <div className="shrink-0 overflow-hidden rounded-control border border-ink-600" data-message-style>
             <Ribbon style={style} set={set} onReset={() => setStyle(MESSAGE_DEFAULTS)} />
           </div>
-
-          <MessagePreview text={text} style={style} />
         </div>
 
         <PanelBar
@@ -537,7 +541,7 @@ function MessagePreview({ text, style }: { text: string; style: Style }) {
     <div
       ref={ref}
       className="relative mx-auto w-full shrink-0 overflow-hidden bg-black shadow-[inset_0_0_0_1px_var(--ink-600)]"
-      style={{ aspectRatio: '16 / 9', maxWidth: 'calc(52vh * 16 / 9)' }}
+      style={{ aspectRatio: '16 / 9', maxWidth: 'calc(34vh * 16 / 9)' }}
     >
       <div
         style={{
