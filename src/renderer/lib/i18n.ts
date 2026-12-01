@@ -178,6 +178,8 @@ const dict = {
   'hymnal.stanza':       ['Estrofa', 'Stanza'],
   'hymnal.chorus':       ['Coro', 'Chorus'],
   'hymnal.titleSlide':   ['Portada', 'Title'],
+  'hymnal.titleShort':   ['P', 'T'],
+  'hymnal.chorusShort':  ['C', 'C'],
   'hymnal.track':        ['Pista', 'Track'],
   'hymnal.instrumental': ['Instrumental', 'Instrumental'],
   'hymnal.sung':         ['Cantado', 'Sung'],

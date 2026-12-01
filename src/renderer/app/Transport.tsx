@@ -66,6 +66,9 @@ export function Transport() {
   const offDeck = screenSlide && !!current && liveSlide !== current.slides[slideIndex];
 
   const sections = current?.sections && current.sections.length > 1 ? current.sections : null;
+  // Whole words while they fit; a hymn with many stanzas and a chorus after
+  // each falls back to P and C (the hover text still says Portada and Coro).
+  const shortChips = !!sections && sections.length > 6;
   const titleSlide = !!sections && current?.slides[0]?.kind === 'hymn' && current.slides[0].data.variant === 'title';
   // A passage or a slide deck gets numbered chips in the same row the hymn's
   // stanzas use, so the row is never an empty gap and any slide is one press
@@ -136,9 +139,11 @@ export function Transport() {
       <SlideNav />
 
       {mediaRow && (
-        <div data-media-row className="flex h-7 min-w-0 items-center gap-2">
+        // Wraps rather than spills: a long hymn's chips with a recording's
+        // scrubber beside them did not fit one line on a laptop.
+        <div data-media-row className="flex min-h-[28px] min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           {sections && current && (
-            <div className="flex shrink-0 items-center gap-0.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-0.5">
               {/* The title slide gets a chip too: going back to it between
                   stanzas used to mean pressing Anterior until it came round. */}
               {titleSlide && (
@@ -155,7 +160,7 @@ export function Transport() {
                       : 'border-ink-600 text-bone-dim hover:text-bone',
                   )}
                 >
-                  {t('hymnal.titleSlide')}
+                  {shortChips ? t('hymnal.titleShort') : t('hymnal.titleSlide')}
                 </button>
               )}
               {sections.map((section, index) => {
@@ -183,7 +188,7 @@ export function Transport() {
                           : 'border-ink-600 text-bone-dim hover:text-bone',
                     )}
                   >
-                    {section.variant === 'chorus' ? t('hymnal.chorus') : section.label}
+                    {section.variant === 'chorus' ? (shortChips ? t('hymnal.chorusShort') : t('hymnal.chorus')) : section.label}
                   </button>
                 );
               })}
