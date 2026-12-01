@@ -35,6 +35,10 @@ if (after) {
   expect(await control.locator('[data-pick-cards] li').count() >= 6, 'templates are cards');
   const box = await control.locator('[data-message-preview]').boundingBox();
   expect(!!box && box.y + box.height < 768, 'preview fully in view');
+  await tryc('[data-preview-toggle]');
+  await shot('1b-messages-hidden');
+  expect(await control.locator('[data-message-preview="hidden"]').count() === 1, 'preview can be hidden');
+  await tryc('[data-preview-toggle]');
 }
 
 // 4. A hymn with a chorus, on air.
@@ -43,7 +47,7 @@ await control.locator('input').first().fill('102');
 await control.keyboard.press('Enter');
 await wait();
 await shot('4-hymn');
-if (after) expect(await control.locator('[data-chorus-repeat]').count() === 2, 'chorus repeats folded');
+if (after) expect(await control.locator('[data-chorus-repeat]').count() === 0, 'chorus repeats in full');
 await tryc('button:has-text("Enviar")');
 await wait(1200);
 await control.keyboard.press('ArrowRight');
@@ -57,7 +61,13 @@ if (after) expect(await control.locator('[data-first-steps="folded"]').count() =
 await tryc('button:has-text("Presentador")');
 await wait(1200);
 await shot('5-presenter');
-if (after) expect(await control.locator('[data-presenter-times] > *').count() === 2, 'clock and timer under the slide');
+if (after) {
+  expect(await control.locator('[data-presenter-times] > *').count() === 2, 'clock and timer under the slide');
+  expect(/(AM|PM)/.test(await control.locator('[data-presenter-times]').innerText()), 'clock says AM or PM');
+  await tryc('[data-presenter-times] button:has-text("Pausar")');
+  await shot('5b-presenter-paused');
+  expect((await control.locator('[data-timer-state]').innerText()).includes('En pausa'), 'timer says it is paused');
+}
 await control.keyboard.press('Escape');
 await tryc('button:has-text("Terminar")');
 await tryc('button:has-text("Terminar")');

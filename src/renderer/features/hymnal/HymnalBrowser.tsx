@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { ChevronRight, History, ListMusic, Play, Search, Timer, X } from 'lucide-react';
+import { History, ListMusic, Play, Search, Timer, X } from 'lucide-react';
 import { getHymn, hymnal, hymnSlides, searchHymns, type Hymn, type HymnSlide } from '../../domain/hymnal';
 import { hymnCue } from '../../domain/deck';
 import { addCueToService, sendCue, sendCueSlide, stageCue } from '../../state/actions';
@@ -9,11 +9,11 @@ import { useLibrary } from '../../state/libraryStore';
 import { usePlayback } from '../../state/playbackStore';
 import { useSettings } from '../../state/settingsStore';
 import { useTiming } from '../../state/timingStore';
-import { usePreviewPick, useUi } from '../../state/uiStore';
+import { useUi } from '../../state/uiStore';
 import { Button, Chip, Empty, IconButton, PanelBar, Segmented, Select } from '../../ui';
 import { AddToProgram } from '../services/AddToProgram';
 import { RowActions } from '../../app/RowActions';
-import { t, type MessageKey } from '../../lib/i18n';
+import { t } from '../../lib/i18n';
 import { TimingEditor } from './TimingEditor';
 
 /**
@@ -148,7 +148,6 @@ export function HymnalBrowser() {
       ) : (
         <HymnalStart
           onPick={setSelected}
-          onSearch={setQuery}
           onJump={(number) => {
             // The whole list, scrolled so the section starts at the top.
             if (query) setQuery('');
@@ -183,15 +182,7 @@ const HYMNAL_SECTIONS: { name: string; first: number; last: number }[] = hymnal.
  * sections do the browsing job without the repeat: pick one and the list on
  * the left scrolls to it.
  */
-function HymnalStart({
-  onPick,
-  onJump,
-  onSearch,
-}: {
-  onPick(number: number): void;
-  onJump(number: number): void;
-  onSearch(query: string): void;
-}) {
+function HymnalStart({ onPick, onJump }: { onPick(number: number): void; onJump(number: number): void }) {
   const recentHymns = useLibrary((s) => s.recents.hymns);
   const recent = useMemo(
     () =>
@@ -278,39 +269,10 @@ function HymnalStart({
             ))}
           </div>
         </section>
-
-        {/* The three ways into the list, each one a live example: the page
-            below the sections was an empty void, and the search box takes
-            more than numbers — which most operators never find out. */}
-        <section>
-          <header className="mb-2 flex items-center gap-2">
-            <Search size={13} className="text-bone-faint" />
-            <h2 className="label">{t('hymnal.howTo')}</h2>
-          </header>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(210px*var(--ui-scale)),1fr))] gap-2">
-            {SEARCH_EXAMPLES.map(({ label, query }) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => onSearch(query)}
-                className="flex flex-col items-start gap-1 rounded-panel border border-dashed border-ink-600 px-3 py-2.5 text-left transition-colors hover:border-signal-edge"
-              >
-                <span className="text-small text-bone-faint">{t(label)}</span>
-                <span className="text-base text-bone-soft">«{query}»</span>
-              </button>
-            ))}
-          </div>
-        </section>
       </div>
     </div>
   );
 }
-
-const SEARCH_EXAMPLES: { label: MessageKey; query: string }[] = [
-  { label: 'hymnal.byNumber', query: '100' },
-  { label: 'hymnal.byTitle', query: 'Dulces momentos' },
-  { label: 'hymnal.byLyrics', query: 'junto a la cruz' },
-];
 
 function HymnRow({
   hymn,
@@ -416,7 +378,6 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
   const missing = usePlayback((s) => s.audio.missing && s.audio.hymnNumber === hymn.number) && liveHere;
   const follows = !!hymn.timing?.length && settings.hymnTrack !== 'none' && !missing;
   const adjusted = useTiming((s) => !!s.overrides[hymn.number]);
-  usePreviewPick('hymnal', { cue: hymnCue(hymn.number) }, String(hymn.number));
 
   // The editor plays the recording itself, off air, so it is closed whenever
   // the hymn changes or something goes to the screen.
@@ -491,13 +452,9 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
             <div className="mx-auto flex max-w-[760px] flex-col gap-3.5 px-5 py-4">
               {sections.map((section, sectionIndex) => (
                 <SectionBlock
-                  key={`${hymn.number}-${section.variant}-${section.marker}-${sectionIndex}`}
+                  key={`${section.variant}-${section.marker}-${sectionIndex}`}
                   hymn={hymn}
                   section={section}
-                  repeat={
-                    section.variant === 'chorus' &&
-                    sections.slice(0, sectionIndex).some((before) => before.variant === 'chorus')
-                  }
                   liveHere={liveHere}
                   liveSlide={slideIndex}
                   scrollerRef={scrollerRef}
@@ -568,15 +525,12 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
 function SectionBlock({
   hymn,
   section,
-  repeat = false,
   liveHere,
   liveSlide,
   scrollerRef,
 }: {
   hymn: Hymn;
   section: Section;
-  /** A chorus already printed above: one line until it is sung or opened. */
-  repeat?: boolean;
   liveHere: boolean;
   liveSlide: number;
   scrollerRef: React.RefObject<HTMLDivElement>;
@@ -584,32 +538,6 @@ function SectionBlock({
   const first = section.slides[0].index;
   const last = section.slides[section.slides.length - 1].index;
   const active = liveHere && liveSlide >= first && liveSlide <= last;
-  const [opened, setOpened] = useState(false);
-
-  // The same four lines printed after every stanza made a hymn three times as
-  // long to scroll as it is to sing. A repeat is one dimmed line that still
-  // sends the chorus; it opens on its own while it is on the screen.
-  if (repeat && !active && !opened) {
-    const firstLine = section.slides[0].slide.content.replace(/\*/g, '').split('\n')[0];
-    return (
-      <section data-chorus-repeat>
-        <div className="group flex h-row items-center gap-1">
-          <IconButton label={t('hymnal.showChorus')} size="sm" onClick={() => setOpened(true)}>
-            <ChevronRight size={12} />
-          </IconButton>
-          <button
-            type="button"
-            title={t('hymnal.sendSection')}
-            onClick={() => void sendCueSlide(hymnCue(hymn.number), first)}
-            className="flex min-w-0 flex-1 items-center gap-2 rounded-control px-1.5 py-[2px] text-left hover:bg-ink-800"
-          >
-            <span className="shrink-0 text-small font-semibold text-signal">{sectionLabel(section)}</span>
-            <span className="truncate text-small italic text-bone-faint">{firstLine}…</span>
-          </button>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section>
@@ -702,11 +630,9 @@ function SlideLines({
       title={t('hymnal.sendSlide')}
       onClick={onSend}
       className={clsx(
-        'w-full border-l-[3px] py-[2px] pl-3 pr-2 text-left text-mid leading-[1.3] transition-colors',
-        // On air: the words stay white and bold so they are as easy to read
-        // as the rest of the page; the red is the bar and a faint wash.
+        'w-full border-l-2 py-[2px] pl-3 pr-2 text-left text-mid leading-[1.3] transition-colors',
         live
-          ? 'border-onair bg-onair-soft font-semibold text-bone'
+          ? 'border-onair font-semibold text-onair'
           : 'border-transparent text-bone-soft hover:border-signal-edge hover:bg-ink-800 hover:text-bone',
       )}
     >
