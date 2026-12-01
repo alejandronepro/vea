@@ -16,6 +16,7 @@ import type {
   Service,
   ServiceFolder,
   Settings,
+  SlideSet,
 } from './types';
 
 /** Bump when a stored shape changes, and add a step to `MIGRATIONS`. */
@@ -29,6 +30,7 @@ export const STORE_KEYS = [
   'assets',
   'message-presets',
   'ticker-presets',
+  'slide-sets',
   'recents',
   'session',
   'ui',
@@ -174,7 +176,8 @@ export interface PanelState {
     combine: boolean;
     panes: boolean;
   };
-  assets: { mode: 'library' | 'browse' | 'download' | 'effects'; filter: 'all' | 'image' | 'video' | 'document' | 'audio' | 'received'; query: string };
+  /** `setId` is the slide set open in Diapositivas. */
+  assets: { mode: 'library' | 'browse' | 'download' | 'effects' | 'slides'; setId?: string; filter: 'all' | 'image' | 'video' | 'document' | 'audio' | 'received'; query: string };
   messages: { text: string; style: Omit<MessageSlideData, 'text'>; /** 'stream' and 'obs' are read from files written before Transmisión had its own tab. */
     mode?: 'message' | 'ticker' | 'stream' | 'obs' };
   timer: {
@@ -228,6 +231,7 @@ export const DEFAULTS: { [K in StoreKey]: unknown } = {
   assets: [] as Asset[],
   'message-presets': [] as MessagePreset[],
   'ticker-presets': [] as TickerPreset[],
+  'slide-sets': [] as SlideSet[],
   recents: DEFAULT_RECENTS,
   session: DEFAULT_SESSION,
   ui: DEFAULT_PANELS,

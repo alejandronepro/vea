@@ -8,7 +8,7 @@
  */
 
 import { create } from 'zustand';
-import type { Asset, Cue, MessagePreset, Service, TickerPreset, ServiceFolder } from '../../shared/types';
+import type { Asset, Cue, MessagePreset, Service, SlideSet, TickerPreset, ServiceFolder } from '../../shared/types';
 import type { SyncPull } from '../../shared/programSync';
 import { DEFAULT_RECENTS, type Recents } from '../../shared/schema';
 import { expandCues } from '../domain/deck';
@@ -29,6 +29,8 @@ interface LibraryState {
   assets: Asset[];
   presets: MessagePreset[];
   tickerPresets: TickerPreset[];
+  /** Sets made in the slide builder. */
+  slideSets: SlideSet[];
   recents: Recents;
   ready: boolean;
   /** The service open in the rundown pane. */
@@ -70,6 +72,11 @@ interface LibraryState {
   saveTickerPreset(preset: Omit<TickerPreset, 'id'>): void;
   removeTickerPreset(id: string): void;
 
+  // Slide builder
+  /** Add or replace a set, and refresh the copies of it in this computer's programs. */
+  saveSlideSet(set: SlideSet): void;
+  removeSlideSet(id: string): void;
+
   // Recents
   noteHymn(number: number): void;
   noteBible(ref: string): void;
@@ -96,6 +103,8 @@ function pushFront<T>(list: T[], value: T, limit = RECENT_LIMIT): T[] {
 }
 
 export const useLibrary = create<LibraryState>((set, get) => {
+  const set_ = set;
+  let refreshTimer: ReturnType<typeof setTimeout> | null = null;
   /** Apply a change to one service, persist the result, and keep a live deck in step. */
   function withService(id: string, change: (service: Service) => Service): void {
     const services = get().services.map((service) =>
@@ -132,19 +141,21 @@ export const useLibrary = create<LibraryState>((set, get) => {
     assets: [],
     presets: [],
     tickerPresets: [],
+    slideSets: [],
     recents: DEFAULT_RECENTS,
     ready: false,
     activeServiceId: null,
     lastUndo: null,
 
     async init() {
-      const [services, folders, assets, presets, recents, tickerPresets] = await Promise.all([
+      const [services, folders, assets, presets, recents, tickerPresets, slideSets] = await Promise.all([
         hydrate<Service[]>('services', []),
         hydrate<ServiceFolder[]>('service-folders', []),
         hydrate<Asset[]>('assets', []),
         hydrate<MessagePreset[]>('message-presets', []),
         hydrate<Recents>('recents', DEFAULT_RECENTS),
         hydrate<TickerPreset[]>('ticker-presets', []),
+        hydrate<SlideSet[]>('slide-sets', []),
       ]);
 
       // Open the service planned for today, else the most recently touched one,
@@ -161,6 +172,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
         assets,
         presets,
         tickerPresets: Array.isArray(tickerPresets) ? tickerPresets : [],
+        slideSets: Array.isArray(slideSets) ? slideSets : [],
         recents: { ...DEFAULT_RECENTS, ...recents },
         activeServiceId: active?.id ?? null,
         ready: true,
@@ -418,6 +430,57 @@ export const useLibrary = create<LibraryState>((set, get) => {
       const tickerPresets = get().tickerPresets.filter((p) => p.id !== id);
       set({ tickerPresets });
       persist('ticker-presets', tickerPresets);
+    },
+
+    saveSlideSet(set) {
+      const saved = { ...set, updatedAt: new Date().toISOString() };
+      const list = get().slideSets;
+      const slideSets = list.some((item) => item.id === saved.id)
+        ? list.map((item) => (item.id === saved.id ? saved : item))
+        : [saved, ...list];
+      set_({ slideSets });
+      persist('slide-sets', slideSets);
+
+      // A program holds a copy of the set, so it still plays on a computer it
+      // was shared to. The copies here catch up once typing pauses, rather
+      // than restamping every program that uses the set on each keystroke.
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        refreshTimer = null;
+        const latest = get().slideSets.find((item) => item.id === saved.id);
+        if (!latest) return;
+        for (const service of get().services) {
+          const stale = service.cues.some(
+            (cue) => cue.kind === 'custom' && cue.ref === latest.id && cue.options?.slideSet?.updatedAt !== latest.updatedAt,
+          );
+          if (!stale) continue;
+          withService(service.id, (s) => ({
+            ...s,
+            cues: s.cues.map((cue) =>
+              cue.kind === 'custom' && cue.ref === latest.id
+                ? { ...cue, label: latest.name, options: { ...cue.options, slideSet: latest } }
+                : cue,
+            ),
+          }));
+        }
+      }, 1200);
+    },
+
+    removeSlideSet(id) {
+      const list = get().slideSets;
+      const index = list.findIndex((item) => item.id === id);
+      if (index === -1) return;
+      const removed = list[index];
+      const slideSets = list.filter((item) => item.id !== id);
+      set_({ slideSets });
+      persist('slide-sets', slideSets);
+
+      remember(`Se eliminó "${removed.name}"`, () => {
+        const restored = [...get().slideSets];
+        restored.splice(Math.min(index, restored.length), 0, removed);
+        set_({ slideSets: restored, lastUndo: null });
+        persist('slide-sets', restored);
+      });
     },
 
     removePreset(id) {
