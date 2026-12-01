@@ -116,7 +116,10 @@ export function Monitors() {
 
       {showNext && (
         <div data-next className="flex items-start gap-2.5 px-2.5 pb-2.5">
-          <div className="w-[42%] shrink-0">
+          {/* On a laptop screen the picture of the next slide cost the
+              programa list three rows mid-service; the words say enough there.
+              A staged slide always shows, since it is about to go on air. */}
+          <div className={clsx('w-[30%] shrink-0', !staged && '[@media(max-height:900px)]:hidden')}>
             <Monitor
               kind="preview"
               compact
@@ -129,7 +132,12 @@ export function Monitors() {
               empty={t('monitor.lastItem')}
             />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
+          <div
+            className={clsx(
+              'flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5',
+              !staged && '[@media(max-height:900px)]:flex-row [@media(max-height:900px)]:items-baseline [@media(max-height:900px)]:gap-2',
+            )}
+          >
             <span
               className={clsx(
                 'flex items-center gap-1.5 text-micro font-bold uppercase tracking-[0.06em]',
@@ -139,7 +147,12 @@ export function Monitors() {
               {staged && <span className="h-1.5 w-1.5 rounded-full bg-stage" />}
               {staged ? t('monitor.preview') : t('monitor.next')}
             </span>
-            <p className="line-clamp-2 text-small leading-snug text-bone-soft">
+            <p
+              className={clsx(
+                'line-clamp-2 min-w-0 text-small leading-snug text-bone-soft',
+                !staged && '[@media(max-height:900px)]:line-clamp-1',
+              )}
+            >
               {nextSlide ? nextLabel : t('monitor.lastItemHint')}
             </p>
             {staged && (
