@@ -4,6 +4,7 @@ import { usePlayback } from '../state/playbackStore';
 import { useSlideMedia } from '../state/slideMedia';
 import { useUi, type LibraryTab } from '../state/uiStore';
 import { takeToAir } from '../state/actions';
+import { useLibrary } from '../state/libraryStore';
 import { MOD_KEY } from '../lib/util';
 
 const TAB_ORDER: LibraryTab[] = ['hymnal', 'bible', 'assets', 'messages', 'stream'];
@@ -54,6 +55,17 @@ export function useHotkeys(): void {
 
       if (ui.paletteOpen) return;
       if (isTyping(event.target)) return;
+
+      // Undo and redo the last change to the programs. In a text field the
+      // same keys undo the typing instead, which is why this comes after.
+      const key = event.key.toLowerCase();
+      if (mod && !event.altKey && (key === 'z' || key === 'y')) {
+        event.preventDefault();
+        const library = useLibrary.getState();
+        if (key === 'y' || event.shiftKey) library.redo();
+        else library.undo();
+        return;
+      }
 
       if (/^[0-9]$/.test(event.key) && !mod && !event.altKey) {
         typed = (Date.now() - typedAt < 2000 ? typed : '') + event.key;

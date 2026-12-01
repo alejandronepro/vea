@@ -51,6 +51,7 @@ import { getControlWindow } from './windows';
 import { remotePage, noticePage } from './remotePage';
 import { pinPage, sharePage } from './sharePage';
 import { screenPage } from './screenPage';
+import { stagePage } from './stagePage';
 import {
   endAllShares,
   endSharesOf,
@@ -99,9 +100,12 @@ let status: RemoteStatus = {
   order: null,
   slides: null,
   startedAt: null,
+  partStartedAt: null,
   now: 0,
   source: null,
 };
+/** What was on screen when `partStartedAt` was set. */
+let partKey = '';
 let heartbeat: ReturnType<typeof setInterval> | null = null;
 
 // ── Devices ─────────────────────────────────────────────────────────────────
@@ -407,7 +411,7 @@ function typedPin(req: http.IncomingMessage, res: http.ServerResponse): void {
   });
 }
 
-function join(req: http.IncomingMessage, res: http.ServerResponse, code: string): void {
+function join(req: http.IncomingMessage, res: http.ServerResponse, code: string, landing: '/' | '/escenario' = '/'): void {
   const entry = codes.get(code);
   if (!entry || entry.expiresAt <= Date.now()) {
     page(res, 410, noticePage('Este código ya venció', 'En Vea, abra Configuración › Control remoto y escanee el código nuevo.'));
@@ -449,7 +453,7 @@ function join(req: http.IncomingMessage, res: http.ServerResponse, code: string)
     entry.scope === 'day' ? Math.ceil((endOfToday() - now) / 1000) : 400 * 24 * 3600;
   res.writeHead(303, {
     'Set-Cookie': `${COOKIE}=${token}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Strict`,
-    Location: '/',
+    Location: entry.role === 'guest' ? '/' : landing,
   });
   res.end();
 }
@@ -545,8 +549,18 @@ function slides(value: unknown): RemoteStatus['slides'] {
 export function setRemoteStatus(value: unknown): void {
   if (!value || typeof value !== 'object') return;
   const v = value as Record<string, unknown>;
+  const nextOrder = order(v.order);
+  const live = text(v.live);
+  // A part starts when the program moves to another item, or, outside a
+  // program, when something else goes on screen. Paging through a hymn's
+  // stanzas is the same part.
+  const key = nextOrder ? `${nextOrder.title}\u0000${nextOrder.current}` : live.replace(/\s*\(\d+\/\d+\)$/, '');
+  if (key !== partKey) {
+    partKey = key;
+    status.partStartedAt = key ? Date.now() : null;
+  }
   status = {
-    live: text(v.live),
+    live,
     text: text(v.text, 600),
     position: place(v.position),
     next: typeof v.next === 'string' ? text(v.next) : null,
@@ -554,9 +568,10 @@ export function setRemoteStatus(value: unknown): void {
     nextPosition: place(v.nextPosition),
     staged: typeof v.staged === 'string' ? text(v.staged) : null,
     black: v.black === true,
-    order: order(v.order),
+    order: nextOrder,
     slides: slides(v.slides),
     startedAt: typeof v.startedAt === 'number' ? v.startedAt : null,
+    partStartedAt: status.partStartedAt,
     now: typeof v.now === 'number' ? v.now : Date.now(),
     source: typeof v.source === 'string' ? v.source.slice(0, 2000) : null,
   };
@@ -915,7 +930,7 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
   }
 
   if (get && parts[0] === 'pair' && parts.length === 2) {
-    join(req, res, parts[1]);
+    join(req, res, parts[1], url.searchParams.get('to') === 'escenario' ? '/escenario' : '/');
     return;
   }
 
@@ -949,6 +964,13 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
       res.writeHead(to ? 303 : 503, to ? { Location: to } : {});
       res.end();
     } else page(res, 401, noticePage('Esta computadora no está conectada', 'En Vea, el operador abre Recursos › Añadir › Desde un teléfono. Escriba aquí la dirección y el código que aparecen.'));
+    return;
+  }
+
+  // The stage screen: what is on the projector, big, with no buttons.
+  if (get && parts[0] === 'escenario' && parts.length === 1) {
+    if (device && device.role !== 'guest') page(res, 200, stagePage());
+    else page(res, 401, noticePage('Esta pantalla no está conectada', 'En Vea, abra Configuración › Control remoto y escanee el código con este dispositivo. Después abra Escenario.'));
     return;
   }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import QRCode from 'qrcode';
-import { Check, ChevronLeft, Copy, Laptop, MonitorSmartphone, Smartphone } from 'lucide-react';
+import { Check, ChevronLeft, Copy, Laptop, MonitorSmartphone, Smartphone, Tablet } from 'lucide-react';
 import type { RemoteInfo, RemotePairing, RemoteScope } from '../../../shared/ipc';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
@@ -26,6 +26,8 @@ export function PhoneDialog() {
   const title =
     view === 'remote'
       ? t('phone.remoteTitle')
+      : view === 'stage'
+        ? t('stage.title')
       : view === 'share'
         ? t('share.title')
         : view === 'devices'
@@ -41,6 +43,12 @@ export function PhoneDialog() {
             title={t('phone.remote')}
             hint={t('phone.remoteHint')}
             onClick={() => openPhone('remote')}
+          />
+          <Choice
+            icon={<Tablet size={18} />}
+            title={t('stage.choice')}
+            hint={t('stage.choiceHint')}
+            onClick={() => openPhone('stage')}
           />
           <Choice
             icon={<MonitorSmartphone size={18} />}
@@ -64,6 +72,18 @@ export function PhoneDialog() {
         <div className="flex flex-col gap-4">
           <Back onClick={() => openPhone('pick')} />
           <RemoteBody />
+          <div className="flex justify-end">
+            <Button tone="outline" onClick={close}>
+              {t('share.done')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {view === 'stage' && (
+        <div className="flex flex-col gap-4">
+          <Back onClick={() => openPhone('pick')} />
+          <p className="text-small leading-snug text-bone-soft">{t('stage.intro')}</p>
+          <RemoteBody stage />
           <div className="flex justify-end">
             <Button tone="outline" onClick={close}>
               {t('share.done')}
@@ -152,7 +172,7 @@ function useServing(): RemoteInfo | null {
 }
 
 /** The remote's code, once the server is up. */
-function RemoteBody() {
+function RemoteBody({ stage = false }: { stage?: boolean }) {
   const info = useServing();
   if (info?.error) {
     return (
@@ -164,7 +184,7 @@ function RemoteBody() {
   if (!info?.enabled) return <p className="text-small text-bone-dim">{t('share.starting')}</p>;
   return (
     <>
-      <PairPanel />
+      <PairPanel stage={stage} />
       <p className="text-small text-bone-dim">{t('share.firewall')}</p>
     </>
   );
@@ -177,8 +197,9 @@ const SCOPE_HELP: Record<RemoteScope, MessageKey> = {
 };
 
 /** The code a new device scans, for the length of time the operator picks. */
-export function PairPanel() {
-  const [scope, setScope] = useState<RemoteScope>('service');
+export function PairPanel({ stage = false }: { stage?: boolean }) {
+  // A stage screen stays on the pulpit week after week.
+  const [scope, setScope] = useState<RemoteScope>(stage ? 'always' : 'service');
   const [pairing, setPairing] = useState<RemotePairing | null>(null);
   const [choice, setChoice] = useState(0);
   const [qr, setQr] = useState('');
@@ -203,7 +224,9 @@ export function PairPanel() {
     return () => clearTimeout(timer);
   }, [copied]);
 
-  const url = pairing?.urls[Math.min(choice, pairing.urls.length - 1)] ?? '';
+  const base = pairing?.urls[Math.min(choice, pairing.urls.length - 1)] ?? '';
+  // The same code, but the device lands on the stage screen once it joins.
+  const url = base && stage ? `${base}?to=escenario` : base;
 
   useEffect(() => {
     if (!url) {
