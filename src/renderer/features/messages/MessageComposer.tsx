@@ -292,7 +292,7 @@ function Ribbon({
   const positioned = style.layout === 'full';
 
   return (
-    <div className="flex shrink-0 flex-wrap items-stretch gap-x-1 gap-y-1 bg-ink-850 px-2 py-1.5">
+    <div className="flex shrink-0 flex-wrap items-stretch gap-x-5 gap-y-2.5 bg-ink-850 px-3 py-2.5">
       <Group label={t('messages.layout')}>
         <Segmented
           size="sm"
@@ -458,15 +458,16 @@ function Ribbon({
 /**
  * One named cluster of the ribbon.
  *
- * Each group is a shape of its own rather than a slice between two rules: the
- * strip wraps onto a second row on a narrow window, and a divider at the end of
- * a wrapped row points at nothing.
+ * Named above, separated by space alone: a box around every group made six
+ * frames inside the ribbon's own frame. No dividers either, because the strip
+ * wraps onto a second row on a narrow window and a divider at the end of a
+ * wrapped row points at nothing.
  */
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-0.5 rounded-panel bg-ink-800 px-2 py-1">
-      <div className="flex h-7 items-center gap-1">{children}</div>
+    <div className="flex flex-col items-start gap-1">
       <span className="text-micro leading-none text-bone-faint">{label}</span>
+      <div className="flex h-7 items-center gap-1">{children}</div>
     </div>
   );
 }
