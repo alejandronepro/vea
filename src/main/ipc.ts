@@ -41,6 +41,7 @@ import {
 } from './remote';
 import { importWallpaper } from './wallpaper';
 import { backupInfo, restoreBackup, revealBackups, saveBackupAs } from './backup';
+import { saveProgramPdf } from './programPdf';
 import { listShares, viewerSignal } from './screenShare';
 import { installTemplateBackground } from './backgrounds';
 import { ackInbox, checkInbox, connectInbox, disconnectInbox, inboxInfo, inboxPending } from './inbox';
@@ -369,6 +370,7 @@ export function registerIpc(): void {
   ipcMain.handle(CH.backupSave, () => saveBackupAs());
   ipcMain.handle(CH.backupRestore, () => restoreBackup());
   ipcMain.handle(CH.backupReveal, () => revealBackups());
+  ipcMain.handle(CH.programPdf, (_event, html: unknown, name: unknown) => saveProgramPdf(html, name));
 
   // ── App ───────────────────────────────────────────────────────────────────
   ipcMain.handle(CH.appInfo, (): AppInfo => ({

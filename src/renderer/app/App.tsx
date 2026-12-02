@@ -29,6 +29,7 @@ import { usePhoneRemote } from '../state/phoneRemote';
 import { useInboxLink } from '../state/inbox';
 import { useProgramSyncEngine } from '../state/programSync';
 import { useStreamOverlay } from '../state/streamOverlay';
+import '../state/hymnHistory';
 import { useObsLink } from '../state/obs';
 import { baseName } from '../lib/assetUrl';
 import { Dialog, Kbd } from '../ui';

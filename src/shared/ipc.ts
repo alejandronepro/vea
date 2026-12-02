@@ -158,6 +158,7 @@ export const CH = {
   backupSave: 'backup:save',
   backupRestore: 'backup:restore',
   backupReveal: 'backup:reveal',
+  programPdf: 'program:pdf',
   appError: 'app:error',
 } as const;
 
@@ -800,6 +801,8 @@ export interface VeaAPI {
   /** Pick a copy, confirm, restore it and restart Vea. */
   backupRestore(): Promise<BackupResult>;
   backupReveal(): Promise<void>;
+  /** Ask where, and save a program laid out as HTML as a PDF, then open it. */
+  programPdf(html: string, name: string): Promise<BackupResult>;
 
   // ── App ───────────────────────────────────────────────────────────────────
   appInfo(): Promise<AppInfo>;

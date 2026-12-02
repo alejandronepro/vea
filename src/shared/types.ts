@@ -632,6 +632,8 @@ export interface Settings {
    * hymn's `timing`. Positive shows every line sooner; negative, later.
    */
   hymnLeadMs: number;
+  /** Where the church is, for Friday and Saturday sunset. Added in 0.1.63. */
+  churchLocation?: { lat: number; lon: number } | null;
   /** Preview-first workflow: content stages to Preview before it can go live. */
   previewFirst: boolean;
   /** Display id for the output window, or 'auto' for the first non-primary. */
