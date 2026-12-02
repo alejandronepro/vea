@@ -36,6 +36,8 @@ export interface Toast {
 interface UiState {
   tab: LibraryTab;
   paletteOpen: boolean;
+  /** Text the palette opens with, for a search example the operator clicked. */
+  paletteSeed: string;
   shortcutsOpen: boolean;
   /** The full-window presenter view: current and next slide, notes, timer. */
   presenterOpen: boolean;
@@ -80,7 +82,7 @@ interface UiState {
   /** Read the stored panel state. Call once, at startup. */
   initPanels(): Promise<void>;
 
-  openPalette(): void;
+  openPalette(seed?: string): void;
   closePalette(): void;
   togglePalette(): void;
   setShortcutsOpen(open: boolean): void;
@@ -119,6 +121,7 @@ function mergePanels(stored: Partial<PanelState> | null | undefined): PanelState
 export const useUi = create<UiState>((set, get) => ({
   tab: DEFAULT_PANELS.tab,
   paletteOpen: false,
+  paletteSeed: '',
   shortcutsOpen: false,
   presenterOpen: false,
   streamWindowOpen: false,
@@ -165,11 +168,14 @@ export const useUi = create<UiState>((set, get) => ({
   },
 
   async initPanels() {
-    const panels = mergePanels(await hydrate<Partial<PanelState>>('ui', DEFAULT_PANELS));
+    const stored = mergePanels(await hydrate<Partial<PanelState>>('ui', DEFAULT_PANELS));
+    // Vea opens on its start page, not on last week's hymn: the search and the
+    // open hymn are kept while moving between tabs, not across a restart.
+    const panels = { ...stored, hymnal: { ...stored.hymnal, query: '', selected: null } };
     set({ panels, tab: panels.tab, panelsReady: true });
   },
 
-  openPalette: () => set({ paletteOpen: true }),
+  openPalette: (seed = '') => set({ paletteOpen: true, paletteSeed: seed }),
   closePalette: () => set({ paletteOpen: false }),
   togglePalette: () => set({ paletteOpen: !get().paletteOpen }),
   setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),

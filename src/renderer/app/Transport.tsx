@@ -78,7 +78,10 @@ export function Transport() {
   // After Terminar the picture behind the words stays up. "Nada en pantalla"
   // over a projector showing a cross was the one caption that lied.
   const backdropOnly = !hasDeck && !screenSlide && backdrop && !black;
-  const status = !hasDeck && !screenSlide ? (backdropOnly ? t('transport.backdropOnly') : t('transport.idle')) : [
+  // Idle, the monitor itself says "Nada en pantalla"; saying it here too was
+  // the same words twice, one above the other.
+  const idle = !hasDeck && !screenSlide && !backdropOnly;
+  const status = !hasDeck && !screenSlide ? (backdropOnly ? t('transport.backdropOnly') : '') : [
     offDeck && current ? `${t('transport.waiting')}: ${cueTitle(current.cue)}` : '',
     // The stanza is already in the monitor's caption, and the chips below
     // count them, so it is not said a third time here.
@@ -118,7 +121,7 @@ export function Transport() {
   return (
     <footer data-live-controls className="mt-2 flex flex-col gap-2">
       {/* Where you are: "Programa: 2 de 5" and the time since it started. */}
-      {(status || (live && startedAt)) && (
+      {(status || idle || (live && startedAt)) && (
         <div className="flex min-h-[18px] items-center gap-2">
           <p className="min-w-0 flex-1 truncate text-small tabular-nums text-bone-dim">{status}</p>
           {live && startedAt && <Elapsed since={startedAt} />}
@@ -394,11 +397,16 @@ export function SlideNav() {
       );
     }
     return (
+      // The monitor above says what to do; this keeps Enviar's place, greyed
+      // until there is something to send.
       <div
         data-idle-hint
-        className="flex h-11 items-center justify-center rounded-control border border-dashed border-ink-600 px-3 text-center text-small text-bone-dim"
+        aria-disabled
+        title={t('transport.idleHint')}
+        className="flex h-11 items-center justify-center gap-1.5 rounded-control border border-ink-600 px-3 text-bone-faint"
       >
-        {t('transport.idleHint')}
+        <Play size={14} className="shrink-0" />
+        <span className="text-base font-semibold">{t('common.send')}</span>
       </div>
     );
   }
