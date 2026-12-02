@@ -21,6 +21,7 @@ import {
   SkipForward,
   Trash2,
   Undo2,
+  Share2,
 } from 'lucide-react';
 import {
   BookOpen,
@@ -50,6 +51,7 @@ import { useLibrary } from '../../state/libraryStore';
 import { usePlayback } from '../../state/playbackStore';
 import { Button, Chip, Dialog, Empty, Field, IconButton, Input, Select, Textarea } from '../../ui';
 import { t } from '../../lib/i18n';
+import { ShareProgramDialog } from './ShareProgram';
 import { MOD_KEY } from '../../lib/util';
 
 /** Programs, not counting archived ones, before the menu offers folders. */
@@ -146,6 +148,7 @@ function ServicePicker({ service, onAdd }: { service: Service | null; onAdd(kind
   const [addMenu, setAddMenu] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -329,6 +332,7 @@ function ServicePicker({ service, onAdd }: { service: Service | null; onAdd(kind
                   [<Pencil size={13} />, t('service.rename'), () => setRenaming(true), false],
                   [<CalendarDays size={13} />, t('service.date'), () => setDetailsOpen(true), false],
                   [<Copy size={13} />, t('service.duplicate'), () => duplicateService(service.id), false],
+                  [<Share2 size={13} />, t('programShare.menu'), () => setSharing(true), false],
                   [<Trash2 size={13} />, t('service.delete'), () => deleteService(service.id), true],
                 ] as const
               ).map(([icon, label, run, danger]) => (
@@ -364,6 +368,8 @@ function ServicePicker({ service, onAdd }: { service: Service | null; onAdd(kind
           onSave={(patch) => updateService(service.id, patch)}
         />
       )}
+
+      {service && sharing && <ShareProgramDialog service={service} onClose={() => setSharing(false)} />}
 
       {open && <ServiceBrowser open={service} onClose={() => setOpen(false)} />}
     </header>
