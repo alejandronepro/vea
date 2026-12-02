@@ -17,6 +17,7 @@ import {
   Search,
   MonitorSmartphone,
   Smartphone,
+  CalendarDays,
   Trash2,
   Video,
   X,
@@ -33,6 +34,7 @@ import { screenCue } from '../../domain/deck';
 import { useScreenShares, useScreenStream } from '../../state/screenShare';
 import type { FileRootName, ScreenShareInfo } from '../../../shared/ipc';
 import { useLibrary } from '../../state/libraryStore';
+import { dayLabel } from '../../state/inbox';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
@@ -415,9 +417,14 @@ function AssetTile({
           <div className="pointer-events-none absolute left-1.5 top-1.5 flex min-w-0 max-w-[calc(100%-12px)] gap-1">
             {asset.receivedFrom && (
               <Chip solid className="min-w-0">
-                <Smartphone size={10} className="mr-1 shrink-0" />
+                {asset.forDate ? (
+                  <CalendarDays size={10} className="mr-1 shrink-0" />
+                ) : (
+                  <Smartphone size={10} className="mr-1 shrink-0" />
+                )}
                 <span className="truncate">
                   {t('assets.receivedFrom')} {asset.receivedFrom}
+                  {asset.forDate ? ` · ${dayLabel(asset.forDate)}` : ''}
                 </span>
               </Chip>
             )}

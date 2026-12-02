@@ -3,6 +3,9 @@
 #   /           the site (./site), the page people download Vea from
 #   /updates/   the signed installer and latest.yml that installed copies poll
 #               (src/main/updater.ts); scripts/publish-update.mjs uploads here
+#   /enviar/    the page church members send files from (./site/enviar), and
+#               /enviar/api/, the mailbox behind it (./inbox, the "buzon"
+#               service below)
 #   /hymns/     the recordings the app downloads (src/main/hymnSync.ts), with
 #               hymns.json from ./make-hymn-manifest.sh, answered only to the
 #               app (see nginx.conf)
@@ -46,6 +49,30 @@ services:
       - traefik.http.routers.vea-web.entrypoints=websecure
       - traefik.http.routers.vea-web.tls.certresolver=myresolver
       - traefik.http.services.vea-web.loadbalancer.server.port=80
+
+  # Members' files for a service, waiting for Vea to fetch them. Python's
+  # standard library only (inbox/inbox.py), on the stock image, so nothing is
+  # built or installed on the Pi. Reached only through nginx above.
+  #   add a church:  docker exec vea-buzon python /app/inbox.py nuevo "Iglesia ..."
+  buzon:
+    image: python:3.12-alpine
+    container_name: vea-buzon
+    restart: unless-stopped
+    command: ["python", "-u", "/app/inbox.py"]
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./inbox:/app:ro
+      - ./buzon-data:/data
+    networks:
+      - default
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 96M
 
 networks:
   web:

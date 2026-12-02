@@ -35,7 +35,7 @@ import {
   MonitorUp,
   type LucideIcon,
 } from 'lucide-react';
-import type { Cue, CueKind, Service, ServiceFolder } from '../../../shared/types';
+import type { Asset, Cue, CueKind, Service, ServiceFolder } from '../../../shared/types';
 import {
   cueCount,
   cueTitle,
@@ -48,6 +48,8 @@ import {
 import { insertCues, sendCue, startService } from '../../state/actions';
 import { acceptsDrop, cuesFromDrop, endCueDrag } from '../../state/cueDrag';
 import { useLibrary } from '../../state/libraryStore';
+import { receivedFor } from '../../state/inbox';
+import { cueForFile } from '../../state/decks';
 import { usePlayback } from '../../state/playbackStore';
 import { Button, Chip, Dialog, Empty, Field, IconButton, Input, Select, Textarea } from '../../ui';
 import { t } from '../../lib/i18n';
@@ -940,6 +942,8 @@ function CueList({ service }: { service: Service }) {
       )}
       </div>
 
+      <ReceivedForDay service={service} />
+
       {rewording && (
         <AddItemDialog
           kind={rewording.kind === 'note' ? 'note' : 'section'}
@@ -964,6 +968,75 @@ function CueList({ service }: { service: Service }) {
       )}
 
     </>
+  );
+}
+
+/**
+ * Files members sent from home for this program's date, not in it yet. They
+ * wait here, under the rows, until the operator adds them: a file is never
+ * put into a program on its own, because only the operator knows where it goes.
+ */
+function ReceivedForDay({ service }: { service: Service }) {
+  const assets = useLibrary((s) => s.assets);
+  const waiting = useMemo(
+    () => receivedFor(service.date, assets, new Set(service.cues.map((cue) => cue.ref))),
+    [service.date, service.cues, assets],
+  );
+  const [adding, setAdding] = useState(false);
+  if (waiting.length === 0) return null;
+
+  async function add(list: Asset[]) {
+    setAdding(true);
+    try {
+      const cues = (await Promise.all(list.map((asset) => cueForFile(asset.path, asset.name)))).filter(
+        (cue): cue is Cue => !!cue,
+      );
+      // The member's note says what it is for; it rides along as the row's note.
+      cues.forEach((cue, i) => {
+        const note = list[i]?.receivedNote;
+        if (note && !cue.note) cue.note = note;
+      });
+      void insertCues(service.id, cues);
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  return (
+    <section className="rule-t shrink-0 px-2 pb-2 pt-1.5" data-received-for-day>
+      <header className="flex h-row items-center gap-2 px-1">
+        <span className="label min-w-0 flex-1 truncate">
+          {t('inbox.forThisDay')} · <span className="num">{waiting.length}</span>
+        </span>
+        {waiting.length > 1 && (
+          <Button tone="quiet" size="sm" disabled={adding} onClick={() => void add(waiting)}>
+            {t('inbox.addAll')}
+          </Button>
+        )}
+      </header>
+      <ul className="flex max-h-[calc(var(--row)*4)] flex-col overflow-y-auto">
+        {waiting.map((asset) => {
+          const Icon = asset.kind === 'video' ? Film : asset.kind === 'image' ? ImageIcon : Presentation;
+          return (
+            <li key={asset.id} className="flex items-center gap-2 rounded-control px-1 py-[3px] hover:bg-ink-800">
+              <Icon size={12} aria-hidden className="shrink-0 text-bone-faint" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-base text-bone-soft" title={asset.path}>
+                  {asset.name}
+                </p>
+                <p className="truncate text-small text-bone-faint">
+                  {t('assets.receivedFrom')} {asset.receivedFrom}
+                  {asset.receivedNote ? ` · ${asset.receivedNote}` : ''}
+                </p>
+              </div>
+              <Button tone="outline" size="sm" icon={<Plus size={11} />} disabled={adding} onClick={() => void add([asset])}>
+                {t('inbox.add')}
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

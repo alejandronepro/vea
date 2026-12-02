@@ -51,6 +51,10 @@ app: see **Checking your work** below.
   - `remote.ts` — the phone remote: an opt-in web page on the local network
     (Settings › Control remoto). Button presses go to the control window as
     commands; the control window sends back what the phone shows.
+  - `inbox.ts` — files church members send from home: the page at
+    `vea.valdezapps.com/enviar` (`deploy/web/site/enviar`) puts them in the
+    church's mailbox (`deploy/web/inbox/inbox.py`), and Vea fetches them into
+    the program planned for that day.
   - `paths.ts` — resource and data locations. 2.x writes to `userData/store`;
     `userData/vea-data` belongs to 1.x and is only ever read.
 - **`src/main/preload.ts`** — the only bridge. Everything the renderer can do is

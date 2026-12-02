@@ -25,6 +25,8 @@ import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
 import { useProgramSync } from '../../state/programSync';
+import { useInbox } from '../../state/inbox';
+import { toast } from '../../state/uiStore';
 import { useLibrary } from '../../state/libraryStore';
 import { flushAll } from '../../state/persist';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
@@ -184,6 +186,7 @@ export function SettingsPanel() {
           {section === 'data' && (
             <div className="flex flex-col gap-4">
               <SyncSection />
+              <InboxSection />
               <DataSection />
             </div>
           )}
@@ -869,6 +872,120 @@ function describeSync(info: { lastSync: string | null; error: string | null } | 
         ? `${t('settings.syncAgo')} ${minutes} min`
         : new Date(info.lastSync).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   return `${t('settings.syncDone')} ${when} · ${count} ${count === 1 ? t('settings.syncProgram') : t('settings.syncPrograms')}`;
+}
+
+/** The church's mailbox: members send files from home, Vea fetches them. */
+function InboxSection() {
+  const info = useInbox((s) => s.info);
+  const connect = useInbox((s) => s.connect);
+  const disconnect = useInbox((s) => s.disconnect);
+  const check = useInbox((s) => s.check);
+  const [key, setKey] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [joining, setJoining] = useState(false);
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => tick((n) => n + 1), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const on = !!info?.connected && !!info.code;
+
+  async function join() {
+    setJoining(true);
+    const result = await connect(key);
+    setJoining(false);
+    if (result?.code) {
+      setKey('');
+      setError(null);
+    } else {
+      setError(result?.error ?? t('inbox.keyHelp'));
+    }
+  }
+
+  return (
+    <Section title={t('inbox.title')} hint={t('inbox.hint')}>
+      {!on ? (
+        <Field label={t('inbox.keyLabel')} hint={error ?? t('inbox.keyHelp')}>
+          <form
+            className="flex items-center gap-2.5"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (key.trim()) void join();
+            }}
+          >
+            <Input
+              value={key}
+              onChange={(event) => setKey(event.target.value)}
+              spellCheck={false}
+              autoComplete="off"
+              className="selectable font-mono"
+            />
+            <Button tone="solid" type="submit" disabled={!key.trim() || joining}>
+              {t('inbox.connect')}
+            </Button>
+          </form>
+        </Field>
+      ) : (
+        <>
+          <Field label={`${t('inbox.link')} · ${info.church ?? ''}`}>
+            <div className="flex items-center gap-2.5">
+              <code
+                className="selectable min-w-0 flex-1 truncate rounded-control border border-ink-600 bg-ink-850 px-2 py-1.5 text-small text-bone-dim"
+                title={info.link ?? undefined}
+              >
+                {info.link}
+              </code>
+              <Button
+                tone="outline"
+                onClick={() =>
+                  void navigator.clipboard
+                    .writeText(info.link ?? '')
+                    .then(() => toast(t('inbox.copied'), { tone: 'good' }))
+                }
+              >
+                {t('inbox.copy')}
+              </Button>
+            </div>
+            <p className="text-small text-bone-faint">
+              {t('inbox.code')}: <span className="selectable font-mono text-bone-dim">{info.code}</span>
+            </p>
+          </Field>
+
+          <div className="flex items-center gap-2.5">
+            <p className={clsx('min-w-0 flex-1 text-small', info.error ? 'text-warn' : 'text-bone-dim')} role="status">
+              {info.busy ? t('inbox.checking') : describeInbox(info.lastCheck, info.error)}
+            </p>
+            <Button tone="outline" size="sm" disabled={info.busy} onClick={() => void check()}>
+              {t('inbox.checkNow')}
+            </Button>
+          </div>
+
+          <p className="text-small leading-relaxed text-bone-faint">{t('inbox.every')}</p>
+
+          <div className="rule-t flex items-center gap-2.5 pt-3.5">
+            <span className="min-w-0 flex-1 text-small text-bone-faint">{t('inbox.stopHint')}</span>
+            <Button tone="outline" size="sm" onClick={() => void disconnect()}>
+              {t('inbox.stop')}
+            </Button>
+          </div>
+        </>
+      )}
+    </Section>
+  );
+}
+
+function describeInbox(lastCheck: string | null, error: string | null): string {
+  if (error) return error;
+  if (!lastCheck) return t('inbox.notYet');
+  const minutes = Math.round((Date.now() - Date.parse(lastCheck)) / 60_000);
+  const when =
+    minutes < 1
+      ? t('settings.syncJustNow')
+      : minutes < 60
+        ? `${t('settings.syncAgo')} ${minutes} min`
+        : new Date(lastCheck).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  return `${t('inbox.checked')} ${when}`;
 }
 
 function DataSection() {

@@ -44,6 +44,7 @@ import { backupInfo, restoreBackup, revealBackups, saveBackupAs } from './backup
 import { saveProgramPdf } from './programPdf';
 import { listShares, viewerSignal } from './screenShare';
 import { installTemplateBackground } from './backgrounds';
+import { ackInbox, checkInbox, connectInbox, disconnectInbox, inboxInfo, inboxPending } from './inbox';
 import { chooseSyncFolder, noteDeleted, revealSyncFolder, runSync, stopSync, syncInfo } from './programSync';
 import { commitDeck, convertDeck, openRenderedDeck, writeDeckPage } from './slides';
 import {
@@ -355,6 +356,14 @@ export function registerIpc(): void {
   ipcMain.handle(CH.syncRun, (_e, snapshot: unknown) => runSync(snapshot));
   ipcMain.handle(CH.syncNoteDeleted, (_e, deleted: unknown) => noteDeleted(deleted));
   ipcMain.handle(CH.syncReveal, () => revealSyncFolder());
+
+  // ── Files from members ────────────────────────────────────────────────────
+  ipcMain.handle(CH.inboxInfo, () => inboxInfo());
+  ipcMain.handle(CH.inboxConnect, (_e, key: unknown) => connectInbox(key));
+  ipcMain.handle(CH.inboxDisconnect, () => disconnectInbox());
+  ipcMain.handle(CH.inboxCheck, () => checkInbox());
+  ipcMain.handle(CH.inboxPending, () => inboxPending());
+  ipcMain.handle(CH.inboxAck, (_e, ids: unknown) => ackInbox(ids));
 
   // ── Backups ───────────────────────────────────────────────────────────────
   ipcMain.handle(CH.backupInfo, () => backupInfo());

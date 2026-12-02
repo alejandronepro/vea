@@ -26,6 +26,7 @@ import { ScreenSoundHost } from './ScreenSoundHost';
 import { useScreenShareList } from '../state/screenShare';
 import { useUpdateStatus } from '../state/updateStatus';
 import { usePhoneRemote } from '../state/phoneRemote';
+import { useInboxLink } from '../state/inbox';
 import { useProgramSyncEngine } from '../state/programSync';
 import { useStreamOverlay } from '../state/streamOverlay';
 import '../state/hymnHistory';
@@ -61,6 +62,7 @@ export function App() {
 
   useHotkeys();
   usePhoneRemote();
+  useInboxLink();
   useScreenShareList();
   useProgramSyncEngine(libraryReady);
   useStreamOverlay();
