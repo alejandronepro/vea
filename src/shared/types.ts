@@ -555,8 +555,12 @@ export interface Asset {
   addedAt: string;
   /** A video saved to the Efectos gallery as an overlay loop. */
   effect?: boolean;
-  /** Sent from a presenter's phone: who sent it. */
+  /** Sent from a presenter's phone, or by a member from home: who sent it. */
   receivedFrom?: string;
+  /** A member's file: the ISO date of the service it was sent for. */
+  forDate?: string;
+  /** A member's file: what it is for, in their words. */
+  receivedNote?: string;
 }
 
 /** A notices ticker the operator saved to bring back another week. */

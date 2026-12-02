@@ -89,6 +89,14 @@ export const CH = {
   remotePair: 'remote:pair',
   remoteShare: 'remote:share',
   remoteReceived: 'remote:received',
+  // Files members send from home (src/main/inbox.ts)
+  inboxInfo: 'inbox:info',
+  inboxFiles: 'inbox:files',
+  inboxConnect: 'inbox:connect',
+  inboxDisconnect: 'inbox:disconnect',
+  inboxCheck: 'inbox:check',
+  inboxPending: 'inbox:pending',
+  inboxAck: 'inbox:ack',
   remoteForget: 'remote:forget',
   remoteRename: 'remote:rename',
   remoteCommand: 'remote:command',
@@ -338,6 +346,32 @@ export interface RemoteReceived {
   name: string;
   /** The presenter's name, or the device's when they gave none. */
   from: string;
+}
+
+/** The church's mailbox for files members send from home. */
+export interface InboxInfo {
+  connected: boolean;
+  /** The church's name on the server; null until the key is confirmed. */
+  church: string | null;
+  /** The code members type, and the link that carries it. */
+  code: string | null;
+  link: string | null;
+  lastCheck: string | null;
+  error: string | null;
+  busy: boolean;
+}
+
+/** A member's file, fetched onto this computer. */
+export interface InboxFile {
+  id: string;
+  path: string;
+  name: string;
+  /** The name the member typed. */
+  from: string;
+  /** ISO date of the service it is for; '' when unknown. */
+  forDate: string;
+  /** What it is for, in the member's words; may be ''. */
+  note: string;
 }
 
 /** What a presenter's page is told: their own files, and their file on screen. */
@@ -673,6 +707,19 @@ export interface VeaAPI {
   remoteShare(canPage: boolean): Promise<RemotePairing | null>;
   /** A presenter's file arrived. */
   onRemoteReceived(cb: (file: RemoteReceived) => void): () => void;
+
+  // ── Files from members, through the server ────────────────────────────────
+  inboxInfo(): Promise<InboxInfo>;
+  onInboxInfo(cb: (info: InboxInfo) => void): () => void;
+  /** Connect with the mailbox's key; `error` says why when it was not taken. */
+  inboxConnect(key: string): Promise<InboxInfo>;
+  inboxDisconnect(): Promise<InboxInfo>;
+  inboxCheck(): Promise<InboxInfo>;
+  /** Fetched files the library does not have yet. */
+  inboxPending(): Promise<InboxFile[]>;
+  onInboxFiles(cb: (files: InboxFile[]) => void): () => void;
+  /** These are in the library now. */
+  inboxAck(ids: string[]): Promise<void>;
   /** Stop a device (or every device) from controlling Vea. */
   remoteForget(id: string | 'all'): Promise<RemoteInfo>;
   remoteRename(id: string, name: string): Promise<RemoteInfo>;

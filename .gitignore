@@ -27,3 +27,6 @@ release/
 assets/hymnal-audio
 shots-local/
 assets/bin/
+
+# The mailbox server's files and church keys, on the server only
+deploy/web/buzon-data/

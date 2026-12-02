@@ -19,6 +19,7 @@ import { startHymnSync } from './hymnSync';
 import { stopDownloads } from './downloader';
 import { startRemote, stopRemote } from './remote';
 import { loadSyncConfig } from './programSync';
+import { startInbox } from './inbox';
 import { startStream, stopStream } from './stream';
 import { obsConnect, obsDisconnect } from './obs';
 import { obsLaunch } from './obsSetup';
@@ -101,6 +102,7 @@ function start(): void {
 
   startUpdater();
   startHymnSync();
+  startInbox();
   scheduleAutoBackup();
   if (settings.phoneRemote === true) void startRemote();
   if (settings.stream?.enabled === true) void startStream({ lan: settings.stream.lan, key: settings.stream.key });
