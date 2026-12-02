@@ -68,7 +68,7 @@ await control.keyboard.press('Enter');
 await shot('1-hymn');
 if (after) expect((await control.locator('[data-last-sung]').innerText()).includes('Cantado'), 'hymn says when it was last sung');
 await shot('2-program');
-if (after) expect(await control.locator('[data-repeat]').count() >= 2, 'program flags hymns sung in the last four weeks');
+if (after) expect(await control.locator('[data-repeat]').count() === 0, 'program rows carry no history note');
 
 // 4. History.
 await control.locator('input').first().fill('');

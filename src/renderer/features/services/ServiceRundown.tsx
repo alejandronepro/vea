@@ -52,8 +52,6 @@ import { usePlayback } from '../../state/playbackStore';
 import { Button, Chip, Dialog, Empty, Field, IconButton, Input, Select, Textarea } from '../../ui';
 import { t } from '../../lib/i18n';
 import { ShareProgramDialog } from './ShareProgram';
-import { ago, recentRepeat, shortDay } from '../../state/hymnHistory';
-import { useSettings } from '../../state/settingsStore';
 import { MOD_KEY } from '../../lib/util';
 
 /** Programs, not counting archived ones, before the menu offers folders. */
@@ -904,7 +902,6 @@ function CueList({ service }: { service: Service }) {
                   <span className="min-w-0 truncate">{cueTitle(cue)}</span>
                 </p>
                 {cue.note && <p className="truncate text-small text-bone-faint">{cue.note}</p>}
-                {cue.kind === 'hymn' && !isDone && !isLive && <RepeatNote number={parseInt(cue.ref, 10)} />}
               </button>
 
               {nested ? (
@@ -1137,22 +1134,6 @@ function AddItemDialog({
 }
 
 /** "3/9" while live, otherwise the total — only when there is more than one. */
-/**
- * A hymn in the program that was sung in the last four weeks says so, in
- * amber, while there is still time to pick another.
- */
-function RepeatNote({ number }: { number: number }) {
-  const dates = useLibrary((s) => s.recents.hymnDates);
-  const language = useSettings((s) => (s.settings.language === 'en' ? 'en' : 'es'));
-  const day = recentRepeat(dates, number);
-  if (!day) return null;
-  return (
-    <p data-repeat className="truncate text-small text-stage">
-      {t('history.sungAgo').replace('{ago}', ago(day, language)).replace('{day}', shortDay(day, language))}
-    </p>
-  );
-}
-
 function slideBadge(cue: Cue, slideIndex: number | null) {
   const total = estimateSlideCount(cue);
   if (total <= 1) return null;
