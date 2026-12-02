@@ -146,7 +146,7 @@ export function TitleRail() {
 
       <button
         type="button"
-        onClick={openPalette}
+        onClick={() => openPalette()}
         aria-label={t('nav.search')}
         title={t('nav.search')}
         className="no-drag flex h-[calc(30px*var(--ui-scale))] items-center gap-2 rounded-control border border-ink-600 bg-ink-850 pl-2.5 pr-1.5 text-small text-bone-soft transition-colors hover:border-ink-500 hover:text-bone"

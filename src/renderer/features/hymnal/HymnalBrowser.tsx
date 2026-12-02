@@ -15,6 +15,7 @@ import { AddToProgram } from '../services/AddToProgram';
 import { RowActions } from '../../app/RowActions';
 import { t } from '../../lib/i18n';
 import { TimingEditor } from './TimingEditor';
+import { ReadyCheck, SearchExamples, ThisWeek } from './StartCards';
 
 /**
  * The hymnal.
@@ -147,6 +148,10 @@ export function HymnalBrowser() {
         <HymnDetail hymn={hymn} />
       ) : (
         <HymnalStart
+          onSearch={(text) => {
+            setQuery(text);
+            inputRef.current?.focus();
+          }}
           onPick={setSelected}
           onJump={(number) => {
             // The whole list, scrolled so the section starts at the top.
@@ -182,7 +187,15 @@ const HYMNAL_SECTIONS: { name: string; first: number; last: number }[] = hymnal.
  * sections do the browsing job without the repeat: pick one and the list on
  * the left scrolls to it.
  */
-function HymnalStart({ onPick, onJump }: { onPick(number: number): void; onJump(number: number): void }) {
+function HymnalStart({
+  onSearch,
+  onPick,
+  onJump,
+}: {
+  onSearch(text: string): void;
+  onPick(number: number): void;
+  onJump(number: number): void;
+}) {
   const recentHymns = useLibrary((s) => s.recents.hymns);
   const recent = useMemo(
     () =>
@@ -196,17 +209,20 @@ function HymnalStart({ onPick, onJump }: { onPick(number: number): void; onJump(
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="flex flex-col gap-5 p-4">
+        <ThisWeek />
+        <ReadyCheck />
+
+        {/* A new install has no recents: the examples take that place, so the
+            page opens on what to type instead of an empty box. */}
+        {recent.length === 0 ? (
+          <SearchExamples onSearch={onSearch} />
+        ) : (
         <section>
           <header className="mb-2 flex items-center gap-2">
             <History size={13} className="text-bone-faint" />
             <h2 className="label">{t('hymnal.recent')}</h2>
           </header>
-
-          {recent.length === 0 ? (
-            <p className="rounded-panel border border-dashed border-ink-600 px-3.5 py-4 text-small text-bone-faint">
-              {t('hymnal.recentEmpty')}
-            </p>
-          ) : (
+          {(
             <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(210px*var(--ui-scale)),1fr))] gap-2">
               {recent.map((item) => (
                 <div
@@ -239,6 +255,7 @@ function HymnalStart({ onPick, onJump }: { onPick(number: number): void; onJump(
             </div>
           )}
         </section>
+        )}
 
         <section>
           <header className="mb-2 flex flex-col gap-0.5">

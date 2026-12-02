@@ -28,6 +28,7 @@ import type { ObsStatus } from '../../shared/ipc';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
 import { Transport } from './Transport';
+import { screenName } from '../features/hymnal/StartCards';
 
 type View = 'preview' | 'program';
 
@@ -52,6 +53,7 @@ export function Monitors() {
   const upNext = usePlayback((s) => s.upNext);
   const programLive = usePlayback((s) => s.live && !!s.current);
   const outputWindow = useSettings((s) => s.outputWindow);
+  const displays = useSettings((s) => s.displays);
   const openOutput = useSettings((s) => s.openOutput);
   const closeOutput = useSettings((s) => s.closeOutput);
 
@@ -96,6 +98,8 @@ export function Monitors() {
           </Button>
           <LiveButton
             open={outputWindow.open}
+            fullscreen={outputWindow.fullscreen}
+            screen={screenName(displays.find((d) => d.id === outputWindow.displayId))}
             onToggle={() => void (outputWindow.open ? closeOutput() : openOutput())}
           />
         </div>
@@ -114,6 +118,7 @@ export function Monitors() {
         flashKey={takeSignal}
         onThaw={() => setFreeze(false)}
         empty={outputWindow.open ? t('monitor.empty') : t('monitor.noOutput')}
+        idle={!onAir && !pick && !live.black}
         footer={<Transport />}
       />
 
@@ -295,7 +300,18 @@ function ObsGlance({ status, onOpen }: { status: ObsStatus; onOpen(): void }) {
  * it takes two clicks — the first asks — since one stray click used to take the
  * picture off the wall in the middle of a hymn.
  */
-function LiveButton({ open, onToggle }: { open: boolean; onToggle(): void }) {
+function LiveButton({
+  open,
+  fullscreen,
+  screen,
+  onToggle,
+}: {
+  open: boolean;
+  /** On a real second display, not floating as a window on this one. */
+  fullscreen: boolean;
+  screen: string;
+  onToggle(): void;
+}) {
   const [asking, setAsking] = useState(false);
   useEffect(() => {
     if (!asking) return;
@@ -316,14 +332,19 @@ function LiveButton({ open, onToggle }: { open: boolean; onToggle(): void }) {
   return (
     <button
       type="button"
-      title={asking ? t('live.confirmHint') : open ? t('live.onHint') : t('live.goHint')}
+      title={asking ? t('live.confirmHint') : open ? (fullscreen ? t('live.onHint') : t('live.floatingHint')) : t('live.goHint')}
       aria-pressed={open}
+      data-projector-state={!open ? 'closed' : fullscreen ? 'on' : 'floating'}
       onMouseDown={refusePointerFocus}
       onClick={click}
       className={clsx(
         'ml-1 flex h-7 items-center gap-1.5 rounded-control border px-2.5 text-small font-semibold transition-colors duration-100',
         asking
           ? 'border-onair bg-ink-900 text-onair'
+          : open && !fullscreen
+            // Open, but as a window on this screen: no projector is plugged
+            // in. Amber, because the room is not seeing it yet.
+            ? 'border-stage-edge bg-stage-soft text-stage hover:bg-ink-700'
           : open
             // Open is not on air: the window can be open over a black screen.
             // Red is kept for content the room is actually watching.
@@ -331,8 +352,16 @@ function LiveButton({ open, onToggle }: { open: boolean; onToggle(): void }) {
             : 'border-ink-500 text-bone-soft hover:border-onair-edge hover:text-onair',
       )}
     >
-      {asking ? null : open ? <MonitorIcon size={13} /> : <MonitorIcon size={13} />}
-      {asking ? t('live.confirm') : open ? t('live.on') : t('live.go')}
+      {asking ? null : <MonitorIcon size={13} />}
+      <span className="max-w-[22ch] truncate">
+        {asking
+          ? t('live.confirm')
+          : !open
+            ? t('live.go')
+            : fullscreen
+              ? t('live.onScreen').replace('{name}', screen)
+              : t('live.floating')}
+      </span>
     </button>
   );
 }
@@ -353,6 +382,8 @@ interface MonitorProps {
   compact?: boolean;
   /** Not on screen: the selected item, shown dimmed so it is never mistaken for air. */
   ghost?: boolean;
+  /** Nothing is on the screen: said inside the picture, where the eye already is. */
+  idle?: boolean;
 }
 
 function Monitor({
@@ -368,6 +399,7 @@ function Monitor({
   flashKey,
   compact,
   ghost,
+  idle,
 }: MonitorProps) {
   const { ref, scale } = useCanvasScale();
   const flash = useTakeFlash(flashKey);
@@ -440,6 +472,16 @@ function Monitor({
           <p className="absolute inset-0 flex items-center justify-center px-4 text-center text-small text-white/35">
             {empty}
           </p>
+        )}
+
+        {idle && (
+          <div
+            data-idle-screen
+            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-6 text-center"
+          >
+            <p className="text-mid font-semibold text-bone-dim">{t('monitor.idleTitle')}</p>
+            <p className="max-w-[36ch] text-small leading-snug text-bone-faint">{t('transport.idleHint')}</p>
+          </div>
         )}
 
         <div data-tally={kind === 'program' && armed ? 'on' : undefined} className={clsx('pointer-events-none absolute inset-0 z-10', edge)} />

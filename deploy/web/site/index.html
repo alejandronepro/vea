@@ -58,7 +58,7 @@
   .top { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; padding-bottom: 20px; }
   .mark { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; font-size: 1.25rem; text-decoration: none; }
   .mark:hover { color: var(--ink); }
-  .mark svg { width: 34px; height: 34px; }
+  .mark img { width: 34px; height: 34px; }
   .lang { display: inline-flex; padding: 3px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--rule); }
   .lang button {
     border: 0; background: none; cursor: pointer; padding: 5px 12px; border-radius: 999px;
@@ -125,16 +125,7 @@
 
 <header class="wrap top">
   <a class="mark" href="/">
-    <svg viewBox="100 100 824 824" aria-hidden="true">
-      <defs>
-        <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26211e"/><stop offset="1" stop-color="#14110f"/></linearGradient>
-        <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f6f3ee"/><stop offset="1" stop-color="#b9afa6"/></linearGradient>
-      </defs>
-      <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#tile)"/>
-      <rect x="232" y="256" width="560" height="44" rx="10" fill="#f6f3ee"/>
-      <path d="M262 340 L392 340 L512 640 L632 340 L762 340 L560 760 L464 760 Z" fill="url(#beam)"/>
-      <circle cx="512" cy="776" r="42" fill="#ff4a35"/>
-    </svg>
+    <img src="img/icon.svg" width="34" height="34" alt="">
     Vea
   </a>
   <div class="lang" role="group" aria-label="Idioma / Language">
@@ -156,8 +147,8 @@
     <p class="other"><span class="js-version"></span> · <a href="#descargar" data-t="hero.other">Windows y Mac</a></p>
 
     <figure class="shot">
-      <img src="img/hymn.webp" width="2000" height="1211" alt="" data-t-alt="shot.alt">
-      <figcaption data-t="shot.caption">El himno 246 en pantalla. La barra de abajo sigue la grabación.</figcaption>
+      <img src="img/hymn.webp" width="1440" height="872" alt="" data-t-alt="shot.alt">
+      <figcaption data-t="shot.caption">El himno 246 en pantalla. El marco rojo es lo que ve la sala.</figcaption>
     </figure>
   </div>
 
@@ -174,7 +165,7 @@
       </div>
       <div>
         <h3 data-t="p3.title">Todo el culto</h3>
-        <p data-t="p3.body">Programas, avisos, cuenta regresiva, imágenes y vídeo. Lo que está en pantalla siempre se marca en rojo.</p>
+        <p data-t="p3.body">Programas, avisos, cuenta regresiva, imágenes, vídeo y PowerPoint. Pase las diapositivas desde el teléfono. Lo que está en pantalla siempre se marca en rojo.</p>
       </div>
     </div>
   </section>
@@ -197,7 +188,7 @@
     <ol>
       <li><strong data-t="s1.title">Descargue y abra Vea.</strong> <span data-t="s1.body">Si Windows muestra un aviso, elija «Más información» y luego «Ejecutar de todas formas». En Mac, arrástrelo a Aplicaciones; si no se abre, vaya a Ajustes del Sistema, Privacidad y seguridad, y pulse «Abrir igualmente».</span></li>
       <li><strong data-t="s2.title">Ábralo y espere un momento.</strong> <span data-t="s2.body">Vea descarga las grabaciones de los himnos en segundo plano y mientras tanto las toca desde el servidor.</span></li>
-      <li><strong data-t="s3.title">Se actualiza solo.</strong> <span data-t="s3.body">En Windows, las versiones nuevas se instalan al cerrar Vea, nunca durante el culto. En Mac, descárguelo aquí otra vez.</span></li>
+      <li><strong data-t="s3.title">Se actualiza solo.</strong> <span data-t="s3.body">Las versiones nuevas se instalan al cerrar Vea, nunca durante el culto, en Windows y en Mac.</span></li>
     </ol>
   </section>
 </main>
@@ -215,15 +206,15 @@
       'hero.title': 'La letra en la pantalla, al ritmo del himno.',
       'hero.lede': 'Vea proyecta el himnario, la Biblia y los avisos del culto. La letra avanza sola con la grabación, así que quien opera también puede cantar.',
       'hero.other': 'Windows y Mac',
-      'shot.alt': 'Vea con el himno 246 en pantalla: la letra por estrofas y la vista de la pantalla al lado.',
-      'shot.caption': 'El himno 246 en pantalla. La barra de abajo sigue la grabación.',
+      'shot.alt': 'Vea con el himno 246 en pantalla: la letra por estrofas y, al lado, lo que ve la sala.',
+      'shot.caption': 'El himno 246 en pantalla. El marco rojo es lo que ve la sala.',
       'points.title': 'Pensado para quien opera la pantalla el sábado.',
       'p1.title': '613 himnos',
       'p1.body': 'Escriba el número y pulse Enviar. Vea pone la portada, toca la grabación y pasa la letra línea por línea.',
       'p2.title': 'La Biblia, al instante',
       'p2.body': 'Escriba «Salmos 23:1» o «sal 23». Reina-Valera y King James, una o las dos a la vez.',
       'p3.title': 'Todo el culto',
-      'p3.body': 'Programas, avisos, cuenta regresiva, imágenes y vídeo. Lo que está en pantalla siempre se marca en rojo.',
+      'p3.body': 'Programas, avisos, cuenta regresiva, imágenes, vídeo y PowerPoint. Pase las diapositivas desde el teléfono. Lo que está en pantalla siempre se marca en rojo.',
       'dl.title': 'Descargar Vea',
       'dl.body': 'Gratis, para Windows 10 y 11 y para Mac. Trae todo lo que necesita.',
       'dl.generic': 'Descargar Vea',
@@ -236,7 +227,7 @@
       's2.title': 'Ábralo y espere un momento.',
       's2.body': 'Vea descarga las grabaciones de los himnos en segundo plano y mientras tanto las toca desde el servidor.',
       's3.title': 'Se actualiza solo.',
-      's3.body': 'En Windows, las versiones nuevas se instalan al cerrar Vea, nunca durante el culto. En Mac, descárguelo aquí otra vez.',
+      's3.body': 'Las versiones nuevas se instalan al cerrar Vea, nunca durante el culto, en Windows y en Mac.',
       'footer': 'Vea, proyección para iglesias adventistas.',
       'footer.all': 'Todas las versiones',
     },
@@ -247,14 +238,14 @@
       'hero.lede': 'Vea projects hymns, Bible passages and announcements for the service. Lyrics follow the recording on their own, so whoever runs the screen can sing too.',
       'hero.other': 'Windows and Mac',
       'shot.alt': 'Vea with hymn 246 on screen: the lyrics by verse, with the screen preview beside them.',
-      'shot.caption': 'Hymn 246 on screen. The bar at the bottom follows the recording.',
+      'shot.caption': 'Hymn 246 on screen. The red frame is what the room sees.',
       'points.title': 'Made for whoever runs the screen on Sabbath.',
       'p1.title': '613 hymns',
       'p1.body': 'Type the number and press Send. Vea shows the title, plays the recording and moves the lyrics line by line.',
       'p2.title': 'The Bible, instantly',
       'p2.body': 'Type “Psalms 23:1” or “ps 23”. Reina-Valera and King James, one or both at once.',
       'p3.title': 'The whole service',
-      'p3.body': 'Programs, announcements, countdowns, images and video. Whatever is on screen is always marked in red.',
+      'p3.body': 'Programs, announcements, countdowns, images, video and PowerPoint. Move the slides from your phone. Whatever is on screen is always marked in red.',
       'dl.title': 'Download Vea',
       'dl.body': 'Free, for Windows 10 and 11 and for Mac. Everything it needs is included.',
       'dl.generic': 'Download Vea',
@@ -267,7 +258,7 @@
       's2.title': 'Open it and give it a moment.',
       's2.body': 'Vea downloads the hymn recordings in the background and plays them from the server meanwhile.',
       's3.title': 'It updates itself.',
-      's3.body': 'On Windows, new versions install when you close Vea, never during the service. On Mac, download it here again.',
+      's3.body': 'New versions install when you close Vea, never during the service, on Windows and Mac.',
       'footer': 'Vea, projection for Adventist churches.',
       'footer.all': 'All versions',
     },

@@ -104,7 +104,7 @@ check(await end.isEnabled(), 'End is available during a countdown');
 await end.click();
 await control.waitForTimeout(800);
 check((await screenText()) === '', 'End empties the projector');
-check((await barText()).includes('Nada en pantalla'), 'bar says nothing is on screen');
+check((await control.locator('[data-idle-screen]').count()) === 1, 'monitor says nothing is on screen');
 
 // ── Bible, messages, search ─────────────────────────────────────────────────
 await control.click('button:has-text("Biblia")');

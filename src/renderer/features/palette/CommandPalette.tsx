@@ -45,6 +45,7 @@ const MAX_PER_GROUP = 6;
 export function CommandPalette() {
   const open = useUi((s) => s.paletteOpen);
   const close = useUi((s) => s.closePalette);
+  const seed = useUi((s) => s.paletteSeed);
   const setTab = useUi((s) => s.setTab);
 
   const assets = useLibrary((s) => s.assets);
@@ -61,11 +62,12 @@ export function CommandPalette() {
 
   useEffect(() => {
     if (!open) return;
-    setQuery('');
+    setQuery(seed);
     setCursor(0);
     // A frame's delay lets the dialog mount before focus moves into it.
     const id = requestAnimationFrame(() => inputRef.current?.focus());
     return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const entries = useMemo<Entry[]>(() => {
