@@ -38,6 +38,8 @@ if (after) {
   expect(await control.locator('[data-idle-screen]').count() === 1, 'nothing on screen is said inside the monitor');
   expect(await control.locator('[data-search-examples] button').count() >= 3, 'search examples fill the middle');
   expect(await control.locator('[data-ready-check]').count() === 1, 'ready check is offered');
+  expect(await control.locator('[data-first-steps]').count() === 0, 'one setup list, not two');
+  expect(await control.locator('[data-ready="optional"] button').count() >= 1, 'phone and stream links kept');
   expect(/Proyector|proyector/.test(await control.locator('[data-projector-state]').innerText()), 'projector chip names the projector');
 }
 

@@ -67,6 +67,9 @@ export function ReadyCheck() {
   const services = useLibrary((s) => s.services);
   const activeServiceId = useLibrary((s) => s.activeServiceId);
   const createService = useLibrary((s) => s.createService);
+  const showStream = useSettings((s) => s.settings.showStream !== false);
+  const openPhone = useUi((s) => s.openPhone);
+  const setTab = useUi((s) => s.setTab);
   const [sync, setSync] = useState<HymnSyncStatus | null>(null);
 
   useEffect(() => {
@@ -135,6 +138,7 @@ export function ReadyCheck() {
     },
   ];
   const left = rows.filter((row) => !row.ok).length;
+  const link = 'text-small text-signal underline-offset-2 hover:underline';
 
   return (
     <section data-ready-check className="rounded-panel border border-ink-600 bg-ink-850 px-4 py-3">
@@ -162,6 +166,25 @@ export function ReadyCheck() {
             {row.action}
           </li>
         ))}
+        {/* Only some churches need these, so they never count as missing. */}
+        <li data-ready="optional" className="flex min-h-row items-center gap-3 py-1.5">
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink-700 text-bone-faint">
+            <Plus size={11} />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-base text-bone-dim">{t('first.optional')}</span>
+            <span className="flex flex-wrap gap-x-4 gap-y-0.5">
+              <button type="button" className={link} onClick={() => openPhone()}>
+                {t('first.phone')}
+              </button>
+              {showStream && (
+                <button type="button" className={link} onClick={() => setTab('stream')}>
+                  {t('first.stream')}
+                </button>
+              )}
+            </span>
+          </span>
+        </li>
       </ul>
     </section>
   );

@@ -51,7 +51,7 @@ await control.keyboard.press('ArrowRight');
 await wait(900);
 // 3. First steps while on air.
 await shot('3-hymn-live');
-if (after) expect(await control.locator('[data-first-steps="folded"]').count() === 1, 'first steps folded on air');
+// First steps moved into the start page's ready check in 0.1.62.
 
 // 5. Presenter.
 await tryc('button:has-text("Presentador")');
