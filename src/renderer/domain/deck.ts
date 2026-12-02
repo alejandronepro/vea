@@ -14,6 +14,7 @@ import type {
   CueOptions,
   Language,
   MessageSlideData,
+  MessagePreset,
   Service,
   SlidePayload,
   SlideSet,
@@ -222,6 +223,28 @@ function renderVerses(numbers: number[], verses: string[]): string {
 /** Re-exported: the shape is owned by the persisted schema, which has to be
  *  able to merge a stored style written by an older build over something. */
 export const MESSAGE_DEFAULTS = DEFAULT_MESSAGE_STYLE;
+
+/**
+ * A saved notice's look. A notice saved before an option existed keeps the
+ * look it had, and one saved with the old crawling layout opens as a lower
+ * third, the nearest thing that stays still.
+ */
+export function presetStyle(preset: MessagePreset): Omit<MessageSlideData, 'text'> {
+  return {
+    ...MESSAGE_DEFAULTS,
+    layout: preset.layout === 'ticker' ? 'lower-third' : preset.layout,
+    scale: preset.scale,
+    bold: preset.bold,
+    italic: preset.italic,
+    uppercase: preset.uppercase,
+    align: preset.align ?? MESSAGE_DEFAULTS.align,
+    vAlign: preset.vAlign ?? MESSAGE_DEFAULTS.vAlign,
+    color: preset.color ?? MESSAGE_DEFAULTS.color,
+    scrim: preset.scrim ?? MESSAGE_DEFAULTS.scrim,
+    lineHeight: preset.lineHeight ?? MESSAGE_DEFAULTS.lineHeight,
+    tickerSeconds: preset.tickerSeconds ?? MESSAGE_DEFAULTS.tickerSeconds,
+  };
+}
 
 function buildMessage(text: string, options?: CueOptions): SlidePayload {
   return {

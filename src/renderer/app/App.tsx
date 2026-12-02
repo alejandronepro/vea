@@ -28,6 +28,7 @@ import { useUpdateStatus } from '../state/updateStatus';
 import { usePhoneRemote } from '../state/phoneRemote';
 import { useProgramSyncEngine } from '../state/programSync';
 import { useStreamOverlay } from '../state/streamOverlay';
+import '../state/hymnHistory';
 import { useObsLink } from '../state/obs';
 import { baseName } from '../lib/assetUrl';
 import { Dialog, Kbd } from '../ui';

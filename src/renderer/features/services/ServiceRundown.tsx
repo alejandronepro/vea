@@ -21,6 +21,7 @@ import {
   SkipForward,
   Trash2,
   Undo2,
+  Share2,
 } from 'lucide-react';
 import {
   BookOpen,
@@ -50,6 +51,9 @@ import { useLibrary } from '../../state/libraryStore';
 import { usePlayback } from '../../state/playbackStore';
 import { Button, Chip, Dialog, Empty, Field, IconButton, Input, Select, Textarea } from '../../ui';
 import { t } from '../../lib/i18n';
+import { ShareProgramDialog } from './ShareProgram';
+import { ago, recentRepeat, shortDay } from '../../state/hymnHistory';
+import { useSettings } from '../../state/settingsStore';
 import { MOD_KEY } from '../../lib/util';
 
 /** Programs, not counting archived ones, before the menu offers folders. */
@@ -146,6 +150,7 @@ function ServicePicker({ service, onAdd }: { service: Service | null; onAdd(kind
   const [addMenu, setAddMenu] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -329,6 +334,7 @@ function ServicePicker({ service, onAdd }: { service: Service | null; onAdd(kind
                   [<Pencil size={13} />, t('service.rename'), () => setRenaming(true), false],
                   [<CalendarDays size={13} />, t('service.date'), () => setDetailsOpen(true), false],
                   [<Copy size={13} />, t('service.duplicate'), () => duplicateService(service.id), false],
+                  [<Share2 size={13} />, t('programShare.menu'), () => setSharing(true), false],
                   [<Trash2 size={13} />, t('service.delete'), () => deleteService(service.id), true],
                 ] as const
               ).map(([icon, label, run, danger]) => (
@@ -364,6 +370,8 @@ function ServicePicker({ service, onAdd }: { service: Service | null; onAdd(kind
           onSave={(patch) => updateService(service.id, patch)}
         />
       )}
+
+      {service && sharing && <ShareProgramDialog service={service} onClose={() => setSharing(false)} />}
 
       {open && <ServiceBrowser open={service} onClose={() => setOpen(false)} />}
     </header>
@@ -896,6 +904,7 @@ function CueList({ service }: { service: Service }) {
                   <span className="min-w-0 truncate">{cueTitle(cue)}</span>
                 </p>
                 {cue.note && <p className="truncate text-small text-bone-faint">{cue.note}</p>}
+                {cue.kind === 'hymn' && !isDone && !isLive && <RepeatNote number={parseInt(cue.ref, 10)} />}
               </button>
 
               {nested ? (
@@ -1128,6 +1137,22 @@ function AddItemDialog({
 }
 
 /** "3/9" while live, otherwise the total — only when there is more than one. */
+/**
+ * A hymn in the program that was sung in the last four weeks says so, in
+ * amber, while there is still time to pick another.
+ */
+function RepeatNote({ number }: { number: number }) {
+  const dates = useLibrary((s) => s.recents.hymnDates);
+  const language = useSettings((s) => (s.settings.language === 'en' ? 'en' : 'es'));
+  const day = recentRepeat(dates, number);
+  if (!day) return null;
+  return (
+    <p data-repeat className="truncate text-small text-stage">
+      {t('history.sungAgo').replace('{ago}', ago(day, language)).replace('{day}', shortDay(day, language))}
+    </p>
+  );
+}
+
 function slideBadge(cue: Cue, slideIndex: number | null) {
   const total = estimateSlideCount(cue);
   if (total <= 1) return null;

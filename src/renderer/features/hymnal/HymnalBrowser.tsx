@@ -16,6 +16,8 @@ import { RowActions } from '../../app/RowActions';
 import { t } from '../../lib/i18n';
 import { TimingEditor } from './TimingEditor';
 import { ReadyCheck, SearchExamples, ThisWeek } from './StartCards';
+import { HistoryDialog } from './HistoryDialog';
+import { ago, lastSung, recentRepeat, shortDay } from '../../state/hymnHistory';
 
 /**
  * The hymnal.
@@ -197,6 +199,7 @@ function HymnalStart({
   onJump(number: number): void;
 }) {
   const recentHymns = useLibrary((s) => s.recents.hymns);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const recent = useMemo(
     () =>
       recentHymns
@@ -221,7 +224,16 @@ function HymnalStart({
           <header className="mb-2 flex items-center gap-2">
             <History size={13} className="text-bone-faint" />
             <h2 className="label">{t('hymnal.recent')}</h2>
+            <button
+              type="button"
+              data-history-open
+              onClick={() => setHistoryOpen(true)}
+              className="ml-auto text-small text-signal underline-offset-2 hover:underline"
+            >
+              {t('history.open')}
+            </button>
           </header>
+          {historyOpen && <HistoryDialog onClose={() => setHistoryOpen(false)} onPick={(n) => { setHistoryOpen(false); onPick(n); }} />}
           {(
             <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(210px*var(--ui-scale)),1fr))] gap-2">
               {recent.map((item) => (
@@ -288,6 +300,23 @@ function HymnalStart({
         </section>
       </div>
     </div>
+  );
+}
+
+/** When this hymn was last on the screen: amber if it was in the last four weeks. */
+function LastSung({ number }: { number: number }) {
+  const dates = useLibrary((s) => s.recents.hymnDates);
+  const language = useSettings((s) => (s.settings.language === 'en' ? 'en' : 'es'));
+  const day = lastSung(dates, number);
+  if (!day) return null;
+  const recent = !!recentRepeat(dates, number);
+  return (
+    <>
+      <span className="text-bone-faint">·</span>
+      <span data-last-sung className={clsx('truncate', recent ? 'text-stage' : 'text-bone-faint')}>
+        {t('history.sungAgo').replace('{ago}', ago(day, language)).replace('{day}', shortDay(day, language))}
+      </span>
+    </>
   );
 }
 
@@ -435,6 +464,7 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
                 <span className="truncate italic text-bone-faint">{hymn.bibleReference}</span>
               </>
             )}
+            <LastSung number={hymn.number} />
           </p>
         </div>
 

@@ -169,6 +169,7 @@ const api: VeaAPI = {
   backupSave: () => ipcRenderer.invoke(CH.backupSave),
   backupRestore: () => ipcRenderer.invoke(CH.backupRestore),
   backupReveal: () => ipcRenderer.invoke(CH.backupReveal),
+  programPdf: (html: string, name: string) => ipcRenderer.invoke(CH.programPdf, html, name),
 
   // App
   appInfo: () => ipcRenderer.invoke(CH.appInfo),

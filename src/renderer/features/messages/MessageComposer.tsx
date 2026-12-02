@@ -21,7 +21,7 @@ import type {
   MessageVAlign,
   OutputState,
 } from '../../../shared/types';
-import { MESSAGE_DEFAULTS, messageCue } from '../../domain/deck';
+import { MESSAGE_DEFAULTS, messageCue, presetStyle } from '../../domain/deck';
 import { addCueToService, sendCue } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
@@ -39,6 +39,8 @@ import {
 import { AddToProgram } from '../services/AddToProgram';
 import { t } from '../../lib/i18n';
 import { TickerControl } from './TickerControl';
+import { AnnouncementLoop } from './AnnouncementLoop';
+import { useAnnouncementLoop } from '../../state/announcementLoop';
 import { MiniSlide, PickCard, PickList, PickRow } from './PickList';
 import { MESSAGE_TEMPLATES, pick } from '../../domain/messageTemplates';
 
@@ -80,13 +82,15 @@ export function MessagesPages() {
   const setPanel = useUi((s) => s.setPanel);
   const storedMode = useUi((s) => s.panels.messages.mode);
   const tickerOn = useSettings((s) => s.settings.ticker.show);
-  const page = tab === 'timer' ? 'countdown' : storedMode === 'ticker' ? 'ticker' : 'message';
+  const looping = useAnnouncementLoop((s) => s.running);
+  const page =
+    tab === 'timer' ? 'countdown' : storedMode === 'ticker' || storedMode === 'loop' ? storedMode : 'message';
 
   return (
     <div className="rule-b flex h-bar shrink-0 items-center gap-2 px-2.5">
       <Segmented
         value={page}
-        onChange={(value: 'message' | 'countdown' | 'ticker') => {
+        onChange={(value: 'message' | 'countdown' | 'ticker' | 'loop') => {
           if (value === 'countdown') return setTab('timer');
           setPanel('messages', { mode: value });
           setTab('messages');
@@ -95,8 +99,15 @@ export function MessagesPages() {
           { value: 'message', label: t('messages.modeMessage') },
           { value: 'countdown', label: t('nav.timer') },
           { value: 'ticker', label: t('ticker.title') },
+          { value: 'loop', label: t('loop.title') },
         ]}
       />
+      {looping && (
+        <span data-loop-on className="flex items-center gap-1.5 whitespace-nowrap text-micro font-bold uppercase tracking-[0.06em] text-onair">
+          <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
+          {t('loop.onAir')}
+        </span>
+      )}
       {tickerOn && (
         <span className="flex items-center gap-1.5 whitespace-nowrap text-micro font-bold uppercase tracking-[0.06em] text-onair">
           <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
@@ -117,7 +128,7 @@ export function MessageComposer() {
   // annoying thing this panel used to do.
   const { text, style: storedStyle, mode: storedMode = 'message' } = useUi((s) => s.panels.messages);
   // Transmisión and OBS were pages here before the stream had its own tab.
-  const mode = storedMode === 'ticker' ? 'ticker' : 'message';
+  const mode = storedMode === 'ticker' || storedMode === 'loop' ? storedMode : 'message';
   const setPanel = useUi((s) => s.setPanel);
   // "Cinta" is the notices ticker and nothing else. A message saved with the
   // old crawling layout opens as a lower third, the nearest thing that stays
@@ -142,6 +153,8 @@ export function MessageComposer() {
       <MessagesPages />
       {mode === 'ticker' ? (
         <TickerControl />
+      ) : mode === 'loop' ? (
+        <AnnouncementLoop />
       ) : (
     <div className="flex min-h-0 flex-1">
       {/* Templates and saved notices sit on the left, where every other
@@ -165,20 +178,7 @@ export function MessageComposer() {
         })}
         saved={presets.map((preset) => {
           // A notice saved before an option existed keeps the look it had.
-          const saved: Style = {
-            ...MESSAGE_DEFAULTS,
-            layout: preset.layout === 'ticker' ? 'lower-third' : preset.layout,
-            scale: preset.scale,
-            bold: preset.bold,
-            italic: preset.italic,
-            uppercase: preset.uppercase,
-            align: preset.align ?? MESSAGE_DEFAULTS.align,
-            vAlign: preset.vAlign ?? MESSAGE_DEFAULTS.vAlign,
-            color: preset.color ?? MESSAGE_DEFAULTS.color,
-            scrim: preset.scrim ?? MESSAGE_DEFAULTS.scrim,
-            lineHeight: preset.lineHeight ?? MESSAGE_DEFAULTS.lineHeight,
-            tickerSeconds: preset.tickerSeconds ?? MESSAGE_DEFAULTS.tickerSeconds,
-          };
+          const saved: Style = presetStyle(preset);
           return (
             <PickRow
               key={preset.id}

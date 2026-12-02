@@ -103,6 +103,11 @@ export interface Recents {
   hymns: number[];
   bible: string[];
   services: string[];
+  /**
+   * The days each hymn was on the screen, newest first, as local "YYYY-MM-DD",
+   * keyed by hymn number. Added in 0.1.63; older files have none.
+   */
+  hymnDates?: Record<string, string[]>;
 }
 
 export const DEFAULT_RECENTS: Recents = { hymns: [], bible: [], services: [] };
@@ -179,7 +184,13 @@ export interface PanelState {
   /** `setId` is the slide set open in Diapositivas. */
   assets: { mode: 'library' | 'browse' | 'download' | 'effects' | 'slides'; setId?: string; filter: 'all' | 'image' | 'video' | 'document' | 'audio' | 'received'; query: string };
   messages: { text: string; style: Omit<MessageSlideData, 'text'>; /** 'stream' and 'obs' are read from files written before Transmisión had its own tab. */
-    mode?: 'message' | 'ticker' | 'stream' | 'obs' };
+    mode?: 'message' | 'ticker' | 'loop' | 'stream' | 'obs';
+    /** Avisos en bucle: the saved notices picked, in order, and how they run. Added in 0.1.63. */
+    loopIds?: string[];
+    loopSeconds?: number;
+    loopUntil?: string;
+    loopCountdown?: boolean;
+  };
   timer: {
     mode: 'duration' | 'until';
     /** The clock time an "until" countdown ends at, "HH:MM". Empty until set. */

@@ -28,7 +28,8 @@ import { useProgramSync } from '../../state/programSync';
 import { useLibrary } from '../../state/libraryStore';
 import { flushAll } from '../../state/persist';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
-import { Button, Field, IconButton, Segmented, Select, Toggle } from '../../ui';
+import { Button, Field, IconButton, Input, Segmented, Select, Toggle } from '../../ui';
+import { parseCoordinates, sunset } from '../../domain/sunset';
 import { t } from '../../lib/i18n';
 import { MOD_KEY } from '../../lib/util';
 import { SetupSteps } from '../stream/SetupSteps';
@@ -265,6 +266,8 @@ function GeneralSection() {
         />
       </Field>
 
+      <ChurchLocation />
+
       <Toggle
         label={t('settings.previewFirst')}
         hint={t('settings.previewFirstHelp')}
@@ -282,6 +285,44 @@ function GeneralSection() {
         </Button>
       </div>
     </Section>
+  );
+}
+
+/**
+ * The church's coordinates, for the sunset times on the countdown page. Pasted
+ * from Google Maps, because nobody knows their latitude by heart and Vea has
+ * no business asking a web service where the church is.
+ */
+function ChurchLocation() {
+  const location = useSettings((s) => s.settings.churchLocation ?? null);
+  const update = useSettings((s) => s.update);
+  const language = useSettings((s) => (s.settings.language === 'en' ? 'en' : 'es'));
+  const [draft, setDraft] = useState(location ? `${location.lat}, ${location.lon}` : '');
+  const parsed = parseCoordinates(draft);
+  const bad = draft.trim() !== '' && !parsed;
+  const today = parsed ? sunset(new Date(), parsed.lat, parsed.lon) : null;
+
+  return (
+    <Field label={t('sunset.location')} hint={bad ? t('sunset.locationBad') : t('sunset.locationHint')}>
+      <div className="flex items-center gap-3">
+        <Input
+          value={draft}
+          placeholder="18.4861, -69.9312"
+          data-church-location
+          onChange={(event) => {
+            setDraft(event.target.value);
+            const next = parseCoordinates(event.target.value);
+            if (next || event.target.value.trim() === '') update({ churchLocation: next });
+          }}
+          className={clsx('w-56', bad && 'border-stage-edge')}
+        />
+        {today && (
+          <span className="text-small text-bone-dim">
+            {t('sunset.today')} {today.toLocaleTimeString(language, { hour: 'numeric', minute: '2-digit', hour12: true })}
+          </span>
+        )}
+      </div>
+    </Field>
   );
 }
 

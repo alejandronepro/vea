@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { Minus, Pause, Play, Plus, RotateCcw, X } from 'lucide-react';
+import { Minus, Pause, Play, Plus, RotateCcw, Sunset, X } from 'lucide-react';
 import type {
   CountdownSlideData,
   CountdownStyle,
@@ -16,6 +16,8 @@ import { stopTrack } from '../../state/hymnAudio';
 import { useOutput } from '../../state/outputStore';
 import { usePlayback } from '../../state/playbackStore';
 import { useUi } from '../../state/uiStore';
+import { useSettings } from '../../state/settingsStore';
+import { clockOf, sabbathSunsets } from '../../domain/sunset';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
 import { Button, IconButton, Input, PanelBar, refusePointerFocus, Segmented, Select } from '../../ui';
 import { AddToProgram } from '../services/AddToProgram';
@@ -218,6 +220,12 @@ export function TimerPanel() {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="grid gap-4 p-4 min-[900px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" data-countdown-layout>
           <div className="flex min-w-0 flex-col gap-3">
+            <SunsetRow
+              onPick={(time) => {
+                setMode('until');
+                setUntil(time);
+              }}
+            />
             <section className="rounded-panel border border-ink-600 bg-ink-850 px-4 py-3">
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <Segmented
@@ -816,4 +824,61 @@ function clockValue(epochMs: number): string {
 function secondsUntil(value: string): number {
   const target = clockTarget(value);
   return target === null ? 0 : Math.max(0, Math.round((target - Date.now()) / 1000));
+}
+
+/**
+ * Friday's and Saturday's sunset, for the church set in Ajustes. A tap sets a
+ * countdown to it: the Sabbath opens and closes at sunset, and "Faltan 12
+ * minutos para la puesta del sol" is a countdown churches already run by hand.
+ */
+function SunsetRow({ onPick }: { onPick(time: string): void }) {
+  const location = useSettings((s) => s.settings.churchLocation ?? null);
+  const language = useSettings((s) => (s.settings.language === 'en' ? 'en' : 'es'));
+  const setTab = useUi((s) => s.setTab);
+  if (!location) {
+    return (
+      <p data-sunset="unset" className="flex items-center gap-2 rounded-panel border border-dashed border-ink-600 px-3 py-2 text-small text-bone-dim">
+        <Sunset size={14} className="shrink-0 text-bone-faint" />
+        <span className="min-w-0 flex-1">{t('sunset.unset')}</span>
+        <button type="button" className="shrink-0 text-signal underline-offset-2 hover:underline" onClick={() => setTab('settings')}>
+          {t('sunset.set')}
+        </button>
+      </p>
+    );
+  }
+  const { friday, saturday, fridayDay, saturdayDay } = sabbathSunsets(location.lat, location.lon);
+  const now = Date.now();
+  const time = (d: Date) => d.toLocaleTimeString(language, { hour: 'numeric', minute: '2-digit', hour12: true });
+  const day = (d: Date) => d.toLocaleDateString(language, { weekday: 'long' });
+  const rows = [
+    { day: fridayDay, at: friday },
+    { day: saturdayDay, at: saturday },
+  ].filter((row): row is { day: Date; at: Date } => !!row.at);
+  return (
+    <section data-sunset="set" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-panel border border-ink-600 bg-ink-850 px-4 py-2.5">
+      <span className="flex items-center gap-2 text-small font-semibold text-bone">
+        <Sunset size={14} className="text-stage" />
+        {t('sunset.title')}
+      </span>
+      {rows.map((row) => {
+        const soon = row.at.getTime() > now && row.at.getTime() - now < 24 * 3_600_000;
+        return (
+          <button
+            key={row.day.toISOString()}
+            type="button"
+            title={t('sunset.pickHint')}
+            disabled={row.at.getTime() <= now}
+            onClick={() => onPick(clockOf(row.at))}
+            className={clsx(
+              'flex items-baseline gap-1.5 rounded-control border px-2.5 py-1 text-small transition-colors disabled:opacity-50',
+              soon ? 'border-signal-edge text-bone hover:bg-signal-soft' : 'border-ink-600 text-bone-dim hover:text-bone',
+            )}
+          >
+            <span className="first-letter:uppercase">{day(row.day)}</span>
+            <span className="num font-semibold">{time(row.at)}</span>
+          </button>
+        );
+      })}
+    </section>
+  );
 }

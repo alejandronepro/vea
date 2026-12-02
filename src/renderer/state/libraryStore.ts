@@ -102,6 +102,8 @@ interface LibraryState {
 
   // Recents
   noteHymn(number: number): void;
+  /** A hymn reached the screen today: kept for the history. */
+  noteHymnSung(number: number): void;
   noteBible(ref: string): void;
   noteService(id: string): void;
 
@@ -119,6 +121,12 @@ function stamp(service: Service): Service {
 
 function stampFolder(folder: ServiceFolder): ServiceFolder {
   return { ...folder, updatedAt: new Date().toISOString() };
+}
+
+/** Today on this computer's calendar, "YYYY-MM-DD". */
+export function localDay(at = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
 }
 
 function pushFront<T>(list: T[], value: T, limit = RECENT_LIMIT): T[] {
@@ -577,6 +585,17 @@ export const useLibrary = create<LibraryState>((set, get) => {
     // ── Recents ─────────────────────────────────────────────────────────────
     noteHymn(number) {
       const recents = { ...get().recents, hymns: pushFront(get().recents.hymns, number) };
+      set({ recents });
+      persist('recents', recents);
+    },
+
+    noteHymnSung(number) {
+      const day = localDay();
+      const dates = get().recents.hymnDates ?? {};
+      const was = dates[String(number)] ?? [];
+      if (was[0] === day) return;
+      const hymnDates = { ...dates, [String(number)]: [day, ...was.filter((d) => d !== day)].slice(0, 24) };
+      const recents = { ...get().recents, hymnDates };
       set({ recents });
       persist('recents', recents);
     },
