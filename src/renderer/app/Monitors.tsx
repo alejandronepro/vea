@@ -297,9 +297,7 @@ function ObsGlance({ status, onOpen }: { status: ObsStatus; onOpen(): void }) {
  *
  * It is named after the projector, not "En vivo": in a church that streams,
  * "en vivo" reads as the livestream, and the button never touched the stream.
- * Red with a lamp while the projector is open, because red is on air. Closing
- * it takes two clicks — the first asks — since one stray click used to take the
- * picture off the wall in the middle of a hymn.
+ * One click opens or closes it: the operator asked for it to be instant.
  */
 function LiveButton({
   open,
@@ -313,55 +311,30 @@ function LiveButton({
   screen: string;
   onToggle(): void;
 }) {
-  const [asking, setAsking] = useState(false);
-  useEffect(() => {
-    if (!asking) return;
-    const timer = setTimeout(() => setAsking(false), 3000);
-    return () => clearTimeout(timer);
-  }, [asking]);
-  useEffect(() => setAsking(false), [open]);
-
-  const click = () => {
-    if (open && !asking) {
-      setAsking(true);
-      return;
-    }
-    setAsking(false);
-    onToggle();
-  };
-
   return (
     <button
       type="button"
-      title={asking ? t('live.confirmHint') : open ? (fullscreen ? t('live.onHint') : t('live.floatingHint')) : t('live.goHint')}
+      title={open ? (fullscreen ? t('live.onHint') : t('live.floatingHint')) : t('live.goHint')}
       aria-pressed={open}
       data-projector-state={!open ? 'closed' : fullscreen ? 'on' : 'floating'}
       onMouseDown={refusePointerFocus}
-      onClick={click}
+      onClick={onToggle}
       className={clsx(
         'ml-1 flex h-7 items-center gap-1.5 rounded-control border px-2.5 text-small font-semibold transition-colors duration-100',
-        asking
-          ? 'border-onair bg-ink-900 text-onair'
-          : open && !fullscreen
-            // Open, but as a window on this screen: no projector is plugged
-            // in. Amber, because the room is not seeing it yet.
-            ? 'border-stage-edge bg-stage-soft text-stage hover:bg-ink-700'
-          : open
-            // Open is not on air: the window can be open over a black screen.
-            // Red is kept for content the room is actually watching.
-            ? 'border-ink-500 bg-ink-700 text-bone hover:bg-ink-600'
-            : 'border-ink-500 text-bone-soft hover:border-onair-edge hover:text-onair',
+        open && !fullscreen
+          // Open, but as a window on this screen: no projector is plugged
+          // in. Amber, because the room is not seeing it yet.
+          ? 'border-stage-edge bg-stage-soft text-stage hover:bg-ink-700'
+        : open
+          // Open is not on air: the window can be open over a black screen.
+          // Red is kept for content the room is actually watching.
+          ? 'border-ink-500 bg-ink-700 text-bone hover:bg-ink-600'
+          : 'border-ink-500 text-bone-soft hover:border-onair-edge hover:text-onair',
       )}
     >
-      {asking ? null : <MonitorIcon size={13} />}
+      <MonitorIcon size={13} />
       <span className="max-w-[22ch] truncate">
-        {asking
-          ? t('live.confirm')
-          : !open
-            ? t('live.go')
-            : fullscreen
-              ? t('live.onScreen').replace('{name}', screen)
-              : t('live.floating')}
+        {!open ? t('live.go') : fullscreen ? t('live.onScreen').replace('{name}', screen) : t('live.floating')}
       </span>
     </button>
   );

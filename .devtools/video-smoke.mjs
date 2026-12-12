@@ -28,6 +28,15 @@ const app = await electron.launch(
 await app.firstWindow();
 await new Promise((r) => setTimeout(r, 4000));
 
+// The projector no longer opens at start (0.1.70): press Proyector.
+{
+  const first = app.windows().find((w) => !w.url().includes('#/output'));
+  if (first && !app.windows().some((w) => w.url().includes('#/output'))) {
+    await first.locator('button[data-projector-state="closed"]').first().click({ timeout: 10000 }).catch(() => {});
+    for (let i = 0; i < 40 && !app.windows().some((w) => w.url().includes('#/output')); i++) await new Promise((r) => setTimeout(r, 250));
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+}
 const windows = app.windows();
 const control = windows.find((w) => !w.url().includes('#/output'));
 const output = windows.find((w) => w.url().includes('#/output'));

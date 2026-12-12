@@ -13,10 +13,10 @@ import {
 import { useEffect, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { useUi, type LibraryTab } from '../state/uiStore';
-import { Kbd } from '../ui';
 import { t } from '../lib/i18n';
 import { MOD_KEY } from '../lib/util';
 import { useUpdateStatus } from '../state/updateStatus';
+import { useUpdatedNotice } from '../features/settings/UpdatesSection';
 import { useObs } from '../state/obs';
 import { useSettings } from '../state/settingsStore';
 import { isLive } from '../features/stream/ObsControl';
@@ -53,6 +53,7 @@ export function TitleRail() {
   const openPalette = useUi((s) => s.openPalette);
   const openSettings = useUi((s) => s.openSettings);
   const update = useUpdateStatus();
+  useUpdatedNotice(update?.current);
   // The stream is a second output: while it is up, its tab carries a red lamp
   // so the operator can see it from any other tab.
   const streaming = useObs((s) => isLive(s.status));
@@ -144,23 +145,20 @@ export function TitleRail() {
 
       <PhoneButton />
 
+      {/*
+       * Search is one icon now: the rail had grown crowded, and Ctrl K (or
+       * just typing in any panel) reaches the same search. The tooltip names
+       * the shortcut.
+       */}
       <button
         type="button"
         onClick={() => openPalette()}
         aria-label={t('nav.search')}
-        title={t('nav.search')}
-        className="no-drag flex h-[calc(30px*var(--ui-scale))] items-center gap-2 rounded-control border border-ink-600 bg-ink-850 pl-2.5 pr-1.5 text-small text-bone-soft transition-colors hover:border-ink-500 hover:text-bone"
+        title={`${t('nav.search')} (${MOD_KEY === '⌘' ? '⌘K' : 'Ctrl K'})`}
+        data-search-button
+        className="no-drag flex h-[calc(30px*var(--ui-scale))] w-[calc(32px*var(--ui-scale))] items-center justify-center rounded-control text-bone-soft transition-colors hover:bg-ink-700 hover:text-bone"
       >
-        <Search size={13} />
-        {/*
-         * The word stays at every width: typing is the fastest way to
-         * anything in Vea, and a volunteer will not know what Ctrl K means.
-         * The shortcut hint is what goes when the rail runs short.
-         */}
-        <span>{t('nav.searchShort')}</span>
-        <span className={DRAWS_OWN_CONTROLS ? 'hidden min-[1440px]:inline' : 'hidden lg:inline'}>
-          <Kbd>{MOD_KEY === '⌘' ? '⌘K' : 'Ctrl K'}</Kbd>
-        </span>
+        <Search size={15} />
       </button>
 
       <button

@@ -20,7 +20,7 @@ import type {
 } from './types';
 
 /** Bump when a stored shape changes, and add a step to `MIGRATIONS`. */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /** The only keys the store will read or write. Anything else is rejected. */
 export const STORE_KEYS = [
@@ -77,7 +77,7 @@ export const DEFAULT_SETTINGS: Settings = {
   uiScale: 'normal',
   previewFirst: false,
   outputDisplay: 'auto',
-  openOutputOnLaunch: true,
+  openOutputOnLaunch: false,
   houseBackgroundId: null,
   clock: { show: false, position: 'bottom-right' },
   ticker: { show: false, text: '', label: 'Avisos', position: 'bottom', speed: 'normal' },
@@ -283,6 +283,17 @@ const MIGRATIONS: Record<number, MigrationStep> = {
     const theme = asRecord(settings.theme);
     if (!('theme' in settings)) return data;
     return { ...settings, theme: { ...theme, showSlideLabel: false } };
+  },
+  /**
+   * v3 → v4 — the projector no longer opens by itself when Vea starts. The
+   * operator opens it with Proyector when the service begins; Ajustes ›
+   * Pantalla turns the old behaviour back on.
+   */
+  3: (key, data) => {
+    if (key !== 'settings') return data;
+    const settings = asRecord(data);
+    if (!('openOutputOnLaunch' in settings)) return data;
+    return { ...settings, openOutputOnLaunch: false };
   },
 };
 
