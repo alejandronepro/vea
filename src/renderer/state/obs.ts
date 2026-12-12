@@ -83,6 +83,34 @@ export function guessScenes(scenes: string[]): Record<ObsSceneMoment, string> {
   };
 }
 
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const CAMERA = /camara|camera|\bcam\b|pulpito|predicador/;
+const PROJECTOR = /proyector|projector|pantalla|screen|slide|diapositiva|presentacion|letra|biblia/;
+
+/** What a scene shows, from its name: the camera, the projector, or both. */
+export function sceneKind(scene: string): 'camera' | 'projector' | 'both' | 'other' {
+  const name = fold(scene);
+  const cam = CAMERA.test(name);
+  const proj = PROJECTOR.test(name);
+  return cam && proj ? 'both' : cam ? 'camera' : proj ? 'projector' : 'other';
+}
+
+/**
+ * The scenes most services switch between, guessed from their names: the
+ * camera, the camera with the projector, and the projector. The shortest name
+ * of each kind wins, so "camera" beats "camera zoomed".
+ */
+export function guessFavorites(scenes: string[]): string[] {
+  const pick = (kind: ReturnType<typeof sceneKind>) =>
+    scenes.filter((scene) => sceneKind(scene) === kind).sort((a, b) => a.length - b.length)[0];
+  return [pick('camera'), pick('both'), pick('projector')].filter((scene): scene is string => !!scene);
+}
+
+/** The scenes shown big: the operator's own choice, or the guess. */
+export function favoriteScenes(scenes: string[], pinned: string[] | undefined): string[] {
+  return pinned ? pinned.filter((scene) => scenes.includes(scene)) : guessFavorites(scenes);
+}
+
 /** OBS answered: setup is done, and the Transmisión tab can run the stream. */
 function markReady(): void {
   const save = () => {

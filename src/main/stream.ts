@@ -14,6 +14,7 @@ import fs from 'fs';
 import http from 'http';
 import type { StreamInfo } from '../shared/ipc';
 import {
+  LOWER_THIRD_MOTIONS,
   LOWER_THIRD_STYLES,
   LOWER_THIRD_CSS,
   LOWER_THIRD_HEIGHT,
@@ -47,20 +48,24 @@ function text(value: unknown, max: number): string {
 function clean(value: unknown): LowerThirdFrame {
   const v = (value ?? {}) as Record<string, unknown>;
   const accent = text(v.accent, 16);
-  const style = LOWER_THIRD_STYLES.find((s) => s === v.style);
+  const look = {
+    style: LOWER_THIRD_STYLES.find((s) => s === v.style),
+    motion: LOWER_THIRD_MOTIONS.find((m) => m === v.motion),
+    opacity: typeof v.opacity === 'number' && Number.isFinite(v.opacity) ? v.opacity : undefined,
+  };
   switch (v.kind) {
     case 'card':
-      return { kind: 'card', title: text(v.title, 120), subtitle: text(v.subtitle, 160), accent, style };
+      return { kind: 'card', title: text(v.title, 120), subtitle: text(v.subtitle, 160), accent, ...look };
     case 'lyrics':
       return {
         kind: 'lyrics',
         lines: Array.isArray(v.lines) ? v.lines.slice(0, 8).map((l) => text(l, 160)) : [],
         caption: text(v.caption, 160),
         accent,
-        style,
+        ...look,
       };
     case 'verse':
-      return { kind: 'verse', text: text(v.text, 900), reference: text(v.reference, 120), accent, style };
+      return { kind: 'verse', text: text(v.text, 900), reference: text(v.reference, 120), accent, ...look };
     default:
       return NO_LOWER_THIRD;
   }
