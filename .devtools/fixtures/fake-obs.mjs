@@ -169,6 +169,22 @@ export function startFakeObs({
           broadcast('StreamStateChanged', { outputActive: false, outputState: 'OBS_WEBSOCKET_OUTPUT_STOPPED' });
         }, 600);
         return;
+      case 'GetSourceFilterList':
+        return reply(c, d, { filters: (state.filters?.[r.sourceName] ?? []).map((f) => ({ ...f })) });
+      case 'CreateSourceFilter': {
+        state.filters ??= {};
+        const list = (state.filters[r.sourceName] ??= []);
+        if (list.some((f) => f.filterName === r.filterName)) return reply(c, d, {}, false, 'already exists');
+        list.push({ filterName: r.filterName, filterKind: r.filterKind, filterSettings: r.filterSettings });
+        return reply(c, d);
+      }
+      case 'RemoveSourceFilter': {
+        const list = state.filters?.[r.sourceName] ?? [];
+        const i = list.findIndex((f) => f.filterName === r.filterName);
+        if (i < 0) return reply(c, d, {}, false, 'No filter');
+        list.splice(i, 1);
+        return reply(c, d);
+      }
       case 'PressInputPropertiesButton':
         if (!state.inputs[r.inputName]) return reply(c, d, {}, false, 'No source was found');
         state.pressed = [...(state.pressed ?? []), `${r.inputName}:${r.propertyName}`];
