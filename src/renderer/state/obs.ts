@@ -109,8 +109,10 @@ export function useObsLink(): void {
       useObs.setState({ status });
       if (status.state === 'connected') {
         markReady();
-        void serveBand().catch(() => {});
-        void refreshBandScenes();
+        // Serve first, so the scene check can point OBS at the live address.
+        void serveBand()
+          .catch(() => {})
+          .then(() => refreshBandScenes());
       }
     });
     const stopStatus = api.onObsStatus((status) => {
@@ -120,8 +122,10 @@ export function useObsLink(): void {
       // which scenes carry it, so the Transmisión tab can say what is missing.
       if (status.state === 'connected' && was !== 'connected') {
         markReady();
-        void serveBand().catch(() => {});
-        void refreshBandScenes();
+        // Serve first, so the scene check can point OBS at the live address.
+        void serveBand()
+          .catch(() => {})
+          .then(() => refreshBandScenes());
       }
       if (status.state !== 'connected') useBandScenes.setState({ scenes: null });
     });
