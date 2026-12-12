@@ -100,7 +100,7 @@ await c.waitForTimeout(1500);
 await shot('3-tab-connected');
 expect(!(await c.locator('text=OBS todavía no recibe los rótulos').count()), 'band is served without a trip to Ajustes');
 expect(await c.locator('[data-band-notice]').count(), 'tab says no scene carries the band yet');
-expect(!(await c.locator('h3:has-text("Ideas para escribir")').count()), 'ideas folded behind Más opciones');
+expect(!(await c.locator('h3:has-text("Diseño")').count()), 'design folded behind Más opciones');
 
 if (!before) {
   await c.click('[data-band-notice] button:has-text("Ponerlos en todas las escenas")');
@@ -114,7 +114,7 @@ if (!before) {
   await scroll(900);
   await c.waitForTimeout(200);
   await shot('4-more-open');
-  expect(await c.locator('h3:has-text("Ideas para escribir")').count(), 'Más opciones shows design and ideas');
+  expect(await c.locator('h3:has-text("Diseño")').count(), 'Más opciones shows the design');
   await scroll(0);
 }
 

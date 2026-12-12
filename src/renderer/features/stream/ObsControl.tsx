@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { AlertTriangle, CheckCircle2, Eye, EyeOff, Loader, MonitorPlay, Play, Plug, Settings2, Square, Unplug, Volume2, VolumeX } from 'lucide-react';
+import { AlertTriangle, Camera, CheckCircle2, Clapperboard, Eye, EyeOff, Loader, Pin, PinOff, Presentation, SquareSplitHorizontal, MonitorPlay, Play, Plug, Settings2, Square, Unplug, Volume2, VolumeX } from 'lucide-react';
 import type { ObsAudioInput, ObsLocalInfo, ObsServiceInfo, ObsStatus } from '../../../shared/ipc';
 import { obsWhere, type ObsSettings } from '../../../shared/types';
 import { DEFAULT_SETTINGS } from '../../../shared/schema';
-import { OBS_MOMENTS, guessScenes, obsMoment, useObs, useObsShot } from '../../state/obs';
+import { OBS_MOMENTS, favoriteScenes, guessScenes, obsMoment, sceneKind, useObs, useObsShot } from '../../state/obs';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
 import { useUi } from '../../state/uiStore';
@@ -66,15 +66,12 @@ export function ObsScenes() {
 
   return (
     <div className="flex flex-col gap-3">
-      <header className="flex h-5 items-baseline gap-2">
-        <h2 className="text-mid font-semibold text-bone">{t('obs.scenes')}</h2>
-        {connected && status.scenes.length > 0 && (
-          <span className="truncate text-small text-bone-faint">{t('obs.scenesHint')}</span>
-        )}
-      </header>
+      {!(connected && status.scenes.length > 0) && (
+        <h2 className="flex h-5 items-center text-mid font-semibold text-bone">{t('obs.scenes')}</h2>
+      )}
       {connected ? (
         status.scenes.length > 0 ? (
-          <SceneButtons status={status} size="lg" />
+          <SceneBoard status={status} pinned={obs.pinned} onPin={(pinned) => setObs({ pinned })} />
         ) : (
           <p className="text-small text-bone-faint">{t('obs.scenesEmpty')}</p>
         )
@@ -630,6 +627,134 @@ function Preflight({ onClose, onGo }: { onClose(): void; onGo(): void }) {
         </div>
       </div>
     </Dialog>
+  );
+}
+
+const KIND_ICON = { camera: Camera, projector: Presentation, both: SquareSplitHorizontal, other: Clapperboard };
+
+/**
+ * Transmisión's scenes. The few a service switches between all morning are
+ * big tiles on top; the rest are smaller below. Which ones go on top is
+ * guessed from the names until the operator picks them in "Elegir principales",
+ * where a press pins or unpins instead of switching, so arranging them never
+ * changes the stream.
+ */
+function SceneBoard({
+  status,
+  pinned,
+  onPin,
+}: {
+  status: ObsStatus;
+  pinned: string[] | undefined;
+  onPin(pinned: string[]): void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const top = favoriteScenes(status.scenes, pinned);
+  const rest = status.scenes.filter((scene) => !top.includes(scene));
+  const toggle = (scene: string) =>
+    onPin(top.includes(scene) ? top.filter((s) => s !== scene) : [...top, scene]);
+
+  return (
+    <div className="flex flex-col gap-2" data-scene-board>
+      <header className="flex h-5 items-baseline gap-2">
+        <h2 className="text-mid font-semibold text-bone">{t('obs.scenes')}</h2>
+        <button
+          type="button"
+          onClick={() => setEditing(!editing)}
+          aria-pressed={editing}
+          data-pin-edit
+          className={clsx(
+            'ml-auto flex shrink-0 items-center gap-1 self-center text-small',
+            editing ? 'font-medium text-signal' : 'text-bone-dim hover:text-bone',
+          )}
+        >
+          {editing ? <CheckCircle2 size={12} /> : <Pin size={12} />}
+          {t(editing ? 'obs.pinDone' : 'obs.pinEdit')}
+        </button>
+      </header>
+
+      {editing && <p className="-mt-1 text-small leading-snug text-bone-faint">{t('obs.pinHint')}</p>}
+      {editing ? (
+        <ul className="flex flex-col gap-1">
+          {status.scenes.map((scene) => {
+            const on = top.includes(scene);
+            const Icon = KIND_ICON[sceneKind(scene)];
+            return (
+              <li key={scene}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggle(scene)}
+                  className={clsx(
+                    'flex h-row w-full items-center gap-2 rounded-control border px-2.5 text-left text-base transition-colors',
+                    on ? 'border-signal-edge bg-signal-soft text-signal' : 'border-ink-600 text-bone-soft hover:border-ink-500',
+                  )}
+                >
+                  <Icon size={14} className="shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{scene}</span>
+                  {on ? (
+                    <span className="num shrink-0 text-small">{top.indexOf(scene) + 1}</span>
+                  ) : (
+                    <PinOff size={12} className="shrink-0 text-bone-faint" />
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <>
+          {top.length > 0 && (
+            <div className={clsx('grid gap-2', top.length === 1 ? 'grid-cols-1' : top.length === 2 || top.length === 4 ? 'grid-cols-2' : 'grid-cols-3')} data-scene-top>
+              {top.map((scene) => (
+                <SceneTile key={scene} scene={scene} current={status.scene === scene} big />
+              ))}
+            </div>
+          )}
+          {rest.length > 0 && (
+            <>
+              {top.length > 0 && <h3 className="label mt-1">{t('obs.otherScenes')}</h3>}
+              <div className="grid grid-cols-2 gap-1.5">
+                {rest.map((scene) => (
+                  <SceneTile key={scene} scene={scene} current={status.scene === scene} />
+                ))}
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function SceneTile({ scene, current, big }: { scene: string; current: boolean; big?: boolean }) {
+  const Icon = KIND_ICON[sceneKind(scene)];
+  return (
+    <button
+      type="button"
+      aria-pressed={current}
+      title={scene}
+      onClick={() => void window.vea.obsSetScene(scene)}
+      className={clsx(
+        'flex min-w-0 items-center rounded-control border transition-colors duration-100',
+        big
+          ? 'h-[calc(100px*var(--ui-scale))] flex-col justify-center gap-1.5 px-2 text-mid'
+          : 'h-[calc(40px*var(--ui-scale))] justify-center gap-1.5 px-2 text-base',
+        current
+          ? 'border-onair-edge bg-onair-soft font-semibold text-onair'
+          : 'border-ink-600 bg-ink-800 text-bone-soft hover:border-ink-500 hover:bg-ink-700 hover:text-bone',
+      )}
+    >
+      {big ? (
+        <span className="relative">
+          <Icon size={26} strokeWidth={1.6} className={current ? 'text-onair' : 'text-bone-dim'} />
+          {current && <span className="lamp absolute -right-2 -top-0.5 h-2 w-2 rounded-full bg-onair" />}
+        </span>
+      ) : (
+        current && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-onair" />
+      )}
+      <span className={clsx('max-w-full', big ? 'line-clamp-2 break-words text-center leading-tight' : 'truncate')}>{scene}</span>
+    </button>
   );
 }
 

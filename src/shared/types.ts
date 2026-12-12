@@ -684,6 +684,11 @@ export interface ObsSettings {
    * network. Unset in files written before the choice existed; see `obsWhere`.
    */
   where?: 'here' | 'other';
+  /**
+   * The scenes shown big at the top of Transmisión, in order. Unset: guessed
+   * from the names (camera, camera + projector, projector).
+   */
+  pinned?: string[];
   /** With OBS on this computer: open it when Vea opens. */
   launchWithVea?: boolean;
   /**
@@ -717,13 +722,19 @@ export interface StreamSettings {
   names: StreamName[];
   /** Look of the band. Optional so older files still load. */
   style?: LowerThirdStyle;
+  /** How solid the band's panel is, 0.3–1; unset uses each design's own. */
+  opacity?: number;
+  /** How the band comes on and goes off. */
+  motion?: LowerThirdMotion;
   /** Also serve the page to a streaming computer on the local network. */
   lan?: boolean;
   /** Secret part of the network address, so only who has it can load the page. */
   key?: string;
 }
 
-export type LowerThirdStyle = 'clasico' | 'claro' | 'franja' | 'minimo';
+export type LowerThirdStyle = 'clasico' | 'claro' | 'franja' | 'minimo' | 'destello' | 'cinta';
+
+export type LowerThirdMotion = 'subir' | 'fundido' | 'deslizar' | 'barrido';
 
 // ── Filesystem browsing ─────────────────────────────────────────────────────
 
