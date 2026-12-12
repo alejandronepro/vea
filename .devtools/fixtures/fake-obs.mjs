@@ -169,6 +169,10 @@ export function startFakeObs({
           broadcast('StreamStateChanged', { outputActive: false, outputState: 'OBS_WEBSOCKET_OUTPUT_STOPPED' });
         }, 600);
         return;
+      case 'PressInputPropertiesButton':
+        if (!state.inputs[r.inputName]) return reply(c, d, {}, false, 'No source was found');
+        state.pressed = [...(state.pressed ?? []), `${r.inputName}:${r.propertyName}`];
+        return reply(c, d);
       case 'GetStats':
         return reply(c, d, { cpuUsage: state.cpu, activeFps: 30, renderSkippedFrames: 0, outputSkippedFrames: 0 });
       default:
