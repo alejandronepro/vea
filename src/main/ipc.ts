@@ -19,6 +19,8 @@ import {
   obsScreenshot,
   obsService,
   obsSetMute,
+  obsLeveling,
+  obsSetLeveling,
   obsSetOverlayScenes,
   obsSetScene,
   obsSetStreaming,
@@ -159,6 +161,8 @@ export function registerIpc(): void {
   ipcMain.handle(CH.obsSetScene, (_e, scene: unknown) => obsSetScene(scene));
   ipcMain.handle(CH.obsSetStreaming, (_e, on: unknown) => obsSetStreaming(on));
   ipcMain.handle(CH.obsSetMute, (_e, input: unknown, muted: unknown) => obsSetMute(input, muted));
+  ipcMain.handle(CH.obsLeveling, () => obsLeveling());
+  ipcMain.handle(CH.obsSetLeveling, (_e, on: unknown) => obsSetLeveling(on));
   ipcMain.handle(CH.obsScreenshot, () => obsScreenshot());
   ipcMain.handle(CH.obsFind, (_e, port: unknown) => obsFind(port));
   ipcMain.handle(CH.obsService, () => obsService());

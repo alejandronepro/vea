@@ -40,10 +40,10 @@ export function streamSettings(): StreamSettings {
 }
 
 /** The band's look, as the operator chose it in Transmisión. */
-export type BandLook = Pick<StreamSettings, 'style' | 'opacity' | 'motion'>;
+export type BandLook = Pick<StreamSettings, 'style' | 'opacity'>;
 
 export function bandLook(stream: StreamSettings | undefined): BandLook {
-  return { style: stream?.style, opacity: stream?.opacity, motion: stream?.motion };
+  return { style: stream?.style, opacity: stream?.opacity };
 }
 
 /** What the projector would put in the band, ignoring any name card. */
@@ -97,8 +97,7 @@ export function useStreamFrame(): LowerThirdFrame {
   const follow = useSettings((s) => s.settings.stream?.follow ?? true);
   const style = useSettings((s) => s.settings.stream?.style);
   const opacity = useSettings((s) => s.settings.stream?.opacity);
-  const motion = useSettings((s) => s.settings.stream?.motion);
-  return streamFrame(live, card, follow, { style, opacity, motion });
+  return streamFrame(live, card, follow, { style, opacity });
 }
 
 /** Mounted once, at the App root: keeps the OBS page in step. */

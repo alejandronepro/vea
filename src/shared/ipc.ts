@@ -126,6 +126,8 @@ export const CH = {
   obsSetStreaming: 'obs:set-streaming',
   obsAudio: 'obs:audio',
   obsSetMute: 'obs:set-mute',
+  obsLeveling: 'obs:leveling',
+  obsSetLeveling: 'obs:set-leveling',
   obsScreenshot: 'obs:screenshot',
   obsFind: 'obs:find',
   obsService: 'obs:service',
@@ -786,6 +788,10 @@ export interface VeaAPI {
   /** Sound sources and their levels, about ten times a second while connected. */
   onObsAudio(cb: (inputs: ObsAudioInput[]) => void): () => void;
   obsSetMute(input: string, muted: boolean): Promise<boolean>;
+  /** Which sources carry Vea's sound leveling; null when OBS cannot say. */
+  obsLeveling(): Promise<string[] | null>;
+  /** Add or take away the leveling filters on every source with sound. */
+  obsSetLeveling(on: boolean): Promise<{ ok: boolean; sources: string[] }>;
   /** The scene on the stream as a small JPEG data URL, or null. */
   obsScreenshot(): Promise<string | null>;
   /** Computers on this network answering on OBS's WebSocket port. */

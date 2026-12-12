@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { AlertTriangle, Camera, CheckCircle2, Clapperboard, Eye, EyeOff, Loader, Pin, PinOff, Presentation, SquareSplitHorizontal, MonitorPlay, Play, Plug, Settings2, Square, Unplug, Volume2, VolumeX } from 'lucide-react';
+import { AlertTriangle, AudioWaveform, Camera, CheckCircle2, Clapperboard, Eye, EyeOff, Loader, Pin, PinOff, Presentation, SquareSplitHorizontal, MonitorPlay, Play, Plug, Settings2, Square, Unplug, Volume2, VolumeX } from 'lucide-react';
 import type { ObsAudioInput, ObsLocalInfo, ObsServiceInfo, ObsStatus } from '../../../shared/ipc';
 import { obsWhere, type ObsSettings } from '../../../shared/types';
 import { DEFAULT_SETTINGS } from '../../../shared/schema';
@@ -758,38 +758,67 @@ function SceneTile({ scene, current, big }: { scene: string; current: boolean; b
   );
 }
 
-/** One button per OBS scene. The one on the stream is red, because it is on air. */
-export function SceneButtons({ status, size = 'md' }: { status: ObsStatus; size?: 'sm' | 'md' | 'lg' }) {
+/**
+ * The scenes in the strip under the monitors: the main ones (the same as the
+ * big tiles in Transmisión) as a row of larger buttons with their icon, the
+ * rest as small chips. The one on the stream is red, because it is on air.
+ */
+export function SceneButtons({ status }: { status: ObsStatus }) {
+  const pinned = useSettings((s) => s.settings.obs?.pinned);
+  const top = favoriteScenes(status.scenes, pinned);
+  const rest = status.scenes.filter((scene) => !top.includes(scene));
   return (
-    // On the Transmisión page the scenes are the main thing to hit during a
-    // service, so they are large targets in a grid rather than a row of chips.
-    <div className={size === 'lg' ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-1.5'}>
-      {status.scenes.map((scene) => {
-        const current = status.scene === scene;
-        return (
-          <button
-            key={scene}
-            type="button"
-            aria-pressed={current}
-            onClick={() => void window.vea.obsSetScene(scene)}
-            className={clsx(
-              'flex max-w-full items-center gap-1.5 rounded-control border transition-colors duration-100',
-              size === 'sm'
-                ? 'h-6 px-2 text-small'
-                : size === 'lg'
-                  ? 'h-[calc(56px*var(--ui-scale))] justify-center px-3 text-mid'
-                  : 'h-row px-3 text-base',
-              size === 'lg' && !current && 'bg-ink-800',
-              current
-                ? 'border-onair-edge bg-onair-soft font-semibold text-onair'
-                : 'border-ink-600 text-bone-soft hover:border-ink-500 hover:bg-ink-800 hover:text-bone',
-            )}
-          >
-            {current && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-onair" />}
-            <span className="truncate">{scene}</span>
-          </button>
-        );
-      })}
+    <div className="flex flex-col gap-1.5" data-strip-scenes>
+      {top.length > 0 && (
+        <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${Math.min(top.length, 4)}, minmax(0, 1fr))` }}>
+          {top.map((scene) => {
+            const current = status.scene === scene;
+            const Icon = KIND_ICON[sceneKind(scene)];
+            return (
+              <button
+                key={scene}
+                type="button"
+                title={scene}
+                aria-pressed={current}
+                onClick={() => void window.vea.obsSetScene(scene)}
+                className={clsx(
+                  'flex h-[calc(48px*var(--ui-scale))] min-w-0 flex-col items-center justify-center gap-0.5 rounded-control border px-1.5 text-base transition-colors duration-100',
+                  current
+                    ? 'border-onair-edge bg-onair-soft font-semibold text-onair'
+                    : 'border-ink-600 bg-ink-800 text-bone-soft hover:border-ink-500 hover:bg-ink-700 hover:text-bone',
+                )}
+              >
+                <Icon size={16} strokeWidth={1.7} className={current ? 'text-onair' : 'text-bone-dim'} />
+                <span className="max-w-full truncate leading-tight">{scene}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {rest.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {rest.map((scene) => {
+            const current = status.scene === scene;
+            return (
+              <button
+                key={scene}
+                type="button"
+                aria-pressed={current}
+                onClick={() => void window.vea.obsSetScene(scene)}
+                className={clsx(
+                  'flex h-6 max-w-full items-center gap-1.5 rounded-control border px-2 text-small transition-colors duration-100',
+                  current
+                    ? 'border-onair-edge bg-onair-soft font-semibold text-onair'
+                    : 'border-ink-600 text-bone-dim hover:border-ink-500 hover:bg-ink-800 hover:text-bone',
+                )}
+              >
+                {current && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-onair" />}
+                <span className="truncate">{scene}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -849,21 +878,61 @@ export function ObsPreview() {
   );
 }
 
-/** Every OBS source with sound: a meter, and mute. A silent stream is the easiest failure to miss. */
+/**
+ * Every OBS source with sound: a meter, and mute, in one tight list. A silent
+ * stream is the easiest failure to miss. Above it, one switch for automatic
+ * leveling, read from OBS itself so it says what OBS really does.
+ */
 export function ObsAudio() {
   const status = useObs((s) => s.status);
   const audio = useObs((s) => s.audio);
-  if (status.state !== 'connected') return null;
+  const connected = status.state === 'connected';
+  const names = audio.map((a) => a.name).join('\n');
+  const [levelled, setLevelled] = useState<string[] | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!connected || !names) return;
+    let alive = true;
+    void window.vea.obsLeveling().then((list) => alive && setLevelled(list));
+    return () => {
+      alive = false;
+    };
+  }, [connected, names]);
+
+  if (!connected) return null;
+  const sources = audio.filter((a) => a.name !== 'Vea · Rótulos');
+  const on = !!levelled && sources.length > 0 && sources.every((a) => levelled.includes(a.name));
+  const partly = !!levelled && !on && levelled.length > 0;
+
+  const toggle = async (next: boolean) => {
+    setBusy(true);
+    const r = await window.vea.obsSetLeveling(next);
+    setLevelled(r.sources);
+    setBusy(false);
+  };
+
   return (
-    <section className="flex flex-col gap-1.5">
+    <section className="flex flex-col gap-1.5" data-obs-audio>
       <h2 className="label">{t('obs.audio')}</h2>
       {audio.length === 0 ? (
         <p className="text-small text-stage">{t('obs.audioEmpty')}</p>
       ) : (
-        <div className="flex flex-col gap-1 rounded-panel border border-ink-600 bg-ink-800 p-2">
-          {audio.map((input) => (
-            <AudioRow key={input.name} input={input} />
-          ))}
+        <div className="flex flex-col rounded-panel border border-ink-600 bg-ink-800 px-2.5 py-1.5">
+          <div className="flex flex-col">
+            {audio.map((input) => (
+              <AudioRow key={input.name} input={input} levelled={!!levelled?.includes(input.name)} />
+            ))}
+          </div>
+          <div className="mt-1 border-t border-ink-600 pt-1" data-leveling={on ? 'on' : 'off'}>
+            <Toggle
+              checked={on}
+              disabled={busy || levelled === null}
+              onChange={(next) => void toggle(next)}
+              label={t('obs.leveling')}
+              hint={t(partly ? 'obs.levelingPartly' : 'obs.levelingHint')}
+            />
+          </div>
         </div>
       )}
     </section>
@@ -874,19 +943,20 @@ export function ObsAudio() {
  * One source with sound. Compact is the strip under the monitors: a thinner
  * row, the name in small type, and "Silenciado" said by the red name alone.
  */
-export function AudioRow({ input, compact }: { input: ObsAudioInput; compact?: boolean }) {
+export function AudioRow({ input, compact, levelled }: { input: ObsAudioInput; compact?: boolean; levelled?: boolean }) {
   const label = `${input.muted ? t('obs.unmute') : t('obs.mute')} ${input.name}`;
   return (
-    <div className={clsx('flex items-center gap-2', compact ? 'h-[22px]' : 'h-row')}>
+    <div className={clsx('flex items-center gap-2', compact ? 'h-[22px]' : 'h-[26px]')}>
       <span
         className={clsx(
-          'min-w-0 truncate',
-          compact ? 'w-[42%] text-small' : 'w-[38%] text-base',
-          compact && input.muted ? 'font-medium text-onair' : 'text-bone-soft',
+          'flex min-w-0 items-center gap-1 truncate',
+          compact ? 'w-[42%] text-small' : 'w-[40%] text-base',
+          input.muted ? 'font-medium text-onair' : 'text-bone-soft',
         )}
-        title={input.name}
+        title={input.muted ? `${input.name} · ${t('obs.muted')}` : input.name}
       >
-        {input.name}
+        <span className="truncate">{input.name}</span>
+        {levelled && <AudioWaveform size={11} className="shrink-0 text-signal" aria-label={t('obs.levelled')} />}
       </span>
       <div className={clsx('relative min-w-0 flex-1 bg-ink-700', compact ? 'h-1' : 'h-1.5')}>
         <div
@@ -897,14 +967,13 @@ export function AudioRow({ input, compact }: { input: ObsAudioInput; compact?: b
           style={{ width: `${Math.round((input.muted ? 0 : input.level) * 100)}%` }}
         />
       </div>
-      {!compact && input.muted && <span className="shrink-0 text-small font-medium text-onair">{t('obs.muted')}</span>}
       <Button
-        tone={compact ? 'quiet' : 'outline'}
+        tone="quiet"
         size="sm"
         title={label}
         aria-label={label}
         aria-pressed={input.muted}
-        className={clsx(compact && input.muted && 'text-onair')}
+        className={clsx(input.muted && 'text-onair')}
         icon={input.muted ? <VolumeX size={compact ? 11 : 12} /> : <Volume2 size={compact ? 11 : 12} />}
         onClick={() => void window.vea.obsSetMute(input.name, !input.muted)}
       />

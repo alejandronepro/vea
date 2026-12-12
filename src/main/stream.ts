@@ -15,8 +15,8 @@ import fs from 'fs';
 import http from 'http';
 import type { StreamInfo } from '../shared/ipc';
 import {
-  LOWER_THIRD_MOTIONS,
-  LOWER_THIRD_STYLES,
+  LOWER_THIRD_EXIT_MS,
+  lowerThirdStyle,
   LOWER_THIRD_CSS,
   LOWER_THIRD_HEIGHT,
   LOWER_THIRD_WIDTH,
@@ -65,8 +65,7 @@ function clean(value: unknown): LowerThirdFrame {
   const v = (value ?? {}) as Record<string, unknown>;
   const accent = text(v.accent, 16);
   const look = {
-    style: LOWER_THIRD_STYLES.find((s) => s === v.style),
-    motion: LOWER_THIRD_MOTIONS.find((m) => m === v.motion),
+    style: lowerThirdStyle(v.style),
     opacity: typeof v.opacity === 'number' && Number.isFinite(v.opacity) ? v.opacity : undefined,
   };
   switch (v.kind) {
@@ -123,12 +122,21 @@ ${LOWER_THIRD_CSS}
 var stage=document.getElementById('stage'),last=null;
 function fit(){stage.style.transform='scale('+(innerWidth/${LOWER_THIRD_WIDTH})+')'}
 addEventListener('resize',fit);fit();
+function key(el){var c=el&&el.firstElementChild;return c?c.getAttribute('data-k'):null}
 function show(html){
   if(html===last)return;last=html;
-  var old=stage.querySelectorAll('.lt-layer');
-  for(var i=0;i<old.length;i++){(function(el){el.classList.remove('lt-on');setTimeout(function(){el.remove()},400)})(old[i])}
-  if(!html)return;
-  var el=document.createElement('div');el.className='lt-layer';el.innerHTML=html;stage.appendChild(el);
+  var el=null;
+  if(html){el=document.createElement('div');el.className='lt-layer';el.innerHTML=html}
+  var cur=stage.querySelector('.lt-layer.lt-on:not(.lt-out):not(.lt-swapout)');
+  var swap=!!(el&&cur&&key(el)&&key(el)===key(cur));
+  var old=stage.querySelectorAll('.lt-layer:not(.lt-out):not(.lt-swapout)');
+  for(var i=0;i<old.length;i++){(function(o){
+    if(swap){o.classList.add('lt-swapout');setTimeout(function(){o.remove()},400)}
+    else{o.classList.remove('lt-on');o.classList.add('lt-out');setTimeout(function(){o.remove()},${LOWER_THIRD_EXIT_MS})}
+  })(old[i])}
+  if(!el)return;
+  if(swap){el.className='lt-layer lt-on lt-swap';stage.appendChild(el);return}
+  stage.appendChild(el);
   requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('lt-on')})});
 }
 var es=new EventSource('events?v=__V__');

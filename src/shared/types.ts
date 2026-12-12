@@ -724,17 +724,15 @@ export interface StreamSettings {
   style?: LowerThirdStyle;
   /** How solid the band's panel is, 0.3–1; unset uses each design's own. */
   opacity?: number;
-  /** How the band comes on and goes off. */
-  motion?: LowerThirdMotion;
+  /** From 0.1.66, when the entrance was chosen apart; each design has its own now. Ignored. */
+  motion?: string;
   /** Also serve the page to a streaming computer on the local network. */
   lan?: boolean;
   /** Secret part of the network address, so only who has it can load the page. */
   key?: string;
 }
 
-export type LowerThirdStyle = 'clasico' | 'claro' | 'franja' | 'minimo' | 'destello' | 'cinta';
-
-export type LowerThirdMotion = 'subir' | 'fundido' | 'deslizar' | 'barrido';
+export type LowerThirdStyle = 'clasico' | 'claro' | 'franja' | 'minimo' | 'destello' | 'cinta' | 'doble';
 
 // ── Filesystem browsing ─────────────────────────────────────────────────────
 

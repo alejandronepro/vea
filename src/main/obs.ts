@@ -516,6 +516,71 @@ function flushAudio(): void {
   getControlWindow()?.webContents.send(CH.obsAudio, list);
 }
 
+/**
+ * Sound leveling for the stream. A voice that drops to a whisper and then a
+ * choir at full voice is what makes a church stream hard to listen to: the
+ * quiet parts are lost and the loud parts crackle. OBS has the tools built
+ * in; Vea adds two filters, named so it can find them again, to every source
+ * with sound: a gentle compressor that evens the level out, then a limiter
+ * that keeps the loudest note under clipping. Nothing else is touched.
+ */
+const LEVELING = [
+  {
+    filterName: 'Vea · Nivelador',
+    filterKind: 'compressor_filter',
+    filterSettings: { ratio: 4, threshold: -20, attack_time: 6, release_time: 120, output_gain: 4 },
+  },
+  {
+    filterName: 'Vea · Limitador',
+    filterKind: 'limiter_filter',
+    filterSettings: { threshold: -3, release_time: 60 },
+  },
+] as const;
+
+/** The sources with sound, from OBS's meters, except Vea's own lower thirds. */
+function soundSources(): string[] {
+  return [...audio.keys()].filter((name) => name !== OVERLAY_SOURCE);
+}
+
+async function filterNames(source: string): Promise<string[]> {
+  const r = await request('GetSourceFilterList', { sourceName: source });
+  const list = Array.isArray(r.filters) ? (r.filters as { filterName?: unknown }[]) : [];
+  return list.map((f) => String(f.filterName ?? ''));
+}
+
+export async function obsLeveling(): Promise<string[] | null> {
+  if (status.state !== 'connected') return null;
+  try {
+    const on: string[] = [];
+    for (const source of soundSources()) {
+      const names = await filterNames(source);
+      if (LEVELING.every((f) => names.includes(f.filterName))) on.push(source);
+    }
+    return on;
+  } catch {
+    return null;
+  }
+}
+
+export async function obsSetLeveling(value: unknown): Promise<{ ok: boolean; sources: string[] }> {
+  const on = value === true;
+  let ok = true;
+  for (const source of soundSources()) {
+    try {
+      const names = await filterNames(source);
+      for (const filter of LEVELING) {
+        const has = names.includes(filter.filterName);
+        if (on && !has) await request('CreateSourceFilter', { sourceName: source, ...filter });
+        if (!on && has) await request('RemoveSourceFilter', { sourceName: source, filterName: filter.filterName });
+      }
+    } catch (err) {
+      ok = false;
+      appendErrorLog('obs leveling failed', `${source}: ${String(err)}`);
+    }
+  }
+  return { ok, sources: (await obsLeveling()) ?? [] };
+}
+
 export async function obsSetMute(input: unknown, muted: unknown): Promise<boolean> {
   if (typeof input !== 'string' || !audio.has(input)) return false;
   try {

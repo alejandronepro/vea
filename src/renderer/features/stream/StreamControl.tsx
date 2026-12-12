@@ -2,14 +2,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { Check, ChevronRight, Copy, Layers, Play, Plus, RefreshCw, Settings2, ShieldCheck, Trash2, X } from 'lucide-react';
 import type { FirewallInfo, FirewallRepair, StreamInfo } from '../../../shared/ipc';
-import type { StreamSettings } from '../../../shared/types';
+import type { LowerThirdStyle, StreamSettings } from '../../../shared/types';
 import {
-  ANIMATED_STYLES,
-  LOWER_THIRD_MOTIONS,
   LOWER_THIRD_STYLES,
   LOWER_THIRD_CSS,
   MIN_OPACITY,
   STYLE_OPACITY,
+  lowerThirdStyle,
+  LOWER_THIRD_EXIT_MS,
   LOWER_THIRD_HEIGHT,
   LOWER_THIRD_WIDTH,
   lowerThirdMarkup,
@@ -76,7 +76,7 @@ export function LowerThirds() {
   const [more, setMore] = useState(false);
   // Bumped to play the band's entrance again after the look changes.
   const [replay, setReplay] = useState(0);
-  const style = stream.style ?? 'clasico';
+  const style = lowerThirdStyle(stream.style);
   const opacity = stream.opacity ?? STYLE_OPACITY[style];
   const setLook = (patch: Partial<StreamSettings>) => {
     setStream(patch);
@@ -122,7 +122,10 @@ export function LowerThirds() {
         ) : null}
       </header>
 
-      <LowerThirdPreview frame={draft ?? onStream} replay={replay} />
+      {/* Stays in view while the design is changed below, smaller then. */}
+      <div className="sticky -top-4 z-10 -mt-4 bg-ink-900 pb-1 pt-4" data-band-preview>
+        <LowerThirdPreview frame={draft ?? onStream} replay={replay} crop={more} />
+      </div>
       {!draft && onStream.kind === 'none' && <p className="text-small text-bone-faint">{t('stream.empty')}</p>}
       <BandNotice />
 
@@ -310,60 +313,13 @@ export function LowerThirds() {
             {LOWER_THIRD_STYLES.map((option) => {
               const picked = style === option;
               return (
-                <button
+                <StyleTile
                   key={option}
-                  type="button"
-                  aria-pressed={picked}
-                  data-style={option}
-                  onClick={() => setLook({ style: option })}
-                  className={clsx(
-                    'overflow-hidden rounded-panel border bg-ink-850 text-left transition-colors',
-                    picked ? 'border-signal shadow-[0_0_0_1px_var(--signal)]' : 'border-ink-600 hover:border-ink-500',
-                  )}
-                >
-                  <LowerThirdPreview
-                    frame={{ ...SAMPLE, accent: live.theme.accentColor, style: option, opacity: stream.opacity, motion: stream.motion }}
-                    bare
-                  />
-                  <span className="flex items-center gap-1.5 px-2 py-1">
-                    <span className={clsx('truncate text-small', picked ? 'font-semibold text-signal' : 'text-bone-soft')}>
-                      {t(`stream.style.${option}` as const)}
-                    </span>
-                    {ANIMATED_STYLES.includes(option) && (
-                      <span className="ml-auto shrink-0 text-micro uppercase tracking-[0.06em] text-bone-faint">
-                        {t('stream.animated')}
-                      </span>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="flex flex-col gap-1.5">
-          <div className="flex items-baseline gap-2">
-            <h3 className="label">{t('stream.motion')}</h3>
-            <span className="truncate text-small text-bone-faint">{t('stream.motionHint')}</span>
-          </div>
-          <div className="flex flex-wrap gap-1" data-motion>
-            {LOWER_THIRD_MOTIONS.map((option) => {
-              const picked = (stream.motion ?? 'subir') === option;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={picked}
-                  onClick={() => setLook({ motion: option })}
-                  className={clsx(
-                    'h-row rounded-control border px-3 text-base transition-colors',
-                    picked
-                      ? 'border-signal-edge bg-signal-soft font-medium text-signal'
-                      : 'border-ink-600 text-bone-soft hover:border-ink-500 hover:text-bone',
-                  )}
-                >
-                  {t(`stream.motion.${option}` as const)}
-                </button>
+                  picked={picked}
+                  option={option}
+                  onPick={() => setLook({ style: option })}
+                  frame={{ ...SAMPLE, accent: live.theme.accentColor, style: option, opacity: stream.opacity }}
+                />
               );
             })}
           </div>
@@ -401,6 +357,42 @@ export function LowerThirds() {
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * One design to pick. It plays its entrance when it appears and again when
+ * the pointer comes over it, so the animation can be seen before choosing.
+ */
+function StyleTile({
+  option,
+  picked,
+  frame,
+  onPick,
+}: {
+  option: LowerThirdStyle;
+  picked: boolean;
+  frame: LowerThirdFrame;
+  onPick(): void;
+}) {
+  const [replay, setReplay] = useState(0);
+  return (
+    <button
+      type="button"
+      aria-pressed={picked}
+      data-style={option}
+      onClick={onPick}
+      onMouseEnter={() => setReplay((n) => n + 1)}
+      className={clsx(
+        'overflow-hidden rounded-panel border bg-ink-850 text-left transition-colors',
+        picked ? 'border-signal shadow-[0_0_0_1px_var(--signal)]' : 'border-ink-600 hover:border-ink-500',
+      )}
+    >
+      <LowerThirdPreview frame={frame} bare replay={replay} />
+      <span className={clsx('block truncate px-2 py-1 text-small', picked ? 'font-semibold text-signal' : 'text-bone-soft')}>
+        {t(`stream.style.${option}` as const)}
+      </span>
+    </button>
   );
 }
 
@@ -677,7 +669,18 @@ function FirewallFix() {
  * `bare` is the design tile: no frame, and closer in on the bottom of the
  * picture, where the band is, so the template can be told apart at that size.
  */
-function LowerThirdPreview({ frame, bare, replay = 0 }: { frame: LowerThirdFrame; bare?: boolean; replay?: number }) {
+function LowerThirdPreview({
+  frame,
+  bare,
+  crop,
+  replay = 0,
+}: {
+  frame: LowerThirdFrame;
+  bare?: boolean;
+  /** Only the lower part of the picture, where the band is. */
+  crop?: boolean;
+  replay?: number;
+}) {
   const zoom = bare ? 1.8 : 1;
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.3);
@@ -697,7 +700,7 @@ function LowerThirdPreview({ frame, bare, replay = 0 }: { frame: LowerThirdFrame
       ref={ref}
       className={clsx('relative w-full shrink-0 overflow-hidden', !bare && 'shadow-[inset_0_0_0_1px_var(--ink-600)]')}
       style={{
-        aspectRatio: bare ? '16 / 6' : '16 / 9',
+        aspectRatio: bare ? '16 / 6' : crop ? '16 / 5' : '16 / 9',
         backgroundColor: '#2a2624',
         backgroundImage:
           'linear-gradient(45deg,#34302d 25%,transparent 25%),linear-gradient(-45deg,#34302d 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#34302d 75%),linear-gradient(-45deg,transparent 75%,#34302d 75%)',
@@ -719,27 +722,76 @@ function LowerThirdPreview({ frame, bare, replay = 0 }: { frame: LowerThirdFrame
           pointerEvents: 'none',
         }}
       >
-        {html && <Layer key={`${replay}:${html}`} html={html} />}
+        <BandLayers html={html} replay={replay} />
       </div>
     </div>
   );
 }
 
+interface PreviewLayer {
+  id: number;
+  html: string;
+  state: 'waiting' | 'on' | 'swap' | 'out' | 'swapout';
+}
+
+const keyOf = (html: string) => /data-k="([^"]+)"/.exec(html)?.[1] ?? null;
+
 /**
- * One frame of the band, mounted off and switched on a frame later, so the
- * preview plays the same entrance the OBS page does.
+ * The band's layers, run the way the OBS page runs them: a new frame waits a
+ * moment and plays its design's entrance, the old one plays its exit and is
+ * removed, and a frame with the same design only changes its words. So the
+ * preview shows the animations the stream gets, exits included.
  */
-function Layer({ html }: { html: string }) {
-  const [on, setOn] = useState(false);
+function BandLayers({ html, replay }: { html: string; replay: number }) {
+  const [layers, setLayers] = useState<PreviewLayer[]>([]);
+  const next = useRef(1);
+  const lastReplay = useRef(replay);
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
   useEffect(() => {
-    let second = 0;
-    const first = requestAnimationFrame(() => {
-      second = requestAnimationFrame(() => setOn(true));
-    });
-    return () => {
-      cancelAnimationFrame(first);
-      cancelAnimationFrame(second);
+    const later = (ms: number, fn: () => void) => {
+      const id = setTimeout(() => {
+        timers.current.delete(id);
+        fn();
+      }, ms);
+      timers.current.add(id);
     };
-  }, []);
-  return <div className={clsx('lt-layer', on && 'lt-on')} dangerouslySetInnerHTML={{ __html: html }} />;
+    const replayed = lastReplay.current !== replay;
+    lastReplay.current = replay;
+    const id = next.current++;
+    setLayers((prev) => {
+      const live = prev.filter((l) => l.state === 'on' || l.state === 'swap' || l.state === 'waiting');
+      const cur = live[live.length - 1];
+      const swap = !!(html && cur && !replayed && keyOf(html) && keyOf(html) === keyOf(cur.html));
+      const gone = new Set(live.map((l) => l.id));
+      const out: PreviewLayer[] = prev.map((l) =>
+        gone.has(l.id) ? { ...l, state: swap ? 'swapout' : 'out' } : l,
+      );
+      later(swap ? 400 : LOWER_THIRD_EXIT_MS, () => setLayers((now) => now.filter((l) => !gone.has(l.id))));
+      if (!html) return out;
+      if (swap) return [...out, { id, html, state: 'swap' }];
+      later(30, () => setLayers((now) => now.map((l) => (l.id === id ? { ...l, state: 'on' } : l))));
+      return [...out, { id, html, state: 'waiting' }];
+    });
+  }, [html, replay]);
+
+  return (
+    <>
+      {layers.map((layer) => (
+        <div
+          key={layer.id}
+          className={clsx(
+            'lt-layer',
+            (layer.state === 'on' || layer.state === 'swap' || layer.state === 'swapout') && 'lt-on',
+            layer.state === 'swap' && 'lt-swap',
+            layer.state === 'swapout' && 'lt-swapout',
+            layer.state === 'out' && 'lt-out',
+          )}
+          dangerouslySetInnerHTML={{ __html: layer.html }}
+        />
+      ))}
+    </>
+  );
 }
