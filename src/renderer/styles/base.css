@@ -445,3 +445,114 @@
 @media (prefers-reduced-motion: reduce) {
   .deck-indeterminate { animation: none; width: 100%; opacity: 0.5; }
 }
+
+/*
+ * Ajustes › Actualizaciones (UpdatesSection.tsx): the logo acts out the
+ * updater's state. Still when up to date; flickering with embers while a
+ * version downloads; sparkling when one is ready; pages turning while it
+ * installs.
+ */
+.update-art .update-page-left,
+.update-art .update-page-right,
+.update-art .update-flame,
+.update-art .update-embers circle,
+.update-art .update-sparks path {
+  transform-box: fill-box;
+}
+.update-art .update-flame { transform-origin: center bottom; }
+.update-art .update-page-left { transform-origin: right bottom; }
+.update-art .update-page-right { transform-origin: left bottom; }
+.update-art .update-embers,
+.update-art .update-sparks { opacity: 0; }
+.update-art .update-glow { opacity: 0.55; transition: opacity 600ms var(--ease); }
+.update-art .update-ring { transition: stroke-dashoffset 700ms var(--ease); }
+
+.update-art[data-state='checking'] .update-glow { animation: vea-upd-breathe 1.4s ease-in-out infinite; }
+.update-art[data-state='checking'] .update-flame { animation: vea-upd-sway 1.4s ease-in-out infinite; }
+
+.update-art[data-state='downloading'] .update-flame,
+.update-art[data-state='installing'] .update-flame {
+  animation: vea-upd-flicker 0.9s ease-in-out infinite;
+}
+.update-art[data-state='downloading'] .update-glow,
+.update-art[data-state='installing'] .update-glow {
+  animation: vea-upd-breathe 1.8s ease-in-out infinite;
+}
+.update-art[data-state='downloading'] .update-embers,
+.update-art[data-state='installing'] .update-embers { opacity: 1; }
+.update-art[data-state='downloading'] .update-embers circle,
+.update-art[data-state='installing'] .update-embers circle {
+  animation: vea-upd-ember 1.8s ease-out infinite;
+}
+.update-art .update-embers circle:nth-child(2) { animation-delay: 0.45s !important; }
+.update-art .update-embers circle:nth-child(3) { animation-delay: 0.9s !important; }
+.update-art .update-embers circle:nth-child(4) { animation-delay: 1.35s !important; }
+
+.update-art[data-state='ready'] .update-glow { opacity: 1; animation: vea-upd-breathe 2.4s ease-in-out infinite; }
+.update-art[data-state='ready'] .update-sparks { opacity: 1; }
+.update-art[data-state='ready'] .update-sparks path { animation: vea-upd-twinkle 1.6s ease-in-out infinite; }
+.update-art[data-state='ready'] .update-sparks path:nth-child(2) { animation-delay: 0.4s; }
+.update-art[data-state='ready'] .update-sparks path:nth-child(3) { animation-delay: 0.8s; }
+.update-art[data-state='ready'] .update-sparks path:nth-child(4) { animation-delay: 1.2s; }
+.update-art[data-state='ready'] .update-flame { animation: vea-upd-hop 2.4s ease-in-out infinite; }
+
+.update-art[data-state='installing'] .update-page-left { animation: vea-upd-turn 1.2s ease-in-out infinite; }
+.update-art[data-state='installing'] .update-page-right { animation: vea-upd-turn 1.2s 0.6s ease-in-out infinite; }
+
+.update-art[data-state='error'] .update-flame { transform: scale(0.7); opacity: 0.55; }
+.update-art[data-state='error'] .update-glow,
+.update-art[data-state='unsupported'] .update-glow { opacity: 0.15; }
+
+.update-bar-fill {
+  background: linear-gradient(90deg, var(--signal) 0%, var(--signal-lift) 50%, var(--signal) 100%);
+  background-size: 200% 100%;
+  animation: vea-shimmer 1.6s linear infinite;
+}
+.update-fun { animation: vea-rise 400ms var(--ease) both; }
+
+.update-installing {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background: var(--ink-900);
+  animation: vea-fade 300ms ease-out both;
+}
+
+@keyframes vea-upd-flicker {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  25%      { transform: scale(0.94, 1.08) rotate(-2deg); }
+  50%      { transform: scale(1.04, 0.95) rotate(1.5deg); }
+  75%      { transform: scale(0.97, 1.05) rotate(-1deg); }
+}
+@keyframes vea-upd-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50%      { transform: rotate(3deg); }
+}
+@keyframes vea-upd-breathe {
+  0%, 100% { opacity: 0.5; }
+  50%      { opacity: 1; }
+}
+@keyframes vea-upd-ember {
+  0%   { transform: translateY(0) scale(1); opacity: 0; }
+  15%  { opacity: 1; }
+  100% { transform: translateY(-190px) scale(0.3); opacity: 0; }
+}
+@keyframes vea-upd-twinkle {
+  0%, 100% { transform: scale(0.4) rotate(0deg); opacity: 0.2; }
+  50%      { transform: scale(1.15) rotate(45deg); opacity: 1; }
+}
+@keyframes vea-upd-hop {
+  0%, 70%, 100% { transform: translateY(0); }
+  80%           { transform: translateY(-26px); }
+  90%           { transform: translateY(0); }
+}
+@keyframes vea-upd-turn {
+  0%, 100% { transform: scaleX(1); }
+  50%      { transform: scaleX(0.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .update-art * { animation: none !important; }
+  .update-bar-fill { animation: none; }
+}

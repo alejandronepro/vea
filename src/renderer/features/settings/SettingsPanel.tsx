@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
+import { UpdatesSection } from './UpdatesSection';
 import {
   Database,
   Download,
@@ -16,7 +17,6 @@ import type {
   AppInfo,
   BackupInfo,
   HymnSyncStatus,
-  UpdateStatus,
 } from '../../../shared/ipc';
 import { type ClockPosition, type OutputState } from '../../../shared/types';
 import { DEFAULT_THEME } from '../../../shared/schema';
@@ -634,14 +634,16 @@ function HymnalSection() {
           ]}
         />
       </Field>
+
+      <HymnRecordings />
     </Section>
   );
 }
 
 /**
  * The recordings on this computer, and fetching the rest from the server.
- * Shown with the updates because it is the same kind of thing: something Vea
- * downloads on its own, which the operator only needs to see progress on.
+ * Shown with the hymnal settings: it is about the hymns, and Actualizaciones
+ * is only about Vea itself.
  */
 function HymnRecordings() {
   const [status, setStatus] = useState<HymnSyncStatus | null>(null);
@@ -708,84 +710,6 @@ function describeHymnSync(status: HymnSyncStatus): string {
       return `${count} ${t('settings.hymnOnComputer')}. ${t('settings.hymnError')} ${status.message ?? ''}`;
     default:
       return `${count} ${t('settings.hymnOnComputer')}`;
-  }
-}
-
-function UpdatesSection() {
-  const [status, setStatus] = useState<UpdateStatus | null>(null);
-  const [confirming, setConfirming] = useState(false);
-
-  useEffect(() => {
-    void window.vea.updateStatus().then(setStatus);
-    return window.vea.onUpdateStatus(setStatus);
-  }, []);
-
-  // A confirm left armed is a trap for the next click.
-  useEffect(() => {
-    if (!confirming) return;
-    const timer = setTimeout(() => setConfirming(false), 5000);
-    return () => clearTimeout(timer);
-  }, [confirming]);
-
-  const busy = status?.state === 'checking' || status?.state === 'downloading';
-  const unsupported = status?.state === 'unsupported';
-
-  return (
-    <Section title={t('settings.updates')} hint={t('settings.updatesHint')}>
-      <Field label={t('settings.updateVersion')}>
-        <div className="flex items-center gap-2.5">
-          <p className="min-w-0 flex-1 text-small text-bone-dim" role="status">
-            {status && describeUpdate(status)}
-          </p>
-          {status?.state === 'ready' ? (
-            <Button
-              tone={confirming ? 'live' : 'solid'}
-              size="sm"
-              icon={<Download size={12} />}
-              onClick={() => (confirming ? void window.vea.installUpdate() : setConfirming(true))}
-            >
-              {confirming ? t('settings.updateConfirm') : t('settings.updateInstall')}
-            </Button>
-          ) : (
-            <Button
-              tone="outline"
-              size="sm"
-              disabled={busy || unsupported}
-              onClick={() => void window.vea.checkForUpdates().then(setStatus)}
-            >
-              {t('settings.updateCheck')}
-            </Button>
-          )}
-        </div>
-      </Field>
-
-      <HymnRecordings />
-    </Section>
-  );
-}
-
-function describeUpdate(status: UpdateStatus): string {
-  switch (status.state) {
-    case 'unsupported':
-      return `Vea ${status.current}. ${t(
-        status.message === 'portable'
-          ? 'settings.updatePortable'
-          : status.message === 'move'
-            ? 'settings.updateMove'
-            : 'settings.updateUnsupported',
-      )}`;
-    case 'checking':
-      return t('settings.updateChecking');
-    case 'downloading':
-      return `${t('settings.updateDownloading')} ${status.version} · ${Math.round((status.progress ?? 0) * 100)} %`;
-    case 'ready':
-      return `${t('settings.updateReady')} (${status.version})`;
-    case 'up-to-date':
-      return `${t('settings.updateUpToDate')} (${status.current})`;
-    case 'error':
-      return `${t('settings.updateError')} ${status.message ?? ''}`;
-    default:
-      return `Vea ${status.current}`;
   }
 }
 

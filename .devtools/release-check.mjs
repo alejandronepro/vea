@@ -28,11 +28,16 @@ const app = await electron.launch(
 await app.firstWindow();
 await new Promise((r) => setTimeout(r, 3000));
 
-const windows = app.windows();
-const control = windows.find((w) => !w.url().includes('#/output'));
-const output = windows.find((w) => w.url().includes('#/output'));
+const control = app.windows().find((w) => !w.url().includes('#/output'));
 check(!!control, 'control window opened');
-check(!!output, 'output window opened');
+// The projector no longer opens by itself (0.1.70): the operator presses
+// Proyector, which must open it in one click.
+check(!app.windows().some((w) => w.url().includes('#/output')), 'projector stays closed at start');
+await control.locator('button[data-projector-state="closed"]').first().click();
+await new Promise((r) => setTimeout(r, 2000));
+const windows = app.windows();
+const output = windows.find((w) => w.url().includes('#/output'));
+check(!!output, 'Proyector opens the output window in one click');
 if (!control || !output) process.exit(1);
 
 const errors = [];

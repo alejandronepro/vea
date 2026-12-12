@@ -98,7 +98,7 @@ function start(): void {
   }
 
   if (settings.outputDisplay !== undefined) setOutputDisplay(settings.outputDisplay);
-  if (settings.openOutputOnLaunch !== false) openOutputWindow();
+  if (settings.openOutputOnLaunch === true) openOutputWindow();
 
   startUpdater();
   startHymnSync();
