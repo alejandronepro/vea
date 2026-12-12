@@ -672,9 +672,30 @@ export async function obsOverlayScenes(): Promise<string[] | null> {
     for (const scene of status.scenes) {
       if ((await sceneItems(scene)).some((i) => i.sourceName === OVERLAY_SOURCE)) carrying.push(scene);
     }
+    if (carrying.length > 0) await keepOverlayAddress();
     return carrying;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Point OBS's lower-thirds source at Vea's address as it is today. The address
+ * was written into OBS once, when the scenes were picked; a new IP from the
+ * router or another port since then leaves the source on a dead page, and the
+ * band silently stops showing.
+ */
+async function keepOverlayAddress(): Promise<void> {
+  const url = overlayUrl();
+  if (!url) return;
+  try {
+    const r = await request('GetInputSettings', { inputName: OVERLAY_SOURCE });
+    const current = (r.inputSettings as { url?: unknown } | undefined)?.url;
+    if (current === url) return;
+    await request('SetInputSettings', { inputName: OVERLAY_SOURCE, inputSettings: { url } });
+    appendErrorLog('obs lower thirds address updated', url.replace(/\/k\/[^/]+\//, '/k/…/'));
+  } catch (err) {
+    appendErrorLog('obs lower thirds address check failed', String(err));
   }
 }
 
