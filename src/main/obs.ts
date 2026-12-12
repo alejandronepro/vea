@@ -16,7 +16,7 @@ import net from 'net';
 import { CH, type ObsAudioInput, type ObsServiceInfo, type ObsStatus, type ObsStreamState } from '../shared/ipc';
 import { lanAddresses } from './remote';
 import { appendErrorLog } from './store';
-import { streamInfo } from './stream';
+import { onStalePage, stalePages, streamInfo } from './stream';
 import { getControlWindow } from './windows';
 
 const RPC_VERSION = 1;
@@ -691,13 +691,36 @@ async function keepOverlayAddress(): Promise<void> {
   try {
     const r = await request('GetInputSettings', { inputName: OVERLAY_SOURCE });
     const current = (r.inputSettings as { url?: unknown } | undefined)?.url;
-    if (current === url) return;
+    if (current === url) {
+      if (stalePages() > 0) await reloadOverlayPage();
+      return;
+    }
     await request('SetInputSettings', { inputName: OVERLAY_SOURCE, inputSettings: { url } });
     appendErrorLog('obs lower thirds address updated', url.replace(/\/k\/[^/]+\//, '/k/…/'));
   } catch (err) {
     appendErrorLog('obs lower thirds address check failed', String(err));
   }
 }
+
+let lastReload = 0;
+
+/**
+ * Ask OBS to reload the lower-thirds page, skipping its cache. Used when the
+ * page OBS holds came from an older Vea. At most every half minute, so a page
+ * that keeps reconnecting can never make OBS reload in a loop.
+ */
+async function reloadOverlayPage(): Promise<void> {
+  if (Date.now() - lastReload < 30_000) return;
+  try {
+    await request('PressInputPropertiesButton', { inputName: OVERLAY_SOURCE, propertyName: 'refreshnocache' });
+    lastReload = Date.now();
+    appendErrorLog('obs lower thirds page reloaded', 'it came from an older Vea');
+  } catch {
+    // Not connected, or no such source: nothing to reload.
+  }
+}
+
+onStalePage(() => void reloadOverlayPage());
 
 /** The lower-thirds address as the computer running OBS reaches it. */
 function overlayUrl(): string | null {

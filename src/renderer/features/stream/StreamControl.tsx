@@ -23,6 +23,7 @@ import { useObs } from '../../state/obs';
 import { putBandInScenes, useBandScenes } from '../../state/streamBand';
 import { bandLook, streamFrame, useStreamCard, useStreamFrame } from '../../state/streamOverlay';
 import { freshKey, uid } from '../../lib/util';
+import { accentFixes, applyAccentFixes } from '../../lib/accents';
 import { Button, Chip, IconButton, Input, Toggle } from '../../ui';
 import { t, type MessageKey } from '../../lib/i18n';
 
@@ -170,6 +171,14 @@ export function LowerThirds() {
             className="min-w-0 flex-1"
           />
         </div>
+        <AccentHint
+          name={name}
+          role={role}
+          onFix={() => {
+            setName(applyAccentFixes(name));
+            setRole(applyAccentFixes(role));
+          }}
+        />
         <div className="flex flex-wrap gap-1" aria-label={t('stream.roles')}>
           {ROLES.map((suggestion) => (
             <button
@@ -391,6 +400,31 @@ export function LowerThirds() {
         )}
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * Words typed without their accent ("Rodriguez", "Musica"), offered fixed in
+ * one press before the whole church at home reads them.
+ */
+function AccentHint({ name, role, onFix }: { name: string; role: string; onFix(): void }) {
+  const fixes = [...accentFixes(name), ...accentFixes(role)];
+  if (fixes.length === 0) return null;
+  return (
+    <div className="flex items-center gap-2 rounded-control border border-dashed border-ink-500 px-2.5 py-1" data-accent-hint>
+      <p className="min-w-0 flex-1 truncate text-small text-bone-dim">
+        {t('stream.accents')}{' '}
+        {fixes.map((f, i) => (
+          <span key={f.from}>
+            {i > 0 && ' · '}
+            <span className="font-semibold text-bone">{f.to}</span>
+          </span>
+        ))}
+      </p>
+      <Button tone="outline" size="sm" icon={<Check size={11} />} onClick={onFix}>
+        {t('stream.accentsFix')}
+      </Button>
     </div>
   );
 }

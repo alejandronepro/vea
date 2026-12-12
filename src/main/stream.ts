@@ -10,6 +10,7 @@
  * keeps an event stream open and fades from one frame to the next.
  */
 
+import crypto from 'crypto';
 import fs from 'fs';
 import http from 'http';
 import type { StreamInfo } from '../shared/ipc';
@@ -39,6 +40,21 @@ let lastError: string | undefined;
 let markup = '';
 let heartbeat: ReturnType<typeof setInterval> | null = null;
 const streams = new Set<http.ServerResponse>();
+/** The page version each open event stream was loaded with; '' for pages from before versions. */
+const versions = new Map<http.ServerResponse, string>();
+/** Told when a page from an older Vea connects, so OBS can be asked to reload it. */
+let onStale: (() => void) | null = null;
+
+export function onStalePage(handler: () => void): void {
+  onStale = handler;
+}
+
+/** Open OBS pages that were loaded from an older Vea and lack its looks. */
+export function stalePages(): number {
+  let n = 0;
+  for (const v of versions.values()) if (v !== PAGE_VERSION) n++;
+  return n;
+}
 
 function text(value: unknown, max: number): string {
   return typeof value === 'string' ? value.slice(0, max) : '';
@@ -93,7 +109,7 @@ export function streamInfo(): StreamInfo {
   };
 }
 
-const PAGE = `<!doctype html>
+const PAGE_TEMPLATE = `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>Vea · Transmisión</title>
 <style>
 @font-face{font-family:'IBM Plex Sans';font-weight:400;src:url('font/400') format('woff2')}
@@ -115,10 +131,19 @@ function show(html){
   var el=document.createElement('div');el.className='lt-layer';el.innerHTML=html;stage.appendChild(el);
   requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('lt-on')})});
 }
-var es=new EventSource('events');
-es.onmessage=function(e){try{show(JSON.parse(e.data).html)}catch(_){}};
+var es=new EventSource('events?v=__V__');
+es.onmessage=function(e){try{var d=JSON.parse(e.data);if(d.reload){location.reload();return}show(d.html)}catch(_){}};
 es.onerror=function(){show('')};
 </script></body></html>`;
+
+/**
+ * OBS keeps a Browser source's page for as long as OBS runs, so after Vea
+ * updates it would go on painting the band with the old styles: no new
+ * designs, no entrances, no background setting. The page says which version
+ * it is when it connects; an older one is reloaded.
+ */
+const PAGE_VERSION = crypto.createHash('sha256').update(PAGE_TEMPLATE).digest('hex').slice(0, 12);
+const PAGE = PAGE_TEMPLATE.replace('__V__', PAGE_VERSION);
 
 function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
   res.setHeader('Cache-Control', 'no-store');
@@ -168,9 +193,21 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
 
   if (parts[0] === 'events' && parts.length === 1) {
     res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', Connection: 'keep-alive' });
+    const version = url.searchParams.get('v') ?? '';
+    if (version && version !== PAGE_VERSION) {
+      // A page that knows how to reload itself is told to.
+      res.end(`data: ${JSON.stringify({ reload: true })}\n\n`);
+      return;
+    }
     res.write(`retry: 2000\ndata: ${JSON.stringify({ html: markup })}\n\n`);
     streams.add(res);
-    req.on('close', () => streams.delete(res));
+    versions.set(res, version);
+    req.on('close', () => {
+      streams.delete(res);
+      versions.delete(res);
+    });
+    // One from before pages had versions cannot; OBS has to reload it.
+    if (!version) onStale?.();
     return;
   }
 
@@ -238,6 +275,7 @@ export function stopStream(): StreamInfo {
   heartbeat = null;
   for (const res of streams) res.end();
   streams.clear();
+  versions.clear();
   if (server) {
     server.close();
     server.closeAllConnections();

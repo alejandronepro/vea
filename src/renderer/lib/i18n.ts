@@ -649,6 +649,8 @@ const dict = {
   'stream.style.minimo': ['Mínimo', 'Minimal'],
   'stream.style.destello':['Destello', 'Shine'],
   'stream.style.cinta':  ['Cinta', 'Ribbon'],
+  'stream.accents':      ['¿Con acento?', 'With accents?'],
+  'stream.accentsFix':   ['Corregir', 'Fix'],
   'stream.animated':     ['Animado', 'Animated'],
   'stream.motion':       ['Entrada', 'Entrance'],
   'stream.motionHint':   ['Cómo aparece y se va el rótulo.', 'How the band comes on and goes off.'],
