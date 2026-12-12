@@ -83,6 +83,8 @@ interface LibraryState {
   updateCue(serviceId: string, cueId: string, patch: Partial<Cue>): void;
   removeCue(serviceId: string, cueId: string): void;
   moveCue(serviceId: string, from: number, to: number): void;
+  /** A presentation finished rendering: rows of it that lack a count get one. Not an undo step. */
+  setSlideCount(path: string, count: number): void;
 
   // Assets
   addAssets(files: { path: string; name?: string; receivedFrom?: string; forDate?: string; receivedNote?: string }[]): Asset[];
@@ -434,6 +436,24 @@ export const useLibrary = create<LibraryState>((set, get) => {
         ...service,
         cues: service.cues.map((cue) => (cue.id === cueId ? { ...cue, ...patch } : cue)),
       }));
+    },
+
+    setSlideCount(path, count) {
+      const lacks = (cue: Cue) => cue.kind === 'slides' && cue.ref === path && cue.options?.slideCount !== count;
+      if (!get().services.some((service) => service.cues.some(lacks))) return;
+      const services = get().services.map((service) =>
+        service.cues.some(lacks)
+          ? {
+              ...service,
+              cues: service.cues.map((cue) =>
+                lacks(cue) ? { ...cue, options: { ...cue.options, slideCount: count } } : cue,
+              ),
+            }
+          : service,
+      );
+      set({ services });
+      persist('services', services);
+      resyncLiveDeck(services);
     },
 
     removeCue(serviceId, cueId) {

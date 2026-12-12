@@ -432,3 +432,16 @@
 @keyframes vea-splash-out {
   to { opacity: 0; visibility: hidden; }
 }
+
+/* A presentation rendering with no count yet: a short bar sliding across. */
+.deck-indeterminate {
+  width: 35%;
+  animation: vea-deck-slide 1.2s ease-in-out infinite;
+}
+@keyframes vea-deck-slide {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(290%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck-indeterminate { animation: none; width: 100%; opacity: 0.5; }
+}

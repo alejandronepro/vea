@@ -69,6 +69,7 @@ export const CH = {
   downloadInfo: 'download:info',
   downloadUpdateTool: 'download:update-tool',
   downloadProbe: 'download:probe',
+  downloadSearch: 'download:search',
   downloadStart: 'download:start',
   downloadCancel: 'download:cancel',
   downloadClear: 'download:clear',
@@ -277,6 +278,18 @@ export interface DownloadProbe {
   /** Resolutions on offer, tallest first. Empty when unknown. */
   heights: number[];
   playlist?: { title: string; count: number };
+}
+
+/** One YouTube search result, read from yt-dlp's flat listing. */
+export interface DownloadSearchResult {
+  id: string;
+  /** The watch link, ready for `probeDownload`. */
+  url: string;
+  title: string;
+  channel?: string;
+  /** Seconds. */
+  duration?: number;
+  thumbnail?: string;
 }
 
 export interface DownloadRequest {
@@ -675,6 +688,8 @@ export interface VeaAPI {
   updateDownloader(): Promise<DownloaderInfo & { message: string }>;
   /** Read what a link holds. Rejects with a message fit to show. */
   probeDownload(url: string): Promise<DownloadProbe>;
+  /** Search YouTube for words. Rejects with a message fit to show. */
+  searchDownloads(query: string): Promise<DownloadSearchResult[]>;
   startDownload(request: DownloadRequest): Promise<DownloadJob | null>;
   cancelDownload(id: string): Promise<void>;
   /** Forget finished, failed and canceled downloads. */

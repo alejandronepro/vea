@@ -9,7 +9,7 @@
  */
 
 import type { Cue } from '../../shared/types';
-import { cueForFile, warmDecks } from './decks';
+import { cueForFileNow } from './decks';
 import { useLibrary } from './libraryStore';
 
 export const CUE_DRAG_TYPE = 'application/x-vea-cues';
@@ -54,14 +54,15 @@ export async function cuesFromDrop(event: React.DragEvent): Promise<Cue[]> {
   if (paths.length === 0) return [];
 
   useLibrary.getState().addAssets(paths.map((path) => ({ path })));
-  warmDecks(paths);
   return cuesForFiles(paths.map((path) => ({ path })));
 }
 
-/** Cues for files, in order, skipping any that cannot be shown. */
-export async function cuesForFiles(files: { path: string; name?: string }[]): Promise<Cue[]> {
-  const cues = await Promise.all(files.map((file) => cueForFile(file.path, file.name)));
-  return cues.filter((cue): cue is Cue => !!cue);
+/**
+ * Cues for files, in order, at once. A presentation's row appears straight
+ * away and shows its own progress while it renders.
+ */
+export function cuesForFiles(files: { path: string; name?: string }[]): Cue[] {
+  return files.map((file) => cueForFileNow(file.path, file.name));
 }
 
 /** Props that make an element draggable into a programa. */

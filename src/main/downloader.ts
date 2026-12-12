@@ -29,7 +29,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
-import { CH, type DownloadJob, type DownloadProbe, type DownloadRequest, type DownloaderInfo } from '../shared/ipc';
+import { CH, type DownloadJob, type DownloadProbe, type DownloadRequest, type DownloadSearchResult, type DownloaderInfo } from '../shared/ipc';
 import { isDev, resourceRoot } from './paths';
 import { appendErrorLog } from './store';
 
@@ -454,6 +454,39 @@ export async function probe(rawUrl: unknown): Promise<DownloadProbe> {
       ? { title: str(playlist.title) ?? 'Lista', count: entries || (Number(playlist.playlist_count) || 0) }
       : undefined,
   };
+}
+
+const SEARCH_RESULTS = 12;
+const YOUTUBE_ID = /^[\w-]{6,20}$/;
+
+/**
+ * Search YouTube for words, through the yt-dlp Vea already has, so finding a
+ * video never means a browser inside the control window. `--flat-playlist`
+ * keeps it to one listing request; the picture comes from YouTube's own
+ * thumbnail address for the id.
+ */
+export async function searchVideos(rawQuery: unknown): Promise<DownloadSearchResult[]> {
+  const query = typeof rawQuery === 'string' ? rawQuery.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 200) : '';
+  if (!query) throw new Error('Escribe qué video buscas');
+  const exe = await resolveYtdlp();
+  if (!exe) throw new Error(notReady());
+
+  const listing = await runJson(exe, [...baseArgs(), '-J', '--flat-playlist', '--', `ytsearch${SEARCH_RESULTS}:${query}`]);
+  const entries = Array.isArray(listing.entries) ? (listing.entries as Record<string, unknown>[]) : [];
+  const results: DownloadSearchResult[] = [];
+  for (const entry of entries) {
+    const id = str(entry.id);
+    if (!id || !YOUTUBE_ID.test(id)) continue;
+    results.push({
+      id,
+      url: `https://www.youtube.com/watch?v=${id}`,
+      title: str(entry.title) ?? id,
+      channel: str(entry.channel) ?? str(entry.uploader),
+      duration: typeof entry.duration === 'number' ? entry.duration : undefined,
+      thumbnail: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
+    });
+  }
+  return results;
 }
 
 // ── Jobs ────────────────────────────────────────────────────────────────────
