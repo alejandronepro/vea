@@ -28,7 +28,7 @@ import { fileSize, matches } from '../../lib/util';
 import type { Cue } from '../../../shared/types';
 import { addCueToService, sendCue, showBackground, stageCue } from '../../state/actions';
 import { cueDragProps, cuesForFiles } from '../../state/cueDrag';
-import { DECK_READY, cueForFile, warmDecks } from '../../state/decks';
+import { DECK_READY, cueForFile, cueForFileNow, warmDecks } from '../../state/decks';
 import { cachedDeck } from '../../domain/slides';
 import { screenCue } from '../../domain/deck';
 import { useScreenShares, useScreenStream } from '../../state/screenShare';
@@ -470,7 +470,7 @@ function AssetTile({
             label={t('service.addTo')}
             size="sm"
             tone="overlay"
-            onClick={() => withCue(asset.path, asset.name, addCueToService)}
+            onClick={() => addCueToService(cueForFileNow(asset.path, asset.name))}
           >
             <ListPlus size={12} />
           </IconButton>
@@ -723,7 +723,7 @@ function FileBrowser() {
                         label={t('service.addTo')}
                         size="sm"
                         tone="overlay"
-                        onClick={() => withCue(file.path, undefined, addCueToService)}
+                        onClick={() => addCueToService(cueForFileNow(file.path))}
                       >
                         <ListPlus size={12} />
                       </IconButton>

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
   CircleSlash,
+  LayoutGrid,
   Image as ImageIcon,
   Pause,
   Play,
@@ -28,6 +29,7 @@ import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
 import { IconButton, refusePointerFocus } from '../ui';
 import { BackgroundPopover } from '../features/screen/BackgroundPopover';
+import { SlideGrid } from './SlideGrid';
 
 /**
  * The live controls, under the monitor that shows what they change.
@@ -357,6 +359,8 @@ export function SlideNav() {
   const service = useLibrary((s) => s.services.find((item) => item.id === s.activeServiceId) ?? null);
   // What the panel in front would send: the same pick the monitor previews.
   const pick = useUi((s) => s.previews[s.tab] ?? null);
+  const [gridOpen, setGridOpen] = useState(false);
+  const closeGrid = useCallback(() => setGridOpen(false), []);
 
   /*
    * With nothing running, a greyed Siguiente did nothing and said nothing.
@@ -421,6 +425,23 @@ export function SlideNav() {
         <ChevronLeft size={18} />
       </NavButton>
       <span className="w-px shrink-0 bg-ink-600" />
+      {/* Every slide at once, beside the buttons that step through them. */}
+      {slides > 1 && (
+        <>
+          <button
+            type="button"
+            data-slide-grid-open
+            title={t('grid.openHint')}
+            onMouseDown={refusePointerFocus}
+            onClick={() => setGridOpen(true)}
+            className="flex shrink-0 items-center justify-center gap-1.5 px-3 text-bone-soft transition-colors duration-100 hover:bg-ink-700 hover:text-bone"
+          >
+            <LayoutGrid size={15} />
+            <span className="text-small font-semibold">{t('grid.open')}</span>
+          </button>
+          <span className="w-px shrink-0 bg-ink-600" />
+        </>
+      )}
       <NavButton
         label={t('transport.next')}
         disabled={!hasDeck || atEnd}
@@ -430,6 +451,7 @@ export function SlideNav() {
         <span className="text-base font-semibold">{t('transport.next')}</span>
         <ChevronRight size={18} />
       </NavButton>
+      {gridOpen && <SlideGrid onClose={closeGrid} />}
     </div>
   );
 }

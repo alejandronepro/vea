@@ -49,7 +49,7 @@ import { insertCues, sendCue, startService } from '../../state/actions';
 import { acceptsDrop, cuesFromDrop, endCueDrag } from '../../state/cueDrag';
 import { useLibrary } from '../../state/libraryStore';
 import { receivedFor } from '../../state/inbox';
-import { cueForFile } from '../../state/decks';
+import { cueForFileNow, useDeckProgress } from '../../state/decks';
 import { usePlayback } from '../../state/playbackStore';
 import { Button, Chip, Dialog, Empty, Field, IconButton, Input, Select, Textarea } from '../../ui';
 import { t } from '../../lib/i18n';
@@ -904,6 +904,7 @@ function CueList({ service }: { service: Service }) {
                   <span className="min-w-0 truncate">{cueTitle(cue)}</span>
                 </p>
                 {cue.note && <p className="truncate text-small text-bone-faint">{cue.note}</p>}
+                {cue.kind === 'slides' && <DeckPreparing path={cue.ref} />}
               </button>
 
               {nested ? (
@@ -988,9 +989,7 @@ function ReceivedForDay({ service }: { service: Service }) {
   async function add(list: Asset[]) {
     setAdding(true);
     try {
-      const cues = (await Promise.all(list.map((asset) => cueForFile(asset.path, asset.name)))).filter(
-        (cue): cue is Cue => !!cue,
-      );
+      const cues = list.map((asset) => cueForFileNow(asset.path, asset.name));
       // The member's note says what it is for; it rides along as the row's note.
       cues.forEach((cue, i) => {
         const note = list[i]?.receivedNote;
@@ -1207,6 +1206,44 @@ function AddItemDialog({
 }
 
 /** "3/9" while live, otherwise the total — only when there is more than one. */
+/**
+ * A presentation still rendering, under its row: the row is there the moment
+ * the file is added, and this says how far along it is (or why it failed).
+ */
+function DeckPreparing({ path }: { path: string }) {
+  const progress = useDeckProgress((s) => s[path]);
+  if (!progress) return null;
+  if (progress.error !== undefined) {
+    return (
+      <p data-deck-failed className="truncate text-small text-warn" title={progress.error}>
+        {progress.error}
+      </p>
+    );
+  }
+  const known = progress.total > 0;
+  const percent = known ? Math.round((progress.done / progress.total) * 100) : 0;
+  return (
+    <span data-deck-progress className="mt-1 flex items-center gap-2">
+      <span
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={known ? percent : undefined}
+        className="relative h-1 w-24 shrink-0 overflow-hidden rounded-full bg-ink-600"
+      >
+        <span
+          className={clsx('absolute inset-y-0 left-0 rounded-full bg-signal', !known && 'deck-indeterminate')}
+          style={known ? { width: `${Math.max(4, percent)}%` } : undefined}
+        />
+      </span>
+      <span className="num truncate text-micro text-signal">
+        {t('slides.preparing')}
+        {known ? ` ${progress.done}/${progress.total}` : '…'}
+      </span>
+    </span>
+  );
+}
+
 function slideBadge(cue: Cue, slideIndex: number | null) {
   const total = estimateSlideCount(cue);
   if (total <= 1) return null;

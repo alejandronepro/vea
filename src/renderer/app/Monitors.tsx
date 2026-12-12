@@ -217,7 +217,7 @@ function ObsBar() {
 
   return (
     <div className="flex shrink-0 flex-col gap-1.5 px-2 pb-1.5 pt-0.5">
-      <div className="flex h-7 items-center gap-2 rounded-control border border-ink-600 bg-ink-850 pl-2 pr-0.5">
+      <div className="flex h-9 items-center gap-2 rounded-control border border-ink-600 bg-ink-850 pl-2 pr-1">
         <span className="text-micro font-bold uppercase tracking-[0.06em] text-bone-faint">OBS</span>
         <StreamState status={status} />
         {connected && auto && (
@@ -247,11 +247,12 @@ function ObsBar() {
               <ExternalLink size={12} />
             </IconButton>
           )}
-          {connected && <StreamButton status={status} size="sm" />}
+          {/* The two buttons of a livestream, a size up from the rest of the strip. */}
+          {connected && <StreamButton status={status} />}
         </div>
       </div>
       {detail && <ObsGlance status={status} onOpen={() => setTab('stream')} />}
-      {detail && status.scenes.length > 0 && <SceneButtons status={status} size="sm" />}
+      {detail && status.scenes.length > 0 && <SceneButtons status={status} />}
     </div>
   );
 }
@@ -772,7 +773,7 @@ function useIdlePick(idle: boolean): { slide: SlidePayload; label: string } | nu
 }
 
 /** Scale the 1280x720 canvas to the monitor's measured width. */
-function useCanvasScale() {
+export function useCanvasScale() {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.2);
 

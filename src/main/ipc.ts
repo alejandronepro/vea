@@ -51,6 +51,7 @@ import {
   cancelDownload,
   clearFinished,
   downloaderInfo,
+  searchVideos,
   listJobs,
   probe,
   revealDownloads,
@@ -327,6 +328,7 @@ export function registerIpc(): void {
   ipcMain.handle(CH.downloadInfo, () => downloaderInfo());
   ipcMain.handle(CH.downloadUpdateTool, () => updateDownloader());
   ipcMain.handle(CH.downloadProbe, (_e, url: unknown) => probe(url));
+  ipcMain.handle(CH.downloadSearch, (_e, query: unknown) => searchVideos(query));
   ipcMain.handle(CH.downloadStart, (_e, request: unknown) => startDownload(request));
   ipcMain.handle(CH.downloadCancel, (_e, id: unknown) => cancelDownload(id));
   ipcMain.handle(CH.downloadClear, () => clearFinished());

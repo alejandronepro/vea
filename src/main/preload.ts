@@ -86,6 +86,7 @@ const api: VeaAPI = {
   downloaderInfo: () => ipcRenderer.invoke(CH.downloadInfo),
   updateDownloader: () => ipcRenderer.invoke(CH.downloadUpdateTool),
   probeDownload: (url) => ipcRenderer.invoke(CH.downloadProbe, url),
+  searchDownloads: (query) => ipcRenderer.invoke(CH.downloadSearch, query),
   startDownload: (request) => ipcRenderer.invoke(CH.downloadStart, request),
   cancelDownload: (id) => ipcRenderer.invoke(CH.downloadCancel, id),
   clearDownloads: () => ipcRenderer.invoke(CH.downloadClear),

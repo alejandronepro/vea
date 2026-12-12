@@ -114,6 +114,9 @@ const dict = {
   'presenter.timerPaused':['En pausa', 'Paused'],
   'presenter.smaller':   ['Notas más pequeñas', 'Smaller notes'],
   'presenter.larger':    ['Notas más grandes', 'Larger notes'],
+  'grid.open':           ['Ver todas', 'See all'],
+  'grid.openHint':       ['Ver todas las diapositivas y elegir una', 'See every slide and pick one'],
+  'grid.title':          ['Todas las diapositivas', 'All slides'],
   'presenter.goTo':      ['Ir a la diapositiva', 'Go to slide'],
   'slides.video':        ['Video de la diapositiva', 'Slide video'],
   'slides.hasVideo':     ['Tiene video', 'Has video'],
@@ -479,7 +482,11 @@ const dict = {
 
   // ── Downloads from the web ────────────────────────────────────────────────
   'download.terms':      ['Descarga solo lo que tengas permiso de usar. Se aplican los términos de cada plataforma (YouTube, Facebook…) y los derechos de autor.', 'Only download what you have permission to use. Each platform\'s terms (YouTube, Facebook…) and copyright apply.'],
-  'download.paste':      ['Pega un enlace de YouTube, Facebook, Vimeo…', 'Paste a YouTube, Facebook, Vimeo… link'],
+  'download.paste':      ['Busca en YouTube o pega un enlace de YouTube, Facebook, Vimeo…', 'Search YouTube, or paste a YouTube, Facebook, Vimeo… link'],
+  'download.search':     ['Buscar', 'Search'],
+  'download.searching':  ['Buscando…', 'Searching…'],
+  'download.noResults':  ['No se encontró nada. Prueba con otras palabras.', 'Nothing found. Try other words.'],
+  'download.pick':       ['Elegir', 'Choose'],
   'download.check':      ['Revisar', 'Check'],
   'download.checking':   ['Revisando…', 'Checking…'],
   'download.video':      ['Video', 'Video'],

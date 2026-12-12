@@ -9,10 +9,11 @@ import {
   ListVideo,
   Music,
   RefreshCw,
+  Search,
   Video,
   X,
 } from 'lucide-react';
-import type { DownloaderInfo, DownloadJob, DownloadProbe } from '../../../shared/ipc';
+import type { DownloaderInfo, DownloadJob, DownloadProbe, DownloadSearchResult } from '../../../shared/ipc';
 import { useDownloads } from '../../state/downloadStore';
 import { useUi } from '../../state/uiStore';
 import { Button, Empty, IconButton, Segmented, Select } from '../../ui';
@@ -20,6 +21,11 @@ import { fileSize, timecode } from '../../lib/util';
 import { t } from '../../lib/i18n';
 
 type Mode = 'video' | 'audio';
+
+/** A link is checked; anything else is words to search YouTube for. */
+function isLink(text: string): boolean {
+  return /^https?:\/\//i.test(text) || /^(www\.)?[\w-]+(\.[\w-]+)+\/\S*$/i.test(text);
+}
 
 /**
  * Download a video or its audio from YouTube, Facebook and the like.
@@ -38,6 +44,8 @@ export function DownloadPanel() {
   const [height, setHeight] = useState<string>('1080');
   const [wholeList, setWholeList] = useState(false);
   const [updating, setUpdating] = useState<string | null>(null);
+  const [results, setResults] = useState<DownloadSearchResult[] | null>(null);
+  const [searching, setSearching] = useState(false);
   const jobs = useDownloads((s) => s.jobs);
 
   useEffect(() => {
@@ -51,8 +59,24 @@ export function DownloadPanel() {
     return () => clearTimeout(timer);
   }, [info]);
 
-  async function check() {
-    const link = url.trim();
+  async function submit() {
+    const text = url.trim();
+    if (!text || probing || searching) return;
+    if (isLink(text)) return check(/^https?:/i.test(text) ? text : `https://${text}`);
+    setSearching(true);
+    setError(null);
+    setProbe(null);
+    setResults(null);
+    try {
+      setResults(await window.vea.searchDownloads(text));
+    } catch (err) {
+      setError(stripIpc(err));
+    } finally {
+      setSearching(false);
+    }
+  }
+
+  async function check(link: string) {
     if (!link || probing) return;
     setProbing(true);
     setError(null);
@@ -83,7 +107,8 @@ export function DownloadPanel() {
       title: playlist ? probe.playlist!.title : probe.title,
     });
     setProbe(null);
-    setUrl('');
+    // After a search, the list stays so a second video is one click away.
+    if (!results) setUrl('');
   }
 
   async function updateTool() {
@@ -115,11 +140,15 @@ export function DownloadPanel() {
           className="flex items-center gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            void check();
+            void submit();
           }}
         >
           <div className="searchbar min-w-0 flex-1">
-            <Link2 size={13} className="shrink-0 text-bone-faint" />
+            {url.trim() && !isLink(url.trim()) ? (
+              <Search size={13} className="shrink-0 text-bone-faint" />
+            ) : (
+              <Link2 size={13} className="shrink-0 text-bone-faint" />
+            )}
             <input
               value={url}
               onChange={(event) => {
@@ -138,6 +167,7 @@ export function DownloadPanel() {
                 onClick={() => {
                   setUrl('');
                   setProbe(null);
+                  setResults(null);
                   setError(null);
                 }}
               >
@@ -145,8 +175,14 @@ export function DownloadPanel() {
               </IconButton>
             )}
           </div>
-          <Button type="submit" tone="outline" disabled={!url.trim() || probing}>
-            {probing ? t('download.checking') : t('download.check')}
+          <Button type="submit" tone="outline" disabled={!url.trim() || probing || searching}>
+            {searching
+              ? t('download.searching')
+              : probing
+                ? t('download.checking')
+                : url.trim() && !isLink(url.trim())
+                  ? t('download.search')
+                  : t('download.check')}
           </Button>
         </form>
 
@@ -232,6 +268,14 @@ export function DownloadPanel() {
               <p className="text-small text-stage">{t('download.noFfmpeg')}</p>
             )}
           </section>
+        )}
+
+        {results && !probe && (
+          <SearchResults
+            results={results}
+            busy={probing}
+            onPick={(result) => void check(result.url)}
+          />
         )}
 
         {jobs.length > 0 && <JobList jobs={jobs} />}
@@ -360,4 +404,61 @@ function describe(job: DownloadJob): string {
 function stripIpc(err: unknown): string {
   const text = err instanceof Error ? err.message : String(err);
   return text.replace(/^Error invoking remote method '[^']+':\s*(Error:\s*)?/, '');
+}
+
+/**
+ * What a YouTube search found: picture, title, channel and length, so the
+ * right video is recognisable without opening a browser. Elegir reads it like
+ * a pasted link, which brings up the usual video or audio and quality choices.
+ */
+function SearchResults({
+  results,
+  busy,
+  onPick,
+}: {
+  results: DownloadSearchResult[];
+  busy: boolean;
+  onPick(result: DownloadSearchResult): void;
+}) {
+  if (results.length === 0) {
+    return <p className="px-1 text-small text-bone-dim">{t('download.noResults')}</p>;
+  }
+  return (
+    <ul data-search-results className="flex flex-col gap-1 rounded-panel border border-ink-600 bg-ink-850 p-1.5">
+      {results.map((result) => (
+        <li key={result.id}>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => onPick(result)}
+            className="group flex w-full items-center gap-3 rounded-control p-1.5 text-left transition-colors hover:bg-ink-750 disabled:opacity-50"
+          >
+            <span className="relative aspect-video w-[120px] shrink-0 overflow-hidden bg-black">
+              {result.thumbnail ? (
+                <img src={result.thumbnail} alt="" loading="lazy" className="h-full w-full object-cover" draggable={false} />
+              ) : (
+                <span className="flex h-full items-center justify-center text-bone-faint">
+                  <Video size={16} />
+                </span>
+              )}
+              {result.duration ? (
+                <span className="num absolute bottom-0.5 right-0.5 rounded bg-black/80 px-1 text-micro text-white">
+                  {timecode(result.duration)}
+                </span>
+              ) : null}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="line-clamp-2 text-base text-bone" title={result.title}>
+                {result.title}
+              </span>
+              {result.channel && <span className="mt-0.5 block truncate text-small text-bone-faint">{result.channel}</span>}
+            </span>
+            <span className="shrink-0 rounded-control border border-ink-600 px-2.5 py-1 text-small font-semibold text-bone-soft group-hover:border-signal-edge group-hover:text-signal">
+              {t('download.pick')}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
 }
