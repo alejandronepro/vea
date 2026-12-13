@@ -615,7 +615,6 @@ function HymnalSection() {
         />
         <Toggle
           label={t('settings.clearAfterHymn')}
-          hint={t('settings.clearAfterHymnHelp')}
           checked={settings.clearAfterHymn}
           disabled={settings.hymnTrack === 'none' || !settings.hymnAutoplay}
           onChange={(clearAfterHymn) => update({ clearAfterHymn })}
@@ -735,7 +734,7 @@ function SyncSection() {
 
   return (
     <Section title={t('settings.sync')} hint={t('settings.syncHint')}>
-      <Field label={t('settings.syncFolder')} hint={on ? undefined : t('settings.syncFolderHelp')}>
+      <Field label={t('settings.syncFolder')}>
         <div className="flex items-center gap-2.5">
           <code
             title={info?.root ?? undefined}
