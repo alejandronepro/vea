@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
-import type { ObsAudioInput, ObsStatus } from '../../shared/ipc';
+import type { ObsAudioInput, ObsSoundPrefs, ObsStatus } from '../../shared/ipc';
 import type { ObsSceneMoment, ObsSettings, OutputState } from '../../shared/types';
 import { DEFAULT_SETTINGS } from '../../shared/schema';
 import { useOutput } from './outputStore';
@@ -126,12 +126,33 @@ function markReady(): void {
   });
 }
 
+/** How the stream's sound is handled, from the settings, for main to apply in OBS. */
+export function soundPrefs(obs: ObsSettings): ObsSoundPrefs {
+  return {
+    listen: obs.listen !== false,
+    listenMics: obs.listenMics === true,
+    autoVolume: obs.autoVolume !== false,
+    pick: obs.listenPick ?? {},
+  };
+}
+
 /** Mounted once, at the App root: mirrors OBS and runs automatic scenes. */
 export function useObsLink(): void {
   useEffect(() => {
     const api = window.vea;
     if (!api?.obsStatus) return;
     let alive = true;
+    // Main applies these on every connect; send them now and whenever they change.
+    let sentPrefs = '';
+    const sendPrefs = () => {
+      const prefs = soundPrefs(obsSettings());
+      const key = JSON.stringify(prefs);
+      if (key === sentPrefs || !useSettings.getState().ready) return;
+      sentPrefs = key;
+      void api.obsSoundPrefs?.(prefs);
+    };
+    sendPrefs();
+    const stopPrefs = useSettings.subscribe(sendPrefs);
     void api.obsStatus().then((status) => {
       if (!alive) return;
       useObs.setState({ status });
@@ -176,6 +197,7 @@ export function useObsLink(): void {
       stopStatus();
       stopAudio();
       stopOutput();
+      stopPrefs();
     };
   }, []);
 }

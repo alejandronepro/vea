@@ -13,7 +13,7 @@
 
 import crypto from 'crypto';
 import net from 'net';
-import { CH, type ObsAudioInput, type ObsServiceInfo, type ObsStatus, type ObsStreamState } from '../shared/ipc';
+import { CH, type ObsAudioInput, type ObsServiceInfo, type ObsSoundKind, type ObsSoundPrefs, type ObsStatus, type ObsStreamState } from '../shared/ipc';
 import { lanAddresses } from './remote';
 import { appendErrorLog } from './store';
 import { onStalePage, stalePages, streamInfo } from './stream';
@@ -182,7 +182,7 @@ function open(): void {
       case 2: // Identified
         identified = true;
         publish({ state: 'connected', error: null });
-        void refresh();
+        void refresh().then(() => loadKinds());
         if (poll) clearInterval(poll);
         poll = setInterval(() => void refreshStream(), POLL_MS);
         break;
@@ -365,6 +365,9 @@ function onEvent(type: string, data: Record<string, unknown>): void {
       }
       break;
     }
+    case 'InputVolumeChanged':
+      onVolume(data);
+      break;
     case 'InputNameChanged':
     case 'InputRemoved':
       resetAudio();
@@ -451,6 +454,17 @@ interface AudioEntry {
   level: number;
   muted: boolean;
   seen: number;
+  /** Plays on OBS's monitor; null until asked. */
+  monitored: boolean | null;
+  /** Carries Vea's leveling filters, as last read from OBS. */
+  levelled: boolean;
+  /** Monitoring and old leveling settings checked since this connection began. */
+  synced: boolean;
+  /** Automatic volume: loudness readings (dB) in the current window. */
+  samples: number[];
+  windowStart: number;
+  /** The volume Vea last set, to tell its own change from the operator's. */
+  lastSetDb: number | null;
 }
 
 const audio = new Map<string, AudioEntry>();
@@ -459,6 +473,7 @@ let audioTimer: ReturnType<typeof setInterval> | null = null;
 
 function resetAudio(): void {
   audio.clear();
+  kinds.clear();
   audioDirty = true;
   flushAudio();
   if (audioTimer) clearInterval(audioTimer);
@@ -475,31 +490,51 @@ function meterLevel(peak: number): number {
 function onMeters(value: unknown): void {
   if (!Array.isArray(value)) return;
   const now = Date.now();
+  let unknown = false;
   for (const raw of value.slice(0, 40)) {
     const input = raw as { inputName?: unknown; inputLevelsMul?: unknown };
     if (typeof input.inputName !== 'string' || !input.inputName) continue;
     const name = input.inputName.slice(0, 120);
     let peak = 0;
+    let magnitude = 0;
     if (Array.isArray(input.inputLevelsMul)) {
       for (const channel of input.inputLevelsMul) {
-        // [magnitude, peak, input peak]: the second is what OBS's own meter shows.
-        if (Array.isArray(channel) && typeof channel[1] === 'number') peak = Math.max(peak, channel[1]);
+        // [magnitude, peak, input peak]: the second is what OBS's own meter
+        // shows; the first, an average, is what loudness is judged by.
+        if (!Array.isArray(channel)) continue;
+        if (typeof channel[1] === 'number') peak = Math.max(peak, channel[1]);
+        if (typeof channel[0] === 'number') magnitude = Math.max(magnitude, channel[0]);
       }
     }
-    const entry = audio.get(name);
+    let entry = audio.get(name);
     if (entry) {
       entry.level = meterLevel(peak);
       entry.seen = now;
     } else {
-      audio.set(name, { level: meterLevel(peak), muted: false, seen: now });
+      entry = {
+        level: meterLevel(peak),
+        muted: false,
+        seen: now,
+        monitored: null,
+        levelled: false,
+        synced: false,
+        samples: [],
+        windowStart: now,
+        lastSetDb: null,
+      };
+      audio.set(name, entry);
       void request('GetInputMute', { inputName: name })
         .then((r) => {
           const e = audio.get(name);
           if (e) e.muted = r.inputMuted === true;
         })
         .catch(() => {});
+      if (!kinds.has(name)) unknown = true;
+      else queueSound(() => syncSource(name));
     }
+    autoVolume(name, entry, magnitude, now);
   }
+  if (unknown) scheduleKinds();
   audioDirty = true;
   if (!audioTimer) audioTimer = setInterval(flushAudio, AUDIO_MS);
 }
@@ -511,31 +546,163 @@ function flushAudio(): void {
   const list: ObsAudioInput[] = [];
   for (const [name, e] of audio) {
     if (now - e.seen > AUDIO_STALE_MS) audio.delete(name);
-    else list.push({ name, level: e.level, muted: e.muted });
+    else
+      list.push({
+        name,
+        level: e.level,
+        muted: e.muted,
+        kind: kindOf(name),
+        monitored: e.monitored ?? undefined,
+        autoDb: autoOffset(name),
+      });
   }
   getControlWindow()?.webContents.send(CH.obsAudio, list);
 }
 
 /**
+ * What each source is, from its OBS kind. Microphones, the church mixer and
+ * cameras with sound are the room ('mic'); capturing this computer's own
+ * output is 'loop'; everything else (videos, music, browser pages) is 'media'.
+ */
+const kinds = new Map<string, ObsSoundKind>();
+const MIC_KIND = /input_capture|dshow_input|av_capture_input|v4l2_input|jack_input|decklink|ndi_source|alsa_input|pulse_input|coreaudio_input/;
+const LOOP_KIND = /output_capture|process_output|application_audio|sck_audio|desktop|screen_capture|monitor_capture|window_capture/;
+
+function kindFrom(inputKind: string): ObsSoundKind {
+  return MIC_KIND.test(inputKind) ? 'mic' : LOOP_KIND.test(inputKind) ? 'loop' : 'media';
+}
+
+/** Before OBS says, a guess from the name, so leveling still treats a mic as a mic. */
+function kindOf(name: string): ObsSoundKind | undefined {
+  const known = kinds.get(name);
+  if (known) return known;
+  const n = name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  if (/mic|aux|consola|mixer|mezcl|pulpito/.test(n)) return 'mic';
+  if (/escritorio|desktop/.test(n)) return 'loop';
+  return undefined;
+}
+
+let kindsTimer: ReturnType<typeof setTimeout> | null = null;
+
+function scheduleKinds(): void {
+  if (kindsTimer) return;
+  kindsTimer = setTimeout(() => {
+    kindsTimer = null;
+    void loadKinds();
+  }, 800);
+}
+
+async function loadKinds(): Promise<void> {
+  try {
+    const r = await request('GetInputList');
+    const list = Array.isArray(r.inputs) ? (r.inputs as { inputName?: unknown; inputKind?: unknown }[]) : [];
+    for (const input of list.slice(0, 400)) {
+      if (typeof input.inputName !== 'string') continue;
+      kinds.set(input.inputName.slice(0, 120), kindFrom(String(input.inputKind ?? '')));
+    }
+  } catch {
+    /* older OBS: names are guessed */
+  }
+  for (const name of audio.keys()) queueSound(() => syncSource(name));
+  audioDirty = true;
+}
+
+/** Sound changes run one at a time, so two never race on the same source. */
+let soundQueue: Promise<void> = Promise.resolve();
+function queueSound(job: () => Promise<void>): void {
+  soundQueue = soundQueue.then(job).catch((err) => appendErrorLog('obs sound failed', String(err)));
+}
+
+// ── Hearing the stream ───────────────────────────────────────────────────────
+// OBS can play a source on its monitor (the speakers or headphones chosen in
+// OBS) as well as sending it to the stream. Vea turns that on for what goes
+// out (videos, music, recorded hymns) so the operator hears what the people at
+// home hear. Microphones stay off unless asked: the room already hears them,
+// and played again they echo. This computer's own sound captured back is
+// never monitored: it would feed itself.
+
+let prefs: ObsSoundPrefs = { listen: true, listenMics: false, autoVolume: true, pick: {} };
+
+const MONITOR_ON = 'OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT';
+const MONITOR_OFF = 'OBS_MONITORING_TYPE_NONE';
+
+function wantMonitor(name: string, kind: ObsSoundKind): boolean {
+  if (kind === 'loop') return false;
+  if (name in prefs.pick) return prefs.pick[name];
+  return prefs.listen && (kind !== 'mic' || prefs.listenMics);
+}
+
+async function applyMonitor(name: string): Promise<void> {
+  const e = audio.get(name);
+  const kind = kinds.get(name);
+  if (!e || !kind || name === OVERLAY_SOURCE) return;
+  const want = wantMonitor(name, kind);
+  const r = await request('GetInputAudioMonitorType', { inputName: name });
+  const current = String(r.monitorType ?? MONITOR_OFF);
+  const on = current !== MONITOR_OFF;
+  // Left alone when it already agrees, so "Monitor only" set in OBS stays.
+  if (on !== want) await request('SetInputAudioMonitorType', { inputName: name, monitorType: want ? MONITOR_ON : MONITOR_OFF });
+  e.monitored = want;
+  audioDirty = true;
+}
+
+/** Once per source per connection: monitoring, and leveling filters from older Vea versions brought up to date. */
+async function syncSource(name: string): Promise<void> {
+  const e = audio.get(name);
+  if (!e || e.synced || !kinds.has(name) || name === OVERLAY_SOURCE) return;
+  e.synced = true;
+  await applyMonitor(name).catch((err) => appendErrorLog('obs monitor failed', `${name}: ${String(err)}`));
+  const names = await filterNames(name).catch(() => [] as string[]);
+  if (names.some((n) => n === COMPRESSOR.filterName || n === LIMITER.filterName)) await levelSource(name, true, names);
+  else e.levelled = false;
+}
+
+export function obsSoundPrefs(value: unknown): void {
+  const v = (value ?? {}) as Record<string, unknown>;
+  const pick: Record<string, boolean> = {};
+  if (v.pick && typeof v.pick === 'object') {
+    for (const [name, on] of Object.entries(v.pick as Record<string, unknown>).slice(0, 100)) {
+      if (typeof on === 'boolean' && name.length <= 120) pick[name] = on;
+    }
+  }
+  prefs = { listen: v.listen !== false, listenMics: v.listenMics === true, autoVolume: v.autoVolume !== false, pick };
+  if (status.state !== 'connected') return;
+  for (const name of audio.keys()) queueSound(() => applyMonitor(name).catch(() => {}));
+}
+
+// ── Leveling ─────────────────────────────────────────────────────────────────
+
+/**
  * Sound leveling for the stream. A voice that drops to a whisper and then a
  * choir at full voice is what makes a church stream hard to listen to: the
- * quiet parts are lost and the loud parts crackle. OBS has the tools built
- * in; Vea adds two filters, named so it can find them again, to every source
- * with sound: a gentle compressor that evens the level out, then a limiter
- * that keeps the loudest note under clipping. Nothing else is touched.
+ * quiet parts are lost and the loud parts crackle. OBS has the tools built in;
+ * Vea adds them as filters, named so it can find them again.
+ *
+ * Microphones and the mixer get a gentle compressor, slow enough not to pump
+ * with a congregation singing, then a limiter. Videos, music and recorded
+ * hymns are mixed already, so they get the limiter alone. Each limiter stops at
+ * −6 dB, so a microphone and a hymn at their loudest together still stay
+ * under full scale.
  */
-const LEVELING = [
-  {
-    filterName: 'Vea · Nivelador',
-    filterKind: 'compressor_filter',
-    filterSettings: { ratio: 4, threshold: -20, attack_time: 6, release_time: 120, output_gain: 4 },
-  },
-  {
-    filterName: 'Vea · Limitador',
-    filterKind: 'limiter_filter',
-    filterSettings: { threshold: -3, release_time: 60 },
-  },
-] as const;
+interface VeaFilter {
+  filterName: string;
+  filterKind: string;
+  filterSettings: Record<string, number>;
+}
+const COMPRESSOR: VeaFilter = {
+  filterName: 'Vea · Nivelador',
+  filterKind: 'compressor_filter',
+  filterSettings: { ratio: 3, threshold: -18, attack_time: 10, release_time: 120, output_gain: 3 },
+};
+const LIMITER: VeaFilter = {
+  filterName: 'Vea · Limitador',
+  filterKind: 'limiter_filter',
+  filterSettings: { threshold: -6, release_time: 60 },
+};
+
+function filtersFor(name: string): VeaFilter[] {
+  return kindOf(name) === 'mic' ? [COMPRESSOR, LIMITER] : [LIMITER];
+}
 
 /** The sources with sound, from OBS's meters, except Vea's own lower thirds. */
 function soundSources(): string[] {
@@ -548,13 +715,47 @@ async function filterNames(source: string): Promise<string[]> {
   return list.map((f) => String(f.filterName ?? ''));
 }
 
+/** Puts one source's leveling filters in the shape above, or takes them away. */
+async function levelSource(source: string, on: boolean, names?: string[]): Promise<void> {
+  let have = names ?? (await filterNames(source));
+  const want = on ? filtersFor(source) : [];
+  for (const filter of [COMPRESSOR, LIMITER]) {
+    if (have.includes(filter.filterName) && !want.includes(filter)) {
+      await request('RemoveSourceFilter', { sourceName: source, filterName: filter.filterName });
+    }
+  }
+  // The compressor must come before the limiter. Added to a source that has
+  // the limiter already, it would land after it, so the limiter goes and comes back.
+  if (want.includes(COMPRESSOR) && !have.includes(COMPRESSOR.filterName) && have.includes(LIMITER.filterName)) {
+    await request('RemoveSourceFilter', { sourceName: source, filterName: LIMITER.filterName });
+    have = have.filter((n) => n !== LIMITER.filterName);
+  }
+  for (const filter of want) {
+    if (have.includes(filter.filterName)) {
+      await request('SetSourceFilterSettings', {
+        sourceName: source,
+        filterName: filter.filterName,
+        filterSettings: filter.filterSettings,
+        overlay: true,
+      });
+    } else {
+      await request('CreateSourceFilter', { sourceName: source, ...filter });
+    }
+  }
+  const e = audio.get(source);
+  if (e) e.levelled = on;
+}
+
 export async function obsLeveling(): Promise<string[] | null> {
   if (status.state !== 'connected') return null;
   try {
     const on: string[] = [];
     for (const source of soundSources()) {
       const names = await filterNames(source);
-      if (LEVELING.every((f) => names.includes(f.filterName))) on.push(source);
+      const levelled = filtersFor(source).every((f) => names.includes(f.filterName));
+      const e = audio.get(source);
+      if (e) e.levelled = levelled;
+      if (levelled) on.push(source);
     }
     return on;
   } catch {
@@ -565,20 +766,100 @@ export async function obsLeveling(): Promise<string[] | null> {
 export async function obsSetLeveling(value: unknown): Promise<{ ok: boolean; sources: string[] }> {
   const on = value === true;
   let ok = true;
-  for (const source of soundSources()) {
-    try {
-      const names = await filterNames(source);
-      for (const filter of LEVELING) {
-        const has = names.includes(filter.filterName);
-        if (on && !has) await request('CreateSourceFilter', { sourceName: source, ...filter });
-        if (!on && has) await request('RemoveSourceFilter', { sourceName: source, filterName: filter.filterName });
+  await new Promise<void>((resolve) =>
+    queueSound(async () => {
+      for (const source of soundSources()) {
+        try {
+          await levelSource(source, on);
+        } catch (err) {
+          ok = false;
+          appendErrorLog('obs leveling failed', `${source}: ${String(err)}`);
+        }
       }
-    } catch (err) {
-      ok = false;
-      appendErrorLog('obs leveling failed', `${source}: ${String(err)}`);
-    }
-  }
+      resolve();
+    }),
+  );
   return { ok, sources: (await obsLeveling()) ?? [] };
+}
+
+// ── Automatic volume ─────────────────────────────────────────────────────────
+// The compressor evens out a voice, but a microphone set too low stays too
+// low. With leveling on, Vea listens to each microphone for ten seconds at a
+// time, only while someone is speaking or singing, and moves its volume one
+// dB toward an even level: what an attentive operator does, slowly and
+// without forgetting. It never goes more than 10 dB from where it started,
+// and a change the operator makes in OBS becomes the new starting point.
+
+const AGC_WINDOW_MS = 10_000;
+/** Average loudness Vea aims for, in dBFS, and how far off is still fine. */
+const AGC_TARGET = -20;
+const AGC_SLACK = 4;
+/** Quieter than this is silence between words, not a quiet voice. */
+const AGC_GATE = -50;
+const AGC_RANGE = 10;
+
+/** Where each microphone's volume stood before Vea moved it. Kept across reconnects. */
+const agcBase = new Map<string, number>();
+const agcNow = new Map<string, number>();
+
+function autoOffset(name: string): number | undefined {
+  const base = agcBase.get(name);
+  const now = agcNow.get(name);
+  if (base === undefined || now === undefined) return undefined;
+  const off = Math.round(now - base);
+  return off === 0 ? undefined : off;
+}
+
+function autoVolume(name: string, e: AudioEntry, magnitude: number, now: number): void {
+  if (!prefs.autoVolume || !e.levelled || e.muted || kindOf(name) !== 'mic') {
+    e.samples = [];
+    e.windowStart = now;
+    return;
+  }
+  e.samples.push(magnitude > 0 ? 20 * Math.log10(magnitude) : -100);
+  if (now - e.windowStart < AGC_WINDOW_MS) return;
+  const voiced = e.samples.filter((db) => db > AGC_GATE).sort((a, b) => a - b);
+  const enough = voiced.length > 20 && voiced.length >= e.samples.length * 0.4;
+  e.samples = [];
+  e.windowStart = now;
+  if (!enough) return;
+  const median = voiced[Math.floor(voiced.length / 2)];
+  if (Math.abs(AGC_TARGET - median) <= AGC_SLACK) return;
+  const step = median < AGC_TARGET ? 1 : -1;
+  queueSound(() => nudge(name, step));
+}
+
+async function nudge(name: string, step: number): Promise<void> {
+  const e = audio.get(name);
+  if (!e) return;
+  const r = await request('GetInputVolume', { inputName: name });
+  const current = typeof r.inputVolumeDb === 'number' && Number.isFinite(r.inputVolumeDb) ? r.inputVolumeDb : null;
+  if (current === null) return;
+  let base = agcBase.get(name);
+  // First time, or the operator moved it since: start from where it is.
+  if (base === undefined || (e.lastSetDb !== null && Math.abs(current - e.lastSetDb) > 0.05) || Math.abs(current - base) > AGC_RANGE) {
+    base = current;
+    agcBase.set(name, base);
+  }
+  const next = Math.max(base - AGC_RANGE, Math.min(base + AGC_RANGE, Math.round(current) + step));
+  if (next === Math.round(current) || next > 20) return;
+  e.lastSetDb = next;
+  await request('SetInputVolume', { inputName: name, inputVolumeDb: next });
+  agcNow.set(name, next);
+  audioDirty = true;
+}
+
+/** The operator moved a fader in OBS: that is the new starting point. */
+function onVolume(data: Record<string, unknown>): void {
+  const name = String(data.inputName ?? '');
+  const db = data.inputVolumeDb;
+  const e = audio.get(name);
+  if (!e || typeof db !== 'number') return;
+  if (e.lastSetDb !== null && Math.abs(db - e.lastSetDb) <= 0.05) return;
+  agcBase.set(name, db);
+  agcNow.set(name, db);
+  e.lastSetDb = null;
+  audioDirty = true;
 }
 
 export async function obsSetMute(input: unknown, muted: unknown): Promise<boolean> {

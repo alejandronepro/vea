@@ -1,14 +1,16 @@
-import { ExternalLink, PanelLeftClose, Radio } from 'lucide-react';
+import { ExternalLink, PanelLeftClose, Radio, Settings2 } from 'lucide-react';
+import { clsx } from 'clsx';
 import { useUi } from '../../state/uiStore';
-import { Button } from '../../ui';
+import { Button, IconButton } from '../../ui';
 import { t } from '../../lib/i18n';
-import { ObsAudio, ObsConnection, ObsHere, ObsPreview, ObsScenes, ObsStatusStrip } from './ObsControl';
+import { ObsConnection, ObsHere, ObsScenes, ObsStatusStrip, SoundBar, isLive } from './ObsControl';
 import { SetupSteps } from './SetupSteps';
 import { useSettings } from '../../state/settingsStore';
 import { obsWhere } from '../../../shared/types';
 import { DEFAULT_SETTINGS } from '../../../shared/schema';
-import { useObs } from '../../state/obs';
-import { LowerThirds } from './StreamControl';
+import { useObs, useObsShot } from '../../state/obs';
+import { useStreamFrame } from '../../state/streamOverlay';
+import { LowerThirdPreview, LowerThirds, useBandDraft } from './StreamControl';
 
 /**
  * Transmisión: the livestream, as its own output.
@@ -77,7 +79,13 @@ function StreamSetup() {
   );
 }
 
-/** The page itself, in the tab or in its own window. */
+/**
+ * The page itself, in the tab or in its own window.
+ *
+ * It fits one laptop screen (1366×768) with nothing below the fold: the stream
+ * and its scenes on the left, the names on the right, the sound across the
+ * foot. Only the list of saved names scrolls, inside its own box.
+ */
 export function StreamControls({ inWindow = false }: { inWindow?: boolean }) {
   const openSettings = useUi((s) => s.openSettings);
   const setStreamWindow = useUi((s) => s.setStreamWindowOpen);
@@ -93,47 +101,88 @@ export function StreamControls({ inWindow = false }: { inWindow?: boolean }) {
       {t('obs.window.open')}
     </Button>
   );
+  const settingsButton = !inWindow && (
+    <IconButton label={t('stream.setupLink')} onClick={() => openSettings('stream')} data-stream-settings>
+      <Settings2 size={14} />
+    </IconButton>
+  );
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto p-4">
-      <ObsStatusStrip trailing={windowButton} />
-      <div className="flex min-h-0 gap-5">
-        <div className="w-[calc(600px*var(--ui-scale))] min-w-0 shrink">
+    <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3" data-stream-page>
+      <ObsStatusStrip
+        trailing={
+          <>
+            {settingsButton}
+            {windowButton}
+          </>
+        }
+      />
+      <div className="grid min-h-[calc(420px*var(--ui-scale))] flex-1 grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] min-[1700px]:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)] gap-3">
+        <div className="flex min-h-0 flex-col gap-3 [container-type:inline-size]">
+          <StreamView />
+          {/* Until OBS answers, the scenes have nothing to show, so the place
+              under the picture is the one card that gets it answering. */}
+          {connected ? <ObsScenes /> : where === 'here' ? <ObsHere /> : <ObsConnection />}
+        </div>
+        <div className="flex min-h-0 flex-col">
           <LowerThirds />
         </div>
-        <div className="flex min-w-[calc(280px*var(--ui-scale))] flex-1 flex-col gap-4">
-          {/* Until OBS answers, the preview, meters and scenes have nothing to
-              show, so the column is the connection itself: one place to
-              connect, right where the stream is run, rather than four links
-              to Ajustes. */}
-          {/* Until OBS answers, the column is the one card that gets it
-              answering: open it, here, or connect to it, there. */}
+      </div>
+      <SoundBar />
+    </div>
+  );
+}
+
+/**
+ * What the people at home see: OBS's own picture of the scene on air, one
+ * frame a second, sized to whatever room the column has. A name being typed
+ * and not yet up is drawn over it, so it can be checked before it goes out.
+ * Before OBS answers, the band alone, over a checkerboard.
+ */
+function StreamView() {
+  const status = useObs((s) => s.status);
+  const connected = status.state === 'connected';
+  const live = isLive(status);
+  const src = useObsShot();
+  const draft = useBandDraft((s) => s.frame);
+  const onStream = useStreamFrame();
+
+  return (
+    <section
+      className="flex min-h-[calc(160px*var(--ui-scale))] flex-col gap-1.5"
+      // As tall as the picture at full column width, and no taller: the rest goes to the scenes.
+      style={{ maxHeight: 'calc(100cqw * 9 / 16 + 26px)', flex: '100 1 0%' }}
+      data-stream-view
+    >
+      <header className="flex h-5 shrink-0 items-baseline gap-2">
+        <h2 className={clsx('text-mid font-semibold', live ? 'text-onair' : 'text-bone')}>{t('obs.preview')}</h2>
+        {connected && status.scene && <span className="truncate text-small text-bone-faint">{status.scene}</span>}
+      </header>
+      {/* The picture keeps 16:9 inside whatever height is left. */}
+      <div className="min-h-0 flex-1 [container-type:size]">
+        <div
+          className={clsx(
+            'relative aspect-video overflow-hidden border bg-black',
+            live ? 'border-onair-edge' : 'border-ink-600',
+          )}
+          style={{ width: 'min(100cqw, calc(100cqh * 16 / 9))' }}
+        >
           {connected ? (
             <>
-              <ObsPreview />
-              <ObsAudio />
-              <ObsScenes />
+              {src ? (
+                <img src={src} alt="" className="absolute inset-0 h-full w-full object-contain" />
+              ) : null}
+              {draft && <LowerThirdPreview frame={draft} overlay />}
             </>
-          ) : where === 'here' ? (
-            <ObsHere />
           ) : (
-            <ObsConnection />
-          )}
-          {!inWindow && (
-            <p className="text-small text-bone-faint">
-              {t('stream.setupWhere')}{' '}
-              <button
-                type="button"
-                onClick={() => openSettings('stream')}
-                className="text-signal underline-offset-2 hover:underline"
-              >
-                {t('stream.setupLink')}
-              </button>
-            </p>
+            <>
+              <LowerThirdPreview frame={draft ?? onStream} />
+              <p className="absolute inset-x-0 top-0 p-2 text-center text-small text-bone-faint">{t('obs.previewOff')}</p>
+            </>
           )}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 

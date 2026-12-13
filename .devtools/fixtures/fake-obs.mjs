@@ -25,7 +25,15 @@ export function startFakeObs({
     inputs: { 'Cámara principal': { kind: 'dshow_input', settings: {} } },
     transforms: {},
     service: structuredClone(service),
-    audio: audio.map((name) => ({ name, muted: false })),
+    // A name, or { name, kind } with OBS's input kind; without one it is guessed from the name.
+    audio: audio.map((a) => {
+      const name = typeof a === 'string' ? a : a.name;
+      const kind =
+        (typeof a === 'string' ? null : a.kind) ??
+        (/mic|aux/i.test(name) ? 'wasapi_input_capture' : /escritorio|desktop/i.test(name) ? 'wasapi_output_capture' :
+          /camera|cámara/i.test(name) ? 'dshow_input' : /rótulos|browser/i.test(name) ? 'browser_source' : 'ffmpeg_source');
+      return { name, kind, muted: false, monitor: 'OBS_MONITORING_TYPE_NONE', volumeDb: 0 };
+    }),
     bytes: 0,
     cpu: 12.4,
   };
@@ -126,6 +134,42 @@ export function startFakeObs({
         a.muted = !!r.inputMuted;
         reply(c, d);
         return broadcast('InputMuteStateChanged', { inputName: a.name, inputMuted: a.muted });
+      }
+      case 'GetInputList':
+        return reply(c, d, {
+          inputs: [
+            ...Object.entries(state.inputs).map(([inputName, i]) => ({ inputName, inputKind: i.kind })),
+            ...state.audio.filter((a) => !state.inputs[a.name]).map((a) => ({ inputName: a.name, inputKind: a.kind })),
+          ],
+        });
+      case 'GetInputAudioMonitorType': {
+        const a = state.audio.find((x) => x.name === r.inputName);
+        if (!a) return reply(c, d, {}, false, 'No source was found');
+        return reply(c, d, { monitorType: a.monitor });
+      }
+      case 'SetInputAudioMonitorType': {
+        const a = state.audio.find((x) => x.name === r.inputName);
+        if (!a) return reply(c, d, {}, false, 'No source was found');
+        a.monitor = r.monitorType;
+        return reply(c, d);
+      }
+      case 'GetInputVolume': {
+        const a = state.audio.find((x) => x.name === r.inputName);
+        if (!a) return reply(c, d, {}, false, 'No source was found');
+        return reply(c, d, { inputVolumeDb: a.volumeDb, inputVolumeMul: 10 ** (a.volumeDb / 20) });
+      }
+      case 'SetInputVolume': {
+        const a = state.audio.find((x) => x.name === r.inputName);
+        if (!a) return reply(c, d, {}, false, 'No source was found');
+        a.volumeDb = r.inputVolumeDb;
+        reply(c, d);
+        return broadcast('InputVolumeChanged', { inputName: a.name, inputVolumeDb: a.volumeDb, inputVolumeMul: 10 ** (a.volumeDb / 20) });
+      }
+      case 'SetSourceFilterSettings': {
+        const f = (state.filters?.[r.sourceName] ?? []).find((x) => x.filterName === r.filterName);
+        if (!f) return reply(c, d, {}, false, 'No filter');
+        f.filterSettings = r.overlay === false ? { ...r.filterSettings } : { ...f.filterSettings, ...r.filterSettings };
+        return reply(c, d);
       }
       case 'GetSourceScreenshot':
         return reply(c, d, { imageData: picture(r.sourceName, state) });
@@ -259,7 +303,9 @@ export function startFakeObs({
     t += 1;
     broadcast('InputVolumeMeters', {
       inputs: state.audio.map((a, i) => {
-        const peak = a.muted ? 0 : (i === 0 ? 0.35 : 0.08) * (0.75 + 0.25 * Math.sin(t / 3 + i));
+        // The first source is a quiet microphone, so automatic volume has something to do.
+        const base = (i === 0 ? (state.micPeak ?? 0.35) : 0.08) * 10 ** (a.volumeDb / 20);
+        const peak = a.muted ? 0 : Math.min(1, base * (0.75 + 0.25 * Math.sin(t / 3 + i)));
         return { inputName: a.name, inputLevelsMul: [[peak * 0.6, peak, peak], [peak * 0.6, peak * 0.9, peak]] };
       }),
     });
