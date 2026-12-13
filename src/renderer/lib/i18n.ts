@@ -427,7 +427,7 @@ const dict = {
   'fondo.button':        ['Fondo', 'Background'],
   'fondo.buttonHint':    ['Elige el fondo y el efecto que se ven detrás de la letra', 'Choose the background and effect behind the words'],
   'fondo.background':    ['Fondo', 'Background'],
-  'fondo.backgroundHint':['Toca una imagen para ponerla detrás de la letra. Se queda para la próxima vez.', 'Click a picture to put it behind the words. It stays for next time.'],
+  'fondo.backgroundHint':['Se ve detrás de la letra y al abrir el proyector, y se queda para la próxima vez. «Sin fondo» deja la pantalla en negro.', 'Shown behind the words and when the projector opens, and it stays for next time. "No background" leaves the screen black.'],
   'fondo.addPicture':    ['Añadir imagen', 'Add picture'],
   'fondo.none':          ['Sin fondo', 'No background'],
   'fondo.now':           ['Ahora', 'Now'],

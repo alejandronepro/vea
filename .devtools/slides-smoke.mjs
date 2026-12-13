@@ -63,7 +63,8 @@ const shot = async (name) => {
 
 const outputSlide = () =>
   output.evaluate(() => {
-    const img = document.querySelector('#root img');
+    // The slide's picture, not the background behind it (on by default since 0.1.76).
+    const img = [...document.querySelectorAll('#root img')].find((el) => /\d{3}\.png$/.test(decodeURIComponent(el.getAttribute('src') ?? '')));
     const m = img && decodeURIComponent(img.getAttribute('src') ?? '').match(/(\d{3})\.png$/);
     return m ? Number(m[1]) : null;
   });

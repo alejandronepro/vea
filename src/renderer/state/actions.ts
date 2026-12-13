@@ -192,23 +192,45 @@ function assetById(id: string | null | undefined): Asset | null {
 /** The background a service brought with it, so the next service can replace it. */
 let serviceBackdropSrc: string | null = null;
 
+/** The picture Vea puts up until the operator chooses another, or Sin fondo. */
+export const DEFAULT_BACKGROUND_TEMPLATE = 'cruz-amanecer';
+
 /**
- * Put the house background behind the slides, if one is set and nothing else
- * is already there.
+ * Put the house background behind the slides, if nothing else is already there.
  *
  * It runs at startup too, so the projector opens on the church's picture rather
  * than on black: an empty screen reads as "something is broken" to the room.
- * Black stays what the Black button does.
+ * With none chosen yet, that is one of Vea's own pictures, so the monitor and
+ * the projector show the same background from the first launch. Choosing Sin
+ * fondo in the Fondo menu is what keeps the screen black. Black stays what the
+ * Black button does.
  */
-export function applyHouseBackground(): void {
-  const output = useOutput.getState();
-  const current = output.live.backdrop;
+export async function applyHouseBackground(): Promise<void> {
+  const current = useOutput.getState().live.backdrop;
   if (current && current.src !== serviceBackdropSrc) return;
 
-  const asset = assetById(currentSettings().houseBackgroundId);
+  const settings = currentSettings();
+  const asset = assetById(settings.houseBackgroundId) ?? (settings.houseBackgroundOff ? null : await defaultBackground());
   if (!asset) return;
+  // The picture is copied while this waits; the operator may have put up
+  // another in the meantime, and that one wins.
+  const now = useOutput.getState().live.backdrop;
+  if (now && now !== current) return;
   serviceBackdropSrc = null;
   showBackground(asset);
+}
+
+/** Copy Vea's own background into the library and remember it as the house one. */
+async function defaultBackground(): Promise<Asset | null> {
+  const result = await window.vea?.installTemplateBackground(DEFAULT_BACKGROUND_TEMPLATE);
+  if (!result?.ok) return null;
+  const library = useLibrary.getState();
+  const asset =
+    library.assets.find((item) => item.path === result.path) ??
+    library.addAssets([{ path: result.path, name: t('bgTemplate.cruzAmanecer') }])[0];
+  if (!asset) return null;
+  useSettings.getState().update({ houseBackgroundId: asset.id });
+  return asset;
 }
 
 /**
@@ -223,7 +245,7 @@ function applyServiceBackground(service: Service): void {
     serviceBackdropSrc = own.path;
     return;
   }
-  applyHouseBackground();
+  void applyHouseBackground();
 }
 
 /** The overlay effect as the output window paints it, or null when it cannot. */

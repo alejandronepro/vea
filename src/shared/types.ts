@@ -660,6 +660,11 @@ export interface Settings {
   openOutputOnLaunch: boolean;
   /** Asset id painted behind slides when nothing else is set. */
   houseBackgroundId: string | null;
+  /**
+   * The operator picked Sin fondo: nothing behind the words, so the projector
+   * opens on black. Without it Vea puts up its own picture. Added in 0.1.76.
+   */
+  houseBackgroundOff?: boolean;
   clock: ClockSettings;
   ticker: TickerSettings;
   effect: EffectSettings;
