@@ -30,6 +30,12 @@ export function startFakeObs({
     cpu: 12.4,
   };
   const clients = new Set();
+  /** The stream-only video reaching its end. */
+  state.endMedia = () => {
+    if (!state.media) return;
+    state.media.state = 'OBS_MEDIA_STATE_ENDED';
+    broadcast('MediaInputPlaybackEnded', { inputName: state.media.name });
+  };
   const server = http.createServer((_req, res) => res.writeHead(426).end());
 
   const send = (sock, obj) => {
@@ -189,6 +195,36 @@ export function startFakeObs({
         if (!state.inputs[r.inputName]) return reply(c, d, {}, false, 'No source was found');
         state.pressed = [...(state.pressed ?? []), `${r.inputName}:${r.propertyName}`];
         return reply(c, d);
+      case 'CreateScene':
+        if (state.scenes.includes(r.sceneName)) return reply(c, d, {}, false, 'already exists');
+        state.scenes.push(r.sceneName);
+        state.items[r.sceneName] = [];
+        reply(c, d, { sceneUuid: 'x' });
+        return broadcast('SceneCreated', { sceneName: r.sceneName, isGroup: false });
+      case 'SetInputAudioMonitorType':
+        if (!state.inputs[r.inputName]) return reply(c, d, {}, false, 'No source was found');
+        state.inputs[r.inputName].monitor = r.monitorType;
+        return reply(c, d);
+      case 'TriggerMediaInputAction': {
+        if (!state.inputs[r.inputName]) return reply(c, d, {}, false, 'No source was found');
+        // A 3:10 video, started, paused, carried on or stopped.
+        const m = (state.media ??= { name: r.inputName, state: 'OBS_MEDIA_STATE_NONE', at: 0, from: 0, duration: 190_000 });
+        const now = Date.now();
+        const cursor = m.state === 'OBS_MEDIA_STATE_PLAYING' ? m.from + (now - m.at) : m.from;
+        const a = r.mediaAction.replace('OBS_WEBSOCKET_MEDIA_INPUT_ACTION_', '');
+        if (a === 'RESTART') Object.assign(m, { state: 'OBS_MEDIA_STATE_PLAYING', at: now, from: 0 });
+        if (a === 'PLAY') Object.assign(m, { state: 'OBS_MEDIA_STATE_PLAYING', at: now });
+        if (a === 'PAUSE') Object.assign(m, { state: 'OBS_MEDIA_STATE_PAUSED', from: cursor });
+        if (a === 'STOP') Object.assign(m, { state: 'OBS_MEDIA_STATE_STOPPED', from: 0 });
+        state.log.push(`media:${a}`);
+        return reply(c, d);
+      }
+      case 'GetMediaInputStatus': {
+        const m = state.media;
+        if (!m) return reply(c, d, { mediaState: 'OBS_MEDIA_STATE_NONE', mediaDuration: null, mediaCursor: null });
+        const cursor = m.state === 'OBS_MEDIA_STATE_PLAYING' ? m.from + (Date.now() - m.at) : m.from;
+        return reply(c, d, { mediaState: m.state, mediaDuration: m.duration, mediaCursor: Math.min(cursor, m.duration) });
+      }
       case 'GetStats':
         return reply(c, d, { cpuUsage: state.cpu, activeFps: 30, renderSkippedFrames: 0, outputSkippedFrames: 0 });
       default:

@@ -23,6 +23,8 @@ import {
   obsSetLeveling,
   obsSetOverlayScenes,
   obsSetScene,
+  obsPlayVideo,
+  obsVideoAction,
   obsSetStreaming,
   obsSetYoutubeKey,
   obsStatus,
@@ -159,6 +161,8 @@ export function registerIpc(): void {
   ipcMain.handle(CH.obsConnect, (_e, target: unknown) => obsConnect(target));
   ipcMain.handle(CH.obsDisconnect, () => obsDisconnect());
   ipcMain.handle(CH.obsSetScene, (_e, scene: unknown) => obsSetScene(scene));
+  ipcMain.handle(CH.obsPlayVideo, (_e, file: unknown, title: unknown) => obsPlayVideo(file, title));
+  ipcMain.handle(CH.obsVideoAction, (_e, action: unknown) => obsVideoAction(action));
   ipcMain.handle(CH.obsSetStreaming, (_e, on: unknown) => obsSetStreaming(on));
   ipcMain.handle(CH.obsSetMute, (_e, input: unknown, muted: unknown) => obsSetMute(input, muted));
   ipcMain.handle(CH.obsLeveling, () => obsLeveling());

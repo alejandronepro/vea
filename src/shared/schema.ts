@@ -172,7 +172,7 @@ export const DEFAULT_COUNTDOWN_STYLE: Required<CountdownStyle> = {
  * screen.
  */
 export interface PanelState {
-  tab: 'hymnal' | 'bible' | 'assets' | 'messages' | 'stream' | 'timer' | 'settings';
+  tab: 'hymnal' | 'bible' | 'assets' | 'downloads' | 'messages' | 'stream' | 'timer' | 'settings';
   hymnal: { query: string; selected: number | null };
   bible: {
     book: number;

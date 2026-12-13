@@ -16,6 +16,7 @@ export type LibraryTab =
   | 'hymnal'
   | 'bible'
   | 'assets'
+  | 'downloads'
   | 'messages'
   | 'stream'
   | 'timer'

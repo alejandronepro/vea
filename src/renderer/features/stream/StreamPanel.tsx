@@ -8,6 +8,7 @@ import { useSettings } from '../../state/settingsStore';
 import { obsWhere } from '../../../shared/types';
 import { DEFAULT_SETTINGS } from '../../../shared/schema';
 import { useObs } from '../../state/obs';
+import { StreamVideoStrip } from './StreamVideo';
 import { LowerThirds } from './StreamControl';
 
 /**
@@ -97,6 +98,7 @@ export function StreamControls({ inWindow = false }: { inWindow?: boolean }) {
   return (
     <div className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto p-4">
       <ObsStatusStrip trailing={windowButton} />
+      <StreamVideoStrip />
       <div className="flex min-h-0 gap-5">
         <div className="w-[calc(600px*var(--ui-scale))] min-w-0 shrink">
           <LowerThirds />
