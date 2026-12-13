@@ -90,12 +90,12 @@ function BackgroundSection() {
   const pictures = assets.filter((asset) => (asset.kind === 'image' || asset.kind === 'video') && !isTemplate(asset));
 
   const use = (asset: Asset) => {
-    updateSettings({ houseBackgroundId: asset.id });
+    updateSettings({ houseBackgroundId: asset.id, houseBackgroundOff: false });
     showBackground(asset);
   };
 
   const clear = () => {
-    updateSettings({ houseBackgroundId: null });
+    updateSettings({ houseBackgroundId: null, houseBackgroundOff: true });
     setBackdrop(null, null);
   };
 

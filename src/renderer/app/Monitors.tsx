@@ -62,7 +62,9 @@ export function Monitors() {
 
   const onAir = isOnAir(live);
   const frozen = live.freeze;
-  const pick = useIdlePick(!onAir && !staged && !programLive);
+  // Only the background up counts as idle too: the picture stays behind and the
+  // pick is previewed over it, as it will look once sent.
+  const pick = useIdlePick(live.slide.kind === 'blank' && !live.black && !staged && !programLive);
   const nextSlide = staged?.slide ?? upNext?.slide ?? null;
   const nextLabel = staged?.label ?? upNext?.label ?? '';
   // During a program the small monitor keeps its place on the last item too,
@@ -113,7 +115,7 @@ export function Monitors() {
         ghost={!!pick}
         base={live}
         label={pick ? pick.label : liveLabel}
-        armed={onAir}
+        armed={onAir && !pick}
         frozen={frozen}
         flashKey={takeSignal}
         onThaw={() => setFreeze(false)}
