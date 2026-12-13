@@ -11,6 +11,7 @@ import { DEFAULT_SETTINGS } from '../../../shared/schema';
 import { useObs, useObsShot } from '../../state/obs';
 import { useStreamFrame } from '../../state/streamOverlay';
 import { LowerThirdPreview, LowerThirds, useBandDraft } from './StreamControl';
+import { StreamVideoStrip } from './StreamVideo';
 
 /**
  * Transmisión: the livestream, as its own output.
@@ -117,6 +118,7 @@ export function StreamControls({ inWindow = false }: { inWindow?: boolean }) {
           </>
         }
       />
+      <StreamVideoStrip />
       <div className="grid min-h-[calc(420px*var(--ui-scale))] flex-1 grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] min-[1700px]:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)] gap-3">
         <div className="flex min-h-0 flex-col gap-3 [container-type:inline-size]">
           <StreamView />

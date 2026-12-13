@@ -405,6 +405,39 @@ function heightsOf(info: Record<string, unknown>): number[] {
   return HEIGHTS.filter((h) => h <= max + 8);
 }
 
+/**
+ * A rough download size for each height: the largest video stream at or under
+ * it plus the best audio, the way `bestvideo[height<=h]+bestaudio` picks.
+ * `0` holds the audio alone.
+ */
+function sizesOf(info: Record<string, unknown>, heights: number[]): Record<number, number> | undefined {
+  const formats = Array.isArray(info.formats) ? (info.formats as Record<string, unknown>[]) : [];
+  const size = (f: Record<string, unknown>) =>
+    typeof f.filesize === 'number' ? f.filesize : typeof f.filesize_approx === 'number' ? f.filesize_approx : 0;
+  const audio = formats
+    .filter((f) => f.vcodec === 'none' && f.acodec !== 'none')
+    .reduce((best, f) => Math.max(best, size(f)), 0);
+  const out: Record<number, number> = {};
+  if (audio) out[0] = audio;
+  for (const h of heights) {
+    const video = formats
+      .filter((f) => typeof f.height === 'number' && f.height <= h + 8 && f.vcodec !== 'none')
+      .reduce((best, f) => {
+        const fh = f.height as number;
+        const bh = (best?.height as number | undefined) ?? 0;
+        return !best || fh > bh || (fh === bh && size(f) > size(best)) ? f : best;
+      }, null as Record<string, unknown> | null);
+    if (!video || !size(video)) continue;
+    out[h] = size(video) + (video.acodec === 'none' ? audio : 0);
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+function isoDate(value: unknown): string | undefined {
+  const text = str(value);
+  return text && /^\d{8}$/.test(text) ? `${text.slice(0, 4)}-${text.slice(4, 6)}-${text.slice(6, 8)}` : undefined;
+}
+
 function str(value: unknown): string | undefined {
   return typeof value === 'string' && value ? value : undefined;
 }
@@ -450,6 +483,8 @@ export async function probe(rawUrl: unknown): Promise<DownloadProbe> {
     extractor: str(main.extractor_key) ?? str(main.extractor),
     hasVideo: singleIsVideo !== null,
     heights: singleIsVideo ? heightsOf(singleIsVideo) : [],
+    uploadDate: isoDate(main.upload_date),
+    sizes: singleIsVideo ? sizesOf(singleIsVideo, heightsOf(singleIsVideo)) : undefined,
     playlist: playlist
       ? { title: str(playlist.title) ?? 'Lista', count: entries || (Number(playlist.playlist_count) || 0) }
       : undefined,
@@ -484,6 +519,11 @@ export async function searchVideos(rawQuery: unknown): Promise<DownloadSearchRes
       channel: str(entry.channel) ?? str(entry.uploader),
       duration: typeof entry.duration === 'number' ? entry.duration : undefined,
       thumbnail: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
+      views: typeof entry.view_count === 'number' ? entry.view_count : undefined,
+      verified: entry.channel_is_verified === true || undefined,
+      description: str(entry.description)?.split('\n').find((line) => line.trim())?.trim().slice(0, 160),
+      short: /\/shorts\//.test(str(entry.url) ?? '') || undefined,
+      live: entry.live_status === 'is_live' || undefined,
     });
   }
   return results;
