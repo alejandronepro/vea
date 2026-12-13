@@ -665,6 +665,11 @@ export interface Settings {
    * opens on black. Without it Vea puts up its own picture. Added in 0.1.76.
    */
   houseBackgroundOff?: boolean;
+  /**
+   * Vea chose the house background itself (the computer's wallpaper, or its
+   * own picture when that cannot be read), not the operator. Added in 0.1.77.
+   */
+  houseBackgroundAuto?: boolean;
   clock: ClockSettings;
   ticker: TickerSettings;
   effect: EffectSettings;

@@ -6,7 +6,7 @@
  * background that pointed at it would change under the operator mid-service.
  */
 
-import { app } from 'electron';
+import { app, nativeImage } from 'electron';
 import { execFile } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -72,16 +72,36 @@ export async function importWallpaper(): Promise<WallpaperResult> {
     const stat = fs.statSync(source);
     if (!stat.isFile() || stat.size === 0) return { ok: false, reason: 'not-found' };
 
-    const ext = path.extname(source).toLowerCase();
-    // TranscodedWallpaper has no extension; it is a JPEG.
-    const keep = IMAGE_EXT.has(ext) ? ext : '.jpg';
     const dir = path.join(app.getPath('userData'), 'backgrounds');
     ensureDir(dir);
     const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
-    const target = path.join(dir, `fondo-escritorio-${stamp}${keep}`);
-    fs.copyFileSync(source, target);
-    return { ok: true, path: target };
+    const target = path.join(dir, `fondo-escritorio-${stamp}.jpg`);
+
+    // Saved as a JPEG of projector size: a Mac's own pictures are HEIC, which
+    // the screen cannot show, and a 6K original only slows the projector.
+    const picture = readPicture(source);
+    if (picture) {
+      const { width } = picture.getSize();
+      const sized = width > 1920 ? picture.resize({ width: 1920, quality: 'best' }) : picture;
+      fs.writeFileSync(target, sized.toJPEG(90));
+      return { ok: true, path: target };
+    }
+
+    // Nothing could decode it: copy it as it is when the screen can show it.
+    const ext = path.extname(source).toLowerCase();
+    if (!IMAGE_EXT.has(ext)) return { ok: false, reason: 'not-found' };
+    const copy = target.replace(/\.jpg$/, ext);
+    fs.copyFileSync(source, copy);
+    return { ok: true, path: copy };
   } catch (error) {
     return { ok: false, reason: 'failed', message: String(error) };
   }
+}
+
+/** The picture decoded, or null. TranscodedWallpaper has no extension, so try its bytes too. */
+function readPicture(file: string): Electron.NativeImage | null {
+  const fromPath = nativeImage.createFromPath(file);
+  if (!fromPath.isEmpty()) return fromPath;
+  const fromBytes = nativeImage.createFromBuffer(fs.readFileSync(file));
+  return fromBytes.isEmpty() ? null : fromBytes;
 }

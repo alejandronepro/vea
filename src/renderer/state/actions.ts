@@ -192,25 +192,36 @@ function assetById(id: string | null | undefined): Asset | null {
 /** The background a service brought with it, so the next service can replace it. */
 let serviceBackdropSrc: string | null = null;
 
-/** The picture Vea puts up until the operator chooses another, or Sin fondo. */
+/** Vea's own picture, used when the computer's wallpaper cannot be read. */
 export const DEFAULT_BACKGROUND_TEMPLATE = 'cruz-amanecer';
 
 /**
  * Put the house background behind the slides, if nothing else is already there.
  *
- * It runs at startup too, so the projector opens on the church's picture rather
- * than on black: an empty screen reads as "something is broken" to the room.
- * With none chosen yet, that is one of Vea's own pictures, so the monitor and
- * the projector show the same background from the first launch. Choosing Sin
- * fondo in the Fondo menu is what keeps the screen black. Black stays what the
- * Black button does.
+ * It runs at startup too, so the projector opens on a picture rather than on
+ * black: an empty screen reads as "something is broken" to the room. With none
+ * chosen yet, that is the computer's own desktop wallpaper, so the projector
+ * looks like the rest of the church's screens from the first launch. Choosing
+ * Sin fondo in the Fondo menu is what keeps the screen black. Black stays what
+ * the Black button does.
  */
 export async function applyHouseBackground(): Promise<void> {
   const current = useOutput.getState().live.backdrop;
   if (current && current.src !== serviceBackdropSrc) return;
 
   const settings = currentSettings();
-  const asset = assetById(settings.houseBackgroundId) ?? (settings.houseBackgroundOff ? null : await defaultBackground());
+  let asset = assetById(settings.houseBackgroundId);
+  // 0.1.76 put up Vea's own cross before it knew the wallpaper was wanted.
+  // That was Vea's choice, not the operator's, so it gives way once.
+  const leftByVea =
+    !!asset && settings.houseBackgroundAuto === undefined && isTemplatePath(asset.path, DEFAULT_BACKGROUND_TEMPLATE);
+  if (leftByVea) {
+    const wallpaper = await importDesktopWallpaper(true);
+    if (wallpaper) asset = wallpaper;
+    // Asked once: a computer whose wallpaper cannot be read keeps the cross.
+    else useSettings.getState().update({ houseBackgroundAuto: true });
+  }
+  if (!asset && !settings.houseBackgroundOff) asset = await defaultBackground();
   if (!asset) return;
   // The picture is copied while this waits; the operator may have put up
   // another in the meantime, and that one wins.
@@ -220,17 +231,37 @@ export async function applyHouseBackground(): Promise<void> {
   showBackground(asset);
 }
 
-/** Copy Vea's own background into the library and remember it as the house one. */
+/**
+ * Copy the computer's desktop wallpaper into the library and make it the house
+ * background. `auto` marks it as Vea's pick rather than the operator's.
+ */
+export async function importDesktopWallpaper(auto = false): Promise<Asset | null> {
+  const result = await window.vea?.importWallpaper();
+  if (!result?.ok) return null;
+  const asset = addPicture(result.path, t('assets.wallpaper'));
+  if (asset) useSettings.getState().update({ houseBackgroundId: asset.id, houseBackgroundOff: false, houseBackgroundAuto: auto });
+  return asset;
+}
+
+/** The wallpaper, or Vea's own picture when the wallpaper cannot be read. */
 async function defaultBackground(): Promise<Asset | null> {
+  const wallpaper = await importDesktopWallpaper(true);
+  if (wallpaper) return wallpaper;
   const result = await window.vea?.installTemplateBackground(DEFAULT_BACKGROUND_TEMPLATE);
   if (!result?.ok) return null;
-  const library = useLibrary.getState();
-  const asset =
-    library.assets.find((item) => item.path === result.path) ??
-    library.addAssets([{ path: result.path, name: t('bgTemplate.cruzAmanecer') }])[0];
-  if (!asset) return null;
-  useSettings.getState().update({ houseBackgroundId: asset.id });
+  const asset = addPicture(result.path, t('bgTemplate.cruzAmanecer'));
+  if (asset) useSettings.getState().update({ houseBackgroundId: asset.id, houseBackgroundAuto: true });
   return asset;
+}
+
+function addPicture(path: string, name: string): Asset | null {
+  const library = useLibrary.getState();
+  return library.assets.find((item) => item.path === path) ?? library.addAssets([{ path, name }])[0] ?? null;
+}
+
+/** A template's copy lives at `<userData>/backgrounds/<id>.jpg`. */
+function isTemplatePath(path: string, id: string): boolean {
+  return path.replace(/\\/g, '/').endsWith(`/backgrounds/${id}.jpg`);
 }
 
 /**

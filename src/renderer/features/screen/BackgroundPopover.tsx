@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { Ban, Plus, X } from 'lucide-react';
+import { Ban, Monitor, Plus, X } from 'lucide-react';
 import type { Asset } from '../../../shared/types';
 import { baseName } from '../../lib/assetUrl';
 import { t } from '../../lib/i18n';
-import { showBackground } from '../../state/actions';
+import { importDesktopWallpaper, showBackground } from '../../state/actions';
 import { useLibrary } from '../../state/libraryStore';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
@@ -90,13 +90,25 @@ function BackgroundSection() {
   const pictures = assets.filter((asset) => (asset.kind === 'image' || asset.kind === 'video') && !isTemplate(asset));
 
   const use = (asset: Asset) => {
-    updateSettings({ houseBackgroundId: asset.id, houseBackgroundOff: false });
+    updateSettings({ houseBackgroundId: asset.id, houseBackgroundOff: false, houseBackgroundAuto: false });
     showBackground(asset);
   };
 
   const clear = () => {
-    updateSettings({ houseBackgroundId: null, houseBackgroundOff: true });
+    updateSettings({ houseBackgroundId: null, houseBackgroundOff: true, houseBackgroundAuto: false });
     setBackdrop(null, null);
+  };
+
+  // The computer's wallpaper again: it may have changed since Vea copied it.
+  const useWallpaper = async () => {
+    setBusy('wallpaper');
+    try {
+      const asset = await importDesktopWallpaper();
+      if (asset) showBackground(asset);
+      else toast(t('assets.wallpaperMissing'), { tone: 'warn' });
+    } finally {
+      setBusy(null);
+    }
   };
 
   const addPicture = async () => {
@@ -139,6 +151,12 @@ function BackgroundSection() {
         <Tile now={!backdrop} name={t('fondo.none')} onClick={clear}>
           <div className="flex h-full items-center justify-center text-bone-faint">
             <Ban size={18} />
+          </div>
+        </Tile>
+
+        <Tile now={false} name={t('fondo.wallpaperAgain')} disabled={busy !== null} data-wallpaper onClick={() => void useWallpaper()}>
+          <div className="flex h-full items-center justify-center text-bone-faint" title={t('assets.wallpaperHint')}>
+            <Monitor size={18} />
           </div>
         </Tile>
 
@@ -194,6 +212,7 @@ function Tile({
   onClick(): void;
   children: React.ReactNode;
   'data-template'?: string;
+  'data-wallpaper'?: boolean;
 }) {
   return (
     <button
