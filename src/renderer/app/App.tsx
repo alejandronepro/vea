@@ -8,6 +8,7 @@ import { SHORTCUTS, useHotkeys } from './useHotkeys';
 import { HymnalBrowser } from '../features/hymnal/HymnalBrowser';
 import { BibleBrowser } from '../features/bible/BibleBrowser';
 import { AssetBrowser } from '../features/assets/AssetBrowser';
+import { DownloadPanel } from '../features/assets/DownloadPanel';
 import { MessageComposer, MessagesPages } from '../features/messages/MessageComposer';
 import { StreamPanel } from '../features/stream/StreamPanel';
 import { StreamWindow } from '../features/stream/StreamWindow';
@@ -86,6 +87,7 @@ export function App() {
             {tab === 'hymnal' && <HymnalBrowser />}
             {tab === 'bible' && <BibleBrowser />}
             {tab === 'assets' && <AssetBrowser />}
+            {tab === 'downloads' && <DownloadPanel />}
             {tab === 'messages' && <MessageComposer />}
             {tab === 'stream' && <StreamPanel />}
             {tab === 'timer' && (
