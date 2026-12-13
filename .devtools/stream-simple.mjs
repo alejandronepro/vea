@@ -100,7 +100,7 @@ await c.waitForTimeout(1500);
 await shot('3-tab-connected');
 expect(!(await c.locator('text=OBS todavía no recibe los rótulos').count()), 'band is served without a trip to Ajustes');
 expect(await c.locator('[data-band-notice]').count(), 'tab says no scene carries the band yet');
-expect(!(await c.locator('h3:has-text("Diseño")').count()), 'design folded behind Más opciones');
+expect(!(await c.locator('[data-design-dialog]').count()), 'design waits behind the Diseño button');
 
 if (!before) {
   await c.click('[data-band-notice] button:has-text("Ponerlos en todas las escenas")');
@@ -109,13 +109,12 @@ if (!before) {
   expect(carried, 'every OBS scene now has the band');
   await c.waitForTimeout(400);
   await shot('3b-tab-band-in-scenes');
-  await c.click('button:has-text("Más opciones")');
-  await c.waitForTimeout(300);
-  await scroll(900);
-  await c.waitForTimeout(200);
+  await c.click('[data-design-open]');
+  await c.waitForTimeout(400);
   await shot('4-more-open');
-  expect(await c.locator('h3:has-text("Diseño")').count(), 'Más opciones shows the design');
-  await scroll(0);
+  expect(await c.locator('[data-design-dialog]').count(), 'Diseño opens the design');
+  await c.keyboard.press('Escape');
+  await c.waitForTimeout(300);
 }
 
 // 5. Automatic scenes.
@@ -124,8 +123,10 @@ await c.waitForTimeout(200);
 await scroll(500);
 await c.waitForTimeout(200);
 await shot('5-auto-off');
-await c.click('button[role="switch"][aria-label="Cambiar de escena automáticamente"]');
+await c.click('[data-auto-switch] button[role="switch"]');
 await c.waitForTimeout(500);
+await c.click('[data-auto-choose]');
+await c.waitForTimeout(400);
 await shot('5-auto-on');
 if (!before) {
   const values = await c.locator('[data-auto-scenes] [data-select]').evaluateAll((els) => els.map((e) => e.dataset.value));
@@ -135,6 +136,8 @@ if (!before) {
     'automatic scenes guessed from the names',
   );
 }
+await c.keyboard.press('Escape');
+await c.waitForTimeout(300);
 
 // 6. Going live.
 await scroll(0);

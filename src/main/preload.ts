@@ -164,6 +164,7 @@ const api: VeaAPI = {
   obsSetStreaming: (on) => ipcRenderer.invoke(CH.obsSetStreaming, on),
   onObsAudio: (cb) => subscribe<ObsAudioInput[]>(CH.obsAudio, cb),
   obsSetMute: (input, muted) => ipcRenderer.invoke(CH.obsSetMute, input, muted),
+  obsSoundPrefs: (prefs) => ipcRenderer.invoke(CH.obsSoundPrefs, prefs),
   obsLeveling: () => ipcRenderer.invoke(CH.obsLeveling),
   obsSetLeveling: (on) => ipcRenderer.invoke(CH.obsSetLeveling, on),
   obsScreenshot: () => ipcRenderer.invoke(CH.obsScreenshot),
