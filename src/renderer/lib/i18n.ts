@@ -154,6 +154,7 @@ const dict = {
   // ── Monitors ──────────────────────────────────────────────────────────────
   'monitor.preview':     ['Preparado', 'Preview'],
   'monitor.program':     ['En pantalla', 'Program'],
+  'monitor.closed':      ['Proyector cerrado', 'Projector closed'],
   'monitor.next':        ['Siguiente', 'Next'],
   'monitor.lastItem':    ['Fin del programa', 'End of the program'],
   'monitor.lastItemHint':['Es lo último del programa.', 'This is the last item in the program.'],
@@ -192,6 +193,7 @@ const dict = {
   'transport.freeze':    ['Congelar', 'Freeze'],
   'transport.idle':      ['Nada en pantalla', 'Nothing on screen'],
   'transport.backdropOnly': ['Solo el fondo', 'Only the background'],
+  'transport.backdropClosed': ['Así se verá al abrir el proyector', 'This shows when the projector opens'],
   'transport.idleHint':  ['Elige un himno, un versículo o un mensaje y pulsa Enviar.', 'Pick a hymn, a verse or a message and press Send.'],
   'transport.waiting':   ['Después', 'Next up'],
   'transport.goLive':    ['Comenzar programa', 'Start service'],
@@ -204,7 +206,7 @@ const dict = {
   'transport.effect':    ['Efecto', 'Effect'],
   'transport.effectOn':  ['Hay un efecto en pantalla. Se quita en Fondo.', 'An effect is on screen. Turn it off under Background.'],
   'transport.slideOf':   ['{n} de {total}', '{n} of {total}'],
-  'transport.itemOf':    ['Programa: {n} de {total}', 'Service: {n} of {total}'],
+  'transport.itemOf':    ['Programa {n} de {total}', 'Service {n} of {total}'],
   'transport.effectHint':['Muestra u oculta el efecto sobre el fondo. Se elige en Fondo.', 'Shows or hides the effect over the background. Choose it under Background.'],
   'transport.tickerHint':['Muestra u oculta la cinta de anuncios sobre la pantalla. Se escribe en Mensajes.', 'Shows or hides the announcements ticker over the screen. Write it in Messages.'],
 

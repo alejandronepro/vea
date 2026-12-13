@@ -13,6 +13,7 @@ import {
   Snowflake,
   Sparkles,
   Square,
+  Timer,
   Undo2,
 } from 'lucide-react';
 import type { Cue, DeckSlideData } from '../../shared/types';
@@ -42,7 +43,7 @@ import { SlideGrid } from './SlideGrid';
  * recording.
  */
 export function Transport() {
-  const { current, slideIndex, deck, cueIndex, live, startedAt, audio } = usePlayback();
+  const { current, slideIndex, audio } = usePlayback();
   const playback = usePlayback();
   const black = useOutput((s) => s.live.black);
   const freeze = useOutput((s) => s.live.freeze);
@@ -55,8 +56,6 @@ export function Transport() {
   // deck behind it. End must still reach it, and the bar must still name it.
   const screenSlide = useOutput((s) => s.live.slide.kind !== 'blank');
   const liveSlide = useOutput((s) => s.live.slide);
-  const backdrop = useOutput((s) => s.live.backdrop !== null);
-  const setBackdrop = useOutput((s) => s.setBackdrop);
   const [fondoOpen, setFondoOpen] = useState(false);
   const slideMedia = slideMediaOf(liveSlide);
   const mediaStatus = useSlideMedia();
@@ -64,7 +63,6 @@ export function Transport() {
 
   const slides = current?.slides.length ?? 0;
   const hasDeck = !!current;
-  const playable = deck.filter((cue) => !cue.skipped);
 
   // A countdown started from its panel mid-service covers the deck without
   // moving it. The bar names what the room sees, not the hymn waiting under it.
@@ -80,29 +78,6 @@ export function Transport() {
   // away. Long decks keep only the count.
   const pages = !sections && current && slides >= 1 && slides <= MAX_PAGE_CHIPS ? slides : 0;
 
-  // After Terminar the picture behind the words stays up. "Nada en pantalla"
-  // over a projector showing a cross was the one caption that lied.
-  const backdropOnly = !hasDeck && !screenSlide && backdrop && !black;
-  // Idle, the monitor itself says "Nada en pantalla"; saying it here too was
-  // the same words twice, one above the other.
-  const idle = !hasDeck && !screenSlide && !backdropOnly;
-  const status = !hasDeck && !screenSlide ? (backdropOnly ? t('transport.backdropOnly') : '') : [
-    offDeck && current ? `${t('transport.waiting')}: ${cueTitle(current.cue)}` : '',
-    // The stanza is already in the monitor's caption, and the chips below
-    // count them, so it is not said a third time here.
-    // A hymn already says which stanza; a slide count beside it was a second
-    // numbering for the same moment.
-    current && slides > 1 && !offDeck && !pages && current.slides[slideIndex]?.kind !== 'hymn'
-      ? t('transport.slideOf').replace('{n}', String(slideIndex + 1)).replace('{total}', String(slides))
-      : '',
-    live && playable.length > 1
-      ? t('transport.itemOf')
-          .replace('{n}', String(positionInDeck(deck, cueIndex)))
-          .replace('{total}', String(playable.length))
-      : '',
-  ]
-    .filter(Boolean)
-    .join('  ·  ');
   const hymnMissing = audio.missing && !!current?.hymn && audio.hymnNumber === current.hymn.number;
   // The recording of the hymn on screen, not one still fading out under the
   // next item: that used to hold the scrubber up for half a second into the
@@ -125,25 +100,6 @@ export function Transport() {
    */
   return (
     <footer data-live-controls className="mt-2 flex flex-col gap-2">
-      {/* Where you are: "Programa: 2 de 5" and the time since it started. */}
-      {(status || idle || (live && startedAt)) && (
-        <div className="flex min-h-[18px] items-center gap-2">
-          <p className="min-w-0 flex-1 truncate text-small tabular-nums text-bone-dim">{status}</p>
-          {live && startedAt && <Elapsed since={startedAt} />}
-          {backdropOnly && (
-            <button
-              type="button"
-              data-clear-backdrop
-              onMouseDown={refusePointerFocus}
-              onClick={() => setBackdrop(null, null)}
-              className="shrink-0 text-small text-bone-dim underline-offset-2 hover:text-bone hover:underline"
-            >
-              {t('assets.clearBackdrop')}
-            </button>
-          )}
-        </div>
-      )}
-
       <SlideNav />
 
       {mediaRow && (
@@ -384,6 +340,15 @@ export function SlideNav() {
   const service = useLibrary((s) => s.services.find((item) => item.id === s.activeServiceId) ?? null);
   // What the panel in front would send: the same pick the monitor previews.
   const pick = useUi((s) => s.previews[s.tab] ?? null);
+  const upNext = playback.upNext;
+  const currentTitle = current ? cueTitle(current.cue) : '';
+  const nextSub = !upNext
+    ? playback.live && hasDeck
+      ? t('monitor.lastItem')
+      : ''
+    : currentTitle && upNext.label.startsWith(`${currentTitle} — `)
+      ? upNext.label.slice(currentTitle.length + 3)
+      : upNext.label;
   const [gridOpen, setGridOpen] = useState(false);
   const closeGrid = useCallback(() => setGridOpen(false), []);
 
@@ -473,8 +438,21 @@ export function SlideNav() {
         onClick={() => void playback.next()}
         wide
       >
-        <span className="text-base font-semibold">{t('transport.next')}</span>
-        <ChevronRight size={18} />
+        {/* What Siguiente will put up, inside the button that does it. It was a
+            separate "SIGUIENTE …" line under the controls, read apart from the
+            press. The hymn's name is dropped while the next slide is the same
+            hymn: "Estrofa 2" is the part that changes. */}
+        <span className="flex min-w-0 flex-col items-center leading-tight">
+          <span className="flex items-center gap-1">
+            <span className="text-base font-semibold">{t('transport.next')}</span>
+            <ChevronRight size={18} className="shrink-0" />
+          </span>
+          {nextSub && (
+            <span data-next-sub className="max-w-full truncate text-micro font-medium opacity-80">
+              {nextSub}
+            </span>
+          )}
+        </span>
       </NavButton>
       {gridOpen && <SlideGrid onClose={closeGrid} />}
     </div>
@@ -506,7 +484,7 @@ function NavButton({
       className={clsx(
         'flex shrink-0 items-center justify-center transition-colors duration-100 disabled:pointer-events-none disabled:opacity-30',
         wide
-          ? 'flex-1 gap-1.5 bg-signal-soft px-3 text-signal hover:bg-signal hover:text-ink-900'
+          ? 'min-w-0 flex-1 gap-1.5 bg-signal-soft px-3 text-signal hover:bg-signal hover:text-ink-900'
           : 'w-11 text-bone-soft hover:bg-ink-700 hover:text-bone',
       )}
     >
@@ -624,6 +602,75 @@ function Scrubber({
   );
 }
 
+/**
+ * Where you are, on the monitor's caption line: "Programa 2 de 5 · 0:12".
+ *
+ * It had a row of its own between the monitor and Siguiente, one of six rows
+ * stacked under the picture. Beside the caption it costs no height, and the
+ * name of what is on screen keeps the room it needs: it is the caption that
+ * truncates, never the count or the clock.
+ */
+export function LiveStatus({ projectorOpen }: { projectorOpen: boolean }) {
+  const { current, slideIndex, deck, cueIndex, live, startedAt } = usePlayback();
+  const black = useOutput((s) => s.live.black);
+  const screenSlide = useOutput((s) => s.live.slide.kind !== 'blank');
+  const liveSlide = useOutput((s) => s.live.slide);
+  const backdrop = useOutput((s) => s.live.backdrop !== null);
+  const setBackdrop = useOutput((s) => s.setBackdrop);
+
+  const slides = current?.slides.length ?? 0;
+  const hasDeck = !!current;
+  const playable = deck.filter((cue) => !cue.skipped);
+  const offDeck = screenSlide && !!current && liveSlide !== current.slides[slideIndex];
+  const sections = current?.sections && current.sections.length > 1 ? current.sections : null;
+  const pages = !sections && current && slides >= 1 && slides <= MAX_PAGE_CHIPS ? slides : 0;
+
+  // After Terminar the picture behind the words stays up. "Nada en pantalla"
+  // over a projector showing a cross was the one caption that lied. With the
+  // projector closed nobody sees it yet, so it says when they will.
+  const backdropOnly = !hasDeck && !screenSlide && backdrop && !black;
+  const status = !hasDeck && !screenSlide
+    ? backdropOnly
+      ? projectorOpen
+        ? t('transport.backdropOnly')
+        : t('transport.backdropClosed')
+      : ''
+    : [
+        offDeck && current ? `${t('transport.waiting')}: ${cueTitle(current.cue)}` : '',
+        // A hymn says its stanza in the caption and the chips count them.
+        current && slides > 1 && !offDeck && !pages && current.slides[slideIndex]?.kind !== 'hymn'
+          ? t('transport.slideOf').replace('{n}', String(slideIndex + 1)).replace('{total}', String(slides))
+          : '',
+        live && playable.length > 1
+          ? t('transport.itemOf')
+              .replace('{n}', String(positionInDeck(deck, cueIndex)))
+              .replace('{total}', String(playable.length))
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+
+  const clock = live && !!startedAt;
+  if (!status && !clock && !backdropOnly) return null;
+  return (
+    <div data-live-status className="flex min-w-0 max-w-[62%] shrink-0 items-center gap-2 text-small text-bone-dim">
+      {status && <span className="min-w-0 truncate tabular-nums">{status}</span>}
+      {clock && <Elapsed since={startedAt} />}
+      {backdropOnly && (
+        <button
+          type="button"
+          data-clear-backdrop
+          onMouseDown={refusePointerFocus}
+          onClick={() => setBackdrop(null, null)}
+          className="shrink-0 text-bone-dim underline-offset-2 hover:text-bone hover:underline"
+        >
+          {t('assets.clearBackdrop')}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Time since the service started — the number a worship leader asks for. */
 function Elapsed({ since }: { since: number }) {
   const [now, setNow] = useState(() => Date.now());
@@ -635,10 +682,10 @@ function Elapsed({ since }: { since: number }) {
 
   return (
     // A clock is not on air, so it stays grey; red is for what the room sees.
-    <div className="flex shrink-0 items-center gap-1.5" title={t('transport.elapsed')}>
-      <span className="text-small text-bone-dim">{t('transport.elapsed')}</span>
-      <span className="num text-mid text-bone-soft">{timecode((now - since) / 1000)}</span>
-    </div>
+    <span data-elapsed className="flex shrink-0 items-center gap-1" title={t('transport.elapsed')}>
+      <Timer size={12} className="text-bone-faint" />
+      <span className="num text-bone-soft">{timecode((now - since) / 1000)}</span>
+    </span>
   );
 }
 

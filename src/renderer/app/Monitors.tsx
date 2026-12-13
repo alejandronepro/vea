@@ -29,7 +29,7 @@ import { AudioRow, ObsCpu, SceneButtons, StreamButton, StreamState, isLive } fro
 import type { ObsStatus } from '../../shared/ipc';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
-import { Transport } from './Transport';
+import { LiveStatus, Transport } from './Transport';
 import { StreamVideoStrip } from '../features/stream/StreamVideo';
 import { screenName } from '../features/hymnal/StartCards';
 
@@ -66,6 +66,7 @@ export function Monitors() {
   const slidesUp = usePlayback((s) => s.current?.cue.kind === 'slides');
 
   const onAir = isOnAir(live);
+  const roomSees = onAir && outputWindow.open;
   const frozen = live.freeze;
   // Only the background up counts as idle too: the picture stays behind and the
   // pick is previewed over it, as it will look once sent.
@@ -76,18 +77,25 @@ export function Monitors() {
   // saying the program ends there. It used to vanish, and the program list
   // under it jumped up by its height.
   const showNext = !!nextSlide || programLive;
+  // On a laptop the words of what comes next now sit inside Siguiente, so
+  // the line of its own is only for a staged item, which has its own Enviar.
+  const nextLineOnly = !staged;
 
   return (
     <div className="rule-b flex shrink-0 flex-col">
       <header className="flex h-9 shrink-0 items-center gap-1.5 px-3 pt-1">
+        {/* Red means the room can see it. With the projector closed the
+            monitor showed a red frame and "En pantalla" over a room that saw
+            nothing; now it says the projector is closed, in grey. */}
         <span
+          data-monitor-state={!outputWindow.open ? 'closed' : roomSees ? 'on' : 'idle'}
           className={clsx(
             'h-1.5 w-1.5 shrink-0 rounded-full',
-            onAir ? 'lamp bg-onair' : 'bg-ink-500',
+            roomSees ? 'lamp bg-onair' : 'bg-ink-500',
           )}
         />
-        <span className={clsx('text-small font-semibold', onAir ? 'text-onair' : 'text-bone')}>
-          {t('monitor.program')}
+        <span className={clsx('text-small font-semibold', roomSees ? 'text-onair' : outputWindow.open ? 'text-bone' : 'text-bone-dim')}>
+          {outputWindow.open ? t('monitor.program') : t('monitor.closed')}
         </span>
 
         <div className="ml-auto flex items-center gap-0.5">
@@ -120,7 +128,8 @@ export function Monitors() {
         ghost={!!pick}
         base={live}
         label={pick ? pick.label : liveLabel}
-        armed={onAir && !pick}
+        armed={roomSees && !pick}
+        aside={<LiveStatus projectorOpen={outputWindow.open} />}
         frozen={frozen}
         flashKey={takeSignal}
         onThaw={() => setFreeze(false)}
@@ -130,7 +139,7 @@ export function Monitors() {
       />
 
       {showNext && (
-        <div data-next className="flex items-start gap-2.5 px-2.5 pb-2.5">
+        <div data-next className={clsx('flex items-start gap-2.5 px-2.5 pb-2.5', nextLineOnly && '[@media(max-height:900px)]:hidden')}>
           {/* On a laptop screen the picture of the next slide cost the
               programa list three rows mid-service; the words say enough there.
               A staged slide always shows, since it is about to go on air. */}
@@ -366,6 +375,8 @@ interface MonitorProps {
   ghost?: boolean;
   /** Nothing is on the screen: said inside the picture, where the eye already is. */
   idle?: boolean;
+  /** Beside the caption: where the service is, and its clock. */
+  aside?: ReactNode;
 }
 
 function Monitor({
@@ -382,6 +393,7 @@ function Monitor({
   compact,
   ghost,
   idle,
+  aside,
 }: MonitorProps) {
   const { ref, scale } = useCanvasScale();
   const flash = useTakeFlash(flashKey);
@@ -511,10 +523,11 @@ function Monitor({
       </div>
 
       {!compact && (
-        <div className="mt-1.5 flex h-[18px] items-center gap-1.5">
-          <p className={clsx('min-w-0 flex-1 truncate text-small', ghost ? 'text-bone-faint' : 'text-bone-soft')}>
+        <div data-monitor-caption className="mt-1.5 flex h-[18px] items-center gap-3">
+          <p className={clsx('min-w-0 flex-1 truncate text-small', ghost ? 'text-bone-faint' : 'text-bone-soft')} title={label}>
             {ghost ? `${t('monitor.ghostLabel')}: ${label}` : label}
           </p>
+          {aside}
         </div>
       )}
 
