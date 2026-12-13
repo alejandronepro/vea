@@ -149,14 +149,17 @@ export function startFakeObs({
           ],
         });
       case 'GetInputAudioMonitorType': {
-        const a = state.audio.find((x) => x.name === r.inputName);
+        // A source with sound (state.audio), or one Vea made (state.inputs).
+        const a = state.audio.find((x) => x.name === r.inputName) ?? state.inputs[r.inputName];
         if (!a) return reply(c, d, {}, false, 'No source was found');
-        return reply(c, d, { monitorType: a.monitor });
+        return reply(c, d, { monitorType: a.monitor ?? 'OBS_MONITORING_TYPE_NONE' });
       }
       case 'SetInputAudioMonitorType': {
         const a = state.audio.find((x) => x.name === r.inputName);
-        if (!a) return reply(c, d, {}, false, 'No source was found');
-        a.monitor = r.monitorType;
+        const made = state.inputs[r.inputName];
+        if (!a && !made) return reply(c, d, {}, false, 'No source was found');
+        if (a) a.monitor = r.monitorType;
+        if (made) made.monitor = r.monitorType;
         return reply(c, d);
       }
       case 'GetInputVolume': {
@@ -245,10 +248,6 @@ export function startFakeObs({
         state.items[r.sceneName] = [];
         reply(c, d, { sceneUuid: 'x' });
         return broadcast('SceneCreated', { sceneName: r.sceneName, isGroup: false });
-      case 'SetInputAudioMonitorType':
-        if (!state.inputs[r.inputName]) return reply(c, d, {}, false, 'No source was found');
-        state.inputs[r.inputName].monitor = r.monitorType;
-        return reply(c, d);
       case 'TriggerMediaInputAction': {
         if (!state.inputs[r.inputName]) return reply(c, d, {}, false, 'No source was found');
         // A 3:10 video, started, paused, carried on or stopped.
