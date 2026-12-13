@@ -25,7 +25,11 @@ import { t } from '../../lib/i18n';
 import { refusePointerFocus } from '../../ui';
 import { slideDescription } from '../../app/Transport';
 import { StillMedia } from '../../output/slides/deckMedia';
+import { DeckLinks, type DeckLinkHandler } from '../../output/slides/deckLinks';
+import { followDeckLink } from '../../state/deckJump';
 import { slideMediaOf, useSlideMedia } from '../../state/slideMedia';
+
+const PRESENTER_LINKS: DeckLinkHandler = { visible: true, follow: followDeckLink };
 
 const NOTES_SIZE_KEY = 'vea.presenter.notesSize';
 
@@ -116,6 +120,7 @@ function Presenter({ onClose }: { onClose(): void }) {
             edge={live.black ? 'onair' : 'live'}
             fillWidth
             maxHeight="calc(100vh - 300px)"
+            links
           />
           {/* The room under the slide was empty. The two times a preacher's
               helper actually glances at go there, big enough to read from
@@ -275,6 +280,7 @@ function FitCanvas({
   edge,
   fillWidth = false,
   maxHeight = '42vh',
+  links = false,
 }: {
   state: OutputState | null;
   empty?: string;
@@ -282,6 +288,8 @@ function FitCanvas({
   /** Take the column's full width (16:9 tall) instead of the box it is given. */
   fillWidth?: boolean;
   maxHeight?: string;
+  /** The current slide's PowerPoint buttons can be clicked. */
+  links?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -325,7 +333,9 @@ function FitCanvas({
               pointerEvents: 'none',
             }}
           >
-            <OutputCanvas state={state} />
+            <DeckLinks.Provider value={links && !state.black ? PRESENTER_LINKS : null}>
+              <OutputCanvas state={state} />
+            </DeckLinks.Provider>
           </div>
         ) : (
           <p className="absolute inset-0 flex items-center justify-center text-mid text-white/25">

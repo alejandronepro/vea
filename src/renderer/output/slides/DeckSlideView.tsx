@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { DeckSlideData } from '../../../shared/types';
 import { assetUrl } from '../../lib/assetUrl';
 import { DeckMediaClip, useStillMedia } from './deckMedia';
+import { DeckLinkLayer } from './deckLinks';
 
 /**
  * One slide of a PowerPoint or PDF, as PowerPoint would show it: the whole
@@ -79,6 +80,8 @@ export function DeckSlideView({ data }: { data: DeckSlideData }) {
             <DeckMediaClip key={`${data.src}:${index}`} media={item} control={data.mediaControl} />
           ),
         )}
+        {/* Like the media, the buttons belong to the picture they sit on. */}
+        {shown === target && <DeckLinkLayer links={data.links} />}
       </div>
       {media.map((item, index) =>
         item.fullScreen ? (

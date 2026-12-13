@@ -13,8 +13,10 @@ import {
   Snowflake,
   Sparkles,
   Square,
+  Undo2,
 } from 'lucide-react';
-import type { Cue } from '../../shared/types';
+import type { Cue, DeckSlideData } from '../../shared/types';
+import { goBackFromJump, useDeckJump } from '../state/deckJump';
 import { useOutput } from '../state/outputStore';
 import { useSettings } from '../state/settingsStore';
 import { tickerLines } from '../output/OutputCanvas';
@@ -58,6 +60,7 @@ export function Transport() {
   const [fondoOpen, setFondoOpen] = useState(false);
   const slideMedia = slideMediaOf(liveSlide);
   const mediaStatus = useSlideMedia();
+  const jumpBack = useDeckJump((s) => s.back);
 
   const slides = current?.slides.length ?? 0;
   const hasDeck = !!current;
@@ -227,16 +230,38 @@ export function Transport() {
                   onMouseDown={refusePointerFocus}
                   onClick={() => void playback.goToSlide(index)}
                   className={clsx(
-                    'h-7 min-w-[28px] shrink-0 rounded-control border px-1.5 text-small transition-colors',
+                    'relative h-7 min-w-[28px] shrink-0 rounded-control border px-1.5 text-small transition-colors',
                     index === slideIndex && !offDeck
                       ? 'border-signal bg-signal-soft font-semibold text-signal'
                       : 'border-ink-600 text-bone-dim hover:text-bone',
                   )}
                 >
                   {index + 1}
+                  {/* A slide with PowerPoint buttons on it. */}
+                  {current?.slides[index]?.kind === 'deck' &&
+                    (current.slides[index] as { data: DeckSlideData }).data.links?.length ? (
+                    <span
+                      data-has-links
+                      title={t('slides.hasLinks')}
+                      className="absolute right-[3px] top-[3px] h-[5px] w-[5px] rounded-full bg-signal"
+                    />
+                  ) : null}
                 </button>
               ))}
             </div>
+          )}
+
+          {jumpBack && current?.cue.id === jumpBack.cueId && (
+            <button
+              type="button"
+              data-jump-back
+              onMouseDown={refusePointerFocus}
+              onClick={goBackFromJump}
+              className="fade-in flex h-7 shrink-0 items-center gap-1.5 rounded-control bg-signal-soft px-2 text-small font-medium text-signal hover:bg-signal hover:text-ink-900"
+            >
+              <Undo2 size={13} />
+              {t('slides.backTo').replace('{n}', String(jumpBack.slideIndex + 1))}
+            </button>
           )}
 
           {hymnMissing && (

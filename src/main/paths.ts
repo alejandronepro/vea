@@ -110,3 +110,11 @@ export function isAllowedPath(target: string): boolean {
   const resolved = path.resolve(target);
   return allowedRoots().some((root) => isInside(root, resolved));
 }
+
+/** Files Vea can show: pictures, video, sound, PDF and presentations. */
+export const BROWSEABLE = new Set([
+  'jpg','jpeg','png','webp','gif','bmp','avif',
+  'mp4','webm','mov','m4v','mkv','avi',
+  'mp3','m4a','wav','ogg','aac','flac',
+  'pdf','pptx','ppt','pptm','ppsx','pps','odp',
+]);

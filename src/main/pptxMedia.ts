@@ -71,11 +71,11 @@ export function parseXml(xml: string): XmlNode {
   return root;
 }
 
-function child(node: XmlNode | null | undefined, name: string): XmlNode | null {
+export function child(node: XmlNode | null | undefined, name: string): XmlNode | null {
   return node?.children.find((c) => c.name === name) ?? null;
 }
 
-function descendants(node: XmlNode | null | undefined, name: string, out: XmlNode[] = []): XmlNode[] {
+export function descendants(node: XmlNode | null | undefined, name: string, out: XmlNode[] = []): XmlNode[] {
   if (!node) return out;
   for (const c of node.children) {
     if (c.name === name) out.push(c);
@@ -90,7 +90,7 @@ function ancestors(node: XmlNode): XmlNode[] {
   return out;
 }
 
-function num(value: string | undefined, fallback = 0): number {
+export function num(value: string | undefined, fallback = 0): number {
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
 }

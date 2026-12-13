@@ -7,7 +7,8 @@ import fs from 'fs';
 import path from 'path';
 import { CH, type AppInfo, type FileRootName, type FilePickKind } from '../shared/ipc';
 import type { DirEntry, OutputState, PickedFile } from '../shared/types';
-import { dataDir, ensureDir, hymnAudioDir, isAllowedPath } from './paths';
+import { BROWSEABLE, dataDir, ensureDir, hymnAudioDir, isAllowedPath } from './paths';
+import { usbDrives, usbEject, usbFiles, usbImport } from './drives';
 import { appendErrorLog, didMigrateFromLegacy, load, save } from './store';
 import { checkForUpdates, getUpdateStatus, installNow } from './updater';
 import { getHymnSyncStatus, syncHymns } from './hymnSync';
@@ -94,12 +95,6 @@ const PICK_FILTERS: Record<FilePickKind, Electron.FileFilter[]> = {
 };
 
 /** Extensions the in-app file browser will list. */
-const BROWSEABLE = new Set([
-  'jpg','jpeg','png','webp','gif','bmp','avif',
-  'mp4','webm','mov','m4v','mkv','avi',
-  'mp3','m4a','wav','ogg','aac','flac',
-  'pdf','pptx','ppt','pptm','ppsx','pps','odp',
-]);
 
 function describeFile(file: string): PickedFile | null {
   try {
@@ -182,6 +177,12 @@ export function registerIpc(): void {
   ipcMain.handle(CH.firewallRepair, () => repairFirewall(process.execPath));
   ipcMain.handle(CH.obsLaunch, () => obsLaunch());
   ipcMain.on(CH.outputKey, (_e, key: unknown) => forwardOutputKey(key));
+
+  // ── USB sticks ────────────────────────────────────────────────────────────
+  ipcMain.handle(CH.usbList, () => usbDrives());
+  ipcMain.handle(CH.usbFiles, (_e, root: unknown) => usbFiles(root));
+  ipcMain.handle(CH.usbImport, (_e, paths: unknown) => usbImport(paths));
+  ipcMain.handle(CH.usbEject, (_e, root: unknown) => usbEject(root));
 
   ipcMain.handle(CH.outputOpen, () => openOutputWindow());
   ipcMain.handle(CH.outputClose, () => closeOutputWindow());
