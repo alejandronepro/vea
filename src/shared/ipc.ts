@@ -128,6 +128,7 @@ export const CH = {
   obsSetStreaming: 'obs:set-streaming',
   obsAudio: 'obs:audio',
   obsSetMute: 'obs:set-mute',
+  obsSoundPrefs: 'obs:sound-prefs',
   obsLeveling: 'obs:leveling',
   obsSetLeveling: 'obs:set-leveling',
   obsScreenshot: 'obs:screenshot',
@@ -587,6 +588,31 @@ export interface ObsAudioInput {
   /** Loudest channel, mapped from −60 dB…0 dB onto 0…1. */
   level: number;
   muted: boolean;
+  /**
+   * What the source is, from its OBS kind: a microphone or the church mixer
+   * ('mic'), this computer's own sound captured back ('loop', which must never
+   * play on the monitor or it feeds itself), or anything else, such as videos
+   * and music ('media'). Unknown until OBS lists its sources.
+   */
+  kind?: ObsSoundKind;
+  /** Plays on OBS's monitor as well as the stream. */
+  monitored?: boolean;
+  /** How far automatic volume has moved it, in dB; 0 or unset when untouched. */
+  autoDb?: number;
+}
+
+export type ObsSoundKind = 'mic' | 'loop' | 'media';
+
+/** How Vea handles the stream's sound in OBS, from the control window's settings. */
+export interface ObsSoundPrefs {
+  /** Sources going to the stream also play on OBS's monitor. */
+  listen: boolean;
+  /** Microphones too (only with headphones, or they echo). */
+  listenMics: boolean;
+  /** Raise or lower a levelled microphone, slowly, toward an even voice. */
+  autoVolume: boolean;
+  /** The operator's own choice for single sources, over the two above. */
+  pick: Record<string, boolean>;
 }
 
 /** Where OBS sends its main stream, without the key itself. */
@@ -824,6 +850,8 @@ export interface VeaAPI {
   /** Sound sources and their levels, about ten times a second while connected. */
   onObsAudio(cb: (inputs: ObsAudioInput[]) => void): () => void;
   obsSetMute(input: string, muted: boolean): Promise<boolean>;
+  /** How the stream's sound is handled: monitoring and automatic volume. Applied at once and on every connect. */
+  obsSoundPrefs(prefs: ObsSoundPrefs): Promise<void>;
   /** Which sources carry Vea's sound leveling; null when OBS cannot say. */
   obsLeveling(): Promise<string[] | null>;
   /** Add or take away the leveling filters on every source with sound. */

@@ -701,6 +701,18 @@ export interface ObsSettings {
    * Transmisión tab is the setup steps and nothing else.
    */
   ready?: boolean;
+  /**
+   * Sources going to the stream also play on OBS's monitor ("Monitor and
+   * Output"). Unset means on. Microphones and this computer's own sound stay
+   * out, since they would echo.
+   */
+  listen?: boolean;
+  /** Microphones on the monitor too, for an operator with headphones. */
+  listenMics?: boolean;
+  /** Per source, the operator's own choice from the sound bar. */
+  listenPick?: Record<string, boolean>;
+  /** With leveling on, raise or lower a microphone slowly toward an even voice. Unset means on. */
+  autoVolume?: boolean;
 }
 
 /** Where OBS runs, reading settings written before the choice existed from the address. */

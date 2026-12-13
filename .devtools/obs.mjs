@@ -111,7 +111,8 @@ await control.locator('button[aria-pressed]:has-text("Pantalla completa")').firs
 expect(await until(() => obs.state.scene === 'Pantalla completa'), `scene button switches OBS (${obs.state.scene})`);
 
 // Automatic scenes: hymn → Cámara + letra, black → Cámara.
-await control.click('button[role="switch"][aria-label="Cambiar de escena automáticamente"]');
+await control.click('[data-auto-switch] button[role="switch"]');
+await control.click('[data-auto-choose]');
 const pick = async (label, scene) => {
   await control.locator(`label:has-text("${label}") [data-select]`).click();
   await control.locator('[data-select-list] [role=option]').filter({ hasText: new RegExp(`^${scene.replace(/[+]/g, '\\+')}$`) }).first().click();
@@ -121,6 +122,8 @@ await pick('Himno', 'Cámara + letra');
 await pick('Pasaje bíblico', 'Cámara + letra');
 await control.waitForTimeout(300);
 await control.screenshot({ path: `${out}/3-obs-connected.png` });
+await control.keyboard.press('Escape');
+await control.waitForTimeout(300);
 
 await sendHymn(246);
 expect(await until(() => obs.state.scene === 'Cámara + letra'), `hymn switches to Cámara + letra (${obs.state.scene})`);
