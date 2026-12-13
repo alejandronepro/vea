@@ -336,3 +336,114 @@ export function superscript(n: number): string {
     .map((d) => glyphs[Number(d)] ?? d)
     .join('');
 }
+
+// ── References in free text ─────────────────────────────────────────────────
+
+/** "Primera de", "1ra", "I", "San"… in front of a book name. */
+const ORDINALS: Record<string, string> = {
+  '1': '1', '1a': '1', '1ra': '1', '1era': '1', '1o': '1', '1º': '1', '1ª': '1', i: '1', primera: '1', primer: '1', primero: '1', first: '1',
+  '2': '2', '2a': '2', '2da': '2', '2o': '2', '2º': '2', '2ª': '2', ii: '2', segunda: '2', segundo: '2', second: '2',
+  '3': '3', '3a': '3', '3ra': '3', '3era': '3', '3o': '3', '3º': '3', '3ª': '3', iii: '3', tercera: '3', tercero: '3', third: '3',
+};
+
+/**
+ * A book name as it appears in running text. Stricter than `findBook`: a
+ * two-letter word only counts when it is a known abbreviation, so "la 3" or
+ * "a 2" in a sentence are not read as Lamentaciones or Amós.
+ */
+function bookInText(word: string): number | null {
+  const q = norm(word);
+  if (!q) return null;
+  for (const table of [BOOKS_ES, BOOKS_EN]) {
+    const exact = table.map(norm).indexOf(q);
+    if (exact >= 0) return exact;
+  }
+  const abbrev = ABBREV_ES.indexOf(q.replace(/\s+/g, ''));
+  if (abbrev >= 0) return abbrev;
+  const bare = q.replace(/^\d\s*/, '');
+  if (bare.length < 3) return null;
+  return findBook(q);
+}
+
+const LETTERS = 'A-Za-zÀ-ÖØ-öø-ÿ';
+const VERSE_LIST = String.raw`\d{1,3}(?:\s*[-–]\s*\d{1,3})?(?:\s*,\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?)*`;
+const REFERENCE = new RegExp(
+  String.raw`(?:\b(1|2|3|1a|1ra|1era|2a|2da|3a|3ra|3era|1o|2o|3o|1º|2º|3º|1ª|2ª|3ª|i{1,3}|primer[ao]?|segund[ao]|tercer[ao]|first|second|third)\.?\s*(?:(?:de|a|of)\s+(?:(?:los|las|el|la|the)\s+)?)?)?` +
+    String.raw`(?:\b(?:san|santo|st)\.?\s+)?` +
+    String.raw`\b([${LETTERS}]{2,}(?:\s+de\s+los\s+[${LETTERS}]+)?)\.?\s*` +
+    String.raw`(\d{1,3})(?:\s*[:.]\s*(${VERSE_LIST}))?`,
+  'giu',
+);
+/** "; 4:12" after a reference: another passage in the same book. */
+const SAME_BOOK = new RegExp(String.raw`^\s*;\s*(\d{1,3})\s*:\s*(${VERSE_LIST})`, 'u');
+
+export interface FoundReference {
+  ref: BibleRef;
+  /** The words as they were written, for the list the operator checks. */
+  text: string;
+}
+
+/**
+ * Every Bible reference in a sermon outline, in the order they appear, each
+ * once: "Juan 3:16", "1 Co. 13:4-7", "Primera de Juan 1:9", "Sal 23",
+ * "Hechos 2:38; 4:12". A chapter without verses only counts with a full book
+ * name or a known abbreviation, so ordinary numbers in a sentence stay put.
+ */
+export function findReferences(input: string): FoundReference[] {
+  const found: FoundReference[] = [];
+  const seen = new Set<string>();
+  const add = (ref: BibleRef, text: string) => {
+    const key = encodeRef(ref);
+    if (seen.has(key)) return;
+    seen.add(key);
+    found.push({ ref, text: text.trim().replace(/\s+/g, ' ') });
+  };
+
+  REFERENCE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = REFERENCE.exec(input))) {
+    const [whole, ordinal, word, chapterText, verseText] = m;
+    const prefix = ordinal ? ORDINALS[ordinal.toLowerCase()] : undefined;
+    if (ordinal && !prefix) continue;
+    // "Cantar de los Cantares" → the name without its tail is still the book.
+    const name = word.replace(/\s+de\s+los\s+\S+$/i, '');
+    let book = bookInText(prefix ? `${prefix} ${word}` : word);
+    if (book === null && name !== word) book = bookInText(prefix ? `${prefix} ${name}` : name);
+    // "I" or "a" read as an ordinal may just be a word before the book.
+    if (book === null && prefix) book = bookInText(word);
+    if (book === null) {
+      // Step past the word only, so "en Juan 3:16" can still match from "Juan".
+      REFERENCE.lastIndex = m.index + Math.max(1, whole.indexOf(word) + 1);
+      continue;
+    }
+
+    const chapter = parseInt(chapterText, 10);
+    if (chapter < 1 || chapter > (CHAPTER_COUNTS[book] ?? 1)) continue;
+    let verseSpec = verseText;
+    let text = whole;
+    // "Romanos 8:28, 2 Corintios 5:17": the "2" belongs to the next book.
+    const after = input.slice(m.index + whole.length);
+    const tail = verseSpec ? /,\s*([123])$/.exec(verseSpec) : null;
+    if (tail && /^\s*(?:ra|da|era|a|o|º|ª)?\.?\s*(?:de\s+)?[A-ZÁÉÍÓÚÑ]/.test(after)) {
+      verseSpec = verseSpec.slice(0, tail.index);
+      text = whole.slice(0, whole.length - tail[0].length);
+      REFERENCE.lastIndex = m.index + text.length;
+    }
+    const verses = verseSpec ? parseVerses(verseSpec) : [];
+    // Whole chapters need a clearly-named book: "Hay 3" is not a reference.
+    if (!verseText && norm(word).replace(/^\d\s*/, '').length < 2) continue;
+    add({ book, chapter, verses }, text);
+
+    let rest = input.slice(REFERENCE.lastIndex);
+    let more: RegExpExecArray | null;
+    while ((more = SAME_BOOK.exec(rest))) {
+      const next = parseInt(more[1], 10);
+      if (next >= 1 && next <= (CHAPTER_COUNTS[book] ?? 1)) {
+        add({ book, chapter: next, verses: parseVerses(more[2]) }, `${bookName(book, 'es')} ${more[1]}:${more[2]}`);
+      }
+      REFERENCE.lastIndex += more[0].length;
+      rest = rest.slice(more[0].length);
+    }
+  }
+  return found;
+}

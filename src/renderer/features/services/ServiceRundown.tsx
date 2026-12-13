@@ -54,6 +54,7 @@ import { usePlayback } from '../../state/playbackStore';
 import { Button, Chip, Dialog, Empty, Field, IconButton, Input, Select, Textarea } from '../../ui';
 import { t } from '../../lib/i18n';
 import { ShareProgramDialog } from './ShareProgram';
+import { SermonVersesDialog } from './SermonVerses';
 import { MOD_KEY } from '../../lib/util';
 
 /** Programs, not counting archived ones, before the menu offers folders. */
@@ -101,7 +102,17 @@ export function ServiceRundown() {
     <section className="flex min-h-0 flex-1 flex-col">
       <ServicePicker service={service} onAdd={setAdding} />
 
-      {adding && service && (
+      {adding === 'verses' && service && (
+        <SermonVersesDialog
+          onClose={() => setAdding(null)}
+          onDone={(cues) => {
+            insertCues(service.id, cues, service.cues.length);
+            setAdding(null);
+          }}
+        />
+      )}
+
+      {adding && adding !== 'verses' && service && (
         <AddItemDialog
           kind={adding}
           onClose={() => setAdding(null)}
@@ -283,6 +294,7 @@ function ServicePicker({ service, onAdd }: { service: Service | null; onAdd(kind
                 [
                   ['section', <Heading size={13} />, t('service.addSection'), t('service.addSectionHint')],
                   ['note', <StickyNote size={13} />, t('service.addNote'), t('service.addNoteHint')],
+                  ['verses', <BookOpen size={13} />, t('service.addVerses'), t('service.addVersesHint')],
                 ] as const
               ).map(([kind, icon, label, hint]) => (
                 <button
@@ -1133,7 +1145,7 @@ function RundownOnlyRow({
   );
 }
 
-type AddKind = 'section' | 'note';
+type AddKind = 'section' | 'note' | 'verses';
 
 /** Name a header or write a note. */
 function AddItemDialog({
@@ -1142,7 +1154,7 @@ function AddItemDialog({
   onClose,
   onDone,
 }: {
-  kind: AddKind;
+  kind: Exclude<AddKind, 'verses'>;
   /** Present when editing an existing header or note. */
   initial?: string;
   onClose(): void;
