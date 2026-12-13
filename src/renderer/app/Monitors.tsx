@@ -28,6 +28,7 @@ import type { ObsStatus } from '../../shared/ipc';
 import { timecode } from '../lib/util';
 import { t } from '../lib/i18n';
 import { Transport } from './Transport';
+import { StreamVideoStrip } from '../features/stream/StreamVideo';
 import { screenName } from '../features/hymnal/StartCards';
 
 type View = 'preview' | 'program';
@@ -251,6 +252,7 @@ function ObsBar() {
           {connected && <StreamButton status={status} />}
         </div>
       </div>
+      {connected && <StreamVideoStrip />}
       {detail && <ObsGlance status={status} onOpen={() => setTab('stream')} />}
       {detail && status.scenes.length > 0 && <SceneButtons status={status} />}
     </div>

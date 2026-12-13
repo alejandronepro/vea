@@ -12,19 +12,23 @@
  */
 
 import crypto from 'crypto';
+import fs from 'fs';
 import net from 'net';
-import { CH, type ObsAudioInput, type ObsServiceInfo, type ObsStatus, type ObsStreamState } from '../shared/ipc';
+import path from 'path';
+import { CH, type ObsVideo, type ObsVideoError, type ObsAudioInput, type ObsServiceInfo, type ObsStatus, type ObsStreamState } from '../shared/ipc';
 import { lanAddresses } from './remote';
 import { appendErrorLog } from './store';
-import { onStalePage, stalePages, streamInfo } from './stream';
+import { lendVideo, onStalePage, stalePages, streamInfo } from './stream';
+import { mimeFor } from './protocols';
+import { isAllowedPath } from './paths';
 import { getControlWindow } from './windows';
 
 const RPC_VERSION = 1;
 /**
  * Scenes (1 << 2), Inputs (1 << 3) for mute changes, Outputs (1 << 6) for the
- * stream, and InputVolumeMeters (1 << 16) for the sound meters.
+ * stream, MediaInputs (1 << 8) for a stream-only video ending, and InputVolumeMeters (1 << 16) for the sound meters.
  */
-const EVENTS = (1 << 2) | (1 << 3) | (1 << 6) | (1 << 16);
+const EVENTS = (1 << 2) | (1 << 3) | (1 << 6) | (1 << 8) | (1 << 16);
 const RETRY_MS = 4000;
 const POLL_MS = 3000;
 /** The lower thirds' Browser source in OBS. Found by this name, so the operator should not rename it. */
@@ -66,6 +70,7 @@ function idle(): ObsStatus {
     bitrateKbps: null,
     dropped: null,
     cpu: null,
+    video: null,
   };
 }
 
@@ -123,6 +128,7 @@ export function obsDisconnect(): ObsStatus {
 function closeSocket(): void {
   if (poll) clearInterval(poll);
   poll = null;
+  endVideo(false);
   resetAudio();
   lastBytes = null;
   for (const [, p] of pending) {
@@ -280,7 +286,8 @@ function sceneNames(list: unknown): string[] {
   if (!Array.isArray(list)) return [];
   return list
     .map((s) => s as { sceneName?: unknown; sceneIndex?: unknown })
-    .filter((s) => typeof s.sceneName === 'string')
+    // Vea's own video scene is switched to by Solo transmisión, not picked by hand.
+    .filter((s) => typeof s.sceneName === 'string' && s.sceneName !== VIDEO_SCENE)
     .sort((a, b) => Number(b.sceneIndex ?? 0) - Number(a.sceneIndex ?? 0))
     .map((s) => String(s.sceneName).slice(0, 120))
     .slice(0, 100);
@@ -369,8 +376,15 @@ function onEvent(type: string, data: Record<string, unknown>): void {
     case 'InputRemoved':
       resetAudio();
       break;
-    case 'CurrentProgramSceneChanged':
-      publish({ scene: typeof data.sceneName === 'string' ? data.sceneName : null });
+    case 'CurrentProgramSceneChanged': {
+      const scene = typeof data.sceneName === 'string' ? data.sceneName : null;
+      publish({ scene });
+      // The operator switched away in OBS or in Vea: the video is off the stream.
+      if (status.video && scene !== VIDEO_SCENE && !switching) endVideo(false);
+      break;
+    }
+    case 'MediaInputPlaybackEnded':
+      if (data.inputName === VIDEO_SOURCE && status.video) endVideo(true);
       break;
     case 'SceneListChanged':
       publish({ scenes: sceneNames(data.scenes) });
@@ -874,5 +888,184 @@ export async function obsSetOverlayScenes(
   } catch (err) {
     appendErrorLog('obs lower thirds setup failed', String(err));
     return { ok: false, error: 'failed', scenes: await obsOverlayScenes() };
+  }
+}
+
+// ── A video on the stream only ─────────────────────────────────────────────
+
+/** Vea's own scene and player in OBS, found by name. Nothing of the church's is touched. */
+const VIDEO_SCENE = 'Vea · Video';
+const VIDEO_SOURCE = 'Vea · Video';
+const VIDEO_POLL_MS = 1000;
+let videoPoll: ReturnType<typeof setInterval> | null = null;
+/** True while Vea itself is changing scenes for the video, so the change does not end it. */
+let switching = false;
+
+/** OBS runs on this computer, so it can open the file itself. */
+function obsIsLocal(): boolean {
+  const host = target?.host ?? '';
+  return host === 'localhost' || host === '127.0.0.1' || host === '::1' || lanAddresses().includes(host);
+}
+
+function setVideo(patch: Partial<ObsVideo> | null): void {
+  publish({ video: patch && status.video ? { ...status.video, ...patch } : (patch as ObsVideo | null) });
+}
+
+/**
+ * Put a video on the stream and leave the projector alone: Vea's player in
+ * its own scene, full canvas, heard on the stream and in the operator's
+ * headphones. When it ends the stream goes back to the scene it was on.
+ */
+export async function obsPlayVideo(
+  rawFile: unknown,
+  rawTitle: unknown,
+): Promise<{ ok: boolean; error?: ObsVideoError }> {
+  if (status.state !== 'connected') return { ok: false, error: 'offline' };
+  if (typeof rawFile !== 'string' || !rawFile) return { ok: false, error: 'file' };
+  const file = path.resolve(rawFile);
+  const type = mimeFor(file);
+  if (!type || !/^(video|audio)\//.test(type) || !isAllowedPath(file) || !fs.existsSync(file)) {
+    return { ok: false, error: 'file' };
+  }
+  const title = typeof rawTitle === 'string' && rawTitle ? rawTitle.slice(0, 200) : path.basename(file);
+
+  let settings: Record<string, unknown>;
+  if (obsIsLocal()) {
+    lendVideo(null);
+    settings = { is_local_file: true, local_file: file };
+  } else {
+    const base = overlayUrl();
+    if (!base) return { ok: false, error: 'serve' };
+    const lent = lendVideo(file)!;
+    settings = { is_local_file: false, input: base.replace(/\/?$/, '/') + lent, seekable: true };
+  }
+  Object.assign(settings, { looping: false, restart_on_activate: true, close_when_inactive: true, clear_on_media_end: true });
+
+  const returnTo = status.video?.returnTo ?? (status.scene !== VIDEO_SCENE ? status.scene : null);
+  try {
+    // Already there after the first time: OBS refuses, which is fine.
+    await request('CreateScene', { sceneName: VIDEO_SCENE }).catch(() => {});
+    let exists = true;
+    try {
+      await request('GetInputSettings', { inputName: VIDEO_SOURCE });
+    } catch {
+      exists = false;
+    }
+    if (exists) {
+      await request('SetInputSettings', { inputName: VIDEO_SOURCE, inputSettings: settings, overlay: true });
+      if (!(await sceneItems(VIDEO_SCENE)).some((i) => i.sourceName === VIDEO_SOURCE)) {
+        await request('CreateSceneItem', { sceneName: VIDEO_SCENE, sourceName: VIDEO_SOURCE, sceneItemEnabled: true });
+      }
+    } else {
+      await request('CreateInput', {
+        sceneName: VIDEO_SCENE,
+        inputName: VIDEO_SOURCE,
+        inputKind: 'ffmpeg_source',
+        inputSettings: settings,
+        sceneItemEnabled: true,
+      });
+    }
+    await fitVideo();
+    // Heard at home and in the operator's headphones, like the church's own media source.
+    await request('SetInputAudioMonitorType', {
+      inputName: VIDEO_SOURCE,
+      monitorType: 'OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT',
+    }).catch(() => {});
+
+    publish({ video: { title, state: 'loading', cursor: null, duration: null, returnTo } });
+    switching = true;
+    try {
+      await request('SetCurrentProgramScene', { sceneName: VIDEO_SCENE });
+      publish({ scene: VIDEO_SCENE });
+    } finally {
+      switching = false;
+    }
+    await request('TriggerMediaInputAction', {
+      inputName: VIDEO_SOURCE,
+      mediaAction: 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART',
+    }).catch(() => {});
+    if (videoPoll) clearInterval(videoPoll);
+    videoPoll = setInterval(() => void pollVideo(), VIDEO_POLL_MS);
+    return { ok: true };
+  } catch (err) {
+    appendErrorLog('obs stream video failed', String(err));
+    endVideo(false);
+    return { ok: false, error: 'failed' };
+  }
+}
+
+/** Fill the canvas, whatever size this OBS uses. */
+async function fitVideo(): Promise<void> {
+  const video = await request('GetVideoSettings').catch(() => ({}) as Record<string, unknown>);
+  const width = typeof video.baseWidth === 'number' ? video.baseWidth : 1920;
+  const height = typeof video.baseHeight === 'number' ? video.baseHeight : 1080;
+  for (const item of await sceneItems(VIDEO_SCENE)) {
+    if (item.sourceName !== VIDEO_SOURCE) continue;
+    await request('SetSceneItemTransform', {
+      sceneName: VIDEO_SCENE,
+      sceneItemId: item.sceneItemId,
+      sceneItemTransform: {
+        positionX: 0,
+        positionY: 0,
+        alignment: 5,
+        boundsType: 'OBS_BOUNDS_SCALE_INNER',
+        boundsAlignment: 0,
+        boundsWidth: width,
+        boundsHeight: height,
+      },
+    }).catch(() => {});
+  }
+}
+
+async function pollVideo(): Promise<void> {
+  if (!status.video) return;
+  try {
+    const r = await request('GetMediaInputStatus', { inputName: VIDEO_SOURCE });
+    const state = String(r.mediaState ?? '');
+    const ms = (v: unknown) => (typeof v === 'number' && v >= 0 ? v / 1000 : null);
+    if (!status.video) return;
+    if (state === 'OBS_MEDIA_STATE_ENDED') {
+      endVideo(true);
+      return;
+    }
+    setVideo({
+      state: state === 'OBS_MEDIA_STATE_PAUSED' ? 'paused' : state === 'OBS_MEDIA_STATE_PLAYING' ? 'playing' : status.video.state,
+      cursor: ms(r.mediaCursor),
+      duration: ms(r.mediaDuration),
+    });
+  } catch {
+    // A missed reading; the next one will do.
+  }
+}
+
+/** Forget the video; with `goBack`, put the stream back on the scene before it. */
+function endVideo(goBack: boolean): void {
+  if (videoPoll) clearInterval(videoPoll);
+  videoPoll = null;
+  const was = status.video;
+  if (!was) return;
+  lendVideo(null);
+  setVideo(null);
+  if (goBack && was.returnTo && status.scene === VIDEO_SCENE && status.scenes.includes(was.returnTo)) {
+    void obsSetScene(was.returnTo);
+  }
+}
+
+export async function obsVideoAction(action: unknown): Promise<void> {
+  if (!status.video) return;
+  const actions: Record<string, string> = {
+    pause: 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE',
+    play: 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY',
+    stop: 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP',
+  };
+  const mediaAction = typeof action === 'string' ? actions[action] : undefined;
+  if (!mediaAction) return;
+  try {
+    // Off the stream first, so nobody at home sees the player go black.
+    if (action === 'stop') endVideo(true);
+    await request('TriggerMediaInputAction', { inputName: VIDEO_SOURCE, mediaAction });
+    if (action !== 'stop') setVideo({ state: action === 'pause' ? 'paused' : 'playing' });
+  } catch (err) {
+    appendErrorLog('obs stream video control failed', String(err));
   }
 }

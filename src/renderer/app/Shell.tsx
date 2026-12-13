@@ -26,6 +26,7 @@ const TABS: { id: LibraryTab; icon: LucideIcon; key: keyof typeof LABELS }[] = [
   { id: 'hymnal', icon: ListMusic, key: 'hymnal' },
   { id: 'bible', icon: BookOpen, key: 'bible' },
   { id: 'assets', icon: Image, key: 'assets' },
+  { id: 'downloads', icon: Download, key: 'downloads' },
   { id: 'messages', icon: Megaphone, key: 'messages' },
   { id: 'stream', icon: Radio, key: 'stream' },
 ];
@@ -34,6 +35,7 @@ const LABELS = {
   hymnal: 'nav.hymnal',
   bible: 'nav.bible',
   assets: 'nav.assets',
+  downloads: 'nav.downloads',
   messages: 'nav.messages',
   stream: 'nav.stream',
 } as const;
@@ -167,16 +169,15 @@ export function TitleRail() {
         aria-label={t('nav.settings')}
         title={t('nav.settings')}
         className={clsx(
-          'no-drag ml-1.5 flex h-[calc(30px*var(--ui-scale))] items-center gap-1.5 rounded-control px-2 text-small transition-colors',
+          'no-drag ml-1 flex h-[calc(30px*var(--ui-scale))] w-[calc(32px*var(--ui-scale))] items-center justify-center rounded-control transition-colors',
           tab === 'settings'
             ? 'bg-signal-soft text-signal'
             : 'text-bone-soft hover:bg-ink-700 hover:text-bone',
         )}
       >
-        {/* Named like Teléfono and Buscar beside it: a bare sliders glyph was
-            the one button in the bar a volunteer had to guess at. */}
-        <Settings2 size={14} />
-        <span>{t('nav.settings')}</span>
+        {/* Icon only, like Buscar and Teléfono: the rail's words are kept for
+            the sections. The tooltip names it. */}
+        <Settings2 size={15} />
       </button>
 
       {DRAWS_OWN_CONTROLS && <WindowControls />}
@@ -218,16 +219,14 @@ function PhoneButton() {
       onClick={() => openPhone()}
       title={online ? t('remote.chipOnline') : t('phone.button')}
       aria-label={online ? t('remote.chipOnline') : t('phone.button')}
+      data-phone-button
       className={clsx(
-        'no-drag mr-1.5 flex h-[calc(30px*var(--ui-scale))] items-center gap-1.5 rounded-control border px-2.5 text-small transition-colors',
-        online
-          ? 'border-signal-edge bg-signal-soft font-medium text-signal hover:border-signal'
-          : 'border-ink-600 text-bone-soft hover:border-ink-500 hover:text-bone',
+        'no-drag relative mr-1 flex h-[calc(30px*var(--ui-scale))] w-[calc(32px*var(--ui-scale))] items-center justify-center rounded-control transition-colors',
+        online ? 'bg-signal-soft text-signal' : 'text-bone-soft hover:bg-ink-700 hover:text-bone',
       )}
     >
-      <Smartphone size={13} />
-      <span>{t('phone.button')}</span>
-      {online && <span className="h-1.5 w-1.5 rounded-full bg-signal" />}
+      <Smartphone size={15} />
+      {online && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-good" />}
     </button>
   );
 }

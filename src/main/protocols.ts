@@ -57,7 +57,7 @@ interface Range {
 }
 
 /** Parse a single-range `Range: bytes=a-b` header against a known total size. */
-function parseRange(header: string | null, total: number): Range | null {
+export function parseRange(header: string | null, total: number): Range | null {
   if (!header) return null;
   const m = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
   if (!m) return null;
