@@ -35,6 +35,7 @@ import { parseCoordinates, sunset } from '../../domain/sunset';
 import { t } from '../../lib/i18n';
 import { MOD_KEY } from '../../lib/util';
 import { SetupSteps } from '../stream/SetupSteps';
+import { StreamSoundSettings } from '../stream/ObsControl';
 
 const CLOCK_POSITIONS: { value: ClockPosition; label: string }[] = [
   { value: 'top-left', label: 'Arriba izq.' },
@@ -405,6 +406,7 @@ function StreamSection() {
         onChange={(on) => update({ showStream: on })}
       />
       <SetupSteps />
+      <StreamSoundSettings />
     </Section>
   );
 }

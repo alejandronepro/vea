@@ -1,13 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { AlertTriangle, AudioWaveform, Camera, CheckCircle2, Clapperboard, Eye, EyeOff, Loader, Pin, PinOff, Presentation, SquareSplitHorizontal, MonitorPlay, Play, Plug, Settings2, Square, Unplug, Volume2, VolumeX } from 'lucide-react';
+import { AlertTriangle, AudioWaveform, HeadphoneOff, Headphones, Camera, CheckCircle2, Clapperboard, Eye, EyeOff, Loader, Pin, PinOff, Presentation, SquareSplitHorizontal, MonitorPlay, Play, Plug, Square, Unplug, Volume2, VolumeX } from 'lucide-react';
 import type { ObsAudioInput, ObsLocalInfo, ObsServiceInfo, ObsStatus } from '../../../shared/ipc';
 import { obsWhere, type ObsSettings } from '../../../shared/types';
 import { DEFAULT_SETTINGS } from '../../../shared/schema';
-import { OBS_MOMENTS, favoriteScenes, guessScenes, obsMoment, sceneKind, useObs, useObsShot } from '../../state/obs';
+import { OBS_MOMENTS, favoriteScenes, guessScenes, obsMoment, sceneKind, useObs } from '../../state/obs';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
-import { useUi } from '../../state/uiStore';
 import { Button, Dialog, Field, Input, Select, Toggle } from '../../ui';
 import { getLanguage, t } from '../../lib/i18n';
 import { ObsFind } from './ObsSetup';
@@ -56,85 +55,100 @@ export function ObsStatusStrip({ trailing }: { trailing?: ReactNode }) {
   );
 }
 
-/** Transmisión, right column: the scenes, and which scene goes with what. */
+/**
+ * Transmisión, under the stream: the scenes, and the switch that changes them
+ * by what is on the projector. Which scene goes with what is chosen in a small
+ * window, since it is set once; the page keeps only the buttons used live.
+ */
 export function ObsScenes() {
   const [obs, setObs] = useObsSettings();
   const status = useObs((s) => s.status);
-  const moment = useOutput((s) => obsMoment(s.live));
-  const openSettings = useUi((s) => s.openSettings);
-  const connected = status.state === 'connected';
+  const [choosing, setChoosing] = useState(false);
+
+  const autoSwitch = (
+    <div className="flex shrink-0 items-center gap-1" data-auto-switch>
+      <Toggle
+        checked={obs.auto}
+        onChange={(auto) => {
+          // Turned on with nothing chosen yet: start from a guess made
+          // from the scene names, so it works straight away.
+          const empty = OBS_MOMENTS.every((m) => !obs.scenes[m]);
+          setObs(auto && empty && status.scenes.length > 0 ? { auto, scenes: guessScenes(status.scenes) } : { auto });
+        }}
+        label={t('obs.autoShort')}
+      />
+      {obs.auto && (
+        <Button tone="quiet" size="sm" onClick={() => setChoosing(true)} data-auto-choose>
+          {t('obs.autoChoose')}
+        </Button>
+      )}
+    </div>
+  );
 
   return (
-    <div className="flex flex-col gap-3">
-      {!(connected && status.scenes.length > 0) && (
-        <h2 className="flex h-5 items-center text-mid font-semibold text-bone">{t('obs.scenes')}</h2>
-      )}
-      {connected ? (
-        status.scenes.length > 0 ? (
-          <SceneBoard status={status} pinned={obs.pinned} onPin={(pinned) => setObs({ pinned })} />
-        ) : (
-          <p className="text-small text-bone-faint">{t('obs.scenesEmpty')}</p>
-        )
+    <section className="flex min-h-0 flex-1 flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5" data-scenes>
+      {status.scenes.length > 0 ? (
+        <SceneBoard status={status} pinned={obs.pinned} onPin={(pinned) => setObs({ pinned })} actions={autoSwitch} />
       ) : (
-        <div className="flex flex-col items-start gap-2 rounded-panel border border-dashed border-ink-600 p-3">
-          <p className="text-small text-bone-faint">{t('obs.scenesOffline')}</p>
-          <Button tone="outline" size="sm" icon={<Settings2 size={11} />} onClick={() => openSettings('stream')}>
-            {t('obs.openSetup')}
+        <>
+          <h2 className="text-mid font-semibold text-bone">{t('obs.scenes')}</h2>
+          <p className="text-small text-bone-faint">{t('obs.scenesEmpty')}</p>
+        </>
+      )}
+      <AutoScenesDialog open={choosing} onClose={() => setChoosing(false)} />
+    </section>
+  );
+}
+
+/** Which scene goes with what is on the projector: five menus, set once. */
+function AutoScenesDialog({ open, onClose }: { open: boolean; onClose(): void }) {
+  const [obs, setObs] = useObsSettings();
+  const status = useObs((s) => s.status);
+  const moment = useOutput((s) => obsMoment(s.live));
+  const connected = status.state === 'connected';
+  return (
+    <Dialog open={open} onClose={onClose} title={t('obs.auto')} width={460}>
+      <div className="flex flex-col gap-3">
+        <p className="text-small leading-snug text-bone-dim">{t('obs.autoHint')}</p>
+        <div className="flex flex-col gap-1" data-auto-scenes>
+          {OBS_MOMENTS.map((m) => {
+            const picked = obs.scenes[m];
+            const missing = connected && picked && !status.scenes.includes(picked);
+            return (
+              <label key={m} className="flex h-row items-center gap-2">
+                <span className="flex w-[45%] min-w-0 items-center gap-1.5 text-base text-bone-soft">
+                  {/* The moment the projector is in now, so the rule that applies is readable. */}
+                  <span className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', m === moment ? 'bg-signal' : 'bg-transparent')} />
+                  <span className="truncate">{t(`obs.moment.${m}` as const)}</span>
+                </span>
+                <Select
+                  className="min-w-0 flex-1"
+                  value={picked}
+                  onChange={(event) => setObs({ scenes: { ...obs.scenes, [m]: event.target.value } })}
+                >
+                  <option value="">{t('obs.keep')}</option>
+                  {status.scenes.map((scene) => (
+                    <option key={scene} value={scene}>
+                      {scene}
+                    </option>
+                  ))}
+                  {picked && !status.scenes.includes(picked) && (
+                    <option value={picked}>
+                      {picked} {missing ? t('obs.missing') : ''}
+                    </option>
+                  )}
+                </Select>
+              </label>
+            );
+          })}
+        </div>
+        <div className="flex justify-end">
+          <Button tone="solid" onClick={onClose}>
+            {t('stream.designDone')}
           </Button>
         </div>
-      )}
-
-      <section className="flex flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
-        <Toggle
-          checked={obs.auto}
-          onChange={(auto) => {
-            // Turned on with nothing chosen yet: start from a guess made
-            // from the scene names, so it works straight away.
-            const empty = OBS_MOMENTS.every((m) => !obs.scenes[m]);
-            setObs(auto && empty && status.scenes.length > 0 ? { auto, scenes: guessScenes(status.scenes) } : { auto });
-          }}
-          label={t('obs.auto')}
-          hint={t('obs.autoHint')}
-        />
-        {/* Off, the five menus are noise: they show only once it is on. */}
-        {obs.auto && (
-          <div className="flex flex-col gap-1" data-auto-scenes>
-            {OBS_MOMENTS.map((m) => {
-              const picked = obs.scenes[m];
-              const missing = connected && picked && !status.scenes.includes(picked);
-              return (
-                <label key={m} className="flex h-row items-center gap-2">
-                  <span className="flex w-[45%] min-w-0 items-center gap-1.5 text-base text-bone-soft">
-                    {/* The moment the projector is in now, so the rule that applies is readable. */}
-                    <span
-                      className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', m === moment ? 'bg-signal' : 'bg-transparent')}
-                    />
-                    <span className="truncate">{t(`obs.moment.${m}` as const)}</span>
-                  </span>
-                  <Select
-                    className="min-w-0 flex-1"
-                    value={picked}
-                    onChange={(event) => setObs({ scenes: { ...obs.scenes, [m]: event.target.value } })}
-                  >
-                    <option value="">{t('obs.keep')}</option>
-                    {status.scenes.map((scene) => (
-                      <option key={scene} value={scene}>
-                        {scene}
-                      </option>
-                    ))}
-                    {picked && !status.scenes.includes(picked) && (
-                      <option value={picked}>
-                        {picked} {missing ? t('obs.missing') : ''}
-                      </option>
-                    )}
-                  </Select>
-                </label>
-              );
-            })}
-          </div>
-        )}
-      </section>
-    </div>
+      </div>
+    </Dialog>
   );
 }
 
@@ -643,10 +657,12 @@ function SceneBoard({
   status,
   pinned,
   onPin,
+  actions,
 }: {
   status: ObsStatus;
   pinned: string[] | undefined;
   onPin(pinned: string[]): void;
+  actions?: ReactNode;
 }) {
   const [editing, setEditing] = useState(false);
   const top = favoriteScenes(status.scenes, pinned);
@@ -655,16 +671,18 @@ function SceneBoard({
     onPin(top.includes(scene) ? top.filter((s) => s !== scene) : [...top, scene]);
 
   return (
-    <div className="flex flex-col gap-2" data-scene-board>
-      <header className="flex h-5 items-baseline gap-2">
+    <div className="flex min-h-0 flex-1 flex-col gap-2" data-scene-board>
+      <header className="flex h-6 items-center gap-2">
         <h2 className="text-mid font-semibold text-bone">{t('obs.scenes')}</h2>
+        <span className="ml-auto" />
+        {!editing && actions}
         <button
           type="button"
           onClick={() => setEditing(!editing)}
           aria-pressed={editing}
           data-pin-edit
           className={clsx(
-            'ml-auto flex shrink-0 items-center gap-1 self-center text-small',
+            'flex shrink-0 items-center gap-1 self-center text-small',
             editing ? 'font-medium text-signal' : 'text-bone-dim hover:text-bone',
           )}
         >
@@ -675,7 +693,7 @@ function SceneBoard({
 
       {editing && <p className="-mt-1 text-small leading-snug text-bone-faint">{t('obs.pinHint')}</p>}
       {editing ? (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex max-h-[calc(220px*var(--ui-scale))] flex-col gap-1 overflow-y-auto">
           {status.scenes.map((scene) => {
             const on = top.includes(scene);
             const Icon = KIND_ICON[sceneKind(scene)];
@@ -705,21 +723,24 @@ function SceneBoard({
       ) : (
         <>
           {top.length > 0 && (
-            <div className={clsx('grid gap-2', top.length === 1 ? 'grid-cols-1' : top.length === 2 || top.length === 4 ? 'grid-cols-2' : 'grid-cols-3')} data-scene-top>
+            <div
+              className={clsx(
+                'grid max-h-[calc(160px*var(--ui-scale))] min-h-[calc(64px*var(--ui-scale))] flex-1 auto-rows-fr gap-2',
+                top.length === 1 ? 'grid-cols-1' : top.length === 2 || top.length === 4 ? 'grid-cols-2' : 'grid-cols-3',
+              )}
+              data-scene-top
+            >
               {top.map((scene) => (
                 <SceneTile key={scene} scene={scene} current={status.scene === scene} big />
               ))}
             </div>
           )}
           {rest.length > 0 && (
-            <>
-              {top.length > 0 && <h3 className="label mt-1">{t('obs.otherScenes')}</h3>}
-              <div className="grid grid-cols-2 gap-1.5">
-                {rest.map((scene) => (
-                  <SceneTile key={scene} scene={scene} current={status.scene === scene} />
-                ))}
-              </div>
-            </>
+            <div className="flex flex-wrap gap-1.5" data-scene-rest aria-label={t('obs.otherScenes')}>
+              {rest.map((scene) => (
+                <SceneTile key={scene} scene={scene} current={status.scene === scene} />
+              ))}
+            </div>
           )}
         </>
       )}
@@ -738,16 +759,16 @@ function SceneTile({ scene, current, big }: { scene: string; current: boolean; b
       className={clsx(
         'flex min-w-0 items-center rounded-control border transition-colors duration-100',
         big
-          ? 'h-[calc(100px*var(--ui-scale))] flex-col justify-center gap-1.5 px-2 text-mid'
-          : 'h-[calc(40px*var(--ui-scale))] justify-center gap-1.5 px-2 text-base',
+          ? 'h-full min-h-[calc(64px*var(--ui-scale))] flex-col justify-center gap-1 px-2 text-base'
+          : 'h-row max-w-full justify-center gap-1.5 px-2.5 text-small',
         current
           ? 'border-onair-edge bg-onair-soft font-semibold text-onair'
-          : 'border-ink-600 bg-ink-800 text-bone-soft hover:border-ink-500 hover:bg-ink-700 hover:text-bone',
+          : 'border-ink-600 bg-ink-750 text-bone-soft hover:border-ink-500 hover:bg-ink-700 hover:text-bone',
       )}
     >
       {big ? (
         <span className="relative">
-          <Icon size={26} strokeWidth={1.6} className={current ? 'text-onair' : 'text-bone-dim'} />
+          <Icon size={20} strokeWidth={1.7} className={current ? 'text-onair' : 'text-bone-dim'} />
           {current && <span className="lamp absolute -right-2 -top-0.5 h-2 w-2 rounded-full bg-onair" />}
         </span>
       ) : (
@@ -845,47 +866,16 @@ export function StreamHealth({ status }: { status: ObsStatus }) {
 }
 
 /**
- * What the stream is showing, from OBS itself: one picture a second of the
- * scene on air. A monitor, so square corners; red edge while live.
+ * The stream's sound, across the foot of Transmisión: each source with its
+ * meter, a headphone button for hearing it on OBS's monitor, and mute. Beside
+ * them, one switch for leveling, read from OBS itself so it says what OBS
+ * really does. A silent stream is the easiest failure to miss, so this is
+ * always in view.
  */
-export function ObsPreview() {
-  const status = useObs((s) => s.status);
-  const connected = status.state === 'connected';
-  const live = isLive(status);
-  const src = useObsShot();
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <header className="flex h-5 items-baseline gap-2">
-        <h2 className={clsx('label', live && 'text-onair')}>{t('obs.preview')}</h2>
-        {connected && status.scene && <span className="truncate text-small text-bone-faint">{status.scene}</span>}
-      </header>
-      <div
-        className={clsx(
-          'relative aspect-video w-full overflow-hidden border bg-black',
-          live ? 'border-onair-edge' : 'border-ink-600',
-        )}
-      >
-        {connected && src ? (
-          <img src={src} alt="" className="absolute inset-0 h-full w-full object-contain" />
-        ) : (
-          <p className="absolute inset-0 flex items-center justify-center p-4 text-center text-small text-bone-faint">
-            {connected ? '' : t('obs.previewOff')}
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/**
- * Every OBS source with sound: a meter, and mute, in one tight list. A silent
- * stream is the easiest failure to miss. Above it, one switch for automatic
- * leveling, read from OBS itself so it says what OBS really does.
- */
-export function ObsAudio() {
+export function SoundBar() {
   const status = useObs((s) => s.status);
   const audio = useObs((s) => s.audio);
+  const [obs, setObs] = useObsSettings();
   const connected = status.state === 'connected';
   const names = audio.map((a) => a.name).join('\n');
   const [levelled, setLevelled] = useState<string[] | null>(null);
@@ -911,31 +901,110 @@ export function ObsAudio() {
     setLevelled(r.sources);
     setBusy(false);
   };
+  const listen = (input: ObsAudioInput, next: boolean) =>
+    setObs({ listenPick: { ...(obs.listenPick ?? {}), [input.name]: next } });
 
   return (
-    <section className="flex flex-col gap-1.5" data-obs-audio>
-      <h2 className="label">{t('obs.audio')}</h2>
-      {audio.length === 0 ? (
-        <p className="text-small text-stage">{t('obs.audioEmpty')}</p>
+    <section
+      className="flex shrink-0 items-stretch gap-3 rounded-panel border border-ink-600 bg-ink-800 px-2.5 py-2"
+      data-obs-audio
+      aria-label={t('obs.audio')}
+    >
+      {sources.length === 0 ? (
+        <p className="flex flex-1 items-center text-small text-stage">{t('obs.audioEmpty')}</p>
       ) : (
-        <div className="flex flex-col rounded-panel border border-ink-600 bg-ink-800 px-2.5 py-1.5">
-          <div className="flex flex-col">
-            {audio.map((input) => (
-              <AudioRow key={input.name} input={input} levelled={!!levelled?.includes(input.name)} />
-            ))}
-          </div>
-          <div className="mt-1 border-t border-ink-600 pt-1" data-leveling={on ? 'on' : 'off'}>
-            <Toggle
-              checked={on}
-              disabled={busy || levelled === null}
-              onChange={(next) => void toggle(next)}
-              label={t('obs.leveling')}
-              hint={t(partly ? 'obs.levelingPartly' : 'obs.levelingHint')}
+        <div className="grid min-w-0 flex-1 grid-cols-[repeat(auto-fill,minmax(calc(170px*var(--ui-scale)),1fr))] gap-x-4 gap-y-1.5">
+          {sources.map((input) => (
+            <SoundSource
+              key={input.name}
+              input={input}
+              levelled={!!levelled?.includes(input.name)}
+              onListen={(next) => listen(input, next)}
             />
-          </div>
+          ))}
         </div>
       )}
+      <span className="w-px shrink-0 bg-ink-600" />
+      <div className="flex w-[calc(190px*var(--ui-scale))] shrink-0 flex-col justify-center" data-leveling={on ? 'on' : 'off'}>
+        <Toggle
+          checked={on}
+          disabled={busy || levelled === null}
+          onChange={(next) => void toggle(next)}
+          label={t('obs.levelingShort')}
+          hint={t(partly ? 'obs.levelingPartlyShort' : 'obs.levelingHintShort')}
+        />
+      </div>
     </section>
+  );
+}
+
+/** One source in the sound bar: name, meter, the monitor (headphones) and mute. */
+function SoundSource({
+  input,
+  levelled,
+  onListen,
+}: {
+  input: ObsAudioInput;
+  levelled: boolean;
+  onListen(next: boolean): void;
+}) {
+  const muteLabel = `${input.muted ? t('obs.unmute') : t('obs.mute')} ${input.name}`;
+  // This computer's own sound would feed itself on the monitor.
+  const loop = input.kind === 'loop';
+  const listenLabel = loop
+    ? t('obs.listenLoop')
+    : `${input.monitored ? t('obs.listenOff') : t('obs.listenOn')} ${input.name}`;
+  return (
+    <div className="flex min-w-0 flex-col gap-1" data-sound-source={input.name}>
+      <div className="flex h-6 min-w-0 items-center gap-1">
+        <span
+          className={clsx('min-w-0 truncate text-small', input.muted ? 'font-medium text-onair' : 'text-bone-soft')}
+          title={input.muted ? `${input.name} · ${t('obs.muted')}` : input.name}
+        >
+          {input.name}
+        </span>
+        {levelled && <AudioWaveform size={11} className="shrink-0 text-signal" aria-label={t('obs.levelled')} />}
+        {!!input.autoDb && (
+          <span className="num shrink-0 text-micro text-bone-faint" title={t('obs.autoVolumeNow')} data-auto-db>
+            {input.autoDb > 0 ? '+' : ''}
+            {input.autoDb} dB
+          </span>
+        )}
+        <span className="ml-auto flex shrink-0 items-center">
+          <Button
+            tone="quiet"
+            size="sm"
+            title={listenLabel}
+            aria-label={listenLabel}
+            aria-pressed={!!input.monitored}
+            disabled={loop || input.monitored === undefined}
+            className={clsx('px-1.5', input.monitored ? 'text-signal' : 'text-bone-faint')}
+            icon={input.monitored ? <Headphones size={12} /> : <HeadphoneOff size={12} />}
+            onClick={() => onListen(!input.monitored)}
+            data-listen
+          />
+          <Button
+            tone="quiet"
+            size="sm"
+            title={muteLabel}
+            aria-label={muteLabel}
+            aria-pressed={input.muted}
+            className={clsx('px-1.5', input.muted && 'text-onair')}
+            icon={input.muted ? <VolumeX size={12} /> : <Volume2 size={12} />}
+            onClick={() => void window.vea.obsSetMute(input.name, !input.muted)}
+          />
+        </span>
+      </div>
+      <div className="relative h-1.5 bg-ink-700">
+        <div
+          className={clsx(
+            'absolute inset-y-0 left-0 transition-[width] duration-75',
+            input.muted ? 'bg-ink-500' : input.level > 0.9 ? 'bg-stage' : 'bg-bone-dim',
+          )}
+          style={{ width: `${Math.round((input.muted ? 0 : input.level) * 100)}%` }}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -978,5 +1047,48 @@ export function AudioRow({ input, compact, levelled }: { input: ObsAudioInput; c
         onClick={() => void window.vea.obsSetMute(input.name, !input.muted)}
       />
     </div>
+  );
+}
+
+/**
+ * Ajustes › Transmisión › Sonido: how Vea handles the stream's sound in OBS.
+ * Set once; the sound bar on the tab changes single sources.
+ */
+export function StreamSoundSettings() {
+  const [obs, setObs] = useObsSettings();
+  const picks = Object.keys(obs.listenPick ?? {}).length;
+  return (
+    <section className="flex flex-col gap-1 rounded-panel border border-ink-600 bg-ink-800 p-2.5" data-sound-settings>
+      <h3 className="label">{t('obs.soundSettings')}</h3>
+      <Toggle
+        checked={obs.listen !== false}
+        onChange={(listen) => setObs({ listen })}
+        label={t('obs.listen')}
+        hint={t('obs.listenHint')}
+      />
+      {obs.listen !== false && (
+        <Toggle
+          checked={obs.listenMics === true}
+          onChange={(listenMics) => setObs({ listenMics })}
+          label={t('obs.listenMics')}
+          hint={t('obs.listenMicsHint')}
+        />
+      )}
+      <Toggle
+        checked={obs.autoVolume !== false}
+        onChange={(autoVolume) => setObs({ autoVolume })}
+        label={t('obs.autoVolume')}
+        hint={t('obs.autoVolumeHint')}
+      />
+      {picks > 0 && (
+        <button
+          type="button"
+          onClick={() => setObs({ listenPick: undefined })}
+          className="self-start text-small text-bone-dim underline-offset-2 hover:text-bone hover:underline"
+        >
+          {t('obs.listenReset').replace('{n}', String(picks))}
+        </button>
+      )}
+    </section>
   );
 }
