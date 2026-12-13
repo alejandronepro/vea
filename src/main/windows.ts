@@ -212,7 +212,13 @@ export function forwardOutputKey(key: unknown): void {
     ctrl: k.ctrl === true,
     meta: k.meta === true,
     alt: k.alt === true,
+    ...(isLinkTarget(k.link) ? { link: k.link } : {}),
   });
+}
+
+function isLinkTarget(value: unknown): boolean {
+  if (typeof value === 'number') return Number.isInteger(value) && value >= 0 && value < 10000;
+  return value === 'next' || value === 'previous' || value === 'first' || value === 'last' || value === 'back';
 }
 
 export function getControlWindow(): BrowserWindow | null {

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import {
+  ArrowUpFromLine,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -19,6 +20,7 @@ import {
   Smartphone,
   CalendarDays,
   Trash2,
+  Usb,
   Video,
   X,
 } from 'lucide-react';
@@ -37,7 +39,9 @@ import { useLibrary } from '../../state/libraryStore';
 import { dayLabel } from '../../state/inbox';
 import { useOutput } from '../../state/outputStore';
 import { useSettings } from '../../state/settingsStore';
-import { useUi } from '../../state/uiStore';
+import { toast, useUi } from '../../state/uiStore';
+import { driveName, showUsb, useUsb } from '../../state/usb';
+import { UsbFiles } from './UsbFiles';
 import { Button, Chip, Empty, IconButton, Segmented } from '../../ui';
 import { t, type MessageKey } from '../../lib/i18n';
 import { DownloadPanel } from './DownloadPanel';
@@ -152,6 +156,7 @@ export function AssetBrowser() {
 /** The three ways a file gets into the library, behind one button. */
 function AddMenu({ onBrowse, onPhone }: { onBrowse(): void; onPhone(): void }) {
   const addAssets = useLibrary((s) => s.addAssets);
+  const drives = useUsb((s) => s.drives);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -237,6 +242,21 @@ function AddMenu({ onBrowse, onPhone }: { onBrowse(): void; onPhone(): void }) {
             <MonitorSmartphone size={14} className="shrink-0 text-bone-faint" />
             {t('assets.fromPhone')}
           </button>
+          {drives.map((drive) => (
+            <button
+              key={drive.path}
+              type="button"
+              role="menuitem"
+              className={item}
+              onClick={() => {
+                setOpen(false);
+                showUsb(drive.path);
+              }}
+            >
+              <Usb size={14} className="shrink-0 text-signal" />
+              {t('usb.fromDrive').replace('{name}', driveName(drive))}
+            </button>
+          ))}
         </div>
       )}
     </div>
@@ -630,25 +650,70 @@ function FileBrowser() {
   const files = entries.filter((entry) => !entry.isDir);
   const folders = entries.filter((entry) => entry.isDir);
 
+  // A USB stick, when one is open, takes the place of the folder view.
+  const drives = useUsb((s) => s.drives);
+  const openDrive = useUsb((s) => s.open);
+  const setOpenDrive = useUsb((s) => s.setOpen);
+  const usb = drives.find((drive) => drive.path === openDrive) ?? null;
+  const eject = async (path: string) => {
+    const result = await window.vea.usbEject(path);
+    toast(result.ok ? t('usb.ejected') : t('usb.ejectBusy'), { tone: result.ok ? 'good' : 'warn' });
+  };
+
   return (
     <div className="flex min-h-0 flex-1">
-      <nav className="rule-r w-[150px] shrink-0 overflow-y-auto py-1.5">
+      <nav className="rule-r w-[170px] shrink-0 overflow-y-auto py-1.5">
+        {drives.map((drive) => (
+          <div
+            key={drive.path}
+            data-usb-drive={drive.label}
+            className={clsx(
+              'flex w-full items-center transition-colors',
+              usb?.path === drive.path ? 'bg-signal-soft text-signal' : 'text-bone-soft hover:bg-ink-800',
+            )}
+          >
+            <button
+              type="button"
+              onClick={() => setOpenDrive(drive.path)}
+              className="flex min-w-0 flex-1 items-center gap-1.5 py-1 pl-2.5 text-left text-base font-medium"
+            >
+              <Usb size={12} className="shrink-0" />
+              <span className="truncate">{driveName(drive)}</span>
+            </button>
+            <IconButton label={t('usb.eject')} size="sm" onClick={() => void eject(drive.path)} className="mr-1">
+              <ArrowUpFromLine size={12} />
+            </IconButton>
+          </div>
+        ))}
+        {drives.length > 0 && <div className="rule-b mx-2.5 my-1.5" />}
         {roots.map((root) => (
           <button
             key={root.path}
             type="button"
-            onClick={() => setDir(root.path)}
+            onClick={() => {
+              setOpenDrive(null);
+              setDir(root.path);
+            }}
             className={clsx(
               'flex w-full items-center gap-1.5 px-2.5 py-1 text-left text-base transition-colors',
-              dir === root.path ? 'bg-signal-soft text-signal' : 'text-bone-soft hover:bg-ink-800',
+              !usb && dir === root.path ? 'bg-signal-soft text-signal' : 'text-bone-soft hover:bg-ink-800',
             )}
           >
             <FolderOpen size={12} className="shrink-0" />
             <span className="truncate">{t(`files.${root.name}`)}</span>
           </button>
         ))}
+        {drives.length === 0 && (
+          <p className="mt-3 flex gap-1.5 px-2.5 text-small leading-snug text-bone-faint">
+            <Usb size={12} className="mt-[3px] shrink-0" />
+            {t('usb.hint')}
+          </p>
+        )}
       </nav>
 
+      {usb ? (
+        <UsbFiles drive={usb} />
+      ) : (
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="rule-b flex h-8 shrink-0 items-center gap-0.5 overflow-x-auto px-2.5">
           {crumbs.map((crumb, index) => (
@@ -756,6 +821,7 @@ function FileBrowser() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }
@@ -873,7 +939,7 @@ function useDeckCover(path: string | null): string | null {
   return cover;
 }
 
-function KindIcon({ kind, size = 11 }: { kind: Asset['kind']; size?: number }) {
+export function KindIcon({ kind, size = 11 }: { kind: Asset['kind']; size?: number }) {
   const Icon =
     kind === 'video' ? Video : kind === 'audio' ? Music : kind === 'document' ? FileText : ImageIcon;
   return <Icon size={size} className="shrink-0 text-bone-faint" />;

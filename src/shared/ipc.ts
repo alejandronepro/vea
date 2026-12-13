@@ -7,6 +7,7 @@
  */
 
 import type {
+  DeckLinkTarget,
   DirEntry,
   DisplayInfo,
   HymnTrack,
@@ -52,6 +53,13 @@ export const CH = {
 
   // Keys pressed while the output window has focus, handed to the control window
   outputKey: 'output:key',
+
+  // USB sticks: the list (pushed when it changes), their files, copying, eject.
+  usbDrives: 'usb:drives',
+  usbList: 'usb:list',
+  usbFiles: 'usb:files',
+  usbImport: 'usb:import',
+  usbEject: 'usb:eject',
 
   // Hymnal audio
   hymnAudioAvailable: 'hymn:audio-available',
@@ -185,6 +193,26 @@ export type SlidesConvertResult =
   | { ok: true; pdf: string; deck?: undefined }
   | { ok: false; reason: 'no-converter' | 'failed' | 'missing' | 'unsupported'; message: string };
 
+/** A USB stick that is plugged in. */
+export interface UsbDrive {
+  /** Where it is mounted: "E:\\" or "/Volumes/KINGSTON". */
+  path: string;
+  /** The name printed on it, or "USB". */
+  label: string;
+  /** "E:" on Windows. */
+  letter: string | null;
+}
+
+/** A file on a stick that Vea can show. */
+export interface UsbFile {
+  name: string;
+  path: string;
+  /** The folders it is in, "Sermones › Diciembre", or '' at the top. */
+  folder: string;
+  sizeBytes: number;
+  modifiedAt: number;
+}
+
 /** A key pressed on the output window, forwarded as the parts a handler reads. */
 export interface ForwardedKey {
   key: string;
@@ -192,6 +220,8 @@ export interface ForwardedKey {
   ctrl: boolean;
   meta: boolean;
   alt: boolean;
+  /** A click on a PowerPoint button on the projector, sent as key 'DeckLink'. */
+  link?: DeckLinkTarget;
 }
 
 /** Where the daily copies go, and when the last one was written. */
@@ -666,6 +696,16 @@ export interface VeaAPI {
   sendOutputKey(key: ForwardedKey): void;
   /** Control window: keys the operator pressed while the output window had focus. */
   onOutputKey(cb: (key: ForwardedKey) => void): () => void;
+
+  // ── USB sticks ────────────────────────────────────────────────────────────
+  usbDrives(): Promise<UsbDrive[]>;
+  /** Pushed when a stick is plugged in or taken out. */
+  onUsbDrives(cb: (drives: UsbDrive[]) => void): () => void;
+  /** The files on a stick Vea can show, from every folder. */
+  usbFiles(root: string): Promise<{ files: UsbFile[]; more: boolean }>;
+  /** Copy files off a stick into Vea; where each landed, or null. */
+  usbImport(paths: string[]): Promise<(string | null)[]>;
+  usbEject(root: string): Promise<{ ok: boolean; message?: string }>;
 
   // ── Hymnal ────────────────────────────────────────────────────────────────
   /** Which hymn recordings exist on disk, as a set of hymn numbers. */

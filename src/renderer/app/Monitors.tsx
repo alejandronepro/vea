@@ -16,6 +16,8 @@ import {
 import { obsWhere, type OutputState, type SlidePayload } from '../../shared/types';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../output/OutputCanvas';
 import { StillMedia } from '../output/slides/deckMedia';
+import { DeckLinks, type DeckLinkHandler } from '../output/slides/deckLinks';
+import { followDeckLink } from '../state/deckJump';
 import { isOnAir, useOutput } from '../state/outputStore';
 import { usePlayback } from '../state/playbackStore';
 import { takeToAir } from '../state/actions';
@@ -31,6 +33,8 @@ import { Transport } from './Transport';
 import { screenName } from '../features/hymnal/StartCards';
 
 type View = 'preview' | 'program';
+
+const MONITOR_LINKS: DeckLinkHandler = { visible: true, follow: followDeckLink };
 
 /**
  * En pantalla, with what comes next beside it.
@@ -436,10 +440,13 @@ function Monitor({
           >
             {/* A PowerPoint video waits for the screen: only Program plays it. */}
             <StillMedia.Provider value={kind === 'preview'}>
-              <OutputCanvas
-                state={state}
-                media={previewingMedia ? { onElement: setElement } : undefined}
-              />
+              {/* PowerPoint buttons work on the screen's own monitor only. */}
+              <DeckLinks.Provider value={kind === 'program' && !blacked && !frozen ? MONITOR_LINKS : null}>
+                <OutputCanvas
+                  state={state}
+                  media={previewingMedia ? { onElement: setElement } : undefined}
+                />
+              </DeckLinks.Provider>
             </StillMedia.Provider>
           </div>
         ) : (

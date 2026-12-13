@@ -9,6 +9,7 @@ import type { UiScale } from '../../shared/types';
 import { takeToAir } from '../state/actions';
 import { useLibrary } from '../state/libraryStore';
 import { MOD_KEY } from '../lib/util';
+import { followDeckLink } from '../state/deckJump';
 
 const SCALE_STEPS: UiScale[] = ['compact', 'normal', 'large', 'xlarge'];
 const SCALE_LABELS = {
@@ -210,6 +211,10 @@ export function useHotkeys(): void {
     window.addEventListener('keydown', onKey);
     // Keys pressed while the projector window has focus arrive here too.
     const stopForwarding = window.vea?.onOutputKey((key) => {
+      if (key.key === 'DeckLink') {
+        if (key.link !== undefined) followDeckLink(key.link);
+        return;
+      }
       window.dispatchEvent(
         new KeyboardEvent('keydown', {
           key: key.key,

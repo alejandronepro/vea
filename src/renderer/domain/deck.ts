@@ -317,6 +317,7 @@ async function buildSlides(cue: Cue): Promise<ResolvedCue> {
       total,
       aspect: deck.width > 0 && deck.height > 0 ? deck.width / deck.height : undefined,
       media: slide.media,
+      links: slide.links?.filter((link) => typeof link.to !== 'number' || link.to < total),
       mediaControl: null,
     },
   }));
