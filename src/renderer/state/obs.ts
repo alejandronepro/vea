@@ -16,6 +16,8 @@ import { DEFAULT_SETTINGS } from '../../shared/schema';
 import { useOutput } from './outputStore';
 import { useSettings } from './settingsStore';
 import { refreshBandScenes, serveBand, useBandScenes } from './streamBand';
+import { toast } from './uiStore';
+import { t } from '../lib/i18n';
 
 export const OBS_MOMENTS: ObsSceneMoment[] = ['black', 'hymn', 'bible', 'media', 'other'];
 
@@ -31,6 +33,7 @@ const OFF: ObsStatus = {
   bitrateKbps: null,
   dropped: null,
   cpu: null,
+  video: null,
 };
 
 export const useObs = create<{ status: ObsStatus; audio: ObsAudioInput[] }>(() => ({ status: OFF, audio: [] }));
@@ -167,6 +170,8 @@ export function useObsLink(): void {
       const obs = obsSettings();
       const status = useObs.getState().status;
       if (!obs.enabled || !obs.auto || status.state !== 'connected') return;
+      // A video on the stream only stays on the stream whatever the projector does.
+      if (status.video) return;
       const scene = obs.scenes[moment];
       if (scene && status.scenes.includes(scene) && status.scene !== scene) void api.obsSetScene(scene);
     });
@@ -222,4 +227,25 @@ export function useObsShot(): string | null {
     };
   }, [connected]);
   return connected ? src : null;
+}
+
+/**
+ * Play a video on the livestream only. The projector keeps what it shows;
+ * OBS switches to Vea's video scene and back again when the video ends.
+ */
+export async function sendToStream(file: string, title: string): Promise<boolean> {
+  const result = await window.vea.obsPlayVideo(file, title);
+  if (result.ok) {
+    toast(`${t('streamVideo.sent')}: ${title}`, { tone: 'good' });
+    return true;
+  }
+  toast(t(`streamVideo.${result.error ?? 'failed'}` as const), { tone: 'warn' });
+  return false;
+}
+
+/** True when OBS is connected, so Solo transmisión can be offered. */
+export function useCanStream(): boolean {
+  const enabled = useSettings((s) => s.settings.obs?.enabled ?? false);
+  const connected = useObs((s) => s.status.state === 'connected');
+  return enabled && connected;
 }

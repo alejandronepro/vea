@@ -26,6 +26,7 @@ import {
 } from '../shared/lowerThird';
 import { appendErrorLog } from './store';
 import { lanAddresses, plexFile } from './remote';
+import { mimeFor, parseRange } from './protocols';
 
 /** Fixed when free, so the URL typed into OBS keeps working. */
 const PREFERRED_PORT = 4317;
@@ -42,6 +43,51 @@ let heartbeat: ReturnType<typeof setInterval> | null = null;
 const streams = new Set<http.ServerResponse>();
 /** The page version each open event stream was loaded with; '' for pages from before versions. */
 const versions = new Map<http.ServerResponse, string>();
+/**
+ * The one video lent to OBS on another computer, under a fresh random name so
+ * the address says nothing about the file and stops working once replaced.
+ */
+let lent: { token: string; file: string } | null = null;
+
+/**
+ * Offer one file at `video/<token>` for OBS to play, or stop offering it.
+ * Returns the path under this server, or null when nothing is lent.
+ */
+export function lendVideo(file: string | null): string | null {
+  lent = file ? { token: crypto.randomBytes(12).toString('hex'), file } : null;
+  return lent ? `video/${lent.token}` : null;
+}
+
+function serveLent(req: http.IncomingMessage, res: http.ServerResponse): void {
+  const file = lent!.file;
+  let total: number;
+  try {
+    total = fs.statSync(file).size;
+  } catch {
+    res.writeHead(404).end();
+    return;
+  }
+  const base = { 'Content-Type': mimeFor(file) ?? 'application/octet-stream', 'Accept-Ranges': 'bytes' };
+  const header = typeof req.headers.range === 'string' ? req.headers.range : null;
+  const range = total > 0 ? parseRange(header, total) : null;
+  if (header && !range) {
+    res.writeHead(416, { ...base, 'Content-Range': `bytes */${total}` }).end();
+    return;
+  }
+  if (range) {
+    res.writeHead(206, {
+      ...base,
+      'Content-Range': `bytes ${range.start}-${range.end}/${total}`,
+      'Content-Length': String(range.end - range.start + 1),
+    });
+    fs.createReadStream(file, { start: range.start, end: range.end }).pipe(res);
+    return;
+  }
+  res.writeHead(200, { ...base, 'Content-Length': String(total) });
+  if (total > 0) fs.createReadStream(file).pipe(res);
+  else res.end();
+}
+
 /** Told when a page from an older Vea connects, so OBS can be asked to reload it. */
 let onStale: (() => void) | null = null;
 
@@ -173,8 +219,13 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
     res.writeHead(301, { Location: `${url.pathname}/` }).end();
     return;
   }
-  if (req.method !== 'GET') {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405).end();
+    return;
+  }
+
+  if (parts[0] === 'video' && parts.length === 2 && lent && parts[1] === lent.token) {
+    serveLent(req, res);
     return;
   }
 
