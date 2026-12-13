@@ -20,6 +20,7 @@ import { useLibrary } from '../state/libraryStore';
 import { useSettings } from '../state/settingsStore';
 import { useUi } from '../state/uiStore';
 import { offerSessionResume } from '../state/session';
+import { ResumeCard } from './ResumeCard';
 import { warmDecks } from '../state/decks';
 import { PresenterView } from '../features/presenter/PresenterView';
 import { DeckMediaHost } from './DeckMediaHost';
@@ -106,6 +107,7 @@ export function App() {
           {/* The monitors grow with the window (30%, 440–640px): on a 1080p screen the
               picture of the projector was laptop-sized beside an empty middle. */}
           <aside className="flex w-[clamp(calc(440px*var(--ui-scale)),30vw,calc(640px*var(--ui-scale)))] shrink-0 flex-col bg-ink-850 max-[1200px]:w-[calc(400px*var(--ui-scale))]">
+            <ResumeCard />
             <Monitors />
             <ServiceRundown />
           </aside>

@@ -8,6 +8,7 @@
 
 import type {
   Asset,
+  Cue,
   CountdownStyle,
   MessagePreset,
   TickerPreset,
@@ -118,6 +119,13 @@ export interface SessionState {
   cueIndex: number;
   slideIndex: number;
   savedAt: number;
+  /**
+   * A single item sent from the library, outside a program, when that is what
+   * was on the screen. Added in 0.1.78; older files have none.
+   */
+  cue?: Cue;
+  /** The words for what was on the screen, e.g. "246 · Castillo fuerte — Estrofa 3". */
+  label?: string;
 }
 
 /**

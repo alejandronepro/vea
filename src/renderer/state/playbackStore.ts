@@ -45,8 +45,8 @@ interface PlaybackState {
   startedAt: number | null;
   audio: AudioSnapshot;
 
-  /** Replace the deck and go to `startIndex`. */
-  start(deck: Cue[], source: DeckSource, startIndex?: number): Promise<void>;
+  /** Replace the deck and go to `startIndex`, at `startSlide` of it. */
+  start(deck: Cue[], source: DeckSource, startIndex?: number, startSlide?: number): Promise<void>;
   /** Send one cue without entering a deck — a pick from the library. */
   quickSend(cue: Cue, slideIndex?: number): Promise<void>;
   /** Resolve a cue for staging, without touching the screen. */
@@ -129,7 +129,25 @@ export const usePlayback = create<PlaybackState>((set, get) => {
   function paint(resolved: ResolvedCue, slideIndex: number): void {
     const slide = resolved.slides[slideIndex];
     if (!slide) return;
-    useOutput.getState().send(slide, slideLabel(resolved, slideIndex));
+    const label = slideLabel(resolved, slideIndex);
+    useOutput.getState().send(slide, label);
+    remember(resolved, slideIndex, label);
+  }
+
+  /**
+   * Note where the screen is, slide by slide, so a restart mid-service can
+   * come back to the same stanza rather than the top of the hymn. A program
+   * is remembered by its place in the deck; a single pick from the library,
+   * which has no program to find it in, by the item itself.
+   */
+  function remember(resolved: ResolvedCue, slideIndex: number, label: string): void {
+    const { live, source, cueIndex } = get();
+    const savedAt = Date.now();
+    if (live && source.kind === 'service') {
+      recordSession({ serviceId: source.serviceId, cueIndex, slideIndex, savedAt, label });
+    } else if (!live) {
+      recordSession({ serviceId: null, cueIndex: 0, slideIndex, savedAt, label, cue: resolved.cue });
+    }
   }
 
   /** Work out what Next would show, for the preview monitor. */
@@ -263,7 +281,7 @@ export const usePlayback = create<PlaybackState>((set, get) => {
     startedAt: null,
     audio: audioSnapshot(),
 
-    async start(deck, source, startIndex = 0) {
+    async start(deck, source, startIndex = 0, startSlide = 0) {
       const playable = deck.filter((cue) => !cue.skipped);
       if (playable.length === 0) return;
 
@@ -286,7 +304,7 @@ export const usePlayback = create<PlaybackState>((set, get) => {
 
       const index = firstPlayableFrom(deck, startIndex);
       if (index === -1) return;
-      await get().go(index, 0);
+      await get().go(index, index === startIndex ? startSlide : 0);
     },
 
     async quickSend(cue, slideIndex = 0) {
@@ -345,16 +363,6 @@ export const usePlayback = create<PlaybackState>((set, get) => {
         seekTrack(timeOfSlide(resolved.hymn, index, leadMs()));
       }
       void computeUpNext();
-
-      const { live, source } = get();
-      if (live && source.kind === 'service') {
-        recordSession({
-          serviceId: source.serviceId,
-          cueIndex,
-          slideIndex: index,
-          savedAt: Date.now(),
-        });
-      }
     },
 
     async next() {

@@ -161,6 +161,24 @@ export async function startService(serviceId: string, from = 0): Promise<void> {
   await usePlayback.getState().start(deck, { kind: 'service', serviceId }, start);
 }
 
+/**
+ * Go back to where a service was when Vea closed: the same item, the same
+ * slide, with its background, and the hymn's recording from that stanza.
+ */
+export async function resumeService(serviceId: string, cueIndex: number, slideIndex: number): Promise<boolean> {
+  const library = useLibrary.getState();
+  const service = library.services.find((s) => s.id === serviceId);
+  if (!service) return false;
+  const deck = expandCues(service.cues, library.services);
+  if (deck.length === 0) return false;
+
+  library.setActiveService(serviceId);
+  applyServiceBackground(service);
+  const index = Math.min(Math.max(0, cueIndex), deck.length - 1);
+  await usePlayback.getState().start(deck, { kind: 'service', serviceId }, index, slideIndex);
+  return true;
+}
+
 /** Put one library image or video behind the slides. */
 export function showBackground(asset: Asset): void {
   const output = useOutput.getState();
