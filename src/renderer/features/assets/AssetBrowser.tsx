@@ -15,6 +15,7 @@ import {
   Music,
   Play,
   Plus,
+  Radio,
   Search,
   MonitorSmartphone,
   Smartphone,
@@ -38,18 +39,17 @@ import type { FileRootName, ScreenShareInfo } from '../../../shared/ipc';
 import { useLibrary } from '../../state/libraryStore';
 import { dayLabel } from '../../state/inbox';
 import { useOutput } from '../../state/outputStore';
+import { sendToStream, useCanStream } from '../../state/obs';
 import { useSettings } from '../../state/settingsStore';
 import { toast, useUi } from '../../state/uiStore';
 import { driveName, showUsb, useUsb } from '../../state/usb';
 import { UsbFiles } from './UsbFiles';
 import { Button, Chip, Empty, IconButton, Segmented } from '../../ui';
 import { t, type MessageKey } from '../../lib/i18n';
-import { DownloadPanel } from './DownloadPanel';
 import { EffectsGallery } from './EffectsGallery';
 import { SlideBuilder } from './SlideBuilder';
-import { useDownloads } from '../../state/downloadStore';
 
-type Mode = 'library' | 'browse' | 'download' | 'effects' | 'slides';
+type Mode = 'library' | 'browse' | 'effects' | 'slides';
 /** Which kinds the library grid is showing. */
 type Filter = 'all' | 'image' | 'video' | 'document' | 'audio' | 'received';
 
@@ -75,7 +75,7 @@ export function AssetBrowser() {
   // had navigated three levels into is the same work done twice.
   const { mode: stored, filter: kind, query } = useUi((s) => s.panels.assets);
   const mode: Mode =
-    stored === 'browse' || stored === 'download' || stored === 'effects' || stored === 'slides'
+    stored === 'browse' || stored === 'effects' || stored === 'slides'
       ? stored
       : 'library';
   const setPanel = useUi((s) => s.setPanel);
@@ -83,7 +83,6 @@ export function AssetBrowser() {
   const setKind = (value: Filter) => setPanel('assets', { filter: value });
   const setQuery = (value: string) => setPanel('assets', { query: value });
   const openPhone = useUi((s) => s.openPhone);
-  const downloading = useDownloads((s) => s.jobs.filter((job) => job.state === 'running' || job.state === 'queued').length);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -97,8 +96,8 @@ export function AssetBrowser() {
           </>
         ) : (
           <>
-            {/* Three pages: the files, the moving overlays, and getting a
-                video from the web. Each is one click from the others. */}
+            {/* Three pages: the files, the slides made here and the moving
+                overlays. Downloading has its own section in the rail. */}
             <Segmented
               value={mode}
               onChange={(value: Mode) => setMode(value)}
@@ -106,10 +105,6 @@ export function AssetBrowser() {
                 { value: 'library', label: t('assets.tabFiles') },
                 { value: 'slides', label: t('builder.tab') },
                 { value: 'effects', label: t('assets.effects') },
-                {
-                  value: 'download',
-                  label: downloading ? `${t('assets.tabDownload')} (${downloading})` : t('assets.tabDownload'),
-                },
               ]}
             />
             {mode === 'library' && (
@@ -146,9 +141,7 @@ export function AssetBrowser() {
         <EffectsGallery />
       ) : mode === 'slides' ? (
         <SlideBuilder />
-      ) : (
-        <DownloadPanel />
-      )}
+      ) : null}
     </div>
   );
 }
@@ -421,6 +414,7 @@ function AssetTile({
   isBackdrop: boolean;
   onRemove(): void;
 }) {
+  const canStream = useCanStream() && (asset.kind === 'video' || asset.kind === 'audio');
 
   return (
     <figure
@@ -475,6 +469,17 @@ function AssetTile({
           >
             <Play size={12} />
           </IconButton>
+          {canStream && (
+            <IconButton
+              label={`${t('streamVideo.only')}: ${t('streamVideo.onlyHint')}`}
+              size="sm"
+              tone="overlay"
+              data-stream-only
+              onClick={() => void sendToStream(asset.path, asset.name)}
+            >
+              <Radio size={12} />
+            </IconButton>
+          )}
           {asset.kind !== 'document' && (
           <IconButton
             label={t('assets.asBackdrop')}

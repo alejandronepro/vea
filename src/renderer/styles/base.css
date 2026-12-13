@@ -562,3 +562,92 @@
 .deck-link { background: transparent; border: 0; padding: 0; cursor: pointer; border-radius: 6px; }
 .deck-link-shown { outline: 5px dashed var(--signal); outline-offset: 4px; }
 .deck-link-shown:hover { background: var(--signal-soft); outline-style: solid; }
+
+/* ── Descargar ───────────────────────────────────────────────────────────────
+   The downloader is visited between services, not during one, so it can move
+   a little more: a slow glow behind the search, results that arrive one after
+   another, a striped bar while a file comes in and a check when it lands. */
+
+.dl-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--signal) 9%, var(--ink-800)) 0%,
+    var(--ink-800) 55%,
+    color-mix(in srgb, var(--onair) 7%, var(--ink-800)) 100%
+  );
+}
+.dl-hero::before {
+  content: '';
+  position: absolute;
+  inset: -60%;
+  z-index: -1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    var(--signal-soft) 60deg,
+    transparent 130deg,
+    var(--onair-soft) 220deg,
+    transparent 300deg
+  );
+  animation: vea-dl-spin 18s linear infinite;
+}
+@keyframes vea-dl-spin {
+  to { transform: rotate(1turn); }
+}
+
+.dl-card {
+  opacity: 0;
+  animation: vea-dl-in 420ms var(--ease) forwards;
+  transition: transform 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+.dl-card:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: var(--lift);
+}
+.dl-card .dl-pic { transition: transform 400ms var(--ease); }
+.dl-card:hover:not(:disabled) .dl-pic { transform: scale(1.06); }
+@keyframes vea-dl-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.dl-stripes {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--signal) 0 8px,
+    var(--signal-lift) 8px 16px
+  );
+  background-size: 22.6px 22.6px;
+  animation: vea-dl-stripes 700ms linear infinite;
+}
+@keyframes vea-dl-stripes {
+  to { background-position: 22.6px 0; }
+}
+
+.dl-ring circle.dl-ring-fill { transition: stroke-dashoffset 400ms var(--ease); }
+
+.dl-pop { animation: vea-dl-pop 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.dl-pop path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: vea-dl-draw 420ms 240ms var(--ease) forwards;
+}
+@keyframes vea-dl-pop {
+  from { opacity: 0; transform: scale(0.3); }
+}
+@keyframes vea-dl-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-hero::before,
+  .dl-stripes { animation: none; }
+  .dl-card { animation: none; opacity: 1; }
+  .dl-card:hover:not(:disabled),
+  .dl-card:hover:not(:disabled) .dl-pic { transform: none; }
+  .dl-pop,
+  .dl-pop path { animation: none; stroke-dashoffset: 0; }
+}

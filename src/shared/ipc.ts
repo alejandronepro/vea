@@ -131,6 +131,8 @@ export const CH = {
   obsConnect: 'obs:connect',
   obsDisconnect: 'obs:disconnect',
   obsSetScene: 'obs:set-scene',
+  obsPlayVideo: 'obs:play-video',
+  obsVideoAction: 'obs:video-action',
   obsSetStreaming: 'obs:set-streaming',
   obsAudio: 'obs:audio',
   obsSetMute: 'obs:set-mute',
@@ -310,6 +312,11 @@ export interface DownloadProbe {
   /** Resolutions on offer, tallest first. Empty when unknown. */
   heights: number[];
   playlist?: { title: string; count: number };
+  /** When it was put up, as YYYY-MM-DD. */
+  uploadDate?: string;
+  /** Rough size in bytes of the video download at each height on offer, and
+   *  under `0` the audio alone. Missing when the site does not say. */
+  sizes?: Record<number, number>;
 }
 
 /** One YouTube search result, read from yt-dlp's flat listing. */
@@ -322,6 +329,15 @@ export interface DownloadSearchResult {
   /** Seconds. */
   duration?: number;
   thumbnail?: string;
+  views?: number;
+  /** The channel carries YouTube's verified check. */
+  verified?: boolean;
+  /** The first line of the description, as the listing gives it. */
+  description?: string;
+  /** A vertical Short: it fills a third of a projector. */
+  short?: boolean;
+  /** Live now: it cannot be downloaded whole until it ends. */
+  live?: boolean;
 }
 
 export interface DownloadRequest {
@@ -571,7 +587,23 @@ export interface ObsStatus {
   dropped: number | null;
   /** OBS's own CPU use, 0 to 100, while connected. */
   cpu: number | null;
+  /** A video Vea sent to the stream only, while it is on. */
+  video: ObsVideo | null;
 }
+
+/** A video playing on the stream alone, in OBS's "Vea · Video" scene. */
+export interface ObsVideo {
+  title: string;
+  state: 'loading' | 'playing' | 'paused';
+  /** Seconds played and in all, once OBS says. */
+  cursor: number | null;
+  duration: number | null;
+  /** The scene the stream goes back to when the video ends or is taken off. */
+  returnTo: string | null;
+}
+
+/** Why a video could not go to the stream, as a word the panel turns into a sentence. */
+export type ObsVideoError = 'offline' | 'file' | 'serve' | 'failed';
 
 /** OBS on this computer: whether it is installed, and whether it is open. */
 export interface ObsLocalInfo {
@@ -824,6 +856,10 @@ export interface VeaAPI {
   obsDisconnect(): Promise<ObsStatus>;
   /** Switch the stream to a scene. False when OBS is not there or has no such scene. */
   obsSetScene(scene: string): Promise<boolean>;
+  /** Play a video on the stream only, leaving the projector alone. */
+  obsPlayVideo(file: string, title: string): Promise<{ ok: boolean; error?: ObsVideoError }>;
+  /** Pause, carry on, or take the stream-only video off and go back to the scene before it. */
+  obsVideoAction(action: 'pause' | 'play' | 'stop'): Promise<void>;
   obsSetStreaming(on: boolean): Promise<ObsStatus>;
   /** Sound sources and their levels, about ten times a second while connected. */
   onObsAudio(cb: (inputs: ObsAudioInput[]) => void): () => void;
