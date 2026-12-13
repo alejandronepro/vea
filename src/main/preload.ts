@@ -12,6 +12,7 @@ import {
   type DownloadJob,
   type FilePickKind,
   type ForwardedKey,
+  type UsbDrive,
   type HymnSyncStatus,
   type InboxFile,
   type InboxInfo,
@@ -69,6 +70,12 @@ const api: VeaAPI = {
   slidesCommit: (source, count, width, height) => ipcRenderer.invoke(CH.slidesCommit, source, count, width, height),
   sendOutputKey: (key) => ipcRenderer.send(CH.outputKey, key),
   onOutputKey: (cb) => subscribe<ForwardedKey>(CH.outputKey, cb),
+
+  usbDrives: () => ipcRenderer.invoke(CH.usbList),
+  onUsbDrives: (cb) => subscribe<UsbDrive[]>(CH.usbDrives, cb),
+  usbFiles: (root) => ipcRenderer.invoke(CH.usbFiles, root),
+  usbImport: (paths) => ipcRenderer.invoke(CH.usbImport, paths),
+  usbEject: (root) => ipcRenderer.invoke(CH.usbEject, root),
 
   // Hymnal
   hymnAudioAvailable: (track) => ipcRenderer.invoke(CH.hymnAudioAvailable, track),

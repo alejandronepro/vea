@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import type { OutputState } from '../../shared/types';
 import { DEFAULT_SETTINGS } from '../../shared/schema';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from './OutputCanvas';
+import { DeckLinks, type DeckLinkHandler } from './slides/deckLinks';
 
 const INITIAL: OutputState = {
   slide: { kind: 'blank', data: null },
@@ -86,11 +87,24 @@ export function OutputScreen() {
           flexShrink: 0,
         }}
       >
-        <OutputCanvas state={state} />
+        <DeckLinks.Provider value={PROJECTOR_LINKS}>
+          <OutputCanvas state={state} />
+        </DeckLinks.Provider>
       </div>
     </div>
   );
 }
+
+/**
+ * A PowerPoint button clicked on the projector itself (an extended desktop
+ * lets the mouse wander there) is handed to the control window, which owns
+ * the deck. Nothing is drawn over the buttons: the room sees the slide.
+ */
+const PROJECTOR_LINKS: DeckLinkHandler = {
+  visible: false,
+  follow: (to) =>
+    window.vea?.sendOutputKey({ key: 'DeckLink', shift: false, ctrl: false, meta: false, alt: false, link: to }),
+};
 
 /** Largest whole-canvas scale that fits the window, letterboxing the rest. */
 function useFitScale(): number {

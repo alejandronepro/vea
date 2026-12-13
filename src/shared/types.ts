@@ -283,6 +283,22 @@ export interface DeckMediaControl {
   at?: number;
 }
 
+/**
+ * Where a button or link on a PowerPoint slide goes: a visible slide (0-based,
+ * in slideshow order), or one of PowerPoint's relative jumps. `back` is
+ * "Last slide viewed".
+ */
+export type DeckLinkTarget = number | 'next' | 'previous' | 'first' | 'last' | 'back';
+
+/** A clickable area on a slide, as fractions of the slide's width and height. */
+export interface DeckLink {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  to: DeckLinkTarget;
+}
+
 /** One slide of an imported PowerPoint or PDF, already rendered to a picture. */
 export interface DeckSlideData {
   /** Absolute path of the rendered slide image. */
@@ -296,6 +312,8 @@ export interface DeckSlideData {
   aspect?: number;
   /** Videos and sounds on this slide. */
   media?: DeckMedia[];
+  /** Buttons and links that jump to another slide. */
+  links?: DeckLink[];
   /** The last command to them; null until the operator gives one. */
   mediaControl?: DeckMediaControl | null;
 }
@@ -538,7 +556,7 @@ export interface SlideDeck {
   sourceMtime: number;
   createdAt: string;
   /** Visible slides in slideshow order. `image` and media paths are absolute. */
-  slides: { image: string; notes: string; media?: DeckMedia[] }[];
+  slides: { image: string; notes: string; media?: DeckMedia[]; links?: DeckLink[] }[];
 }
 
 // ── Assets ──────────────────────────────────────────────────────────────────

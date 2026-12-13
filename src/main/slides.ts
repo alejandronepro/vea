@@ -34,6 +34,7 @@ import { ensureDir, isAllowedPath } from './paths';
 import { appendErrorLog } from './store';
 import { extractPptxMedia, parseRels, relsPathOf, resolvePart, visibleSlides, decodeXml } from './pptxMedia';
 import { ZipFile } from './zip';
+import { readPptxLinks } from './pptxLinks';
 
 /**
  * Bumped when the cache layout changes, so old renders are redone. Version 1
@@ -79,7 +80,14 @@ function validSource(source: unknown): source is string {
 
 // ── Cache ───────────────────────────────────────────────────────────────────
 
-type Manifest = SlideDeck & { version?: number };
+/**
+ * Bumped when slide links are read differently. Links are read from the .pptx
+ * on the first load of a deck that has none yet, without rendering again, so
+ * decks imported before links existed gain their buttons too.
+ */
+const LINKS_VERSION = 1;
+
+type Manifest = SlideDeck & { version?: number; linksVersion?: number };
 
 function readManifest(dir: string): Manifest | null {
   try {
@@ -127,12 +135,15 @@ export function loadDeck(source: string): SlideDeck | null {
 
   // A changed source means a re-render; a missing one means the cache is all
   // there is, so it is used as is.
+  let present = false;
   try {
     const stat = fs.statSync(source);
     if (stat.size !== deck.sourceSize || Math.round(stat.mtimeMs) !== deck.sourceMtime) return null;
+    present = true;
   } catch {
     // source gone: fall through
   }
+  if (present && deck.linksVersion !== LINKS_VERSION) addLinks(source, dir, deck);
 
   // Files are addressed absolutely so the renderer can load them directly. A
   // linked video plays from where it is, and is already absolute.
@@ -145,6 +156,21 @@ export function loadDeck(source: string): SlideDeck | null {
   }));
   if (!fs.existsSync(slides[0].image)) return null;
   return { ...deck, slides };
+}
+
+/** Reads the deck's slide links into its manifest, once. */
+function addLinks(source: string, dir: string, deck: Manifest): void {
+  const links = deck.engine === 'pdf' || !isPresentation(source) ? [] : readPptxLinks(source);
+  deck.slides = deck.slides.map((slide, index) => {
+    const { links: _old, ...rest } = slide;
+    return links[index]?.length ? { ...rest, links: links[index] } : rest;
+  });
+  deck.linksVersion = LINKS_VERSION;
+  try {
+    fs.writeFileSync(manifestPath(dir), JSON.stringify(deck, null, 1));
+  } catch {
+    // read-only cache: the links still apply this time
+  }
 }
 
 function writeManifest(
