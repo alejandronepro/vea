@@ -15,7 +15,7 @@ import { AddToProgram } from '../services/AddToProgram';
 import { RowActions } from '../../app/RowActions';
 import { t } from '../../lib/i18n';
 import { TimingEditor } from './TimingEditor';
-import { ReadyCheck, SearchExamples, ThisWeek } from './StartCards';
+import { SearchExamples } from './StartCards';
 import { HistoryDialog } from './HistoryDialog';
 import { ago, lastSung, recentRepeat, shortDay } from '../../state/hymnHistory';
 
@@ -212,8 +212,6 @@ function HymnalStart({
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="flex flex-col gap-5 p-4">
-        <ThisWeek />
-        <ReadyCheck />
 
         {/* A new install has no recents: the examples take that place, so the
             page opens on what to type instead of an empty box. */}

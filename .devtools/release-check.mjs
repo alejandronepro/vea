@@ -96,7 +96,7 @@ check(
 await control.keyboard.press('b');
 
 // ── Countdown over the hymn ─────────────────────────────────────────────────
-await control.click('nav button:has-text("Mensajes")');
+await control.click('nav button:has-text("Avisos")');
 await control.click('main button:has-text("Cuenta regresiva")');
 await control.waitForTimeout(400);
 await control.click('main button:has-text("Enviar")');
@@ -117,7 +117,7 @@ await control.waitForTimeout(800);
 await shot('03-bible');
 check((await control.locator('main, #root').first().innerText()).length > 50, 'Bible panel renders');
 
-await control.click('button:has-text("Mensajes")');
+await control.click('button:has-text("Avisos")');
 await control.waitForTimeout(400);
 await shot('04-messages');
 

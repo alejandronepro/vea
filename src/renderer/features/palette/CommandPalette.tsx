@@ -46,7 +46,7 @@ export function CommandPalette() {
   const open = useUi((s) => s.paletteOpen);
   const close = useUi((s) => s.closePalette);
   const seed = useUi((s) => s.paletteSeed);
-  const setTab = useUi((s) => s.setTab);
+  const setTab = useUi((s) => s.go);
 
   const assets = useLibrary((s) => s.assets);
   const services = useLibrary((s) => s.services);

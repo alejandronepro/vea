@@ -58,9 +58,6 @@ export function Monitors() {
   const upNext = usePlayback((s) => s.upNext);
   const programLive = usePlayback((s) => s.live && !!s.current);
   const outputWindow = useSettings((s) => s.outputWindow);
-  const displays = useSettings((s) => s.displays);
-  const openOutput = useSettings((s) => s.openOutput);
-  const closeOutput = useSettings((s) => s.closeOutput);
 
   const setPresenterOpen = useUi((s) => s.setPresenterOpen);
   const slidesUp = usePlayback((s) => s.current?.cue.kind === 'slides');
@@ -111,12 +108,6 @@ export function Monitors() {
           >
             {t('presenter.short')}
           </Button>
-          <LiveButton
-            open={outputWindow.open}
-            fullscreen={outputWindow.fullscreen}
-            screen={screenName(displays.find((d) => d.id === outputWindow.displayId))}
-            onToggle={() => void (outputWindow.open ? closeOutput() : openOutput())}
-          />
         </div>
       </header>
 
@@ -218,7 +209,7 @@ function ObsBar() {
   const auto = useSettings((s) => s.settings.obs?.auto ?? false);
   const here = useSettings((s) => (s.settings.obs ? obsWhere(s.settings.obs) === 'here' : false));
   const status = useObs((s) => s.status);
-  const setTab = useUi((s) => s.setTab);
+  const go = useUi((s) => s.go);
   const poppedOut = useUi((s) => s.streamWindowOpen);
   const setStreamWindow = useUi((s) => s.setStreamWindowOpen);
   const onStreamTab = useUi((s) => s.tab === 'stream');
@@ -249,7 +240,7 @@ function ObsBar() {
             </Button>
           )}
           {!connected && (
-            <Button tone="quiet" size="sm" onClick={() => setTab('stream')}>
+            <Button tone="quiet" size="sm" onClick={() => go('stream')}>
               {t('obs.setup')}
             </Button>
           )}
@@ -268,7 +259,7 @@ function ObsBar() {
         </div>
       </div>
       {connected && <StreamVideoStrip />}
-      {detail && <ObsGlance status={status} onOpen={() => setTab('stream')} />}
+      {detail && <ObsGlance status={status} onOpen={() => go('stream')} />}
       {detail && status.scenes.length > 0 && <SceneButtons status={status} />}
     </div>
   );
@@ -316,6 +307,25 @@ function ObsGlance({ status, onOpen }: { status: ObsStatus; onOpen(): void }) {
  * "en vivo" reads as the livestream, and the button never touched the stream.
  * One click opens or closes it: the operator asked for it to be instant.
  */
+/**
+ * Open or close the projector. It sits in the top bar, the one place that is
+ * the same in Preparar and in Culto.
+ */
+export function ProjectorButton() {
+  const outputWindow = useSettings((s) => s.outputWindow);
+  const displays = useSettings((s) => s.displays);
+  const openOutput = useSettings((s) => s.openOutput);
+  const closeOutput = useSettings((s) => s.closeOutput);
+  return (
+    <LiveButton
+      open={outputWindow.open}
+      fullscreen={outputWindow.fullscreen}
+      screen={screenName(displays.find((d) => d.id === outputWindow.displayId))}
+      onToggle={() => void (outputWindow.open ? closeOutput() : openOutput())}
+    />
+  );
+}
+
 function LiveButton({
   open,
   fullscreen,
@@ -337,7 +347,7 @@ function LiveButton({
       onMouseDown={refusePointerFocus}
       onClick={onToggle}
       className={clsx(
-        'ml-1 flex h-7 items-center gap-1.5 rounded-control border px-2.5 text-small font-semibold transition-colors duration-100',
+        'no-drag flex h-[calc(32px*var(--ui-scale))] items-center gap-1.5 rounded-control border px-3 text-small font-semibold transition-colors duration-100',
         open && !fullscreen
           // Open, but as a window on this screen: no projector is plugged
           // in. Amber, because the room is not seeing it yet.
@@ -440,8 +450,9 @@ function Monitor({
         )}
         // A monitor is a picture of a screen, so it keeps 16:9 — but it is
         // capped by height as well, or a full-width monitor on a wide window
-        // would push the rundown off the bottom.
-        style={{ aspectRatio: '16 / 9', maxHeight: '38vh', maxWidth: 'calc(38vh * 16 / 9)' }}
+        // would push the rundown off the bottom. In Culto the screen is the
+        // whole column, so it may take what the controls under it leave.
+        style={{ aspectRatio: '16 / 9', maxHeight: 'var(--monitor-max)', maxWidth: 'calc(var(--monitor-max) * 16 / 9)' }}
       >
         {state ? (
           <div

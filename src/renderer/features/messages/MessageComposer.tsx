@@ -8,10 +8,15 @@ import {
   AlignVerticalJustifyEnd,
   AlignVerticalJustifyStart,
   Bookmark,
+  MessageSquare,
+  Repeat,
+  TextCursorInput,
+  Timer,
   Play,
   RotateCcw,
   Trash2,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type {
   MessageAlign,
   MessageLayout,
@@ -86,34 +91,44 @@ export function MessagesPages() {
   const page =
     tab === 'timer' ? 'countdown' : storedMode === 'ticker' || storedMode === 'loop' ? storedMode : 'message';
 
+  // What kind of thing to put up, as four cards: each says what it is for,
+  // and a red lamp says it is on the screen now.
+  const cards: { value: 'message' | 'countdown' | 'ticker' | 'loop'; icon: LucideIcon; title: string; hint: string; on?: boolean }[] = [
+    { value: 'message', icon: MessageSquare, title: t('messages.modeMessage'), hint: t('avisos.messageHint') },
+    { value: 'countdown', icon: Timer, title: t('nav.timer'), hint: t('avisos.countdownHint') },
+    { value: 'ticker', icon: TextCursorInput, title: t('ticker.title'), hint: t('avisos.tickerHint'), on: tickerOn },
+    { value: 'loop', icon: Repeat, title: t('loop.title'), hint: t('avisos.loopHint'), on: looping },
+  ];
+
   return (
-    <div className="rule-b flex h-bar shrink-0 items-center gap-2 px-2.5">
-      <Segmented
-        value={page}
-        onChange={(value: 'message' | 'countdown' | 'ticker' | 'loop') => {
-          if (value === 'countdown') return setTab('timer');
-          setPanel('messages', { mode: value });
-          setTab('messages');
-        }}
-        options={[
-          { value: 'message', label: t('messages.modeMessage') },
-          { value: 'countdown', label: t('nav.timer') },
-          { value: 'ticker', label: t('ticker.title') },
-          { value: 'loop', label: t('loop.title') },
-        ]}
-      />
-      {looping && (
-        <span data-loop-on className="flex items-center gap-1.5 whitespace-nowrap text-micro font-bold uppercase tracking-[0.06em] text-onair">
-          <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
-          {t('loop.onAir')}
-        </span>
-      )}
-      {tickerOn && (
-        <span className="flex items-center gap-1.5 whitespace-nowrap text-micro font-bold uppercase tracking-[0.06em] text-onair">
-          <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
-          {t('ticker.onAir')}
-        </span>
-      )}
+    <div data-avisos-kinds className="rule-b grid shrink-0 grid-cols-4 gap-2 px-3 py-2.5">
+      {cards.map(({ value, icon: Icon, title, hint, on }) => {
+        const active = page === value;
+        return (
+          <button
+            key={value}
+            type="button"
+            data-kind={value}
+            aria-pressed={active}
+            onClick={() => {
+              if (value === 'countdown') return setTab('timer');
+              setPanel('messages', { mode: value });
+              setTab('messages');
+            }}
+            className={clsx(
+              'flex min-w-0 flex-col items-start gap-0.5 rounded-panel border px-3 py-2 text-left transition-colors',
+              active ? 'border-signal-edge bg-signal-soft' : 'border-ink-600 hover:border-ink-500 hover:bg-ink-850',
+            )}
+          >
+            <span className={clsx('flex w-full items-center gap-1.5 text-base font-semibold', active ? 'text-signal' : 'text-bone')}>
+              <Icon size={14} className="shrink-0" />
+              <span className="truncate">{title}</span>
+              {on && <span className="lamp ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-onair" title={t('loop.onAir')} />}
+            </span>
+            <span className="line-clamp-1 text-small text-bone-dim">{hint}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
