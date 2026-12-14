@@ -22,12 +22,12 @@ const shot = async (name) => {
 };
 
 // Turn preview-first off so Send goes straight to air.
-await control.click('[aria-label="Ajustes"], [aria-label="Settings"]');
+await control.click('[aria-label="Configuración"], [aria-label="Settings"]');
 await control.waitForTimeout(400);
 await control.click('button[role="switch"]:near(:text("Preparar antes de enviar"))').catch(() => {});
 await control.waitForTimeout(400);
 
-await control.click('button:has-text("Himnario"), button:has-text("Hymnal")');
+await control.click('button:has-text("Himnos"), button:has-text("Hymns")');
 await control.locator('input').first().fill('246');
 await control.waitForTimeout(600);
 await control.click('button:has-text("Enviar"), button:has-text("Send")');
@@ -44,7 +44,7 @@ await shot('12-black');
 await control.keyboard.press('b');
 
 // Countdown.
-await control.click('nav button:has-text("Mensajes"), nav button:has-text("Messages")');
+await control.click('nav button:has-text("Anuncios"), nav button:has-text("Announcements")');
 await control.click('main button:has-text("Cuenta regresiva"), main button:has-text("Countdown")');
 await control.waitForTimeout(400);
 await control.click('button:has-text("5")').catch(() => {});

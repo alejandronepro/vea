@@ -57,7 +57,7 @@ const openSetup = async (where = 'En otra computadora') => {
   await control.waitForTimeout(400);
   // Until OBS answers, the tab is the setup; after that it is in Ajustes.
   if (!(await control.locator('[data-stream-setup]').count())) {
-    await control.click('button:has-text("Ajustes › Transmisión")');
+    await control.click('button:has-text("Configuración › Transmisión")');
     await control.waitForTimeout(400);
   }
   const pick = control.locator(`button[role="radio"]:has-text("${where}")`);
@@ -76,7 +76,7 @@ await control.keyboard.press('Escape');
 await control.waitForTimeout(300);
 
 // A hymn on the projector, and the stream up.
-await control.click('button:has-text("Himnario")');
+await control.click('button:has-text("Himnos")');
 await control.locator('input').first().fill('246');
 await control.waitForTimeout(400);
 await control.click('button:has-text("Enviar")');

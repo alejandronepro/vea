@@ -56,7 +56,7 @@ const tryc = async (s) => {
 // A program with 246 (sung three weeks ago), 100 and a header.
 await tryc('button:has-text("Nuevo programa")');
 await wait();
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 for (const n of ['246', '100', '73']) {
   await control.locator('input').first().fill(n);
   await control.keyboard.press('Enter');
@@ -100,13 +100,13 @@ if (after) {
 }
 
 // 5. Sunset: set the church, then the countdown page.
-await tryc('button:has-text("Ajustes")');
+await tryc('button:has-text("Configuración")');
 await wait();
 if (after) {
   await control.locator('[data-church-location]').fill('18.4861, -69.9312');
   await shot('6-settings');
 }
-await tryc('nav button:has-text("Mensajes")');
+await tryc('nav button:has-text("Anuncios")');
 await tryc('main button:has-text("Cuenta regresiva")');
 await shot('7-countdown');
 if (after) expect(await control.locator('[data-sunset="set"] button').count() === 2, 'Friday and Saturday sunset shown');

@@ -32,7 +32,7 @@ const press = (selector) => control.locator(selector).first().evaluate((b) => b.
 const cueCount = () => control.locator('[data-cue-drop] li').count();
 
 // ── Undo ────────────────────────────────────────────────────────────────────
-await control.click('button:has-text("Himnario")');
+await control.click('button:has-text("Himnos")');
 await press('button:has-text("Nuevo programa")');
 await wait(400);
 for (const n of ['246', '100', '73']) {
@@ -112,7 +112,7 @@ const saveTo = path.join(home, 'copia.json');
 await app.evaluate(({ dialog }, file) => {
   dialog.showSaveDialog = async () => ({ canceled: false, filePath: file });
 }, saveTo);
-await control.click('[aria-label="Ajustes"]');
+await control.click('[aria-label="Configuración"]');
 await control.click('nav button:has-text("Copias y sincronización")');
 await wait(25_000); // the daily copy is written 20 s after launch
 await control.click('nav button:has-text("General")');

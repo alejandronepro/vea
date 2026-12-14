@@ -84,7 +84,7 @@ await shot('7-buscar');
 await control.keyboard.press('Escape');
 
 // 8. Ajustes › Pantalla.
-await tryc('button[aria-label="Ajustes"], button[aria-label="Configuración"]');
+await tryc('button[aria-label="Configuración"], button[aria-label="Configuración"]');
 await tryc('nav button:has-text("Pantalla")');
 await shot('8-ajustes');
 expect(await count('[data-look-presets] [data-look]') === 4, 'four letter looks');

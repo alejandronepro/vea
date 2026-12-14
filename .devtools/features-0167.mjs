@@ -48,10 +48,10 @@ const press = (selector) => control.locator(selector).first().evaluate((b) => b.
 const shot = (name) => control.screenshot({ path: `${out}/${name}.png` });
 
 // 1. A PowerPoint dragged into a new programa.
-await press('button:has-text("Himnario")');
+await press('button:has-text("Himnos")');
 await press('button:has-text("Nuevo programa")');
 await wait(500);
-await press('button:has-text("Recursos")');
+await press('button:has-text("Archivos")');
 await wait(400);
 await press('button[aria-haspopup="menu"]');
 await press('[role="menuitem"][title="Explorar el equipo"]');
@@ -113,7 +113,7 @@ if (!before) {
     ]);
   });
 }
-await press('button:has-text("Recursos")');
+await press('button:has-text("Archivos")');
 await wait(300);
 if (await control.locator('button:has-text("Mis recursos")').count()) await press('button:has-text("Mis recursos")');
 await wait(300);
@@ -134,7 +134,7 @@ if (!before) {
 await control.locator('header button:has-text("Transmisión")').first().click();
 await wait(400);
 if (!(await control.locator('[data-stream-setup]').count())) {
-  await press('button:has-text("Ajustes › Transmisión")');
+  await press('button:has-text("Configuración › Transmisión")');
   await wait(400);
 }
 const pick = control.locator('button[role="radio"]:has-text("En otra computadora")');
@@ -148,7 +148,7 @@ await press('button:has-text("Conectar")');
 check(await until(() => control.locator('button:has-text("Iniciar transmisión")').count(), 8000), 'connects to OBS');
 await control.keyboard.press('Escape');
 await wait(300);
-await press('button:has-text("Himnario")');
+await press('button:has-text("Himnos")');
 await wait(500);
 await control.locator('div:has(> div > span:text-is("OBS"))').first().locator('button:has-text("Iniciar transmisión")').click();
 await control.locator('[data-preflight] button:has-text("Iniciar transmisión")').click();

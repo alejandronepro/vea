@@ -45,7 +45,7 @@ await control.waitForTimeout(600);
 await control.click('button:has-text("Cambiar")');
 await control.getByLabel('Contraseña', { exact: true }).first().fill(PASSWORD);
 expect(await until(() => control.locator('button:has-text("Iniciar transmisión")').count()), 'connects');
-await control.click('button:has-text("Ajustes › Transmisión")').catch(() => {});
+await control.click('button:has-text("Configuración › Transmisión")').catch(() => {});
 await control.waitForTimeout(400);
 const overlay = control.locator('section:has(> header > h2:text-is("Rótulos en las escenas"))');
 await overlay.locator('button:has-text("Aplicar en OBS")').click();

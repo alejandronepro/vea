@@ -26,7 +26,7 @@ await shot('0-start');
 await shot('1-rail', { x: 0, y: 0, width: 1366, height: 60 });
 await control.keyboard.press('Control+k'); await shot('1b-search-open'); await control.keyboard.press('Escape');
 
-await tryc('button[aria-label="Ajustes"]');
+await tryc('button[aria-label="Configuración"]');
 await tryc('nav button:has-text("Actualizaciones")');
 await send('hymn-sync:status', { state: 'idle', have: 212, total: 613 });
 await send('update:status', { state: 'up-to-date', current: cur, checkedAt: Date.now() - 4 * 60000 });
@@ -47,7 +47,7 @@ if (await tryc('button:has-text("Instalar ahora")', 1500)) {
 await control.waitForTimeout(4000);
 await send('update:status', { state: 'error', current: cur, message: 'Sin conexión a internet.' });
 await shot('7-updates-error');
-await tryc('nav button:has-text("Himnario y Biblia")') || await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnario y Biblia")') || await tryc('nav button:has-text("Himnos")');
 await send('hymn-sync:status', { state: 'downloading', have: 212, total: 613, progress: 0.35 });
 await shot('8-library');
 await control.evaluate(() => document.querySelector('[data-settings-card]')?.parentElement?.scrollTo?.(0, 9999));

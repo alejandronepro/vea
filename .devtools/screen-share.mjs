@@ -40,7 +40,7 @@ if (!output) {
 }
 const press = (selector) => control.locator(selector).first().evaluate((b) => b.click());
 
-await press('button:has-text("Recursos")');
+await press('button:has-text("Archivos")');
 await wait(500);
 await control.screenshot({ path: `${out}/0-control-before.png` });
 

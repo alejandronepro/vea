@@ -83,7 +83,7 @@ fs.writeFileSync(path.join(stick, 'impuestos.docx'), 'not shown');
 fs.mkdirSync(path.join(stick, 'System Volume Information'));
 fs.writeFileSync(path.join(stick, 'System Volume Information', 'x.jpg'), 'not shown');
 
-await control.click('button:has-text("Recursos")');
+await control.click('button:has-text("Archivos")');
 let toast = control.locator('[role=status] button:has-text("Ver archivos")');
 await toast.waitFor({ timeout: 10000 }).catch(() => {});
 check((await toast.count()) === 1, 'plugging in a stick shows a toast with Ver archivos');

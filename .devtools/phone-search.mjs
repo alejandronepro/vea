@@ -18,7 +18,7 @@ const app = await electron.launch({ args: ['.', `--user-data-dir=${profile}`] })
 await app.firstWindow();
 await wait(2500);
 const control = app.windows().find((w) => !w.url().includes('#/output'));
-await control.click('[aria-label="Ajustes"]');
+await control.click('[aria-label="Configuración"]');
 await control.click('nav button:has-text("Control remoto")');
 const sw = '[role="switch"][aria-label="Permitir el control remoto"]';
 if ((await control.locator(sw).getAttribute('aria-checked')) !== 'true') await control.click(sw);
@@ -27,7 +27,7 @@ const pair = async (scope) => local((await control.evaluate((s) => window.vea.re
 const base = new URL(await pair('service')).origin;
 
 // Something on screen to start from, as on a Sabbath morning.
-await control.click('button:has-text("Himnario")');
+await control.click('button:has-text("Himnos")');
 await control.locator('input').first().fill('246');
 await wait(400);
 await control.locator('button:has-text("Enviar")').first().evaluate((b) => b.click());

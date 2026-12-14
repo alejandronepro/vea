@@ -10,7 +10,7 @@ await app.firstWindow(); await new Promise((r) => setTimeout(r, 3500));
 let failed = false;
 const c = app.windows().find((x) => !x.url().includes('#/output'));
 await app.evaluate(({ BrowserWindow }, w) => { const x = BrowserWindow.getAllWindows().find((y) => !y.webContents.getURL().includes('#/output')); x.unmaximize(); x.setSize(Number(w), 768); x.center(); }, w);
-await c.locator('nav button:has-text("Himnario")').click();
+await c.locator('nav button:has-text("Himnos")').click();
 await c.locator('input').first().fill('90'); await c.keyboard.press('Enter');
 await c.locator('button:has-text("Enviar")').first().click(); await c.waitForTimeout(1500);
 for (const [i, key] of [['normal', null], ['large', 'Control+Equal'], ['xlarge', 'Control+Equal']]) {

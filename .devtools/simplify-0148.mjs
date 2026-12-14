@@ -34,7 +34,7 @@ const shot = async (name) => { await wait(); await control.screenshot({ path: `$
 const tryc = async (s, timeout = 2500) => { try { await control.locator(s).first().click({ timeout }); return true; } catch { console.log('miss', s); return false; } };
 const scroll = (sel) => control.evaluate((sel) => { const n = document.querySelector(sel); return n ? [n.scrollHeight, n.clientHeight] : null; }, sel);
 
-await tryc('nav button:has-text("Mensajes")');
+await tryc('nav button:has-text("Anuncios")');
 await shot('1-message');
 await tryc('[data-pick-list] li button >> nth=0');
 await shot('2-message-template');
@@ -53,7 +53,7 @@ const sc = await control.evaluate(() => {
 console.log('countdown scroll', JSON.stringify(sc));
 await shot('5-countdown');
 
-await tryc('nav button:has-text("Recursos")');
+await tryc('nav button:has-text("Archivos")');
 await wait(1500);
 await shot('6-assets');
 if (!(await tryc('button[role=tab]:has-text("Efectos")', 1500))) {
@@ -68,7 +68,7 @@ if (!(await tryc('button[role=tab]:has-text("Descargar videos")', 1500))) {
 }
 await shot('8-download');
 
-await tryc('button[aria-label="Ajustes"]');
+await tryc('button[aria-label="Configuración"]');
 await shot('9-settings-general');
 if (!(await tryc('nav button:has-text("Actualizaciones")', 1500))) await tryc('nav button:has-text("Datos y copias")');
 await shot('10-settings-updates');

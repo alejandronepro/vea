@@ -42,7 +42,7 @@ async function drag(source, target, { shot, below = false } = {}) {
 const rows = () => control.locator('[data-cue-drop] li');
 const titles = async () => (await rows().allTextContents()).map((s) => s.replace(/\s+/g, ' ').trim());
 
-await press('button:has-text("Himnario")');
+await press('button:has-text("Himnos")');
 await press('button:has-text("Nuevo programa")');
 await wait(500);
 await control.screenshot({ path: `${out}/1-empty.png` });
@@ -65,7 +65,7 @@ let list = await titles();
 check(list.length === 2 && /3-5|3–5/.test(list[0]), `selected verses land above the hymn (${list[0]})`);
 
 // 3. A picture from the computer, dropped between them.
-await press('button:has-text("Recursos")');
+await press('button:has-text("Archivos")');
 await wait(400);
 await press('button[aria-haspopup="menu"]');
 await press('[role="menuitem"][title="Explorar el equipo"]');

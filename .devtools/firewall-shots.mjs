@@ -40,7 +40,7 @@ await control.locator('nav button:has-text("Transmisión"), header button:has-te
 await control.waitForTimeout(400);
 await control.click('button:has-text("En otra computadora")');
 await control.waitForTimeout(500);
-await control.locator('button:has-text("Ajustes")').first().click();
+await control.locator('button:has-text("Configuración")').first().click();
 await control.waitForTimeout(600);
 const box = control.locator('section:has(> header h2:has-text("Salida para OBS"))');
 await box.locator('[role="switch"]').first().click();

@@ -81,7 +81,7 @@ const waitForSlide = async (n, ms = 8000) => {
 };
 
 // Assets → Browse → Documents → the deck → Send.
-await control.click('button:has-text("Recursos"), button:has-text("Assets")');
+await control.click('button:has-text("Archivos"), button:has-text("Files")');
 await control.click('button[aria-haspopup="menu"]', { timeout: 3000 }).then(() => control.click('[role="menuitem"][title="Explorar el equipo"], [role="menuitem"][title="Browse this computer"]')).catch(() => {});
 await control.click('nav button:has-text("Documentos"), nav button:has-text("Documents")');
 const tile = control.locator('figure', { hasText: 'Vea prueba.pptx' });
@@ -136,7 +136,7 @@ await control.bringToFront();
 await control.keyboard.press('F5');
 await control.waitForTimeout(800);
 // This slide has no notes, so the presenter gives the room to Siguiente.
-const opened = await control.locator('[role=dialog][aria-label="Presentador"]').count();
+const opened = await control.locator('[role=dialog][aria-label="Vista del predicador"]').count();
 const notes = await control.locator('[data-testid="presenter-notes"]').count();
 check(opened === 1 && notes === 0, 'presenter view open, no notes panel on a slide without notes');
 await control.keyboard.press('Home');
@@ -158,7 +158,7 @@ check((await outputSlide()) === 2, 'leaving the presenter keeps the slide on scr
 
 // Re-sending is instant: the render is cached. Navigate back to the file
 // explicitly rather than trusting the panel to have kept its place.
-await control.click('button:has-text("Recursos"), button:has-text("Assets")');
+await control.click('button:has-text("Archivos"), button:has-text("Files")');
 await control.click('button[aria-haspopup="menu"]', { timeout: 3000 }).then(() => control.click('[role="menuitem"][title="Explorar el equipo"], [role="menuitem"][title="Browse this computer"]')).catch(() => {});
 await control.click('nav button:has-text("Documentos"), nav button:has-text("Documents")');
 await shot('13-assets-before-resend');

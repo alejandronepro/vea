@@ -50,12 +50,12 @@ await shot('c-phone-share');
 await c.keyboard.press('Escape');
 await wait(400);
 
-await c.locator('nav button:has-text("Recursos")').first().click();
+await c.locator('nav button:has-text("Archivos")').first().click();
 await c.locator('button[aria-haspopup="menu"]').first().click();
 await shot('d-add-menu');
 await c.keyboard.press('Escape');
 
-await c.locator('[aria-label="Ajustes"]').click();
+await c.locator('[aria-label="Configuración"]').click();
 await c.locator('nav.rule-r button', { hasText: 'Pantalla' }).first().click();
 // Taller for this one shot, so the sliders show under the sticky preview.
 const size = (h) => app.evaluate(({ BrowserWindow }, h) => {
@@ -77,7 +77,7 @@ await c.locator('button:has-text("No transmitimos")').click();
 await wait(600);
 check(!(await c.locator('header nav button:has-text("Transmisión")').isVisible()), 'the tab hides');
 await shot('g-hidden');
-await c.locator('[aria-label="Ajustes"]').click();
+await c.locator('[aria-label="Configuración"]').click();
 await c.locator('nav.rule-r button', { hasText: 'Transmisión' }).first().click();
 await shot('g-settings-stream');
 await c.locator('[role="switch"][aria-label="Mostrar la pestaña Transmisión"]').click();

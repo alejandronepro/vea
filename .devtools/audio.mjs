@@ -13,13 +13,13 @@ for (const w of windows) {
   w.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 }
 
-await control.click('[aria-label="Ajustes"], [aria-label="Settings"]');
+await control.click('[aria-label="Configuración"], [aria-label="Settings"]');
 await control.waitForTimeout(300);
 const sw = control.locator('button[role="switch"]').first();
 if ((await sw.getAttribute('aria-checked')) === 'true') await sw.click();
 await control.waitForTimeout(300);
 
-await control.click('button:has-text("Himnario"), button:has-text("Hymnal")');
+await control.click('button:has-text("Himnos"), button:has-text("Hymns")');
 await control.locator('input').first().fill('246');
 await control.waitForTimeout(500);
 await control.click('button:has-text("Enviar"), button:has-text("Send")');

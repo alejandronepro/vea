@@ -39,7 +39,7 @@ if (after) expect(await control.locator('[data-ghost]').count() === 1, 'monitor 
 if (after) expect(await control.locator('[data-send-pick]').count() === 1, 'big button sends the pick');
 
 // 1b. Same for a hymn.
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await control.locator('input').first().fill('102');
 await control.keyboard.press('Enter');
 await shot('1b-hymn-idle');
@@ -70,11 +70,11 @@ await wait(600);
 await tryc('button:has-text("Nuevo programa")');
 await control.keyboard.press('Enter');
 await wait();
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await tryc('button:has-text("Al programa")');
 await tryc('nav button:has-text("Biblia")');
 await tryc('button:has-text("Al programa")');
-await tryc('nav button:has-text("Mensajes")');
+await tryc('nav button:has-text("Anuncios")');
 await control.locator('textarea').first().fill('Bienvenidos a la iglesia');
 await tryc('button:has-text("Al programa")');
 await shot('5-toast');
@@ -88,7 +88,7 @@ await shot('2-program-running');
 // 7. Dropdowns: the hymn track picker in a narrow window, and Ajustes.
 await tryc('button:has-text("Terminar")');
 await tryc('button:has-text("Terminar")');
-await tryc('[aria-label="Ajustes"]');
+await tryc('[aria-label="Configuración"]');
 await control.locator('nav.rule-r button', { hasText: 'Pantalla' }).first().click().catch(() => console.log('miss Pantalla'));
 await wait();
 const font = control.locator('[data-select]').nth(1);
@@ -107,7 +107,7 @@ if (await font.count()) {
 // 6. Text size: Ctrl + from anywhere.
 await control.locator('nav.rule-r button', { hasText: 'General' }).first().click().catch(() => console.log('miss General'));
 await shot('6-size-setting');
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await control.locator('body').click({ position: { x: 700, y: 400 } }).catch(() => undefined);
 await control.keyboard.press('Control+Equal');
 await shot('6-size-larger');

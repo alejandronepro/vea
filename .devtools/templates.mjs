@@ -39,7 +39,7 @@ const shot = async (name) => {
 };
 
 await step('send hymn 246', async () => {
-  await control.click('button:has-text("Himnario")');
+  await control.click('button:has-text("Himnos")');
   await control.locator('input').first().fill('246');
   await control.waitForTimeout(400);
   await control.click('button:has-text("Enviar")');
@@ -59,7 +59,7 @@ for (const id of ['cruz-amanecer', 'santa-cena', 'aguas', 'vitral', 'luz-celesti
 
 await step('template stays in the library', async () => {
   await control.keyboard.press('Escape');
-  await control.click('button:has-text("Recursos")');
+  await control.click('button:has-text("Archivos")');
   await control.waitForTimeout(800);
   const count = await control.locator('text=Cruz al amanecer').count();
   if (count === 0) throw new Error('not in Recursos');

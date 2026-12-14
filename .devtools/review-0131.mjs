@@ -97,7 +97,7 @@ for (let i = 0; i < 4 && !(await control.locator('footer:has-text("246")').count
   await tryc('footer button[aria-label="Siguiente"]');
   await wait(400);
 }
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await wait(2500);
 await shot('3-hymn');
 const send = control.locator('main button:has-text("Enviar")').last();
@@ -125,7 +125,7 @@ if (await tryc('[data-fondo-toggle]')) {
 }
 
 // 12. Countdown presets.
-await tryc('nav button:has-text("Mensajes")');
+await tryc('nav button:has-text("Anuncios")');
 await tryc('main button:has-text("Cuenta regresiva")');
 await shot('12-countdown');
 
@@ -135,7 +135,7 @@ await shot('4-rotulos');
 
 // 8. A 1080p screen.
 await size(1920, 1050);
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await shot('8-wide');
 
 console.log('ERRORS', JSON.stringify(errors.slice(0, 6)));

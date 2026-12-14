@@ -55,7 +55,7 @@ if (after) await control.keyboard.press('Escape');
 // 4. A program for this week, then reopen Vea.
 await tryc('button:has-text("Nuevo programa")');
 await wait();
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await control.locator('input').first().fill('246');
 await control.keyboard.press('Enter');
 await tryc('button:has-text("Al programa")');
@@ -66,7 +66,7 @@ await wait(1500);
 await app.close();
 
 ({ app, control } = await launch());
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await shot('4-returning');
 if (after) expect(await control.locator('[data-start-program]').count() === 1, 'this week\'s program leads the start screen');
 

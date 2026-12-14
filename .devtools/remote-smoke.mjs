@@ -23,7 +23,7 @@ async function launch() {
 const local = (url) => url.replace(/\/\/[^:/]+:/, '//127.0.0.1:');
 
 let { app, control } = await launch();
-await control.click('[aria-label="Ajustes"]');
+await control.click('[aria-label="Configuración"]');
 await control.click('nav button:has-text("Control remoto")');
 const on = await control.locator('[role="switch"][aria-label="Permitir el control remoto"]').getAttribute('aria-checked');
 if (on !== 'true') await control.click('[role="switch"][aria-label="Permitir el control remoto"]');
@@ -37,7 +37,7 @@ check((await fetch(base + '/cmd/next', { method: 'POST' })).status === 401, 'an 
 check((await fetch(base + '/pair/nope', { redirect: 'manual' })).status === 410, 'a wrong code is refused');
 
 // A running service, so the remote has an order to show: four hymns.
-await control.click('button:has-text("Himnario")');
+await control.click('button:has-text("Himnos")');
 // The window under xvfb is short, so these click through the DOM.
 const press = (selector) => control.locator(selector).first().evaluate((b) => b.click());
 await press('button:has-text("Nuevo programa")');
@@ -120,7 +120,7 @@ await laptop.click('#tabOrder'); await wait(300);
 await laptop.screenshot({ path: `${out}/laptop-order.png` });
 await tablet.screenshot({ path: `${out}/tablet-order.png` });
 
-await control.click('[aria-label="Ajustes"]');
+await control.click('[aria-label="Configuración"]');
 await control.click('nav button:has-text("Control remoto")');
 // The code now lives in the phone dialog, opened from this page.
 await control.click('button:has-text("Conectar un dispositivo")');

@@ -28,15 +28,15 @@ for (const w of app.windows()) { w.on('pageerror', e => errors.push(e.message));
 const shot = async n => { await control.waitForTimeout(900); await control.screenshot({ path: `${out}/${n}.png` }); console.log('shot', n); };
 const tryc = async (s, o = {}) => { try { await control.click(s, { timeout: 2500, ...o }); return true; } catch { console.log('miss', s); return false; } };
 await control.evaluate(() => window.vea.setRemoteEnabled?.(true)).catch(() => {});
-await tryc('nav button:has-text("Himnario")'); await shot('1-hymnal');
+await tryc('nav button:has-text("Himnos")'); await shot('1-hymnal');
 await tryc('main button:has-text("Jesucristo")'); await shot('1b-hymnal-jump');
 await control.locator('input').first().fill('246'); await control.waitForTimeout(400);
 await tryc('button:has-text("Enviar")');
-await tryc('nav button:has-text("Recursos")'); await shot('2-recursos');
+await tryc('nav button:has-text("Archivos")'); await shot('2-recursos');
 if (await tryc('button[aria-haspopup="menu"]')) await shot('2b-recursos-add');
 await control.keyboard.press('Escape');
 if (await tryc('[data-fondo-toggle]')) { await shot('3-fondo'); await tryc('figure button:has-text("Bautismo")'); await shot('3b-fondo-effect'); await tryc('[data-fondo-toggle]'); }
-await tryc('nav button:has-text("Mensajes")'); await shot('4-mensajes');
+await tryc('nav button:has-text("Anuncios")'); await shot('4-mensajes');
 if (await tryc('button[role="tab"]:has-text("Cinta de avisos")')) await shot('4b-cinta');
 await control.locator('footer').screenshot({ path: `${out}/5-bar.png` });
 await control.locator('aside header').first().screenshot({ path: `${out}/6-monitor-header.png` }).catch(() => {});

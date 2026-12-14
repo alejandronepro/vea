@@ -46,14 +46,14 @@ const until = async (fn, ms = 4000) => {
 };
 
 const sendHymn = async (n) => {
-  await control.click('button:has-text("Himnario")');
+  await control.click('button:has-text("Himnos")');
   await control.locator('input').first().fill(String(n));
   await control.waitForTimeout(400);
   await control.click('button:has-text("Enviar")');
   await control.waitForTimeout(1200);
 };
 const openMessages = async (tab) => {
-  await control.click('button:has-text("Mensajes")');
+  await control.click('button:has-text("Anuncios")');
   await control.click(`button[role="tab"]:has-text("${tab}")`);
   await control.waitForTimeout(400);
 };
@@ -67,7 +67,7 @@ const openSetup = async (where = 'En otra computadora') => {
   await control.waitForTimeout(400);
   // Until OBS answers, the tab is the setup; after that it is in Ajustes.
   if (!(await control.locator('[data-stream-setup]').count())) {
-    await control.click('button:has-text("Ajustes › Transmisión")');
+    await control.click('button:has-text("Configuración › Transmisión")');
     await control.waitForTimeout(400);
   }
   const pick = control.locator(`button[role="radio"]:has-text("${where}")`);
@@ -161,7 +161,7 @@ expect(await until(() => control.locator('header nav button:has-text("Transmisi�
 await control.screenshot({ path: `${out}/5-obs-streaming.png` });
 // The tab shows all of it already, so the strip steps aside there.
 expect((await bar.count()) === 0, 'strip is hidden on the Transmisión tab');
-await control.click('header nav button:has-text("Himnario")');
+await control.click('header nav button:has-text("Himnos")');
 await control.waitForTimeout(300);
 
 // Stop asks twice.

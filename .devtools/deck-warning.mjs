@@ -19,10 +19,10 @@ const documents = await app.evaluate(({ app }) => app.getPath('documents'));
 fs.mkdirSync(documents, { recursive: true });
 fs.copyFileSync(new URL('./fixtures/slides/sample.pptx', import.meta.url), path.join(documents, 'Sermon.pptx'));
 
-await control.click('button:has-text("Ajustes")');
+await control.click('button:has-text("Configuración")');
 await control.click('button:has-text("English")');
 await control.waitForTimeout(500);
-await control.click('button:has-text("Assets")');
+await control.click('button:has-text("Files")');
 await control.click('button[aria-haspopup="menu"]', { timeout: 3000 }).then(() => control.click('[role="menuitem"][title="Browse this computer"]')).catch(() => {});
 await control.click('nav button:has-text("Documentos"), nav button:has-text("Documents")');
 const tile = control.locator('figure', { hasText: 'Sermon.pptx' });
