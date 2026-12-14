@@ -26,7 +26,7 @@ const control = app.windows().find((w) => !w.url().includes('#/output'));
 const press = (selector) => control.locator(selector).first().evaluate((b) => b.click());
 
 // The operator: Recursos › Añadir › De un presentador.
-await press('button:has-text("Recursos")');
+await press('button:has-text("Archivos")');
 await wait(500);
 await press('button:has-text("Añadir")');
 await wait(300);

@@ -16,7 +16,7 @@ const shot = async (name) => {
   console.log('shot', name);
 };
 const tryc = async (s) => { try { await control.locator(s).first().click({ timeout: 2500 }); return true; } catch { console.log('miss', s); return false; } };
-await tryc('[aria-label="Ajustes"]');
+await tryc('[aria-label="Configuración"]');
 const sideNav = 'main nav, div.flex.h-full > nav';
 for (const [i, s] of ['Control remoto', 'Transmisión', 'Datos y copias'].entries()) {
   await control.locator('nav.rule-r button', { hasText: s }).first().click();
@@ -26,14 +26,14 @@ await control.locator('nav.rule-r button', { hasText: 'Control remoto' }).first(
 await wait();
 await tryc('button[role="switch"]');
 await shot('21-remote-on');
-await tryc('nav button:has-text("Recursos")');
+await tryc('nav button:has-text("Archivos")');
 await tryc('button:has-text("Añadir")');
 await shot('22-add-menu');
 await control.keyboard.press('Escape');
 await tryc('button:has-text("Fondo")');
 await shot('23-fondo');
 await control.keyboard.press('Escape');
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await tryc('button:has-text("Programas")');
 await shot('24-programas');
 await control.keyboard.press('Escape');

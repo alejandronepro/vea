@@ -69,12 +69,12 @@ async function text(words) {
   await click('[data-add-own]');
   await shot('2-add-menu');
   await control.keyboard.press('Escape');
-  await click('button:has-text("Mensajes")');
+  await click('button:has-text("Anuncios")');
   await wait(600);
   await control.locator('textarea').first().fill(words);
   await click('button.add-to-program');
   await wait(400);
-  await click('button:has-text("Himnario")');
+  await click('button:has-text("Himnos")');
   await wait(400);
 }
 

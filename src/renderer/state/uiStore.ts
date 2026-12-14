@@ -13,6 +13,7 @@ export interface PreviewPick {
 }
 
 export type LibraryTab =
+  | 'home'
   | 'hymnal'
   | 'bible'
   | 'assets'
@@ -34,8 +35,23 @@ export interface Toast {
   action?: { label: string; run(): void };
 }
 
+/**
+ * The two ways of working. Preparar plans: the library is in front. Culto runs
+ * the service: the screen is in front, big, with Siguiente under it.
+ */
+export type WorkMode = 'prep' | 'live';
+
 interface UiState {
   tab: LibraryTab;
+  mode: WorkMode;
+  setMode(mode: WorkMode): void;
+  /**
+   * Open a page because the operator asked for it: every library page lives
+   * in Preparar, so asking for one from Culto brings Preparar back. Pages
+   * opened on their own (a USB stick, a phone's files) use `setTab` and leave
+   * Culto where it is.
+   */
+  go(tab: LibraryTab): void;
   paletteOpen: boolean;
   /** Text the palette opens with, for a search example the operator clicked. */
   paletteSeed: string;
@@ -121,6 +137,12 @@ function mergePanels(stored: Partial<PanelState> | null | undefined): PanelState
 
 export const useUi = create<UiState>((set, get) => ({
   tab: DEFAULT_PANELS.tab,
+  mode: 'prep',
+  setMode: (mode) => set({ mode }),
+  go(tab) {
+    get().setTab(tab);
+    set({ mode: 'prep' });
+  },
   paletteOpen: false,
   paletteSeed: '',
   shortcutsOpen: false,
@@ -145,7 +167,7 @@ export const useUi = create<UiState>((set, get) => ({
       return;
     }
     set({ settingsSection: section ?? null });
-    get().setTab('settings');
+    get().go('settings');
   },
 
   setTab: (tab) => {
@@ -173,7 +195,8 @@ export const useUi = create<UiState>((set, get) => ({
     // Vea opens on its start page, not on last week's hymn: the search and the
     // open hymn are kept while moving between tabs, not across a restart.
     const panels = { ...stored, hymnal: { ...stored.hymnal, query: '', selected: null } };
-    set({ panels, tab: panels.tab, panelsReady: true });
+    // It opens on Hoy: the program to run and whether Vea is ready for it.
+    set({ panels, tab: 'home', panelsReady: true });
   },
 
   openPalette: (seed = '') => set({ paletteOpen: true, paletteSeed: seed }),

@@ -651,3 +651,12 @@
   .dl-pop,
   .dl-pop path { animation: none; stroke-dashoffset: 0; }
 }
+
+/* How tall the big monitor may grow. In Preparar it shares the right column;
+   in Culto it is the column, with only the live controls under it. */
+:root { --monitor-max: 38vh; }
+.mode-live { --monitor-max: calc(100vh - 300px * var(--ui-scale)); }
+/* Tall windows also show the next slide under the controls. */
+@media (min-height: 901px) {
+  .mode-live { --monitor-max: calc(100vh - 500px * var(--ui-scale)); }
+}

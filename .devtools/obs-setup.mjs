@@ -47,7 +47,7 @@ const openTab = async () => {
   await control.waitForTimeout(500);
 };
 const openSetup = async () => {
-  await control.click('[aria-label="Ajustes"]');
+  await control.click('[aria-label="Configuración"]');
   await control.locator('nav button:has-text("Transmisión")').last().click();
   // 0.1.34 asks where OBS is first; these tests are about a streaming computer.
   const other = control.locator('button[role="radio"]:has-text("En otra computadora")');
@@ -56,7 +56,7 @@ const openSetup = async () => {
 };
 const field = (label) => control.locator(`label:has-text("${label}") + input, label:has-text("${label}") + div input`).first();
 const sendHymn = async (n) => {
-  await control.click('button:has-text("Himnario")');
+  await control.click('button:has-text("Himnos")');
   await control.locator('input').first().fill(String(n));
   await control.waitForTimeout(400);
   await control.click('button:has-text("Enviar")');

@@ -45,11 +45,11 @@ const openSetup = async () => {
   // The Transmisión tab's own link goes straight to its steps in Ajustes.
   await control.locator('header button:has-text("Transmisión")').first().click();
   await control.waitForTimeout(300);
-  await control.click('button:has-text("Ajustes › Transmisión")');
+  await control.click('button:has-text("Configuración › Transmisión")');
   await control.waitForTimeout(400);
 };
 const closeSetup = async () => {
-  await control.click('[aria-label="Ajustes"]');
+  await control.click('[aria-label="Configuración"]');
   await control.waitForTimeout(400);
 };
 // Fields are real <label for>s, so they are found by name.

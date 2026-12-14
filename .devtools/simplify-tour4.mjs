@@ -32,11 +32,11 @@ for (const [i, tab] of ['Himnario', 'Biblia', 'Recursos', 'Mensajes', 'Transmisi
     await shot('11b-Biblia-verse');
   }
 }
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await tryc('button:has-text("Programas")');
 await shot('20-programas');
 await control.keyboard.press('Escape');
-await tryc('button[aria-label="Ajustes"], button:has-text("Ajustes")');
+await tryc('button[aria-label="Configuración"], button:has-text("Configuración")');
 await shot('30-settings');
 const secs = await control.locator('[role=dialog] nav button, [role=dialog] [role=tab]').allInnerTexts().catch(() => []);
 console.log('sections', secs);
@@ -49,13 +49,13 @@ await control.keyboard.press('?');
 await shot('40-shortcuts');
 await control.keyboard.press('Escape');
 for (const [i, s] of ['Pantalla', 'Himnario y Biblia', 'Datos y copias'].entries()) {
-  await tryc('[aria-label="Ajustes"]');
+  await tryc('[aria-label="Configuración"]');
   await control.locator('nav.rule-r button', { hasText: s }).first().click().catch(() => console.log('miss', s));
   await shot(`5${i}-settings`);
   await control.mouse.wheel(0, 3000); await shot(`5${i}-settings-b`);
 }
 // live flow
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await control.locator('input').first().fill('100');
 await control.keyboard.press('Enter');
 await shot('60-hymn-picked');
@@ -85,7 +85,7 @@ await tryc('nav button:has-text("Biblia")');
 await shot('72-bible-with-program');
 await tryc('button:has-text("Al programa")');
 await shot('73-added');
-await tryc('nav button:has-text("Mensajes")');
+await tryc('nav button:has-text("Anuncios")');
 await control.locator('textarea').first().fill('Bienvenidos a la iglesia');
 await shot('74-msg');
 await tryc('button:has-text("Al programa")');

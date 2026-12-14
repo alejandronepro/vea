@@ -211,7 +211,7 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
   const local = address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1';
   if (!local && !keyed) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Esta dirección no es válida. Copie la dirección de red desde Vea › Mensajes › Transmisión.');
+    res.end('Esta dirección no es válida. Copie la dirección de red desde Vea › Configuración › Transmisión.');
     return;
   }
   // The page asks for its stream and fonts relative to itself, so it needs the slash.

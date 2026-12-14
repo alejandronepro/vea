@@ -5,7 +5,7 @@ await app.firstWindow();
 await new Promise((r) => setTimeout(r, 3500));
 const c = app.windows().find((w) => !w.url().includes('#/output'));
 await c.setViewportSize({ width: 1366, height: 768 }).catch(()=>{});
-await c.click('[aria-label="Ajustes"]');
+await c.click('[aria-label="Configuración"]');
 const names = await c.locator('nav').last().locator('button').evaluateAll(b => b.map(x => x.textContent.trim()));
 let i=0;
 for (const n of names) { await c.locator('nav').last().locator('button', {hasText: n}).click(); await c.waitForTimeout(700);

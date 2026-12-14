@@ -14,7 +14,7 @@ import { useLibrary } from './libraryStore';
 import { useOutput } from './outputStore';
 import { usePlayback } from './playbackStore';
 import { currentSettings, useSettings } from './settingsStore';
-import { toast } from './uiStore';
+import { toast, useUi } from './uiStore';
 
 /**
  * Put a cue on the screen, or into Preview when the operator works that way.
@@ -158,6 +158,8 @@ export async function startService(serviceId: string, from = 0): Promise<void> {
 
   library.noteService(serviceId);
   applyServiceBackground(service);
+  // Starting a program is the move into Culto: the screen comes to the front.
+  useUi.getState().setMode('live');
   await usePlayback.getState().start(deck, { kind: 'service', serviceId }, start);
 }
 
@@ -174,6 +176,7 @@ export async function resumeService(serviceId: string, cueIndex: number, slideIn
 
   library.setActiveService(serviceId);
   applyServiceBackground(service);
+  useUi.getState().setMode('live');
   const index = Math.min(Math.max(0, cueIndex), deck.length - 1);
   await usePlayback.getState().start(deck, { kind: 'service', serviceId }, index, slideIndex);
   return true;

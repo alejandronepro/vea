@@ -47,7 +47,7 @@ const openTab = async () => {
   await control.waitForTimeout(400);
 };
 const openSetup = async () => {
-  await control.click('[aria-label="Ajustes"]');
+  await control.click('[aria-label="Configuración"]');
   await control.locator('nav button:has-text("Transmisión")').last().click();
   await control.waitForTimeout(400);
 };
@@ -71,7 +71,7 @@ await obs.waitForTimeout(1500);
 expect((await band().count()) === 0, 'band empty with nothing on screen');
 
 // A hymn: title card first, then the stanza.
-await control.click('button:has-text("Himnario")');
+await control.click('button:has-text("Himnos")');
 await control.locator('input').first().fill('246');
 await control.waitForTimeout(400);
 await control.click('button:has-text("Enviar")');

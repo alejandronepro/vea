@@ -25,12 +25,12 @@ const failures = [];
 const expect = (ok, what) => { if (!ok) failures.push(what); console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const strip = () => output.locator('.ticker-crawl');
 
-await control.click('button:has-text("Himnario")');
+await control.click('button:has-text("Himnos")');
 await control.locator('input').first().fill('246');
 await control.waitForTimeout(400);
 await control.click('button:has-text("Enviar")');
 
-await control.click('button:has-text("Mensajes")');
+await control.click('button:has-text("Anuncios")');
 await control.click('button[role="tab"]:has-text("Cinta de avisos")');
 const box = control.locator('textarea[aria-label="Cinta de avisos"]');
 await box.fill('Reunión de oración el miércoles a las 19:00\nCena de confraternidad el sábado');

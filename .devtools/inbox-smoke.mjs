@@ -218,7 +218,7 @@ control.on('pageerror', (e) => failures.push(`page error: ${e.message}`));
 const tag = before ? 'before' : 'after';
 
 // Settings › Copias y sincronización.
-await control.click('[aria-label="Ajustes"]');
+await control.click('[aria-label="Configuración"]');
 await wait(400);
 await control.click('nav button:has-text("Copias y sincronización")');
 await wait(600);
@@ -242,7 +242,7 @@ if (!before) {
 }
 
 // The program for that day is the open one; go back to the hymnal.
-await control.click('nav button:has-text("Himnario"), header button:has-text("Himnario")').catch(() => {});
+await control.click('nav button:has-text("Himnos"), header button:has-text("Himnos")').catch(() => {});
 await wait(900);
 const opened = (await control.locator('text=Culto divino').count()) > 0;
 await control.screenshot({ path: `${out}/${tag}-6-program.png` });
@@ -264,7 +264,7 @@ if (!before) {
   await control.screenshot({ path: `${out}/after-7-program-added.png` });
 
   // Recursos › Recibidos says who and for which day.
-  await control.click('nav button:has-text("Recursos")').catch(() => {});
+  await control.click('nav button:has-text("Archivos")').catch(() => {});
   await wait(500);
   await control.click('button:has-text("Recibidos")').catch(() => {});
   await wait(900);

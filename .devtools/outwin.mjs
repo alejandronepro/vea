@@ -13,7 +13,7 @@ async function run(label) {
 
 // First launch: turn the setting off.
 let { app, control } = await run('launch A (setting on)');
-await control.click('[aria-label="Ajustes"], [aria-label="Settings"]');
+await control.click('[aria-label="Configuración"], [aria-label="Settings"]');
 await control.waitForTimeout(400);
 const toggle = control.locator('button[role="switch"]').nth(1); // "Abrir la pantalla al iniciar"
 console.log('  toggle label check:', await control.locator('label:has(button[role="switch"])').nth(1).innerText());
@@ -23,7 +23,7 @@ await app.close();
 
 // Second launch: the output window should stay closed.
 ({ app, control } = await run('launch B (setting off)'));
-await control.click('[aria-label="Ajustes"], [aria-label="Settings"]');
+await control.click('[aria-label="Configuración"], [aria-label="Settings"]');
 await control.waitForTimeout(400);
 const again = control.locator('button[role="switch"]').nth(1);
 if ((await again.getAttribute('aria-checked')) === 'false') await again.click();

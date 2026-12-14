@@ -66,7 +66,7 @@ const shot = async (name) => {
 };
 const screenText = async () => (output ? (await output.locator('body').innerText()).trim() : '');
 
-await control.click('nav button:has-text("Mensajes")');
+await control.click('nav button:has-text("Anuncios")');
 await control.click('main button:has-text("Cuenta regresiva")');
 await control.waitForTimeout(400);
 await control.click('button:has-text("Hasta cierta hora")');
@@ -83,7 +83,7 @@ check(/1:1[12]:\d\d/.test(await screenText()), `projector reads 1:12:xx (got "${
 await app.close();
 ({ app, control, output } = await launch());
 watch();
-await control.click('nav button:has-text("Mensajes")');
+await control.click('nav button:has-text("Anuncios")');
 await control.click('main button:has-text("Cuenta regresiva")');
 await control.waitForTimeout(400);
 await control.click('button:has-text("Hasta cierta hora")');

@@ -27,14 +27,14 @@ for (const [n, label] of [['01-himnario', 'Himnario'], ['02-biblia', 'Biblia'], 
   await tryc(`nav button:has-text("${label}")`);
   await shot(n);
 }
-await tryc('nav button:has-text("Mensajes")');
+await tryc('nav button:has-text("Anuncios")');
 await tryc('main button:has-text("Cuenta regresiva")');
 await shot('04b-countdown');
-await tryc('nav button:has-text("Recursos")');
+await tryc('nav button:has-text("Archivos")');
 for (const b of ['Recibir', 'Compartir', 'Agregar', 'Descargar', 'Efectos']) {
   if (await tryc(`main button:has-text("${b}")`)) { await shot(`03-${b}`); await control.keyboard.press('Escape'); await wait(400); }
 }
-await tryc('[aria-label="Ajustes"]');
+await tryc('[aria-label="Configuración"]');
 for (const [i, s] of ['General', 'Pantalla', 'Himnario y Biblia', 'Control remoto', 'Transmisión', 'Datos y copias'].entries()) {
   await tryc(`aside button:has-text("${s}"), nav button:has-text("${s}")`);
   await shot(`10-settings-${i}`);

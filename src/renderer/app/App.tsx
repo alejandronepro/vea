@@ -2,7 +2,8 @@ import { PhoneDialog } from '../features/phone/PhoneDialog';
 import { useEffect, useState } from 'react';
 import { clsx } from 'clsx';
 import { Upload } from 'lucide-react';
-import { TitleRail } from './Shell';
+import { LibraryChips, TitleRail } from './Shell';
+import { HomePage } from '../features/home/HomePage';
 import { Monitors } from './Monitors';
 import { SHORTCUTS, useHotkeys } from './useHotkeys';
 import { HymnalBrowser } from '../features/hymnal/HymnalBrowser';
@@ -58,6 +59,7 @@ export function App() {
   const panelsReady = useUi((s) => s.panelsReady);
   const ready = settingsReady && libraryReady && panelsReady;
   const tab = useUi((s) => s.tab);
+  const mode = useUi((s) => s.mode);
 
   // Re-renders the whole tree when the operator switches language, which is
   // what makes the module-level `t()` calls below pick up the change.
@@ -85,33 +87,58 @@ export function App() {
       <div className="flex h-full flex-col bg-ink-900">
         <TitleRail />
 
-        <div className="flex min-h-0 flex-1">
-          <main className="rule-r min-h-0 min-w-0 flex-1 overflow-hidden">
-            {tab === 'hymnal' && <HymnalBrowser />}
-            {tab === 'bible' && <BibleBrowser />}
-            {tab === 'assets' && <AssetBrowser />}
-            {tab === 'downloads' && <DownloadPanel />}
-            {tab === 'messages' && <MessageComposer />}
-            {tab === 'stream' && <StreamPanel />}
-            {tab === 'timer' && (
-              <div className="flex h-full min-h-0 flex-col">
-                <MessagesPages />
-                <div className="min-h-0 flex-1">
-                  <TimerPanel />
-                </div>
-              </div>
-            )}
-            {tab === 'settings' && <SettingsPanel />}
-          </main>
+        {mode === 'prep' ? (
+          // Preparar: the program on the left, the library in the middle, the
+          // screen on the right. Whatever is picked previews on the screen.
+          <div data-layout="prep" className="flex min-h-0 flex-1">
+            <aside data-program-pane className="rule-r flex w-[clamp(calc(280px*var(--ui-scale)),22vw,calc(360px*var(--ui-scale)))] shrink-0 flex-col bg-ink-850">
+              <ServiceRundown />
+            </aside>
 
-          {/* The monitors grow with the window (30%, 440–640px): on a 1080p screen the
-              picture of the projector was laptop-sized beside an empty middle. */}
-          <aside className="flex w-[clamp(calc(440px*var(--ui-scale)),30vw,calc(640px*var(--ui-scale)))] shrink-0 flex-col bg-ink-850 max-[1200px]:w-[calc(400px*var(--ui-scale))]">
-            <ResumeCard />
-            <Monitors />
-            <ServiceRundown />
-          </aside>
-        </div>
+            <main className="rule-r flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+              {tab !== 'settings' && tab !== 'stream' && <LibraryChips />}
+              <div className="min-h-0 flex-1">
+                {tab === 'home' && <HomePage />}
+                {tab === 'hymnal' && <HymnalBrowser />}
+                {tab === 'bible' && <BibleBrowser />}
+                {tab === 'assets' && <AssetBrowser />}
+                {tab === 'downloads' && <DownloadPanel />}
+                {tab === 'messages' && <MessageComposer />}
+                {tab === 'stream' && <StreamPanel />}
+                {tab === 'timer' && (
+                  <div className="flex h-full min-h-0 flex-col">
+                    <MessagesPages />
+                    <div className="min-h-0 flex-1">
+                      <TimerPanel />
+                    </div>
+                  </div>
+                )}
+                {tab === 'settings' && <SettingsPanel />}
+              </div>
+            </main>
+
+            <aside className="flex w-[clamp(calc(360px*var(--ui-scale)),28vw,calc(560px*var(--ui-scale)))] shrink-0 flex-col overflow-y-auto bg-ink-850">
+              <ResumeCard />
+              <Monitors />
+            </aside>
+          </div>
+        ) : (
+          // Culto: the program on the left, and the screen big in front, with
+          // Siguiente under it. The library is one search away (Ctrl K).
+          <div data-layout="live" className="mode-live flex min-h-0 flex-1">
+            <aside data-program-pane className="rule-r flex w-[clamp(calc(300px*var(--ui-scale)),24vw,calc(400px*var(--ui-scale)))] shrink-0 flex-col bg-ink-850">
+              <ServiceRundown />
+            </aside>
+            <main className="flex min-h-0 min-w-0 flex-1 justify-center overflow-y-auto bg-ink-900">
+              {/* As wide as the window's height lets the picture be, so the
+                  controls under it never fall off the bottom. */}
+              <div className="flex w-full max-w-[min(1100px,calc((100vh-310px)*16/9+24px))] flex-col pt-2">
+                <ResumeCard />
+                <Monitors />
+              </div>
+            </main>
+          </div>
+        )}
       </div>
 
       <PresenterView />
@@ -178,7 +205,7 @@ function FileDropZone({ children }: { children: React.ReactNode }) {
         <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-ink-900/85">
           <div className="flex flex-col items-center gap-2.5 rounded-float border-2 border-dashed border-signal px-14 py-9">
             <Upload size={26} className="text-signal" />
-            <p className="text-mid font-medium text-signal">Suelta para añadir a tus recursos</p>
+            <p className="text-mid font-medium text-signal">Suelta para añadir a tus archivos</p>
           </div>
         </div>
       )}

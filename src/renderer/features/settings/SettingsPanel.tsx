@@ -18,7 +18,7 @@ import type {
   BackupInfo,
   HymnSyncStatus,
 } from '../../../shared/ipc';
-import { type ClockPosition, type OutputState } from '../../../shared/types';
+import { type ClockPosition, type OutputState, type OutputTheme } from '../../../shared/types';
 import { DEFAULT_THEME } from '../../../shared/schema';
 import { VERSIONS } from '../../domain/bible';
 import { useOutput } from '../../state/outputStore';
@@ -172,6 +172,7 @@ export function SettingsPanel() {
               <div className="sticky top-0 z-10 -mx-6 -mt-5 bg-ink-900 px-6 pb-3 pt-5">
                 <SlidePreview />
               </div>
+              <LookPresets />
               <OutputSection />
               <TypeSection />
               <ColourSection />
@@ -407,6 +408,62 @@ function StreamSection() {
       />
       <SetupSteps />
       <StreamSoundSettings />
+    </Section>
+  );
+}
+
+/**
+ * Four looks to pick from, as cards, before any slider: most churches want
+ * one of these, and judging a size by its number was never easy. The sliders
+ * under it are still there to adjust by hand.
+ */
+const LOOKS: { id: string; label: Parameters<typeof t>[0]; theme: Partial<OutputTheme> }[] = [
+  { id: 'classic', label: 'look.classic', theme: { lyricSize: 3.1, verseSize: 2.6, textColor: '#F6F3EE', textShadow: true, uppercase: false, safeArea: 64 } },
+  { id: 'big', label: 'look.big', theme: { lyricSize: 3.9, verseSize: 3.3, textColor: '#F6F3EE', textShadow: true, uppercase: false, safeArea: 44 } },
+  { id: 'contrast', label: 'look.contrast', theme: { lyricSize: 3.5, verseSize: 2.9, textColor: '#FFE36E', textShadow: true, uppercase: false, safeArea: 56 } },
+  { id: 'caps', label: 'look.caps', theme: { lyricSize: 2.9, verseSize: 2.5, textColor: '#F6F3EE', textShadow: true, uppercase: true, safeArea: 64 } },
+];
+
+function LookPresets() {
+  const theme = useSettings((s) => s.settings.theme);
+  const updateTheme = useSettings((s) => s.updateTheme);
+  const current = LOOKS.find(({ theme: look }) =>
+    (Object.keys(look) as (keyof OutputTheme)[]).every((key) => theme[key] === look[key]),
+  );
+  return (
+    <Section title={t('look.title')} hint={current ? undefined : t('look.custom')}>
+      <div data-look-presets className="grid grid-cols-4 gap-2">
+        {LOOKS.map(({ id, label, theme: look }) => {
+          const active = current?.id === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              data-look={id}
+              aria-pressed={active}
+              onClick={() => updateTheme(look)}
+              className={clsx(
+                'flex flex-col gap-1.5 rounded-panel border p-1.5 text-left transition-colors',
+                active ? 'border-signal bg-signal-soft' : 'border-ink-600 hover:border-ink-500',
+              )}
+            >
+              <span
+                className="flex aspect-video items-center justify-center rounded-[2px] bg-[linear-gradient(180deg,#2a2540,#8a5a4a)] px-1 text-center font-semibold leading-tight"
+                style={{
+                  color: look.textColor,
+                  fontSize: `${(look.lyricSize ?? 3) * 3.6}px`,
+                  textTransform: look.uppercase ? 'uppercase' : 'none',
+                  textShadow: '0 1px 3px rgba(0,0,0,.8)',
+                  fontFamily: theme.fontFamily,
+                }}
+              >
+                Santo, santo, santo
+              </span>
+              <span className={clsx('px-0.5 text-small font-medium', active ? 'text-signal' : 'text-bone-soft')}>{t(label)}</span>
+            </button>
+          );
+        })}
+      </div>
     </Section>
   );
 }

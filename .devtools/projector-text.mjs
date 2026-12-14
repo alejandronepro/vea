@@ -19,7 +19,7 @@ const outShot = async (name) => { await wait(); await output().screenshot({ path
 const tryc = async (s) => { try { await control.locator(s).first().click({ timeout: 2500 }); return true; } catch { console.log('miss', s); return false; } };
 
 // Hymn over the cross background.
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await control.locator('input').first().fill('100');
 await control.keyboard.press('Enter');
 await tryc('button:has-text("Enviar")');
@@ -35,13 +35,13 @@ await control.locator('[data-verse-list] li').nth(3).click();
 await tryc('button:has-text("Enviar")');
 await outShot('bible');
 // Message.
-await tryc('nav button:has-text("Mensajes")');
+await tryc('nav button:has-text("Anuncios")');
 await control.locator('textarea').first().fill('Bienvenidos a la iglesia');
 await tryc('button:has-text("Enviar")');
 await outShot('message');
 
 if (layouts) {
-  await tryc('nav button:has-text("Himnario")');
+  await tryc('nav button:has-text("Himnos")');
   await control.locator('input').first().fill('100');
   await control.keyboard.press('Enter');
   await tryc('button:has-text("Enviar")');

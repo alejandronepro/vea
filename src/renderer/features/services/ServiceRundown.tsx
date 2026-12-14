@@ -927,7 +927,11 @@ function CueList({ service }: { service: Service }) {
                 slideBadge(cue, isLive ? playback.slideIndex : null)
               )}
 
-              <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+              <div
+                // Over the end of the row, not beside it: hidden buttons
+                // that kept their room cut every title short.
+                className="pointer-events-none absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-control bg-ink-800 pl-1 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100"
+              >
                 <IconButton label={t('service.rename')} size="sm" onClick={() => setEditing(cue)}>
                   <Pencil size={11} />
                 </IconButton>
@@ -1133,7 +1137,11 @@ function RundownOnlyRow({
           </p>
         </>
       )}
-      <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+      <div
+                // Over the end of the row, not beside it: hidden buttons
+                // that kept their room cut every title short.
+                className="pointer-events-none absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-control bg-ink-800 pl-1 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100"
+              >
         <IconButton label={t('service.edit')} size="sm" onClick={onEdit}>
           <Pencil size={11} />
         </IconButton>

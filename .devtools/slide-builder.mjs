@@ -50,7 +50,7 @@ const shot = async (name) => {
   if (output) await output.screenshot({ path: `${out}/${name}-out.png` });
 };
 
-await step('open Recursos', () => control.click('button:has-text("Recursos")'));
+await step('open Recursos', () => control.click('button:has-text("Archivos")'));
 await control.waitForTimeout(600);
 await shot('1-recursos');
 
@@ -120,7 +120,7 @@ await step('add to a program', async () => {
   await control.waitForTimeout(300);
   const create = control.locator('button:has-text("Nuevo programa")').first();
   if (await create.count()) await create.click();
-  await control.click('button:has-text("Recursos")');
+  await control.click('button:has-text("Archivos")');
   await control.locator('[data-slide-builder] .add-to-program').click({ timeout: 3000 });
   await control.waitForTimeout(800);
   const rows = await control.locator('text=Bautismo').count();

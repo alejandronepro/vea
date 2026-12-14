@@ -36,7 +36,7 @@ expect((await control.locator('header').first().innerText()).includes('Proyector
 expect((await text('[data-live-status]')).includes('Así se verá'), 'caption says when it will show');
 
 // 1. A hymn picked previews like a verse.
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await control.locator('input').first().fill('102');
 await wait();
 await control.locator('li:has-text("Cordero de Dios")').first().click().catch(() => console.log('miss row'));
@@ -61,7 +61,7 @@ expect((await text('[data-live-status]')).includes('Solo el fondo'), 'Solo el fo
 await tryc('button:has-text("Nuevo programa")');
 await control.keyboard.press('Enter');
 await wait();
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await control.locator('input').first().fill('102');
 await control.keyboard.press('Enter');
 await wait();
@@ -69,7 +69,7 @@ await tryc('button:has-text("Al programa")');
 await tryc('nav button:has-text("Biblia")');
 await control.locator('[data-verse-list] li').nth(0).click().catch(() => console.log('miss verse'));
 await tryc('button:has-text("Al programa")');
-await tryc('nav button:has-text("Mensajes")');
+await tryc('nav button:has-text("Anuncios")');
 await control.locator('textarea').first().fill('Bienvenidos a la casa de Dios en este hermoso sábado de comunión y alabanza');
 await tryc('button:has-text("Al programa")');
 await wait(5000);

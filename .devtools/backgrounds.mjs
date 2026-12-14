@@ -53,7 +53,7 @@ const step = async (what, run) => {
 await shot('1-idle');
 
 await step('send hymn 246', async () => {
-  await control.click('button:has-text("Himnario")');
+  await control.click('button:has-text("Himnos")');
   await control.locator('input').first().fill('246');
   await control.waitForTimeout(400);
   await control.click('button:has-text("Enviar")');

@@ -5,7 +5,7 @@ const app = await electron.launch({ args: ['.', `--user-data-dir=${profile}`] })
 await app.firstWindow();
 await new Promise((r) => setTimeout(r, 2500));
 const control = app.windows().find((w) => !w.url().includes('#/output'));
-await control.click('[aria-label="Ajustes"]');
+await control.click('[aria-label="Configuración"]');
 if (section) await control.click(`nav button:has-text("${section}")`);
 await control.waitForTimeout(800);
 await control.screenshot({ path: out });

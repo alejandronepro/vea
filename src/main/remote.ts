@@ -963,7 +963,7 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse): void {
       const to = secureUrl(req, device);
       res.writeHead(to ? 303 : 503, to ? { Location: to } : {});
       res.end();
-    } else page(res, 401, noticePage('Esta computadora no está conectada', 'En Vea, el operador abre Recursos › Añadir › Desde un teléfono. Escriba aquí la dirección y el código que aparecen.'));
+    } else page(res, 401, noticePage('Esta computadora no está conectada', 'En Vea, el operador abre Archivos › Añadir › Desde un teléfono. Escriba aquí la dirección y el código que aparecen.'));
     return;
   }
 

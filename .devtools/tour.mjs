@@ -30,13 +30,13 @@ const shot = async (name) => {
 };
 
 // Spanish, so the tour matches what the app ships as its default.
-await control.click('[aria-label="Settings"], [aria-label="Ajustes"]');
+await control.click('[aria-label="Settings"], [aria-label="Configuración"]');
 await control.waitForTimeout(400);
 await control.click('button:has-text("Español")').catch(() => {});
 await control.waitForTimeout(500);
 
 // Hymnal: search, select, send.
-await control.click('button:has-text("Himnario")');
+await control.click('button:has-text("Himnos")');
 const search = control.locator('input').first();
 await search.fill('246');
 await shot('02-hymn');
@@ -51,14 +51,14 @@ await control.locator('li button').nth(2).click().catch(() => {});
 await shot('04-bible');
 
 // Assets + countdown + settings.
-await control.click('button:has-text("Recursos")');
+await control.click('button:has-text("Archivos")');
 await shot('05-assets');
-await control.click('nav button:has-text("Mensajes")');
+await control.click('nav button:has-text("Anuncios")');
 await control.click('main button:has-text("Cuenta regresiva")');
 await shot('06-timer');
-await control.click('button:has-text("Mensajes")');
+await control.click('button:has-text("Anuncios")');
 await shot('07-messages');
-await control.click('[aria-label="Ajustes"]');
+await control.click('[aria-label="Configuración"]');
 await shot('08-settings');
 
 // Command palette.

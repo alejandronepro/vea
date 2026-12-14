@@ -406,7 +406,9 @@ export function SlideNav() {
   }
 
   return (
-    <div className="flex h-11 items-stretch overflow-hidden rounded-control border border-ink-600">
+    // In Culto the whole column is the screen and this button: it grows to
+    // a target that is hit without looking.
+    <div className="flex h-11 items-stretch overflow-hidden rounded-control border border-ink-600 [.mode-live_&]:h-[calc(64px*var(--ui-scale))]">
       <NavButton
         label={t('transport.previous')}
         disabled={!hasDeck || atStart}
@@ -444,11 +446,11 @@ export function SlideNav() {
             hymn: "Estrofa 2" is the part that changes. */}
         <span className="flex min-w-0 flex-col items-center leading-tight">
           <span className="flex items-center gap-1">
-            <span className="text-base font-semibold">{t('transport.next')}</span>
+            <span className="text-base font-semibold [.mode-live_&]:text-lead">{t('transport.next')}</span>
             <ChevronRight size={18} className="shrink-0" />
           </span>
           {nextSub && (
-            <span data-next-sub className="max-w-full truncate text-micro font-medium opacity-80">
+            <span data-next-sub className="max-w-full truncate text-micro font-medium opacity-80 [.mode-live_&]:text-small">
               {nextSub}
             </span>
           )}
@@ -484,8 +486,8 @@ function NavButton({
       className={clsx(
         'flex shrink-0 items-center justify-center transition-colors duration-100 disabled:pointer-events-none disabled:opacity-30',
         wide
-          ? 'min-w-0 flex-1 gap-1.5 bg-signal-soft px-3 text-signal hover:bg-signal hover:text-ink-900'
-          : 'w-11 text-bone-soft hover:bg-ink-700 hover:text-bone',
+          ? 'min-w-0 flex-1 gap-1.5 bg-signal-soft px-3 text-signal hover:bg-signal hover:text-ink-900 [.mode-live_&]:bg-signal [.mode-live_&]:text-ink-900 [.mode-live_&]:hover:brightness-110'
+          : 'w-11 text-bone-soft hover:bg-ink-700 hover:text-bone [.mode-live_&]:w-16',
       )}
     >
       {children}

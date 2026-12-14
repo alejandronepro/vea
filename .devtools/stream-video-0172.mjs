@@ -52,7 +52,7 @@ const shot = (name, clip) => control.screenshot({ path: `${out}/${name}.png`, ..
 const rail = await control.locator('header').first().boundingBox();
 await shot('1-rail', { x: 0, y: 0, width: 1440, height: rail.height });
 check((await control.locator('header nav button:has-text("Descargar")').count()) === 1, 'Descargar is a section of the rail');
-const settingsText = await control.locator('header button[aria-label="Ajustes"]').first().innerText();
+const settingsText = await control.locator('header button[aria-label="Configuración"]').first().innerText();
 check(settingsText.trim() === '', 'Ajustes is an icon');
 const phoneText = await control.locator('header [data-phone-button]').first().innerText();
 check(phoneText.trim() === '', 'Teléfono is an icon');
@@ -133,7 +133,7 @@ check((await control.locator('[data-download-jobs] button:has-text("Proyectar")'
 await control.locator('header button:has-text("Transmisión")').first().click();
 await wait(400);
 if (!(await control.locator('[data-stream-setup]').count())) {
-  await press('button:has-text("Ajustes › Transmisión")');
+  await press('button:has-text("Configuración › Transmisión")');
   await wait(400);
 }
 const pick = control.locator('button[role="radio"]:has-text("En otra computadora")');
@@ -152,7 +152,7 @@ obs.state.scene = 'camera';
 // A hymn on the projector.
 await control.locator('button[data-projector-state="closed"]').first().click();
 await wait(2000);
-await press('header nav button:has-text("Himnario")');
+await press('header nav button:has-text("Himnos")');
 await wait(500);
 const hymnSearch = control.locator('input').first();
 await hymnSearch.fill('246');
@@ -198,7 +198,7 @@ check(await until(() => obs.state.scene === 'camera', 4000), 'the stream goes ba
 check(await until(async () => (await control.locator('[data-stream-video]').count()) === 0, 3000), 'the strip goes away');
 
 // 7. Again from Mis recursos, then Quitar.
-await press('header nav button:has-text("Recursos")');
+await press('header nav button:has-text("Archivos")');
 await wait(800);
 const tile = control.locator('figure:has-text("Testimonio misionero")').first();
 await tile.hover();

@@ -27,7 +27,7 @@ const expect = (ok, what) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok)
 const after = process.env.VEA_AFTER === '1';
 
 // 1 + 2. Mensajes with a template picked.
-await tryc('nav button:has-text("Mensajes")');
+await tryc('nav button:has-text("Anuncios")');
 await wait();
 await tryc('[data-pick-list] li button:has-text("Diezmos")');
 await shot('1-messages');
@@ -38,7 +38,7 @@ if (after) {
 }
 
 // 4. A hymn with a chorus, on air.
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await control.locator('input').first().fill('102');
 await control.keyboard.press('Enter');
 await wait();
@@ -72,7 +72,7 @@ await wait(600);
 // 7. Programas as cards: one program with a hymn and a verse, then a second.
 await tryc('button:has-text("Nuevo programa")');
 await wait();
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await control.locator('input').first().fill('246');
 await control.keyboard.press('Enter');
 await tryc('button:has-text("Al programa")');
@@ -89,7 +89,7 @@ if (after) expect(await control.locator('[data-program-cards] > div').count() >=
 await control.keyboard.press('Escape');
 
 // 6. Ajustes.
-await tryc('[aria-label="Ajustes"]');
+await tryc('[aria-label="Configuración"]');
 await shot('6-settings');
 await control.locator('nav.rule-r button', { hasText: 'Himnario' }).first().click().catch(() => console.log('miss Himnario y Biblia'));
 await shot('6b-settings-library');

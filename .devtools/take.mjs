@@ -18,7 +18,7 @@ const outText = async () =>
   output ? (await output.innerText('#root')).replace(/\n/g, ' | ') : '(no output window)';
 
 // Preview-first on.
-await control.click('[aria-label="Ajustes"], [aria-label="Settings"]');
+await control.click('[aria-label="Configuración"], [aria-label="Settings"]');
 await control.waitForTimeout(400);
 const sw = control.locator('button[role="switch"]').first();
 if ((await sw.getAttribute('aria-checked')) === 'false') await sw.click();
@@ -26,7 +26,7 @@ await control.waitForTimeout(400);
 
 // Put hymn 1 on air directly (no staging) by taking it from the palette path:
 // stage it, then take it.
-await control.click('button:has-text("Himnario"), button:has-text("Hymnal")');
+await control.click('button:has-text("Himnos"), button:has-text("Hymns")');
 await control.locator('input').first().fill('1');
 await control.waitForTimeout(600);
 await control.click('button:has-text("Enviar"), button:has-text("Send")');

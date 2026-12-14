@@ -54,7 +54,7 @@ await shot('3-bible');
 
 // Program ready, nothing on screen
 await tryc('button:has-text("Terminar")');
-await tryc('nav button:has-text("Himnario")');
+await tryc('nav button:has-text("Himnos")');
 await tryc('button:has-text("Nuevo programa")');
 await control.keyboard.press('Enter');
 await wait();
@@ -63,7 +63,7 @@ await control.keyboard.press('Enter');
 await tryc('button:has-text("Al programa")');
 await tryc('nav button:has-text("Biblia")');
 await tryc('button:has-text("Al programa")');
-await tryc('nav button:has-text("Mensajes")');
+await tryc('nav button:has-text("Anuncios")');
 await control.locator('textarea').first().fill('Bienvenidos a la iglesia');
 await tryc('button:has-text("Al programa")');
 await wait(1500);
@@ -79,7 +79,7 @@ await wait(1500);
 await shot('4-presenter');
 await control.keyboard.press('Escape');
 
-await tryc('button[aria-label="Ajustes"]');
+await tryc('button[aria-label="Configuración"]');
 await shot('6-topbar');
 console.log('errors', errors.length, errors.slice(0, 5));
 await app.close();

@@ -107,7 +107,7 @@ async function launch(profile) {
 
 const stored = (control) => control.evaluate(() => window.vea.load('services'));
 const openSync = async (control) => {
-  await control.click('[aria-label="Ajustes"]');
+  await control.click('[aria-label="Configuración"]');
   await control.click('nav button:has-text("Datos y copias")');
   await wait(400);
 };
@@ -144,7 +144,7 @@ check(arrivedImage.startsWith(path.join(root, 'medios')), `its picture points in
 check(arrived?.cues.length === 3, 'with all three cues');
 await control.screenshot({ path: `${out}/3-church-settings.png` });
 
-await control.click('button:has-text("Himnario")');
+await control.click('button:has-text("Himnos")');
 await wait(800);
 await control.screenshot({ path: `${out}/4-church-programas.png` });
 

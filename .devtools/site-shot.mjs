@@ -13,7 +13,7 @@ await app.evaluate(({ BrowserWindow }) => {
   c.unmaximize(); c.setContentSize(1440, 872); c.center();
 });
 await control.waitForTimeout(800);
-await control.locator('nav button:has-text("Himnario")').click();
+await control.locator('nav button:has-text("Himnos")').click();
 await control.locator('input').first().fill('246');
 await control.keyboard.press('Enter');
 await control.waitForTimeout(600);

@@ -84,7 +84,7 @@ const rootText = await control.evaluate(() => document.getElementById('root')?.i
 check(rootText.trim().length > 0, 'control surface rendered');
 
 // Hymnal: find 246 and send it.
-await control.click('button:has-text("Himnario"), button:has-text("Hymnal")');
+await control.click('button:has-text("Himnos"), button:has-text("Hymns")');
 await control.locator('input').first().fill('246');
 await control.waitForTimeout(600);
 await control.click('button:has-text("Enviar"), button:has-text("Send")');
@@ -124,7 +124,7 @@ await control.waitForTimeout(800);
 await control.locator('li button').nth(2).click().catch(() => {});
 await shot('03-bible');
 
-await control.click('button:has-text("Recursos"), button:has-text("Assets")').catch(() => {});
+await control.click('button:has-text("Archivos"), button:has-text("Files")').catch(() => {});
 await shot('04-assets');
 
 // VEA_SMOKE_SKIP_DOWNLOAD=1 skips this (the Mac build fetches its tools on

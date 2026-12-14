@@ -154,7 +154,7 @@ const README = `Preparar OBS para Vea
 1. Copie esta carpeta a la computadora de transmisión (la que tiene OBS).
 2. Cierre OBS si está abierto.
 3. Haga doble clic en «Preparar OBS.cmd». Windows pedirá permiso de administrador.
-4. Cuando termine, abra OBS. En Vea, vaya a Ajustes › Transmisión y pulse «Buscar OBS en la red».
+4. Cuando termine, abra OBS. En Vea, vaya a Configuración › Transmisión y pulse «Buscar OBS en la red».
 
 Solo hace falta una vez. Para cambiar una clave más adelante, guarde la herramienta
 de nuevo desde Vea y vuelva a ejecutarla.
@@ -377,7 +377,7 @@ if ($profileDir -and $facebook) {
   Ok 'Facebook se transmite junto con la transmisión principal (obs-multi-rtmp).'
 }
 
-# 5. Abrir OBS al encender (con OBS aquí, Vea lo abre: Ajustes > Transmisión)
+# 5. Abrir OBS al encender (con OBS aquí, Vea lo abre: Configuración > Transmisión)
 $answer = 'N'
 if (-not $local) {
 Say ''
@@ -415,7 +415,7 @@ Say ''
 Say 'Listo.'
 Say ('  Dirección de esta computadora: ' + ($ips -join ', '))
 Say ('  Puerto: ' + $port)
-Say '  En Vea: Ajustes > Transmisión > Buscar OBS en la red.'
+Say '  En Vea: Configuración > Transmisión > Buscar OBS en la red.'
 Say ''
 $open = Read-Host '¿Abrir OBS ahora? (S/N)'
 if ($open -match '^[sSyY]') {

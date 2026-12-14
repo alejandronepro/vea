@@ -834,7 +834,7 @@ function secondsUntil(value: string): number {
 function SunsetRow({ onPick }: { onPick(time: string): void }) {
   const location = useSettings((s) => s.settings.churchLocation ?? null);
   const language = useSettings((s) => (s.settings.language === 'en' ? 'en' : 'es'));
-  const setTab = useUi((s) => s.setTab);
+  const setTab = useUi((s) => s.go);
   if (!location) {
     return (
       <p data-sunset="unset" className="flex items-center gap-2 rounded-panel border border-dashed border-ink-600 px-3 py-2 text-small text-bone-dim">
