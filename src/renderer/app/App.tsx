@@ -205,7 +205,7 @@ function FileDropZone({ children }: { children: React.ReactNode }) {
         <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-ink-900/85">
           <div className="flex flex-col items-center gap-2.5 rounded-float border-2 border-dashed border-signal px-14 py-9">
             <Upload size={26} className="text-signal" />
-            <p className="text-mid font-medium text-signal">Suelta para añadir a tus recursos</p>
+            <p className="text-mid font-medium text-signal">Suelta para añadir a tus archivos</p>
           </div>
         </div>
       )}

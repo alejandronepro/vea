@@ -1,5 +1,5 @@
 // 0.1.80: the whole app redesigned. Preparar / Culto, one search, Hoy, program
-// kinds for any day, Avisos cards, letter looks in Ajustes.
+// kinds for any day, Anuncios cards, letter looks in Configuración, plain words.
 // Runs on main too, for "before":
 //   xvfb-run node .devtools/redesign-0180.mjs <out> <profile>   (VEA_AFTER=1 to assert)
 import { _electron as electron } from 'playwright-core';
@@ -84,7 +84,7 @@ await shot('7-buscar');
 await control.keyboard.press('Escape');
 
 // 8. Ajustes › Pantalla.
-await tryc('button[aria-label="Ajustes"]');
+await tryc('button[aria-label="Ajustes"], button[aria-label="Configuración"]');
 await tryc('nav button:has-text("Pantalla")');
 await shot('8-ajustes');
 expect(await count('[data-look-presets] [data-look]') === 4, 'four letter looks');
