@@ -70,16 +70,15 @@ function UndoButton() {
   const undo = useLibrary((s) => s.undo);
   if (!last) return null;
   return (
-    <Button
-      tone="quiet"
+    // An icon, so the program's name beside it is not cut short.
+    <IconButton
       size="sm"
-      icon={<Undo2 size={12} />}
-      title={`${t('undo.hint').replace('{what}', last.label)} (${MOD_KEY}+Z)`}
+      label={`${t('undo.button')}: ${t('undo.hint').replace('{what}', last.label)} (${MOD_KEY}+Z)`}
       onClick={undo}
       data-undo
     >
-      {t('undo.button')}
-    </Button>
+      <Undo2 size={13} />
+    </IconButton>
   );
 }
 
@@ -230,7 +229,7 @@ function ServicePicker({ service, onAdd }: { service: Service | null; onAdd(kind
               <span>/</span>
             </span>
           )}
-          <span className="truncate text-base font-medium text-bone">
+          <span data-rundown-name className="truncate text-base font-medium text-bone">
             {service?.name ?? t('nav.services')}
           </span>
           <ChevronDown size={12} className="shrink-0 text-bone-faint" />

@@ -92,7 +92,7 @@ await noToast();
 // ── Resume after a crash ──
 await click('button:has-text("Proyector")');
 await wait(2500);
-await click('button:has-text("Comenzar")');
+await click('button:has-text("Empezar")');
 await wait(1500);
 await control.keyboard.press('ArrowRight');
 await wait(400);

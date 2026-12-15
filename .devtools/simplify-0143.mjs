@@ -70,7 +70,7 @@ await wait(1500);
 await shot('1-program-ready');
 
 // Start and open presenter
-if (!(await control.locator('[data-start-service]').count())) await tryc('button:has-text("Comenzar")');
+if (!(await control.locator('[data-start-service]').count())) await tryc('button:has-text("Empezar")');
 else await tryc('[data-start-service]');
 await wait(1500);
 await shot('1-program-started');

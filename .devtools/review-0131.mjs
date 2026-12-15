@@ -55,7 +55,7 @@ const RIGHT = { x: 926, y: 52, width: 440, height: 650 };
 
 // Open the picker, then start from beside it: the picker used to stay open over the list.
 await tryc('button:has-text("Culto de sábado")');
-await tryc('button:has-text("Comenzar")');
+await tryc('button:has-text("Empezar")');
 await shot('12-menu', RIGHT);
 expect(!(await control.locator('text=Todos los programas').isVisible().catch(() => false)), 'the program picker closes when the service starts');
 await outShot('10-ref-out');

@@ -44,14 +44,43 @@ export function sabbathSunsets(lat: number, lon: number, now = new Date()): { fr
   return { friday: sunset(fridayDay, lat, lon), saturday: sunset(saturdayDay, lat, lon), fridayDay, saturdayDay };
 }
 
-/** "18.47, -69.89", as Google Maps copies it. Null for anything else. */
+/**
+ * "18.47, -69.89", as Google Maps copies it, or a Google Maps link to the
+ * church ("…/@18.47,-69.89,17z", "…?q=18.47,-69.89", "…!3d18.47!4d-69.89"),
+ * which is what most people copy. Null for anything else.
+ */
 export function parseCoordinates(text: string): { lat: number; lon: number } | null {
+  if (/^\s*https?:\/\//i.test(text)) return fromMapsLink(text.trim());
   const match = /^\s*(-?\d{1,2}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*$/.exec(text.replace(/°/g, ''));
   if (!match) return null;
   const lat = Number(match[1].replace(',', '.'));
   const lon = Number(match[2].replace(',', '.'));
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
   return { lat, lon };
+}
+
+function fromMapsLink(link: string): { lat: number; lon: number } | null {
+  let url = link;
+  try {
+    url = decodeURIComponent(link);
+  } catch {
+    /* keep it as it came */
+  }
+  const num = '(-?\\d{1,3}\\.\\d+)';
+  // The place's own pin beats the map's centre when the link has both.
+  const patterns = [
+    new RegExp(`!3d${num}!4d${num}`),
+    new RegExp(`[?&](?:q|query|ll|center|destination)=${num},\\s*${num}`),
+    new RegExp(`@${num},${num}`),
+  ];
+  for (const pattern of patterns) {
+    const match = pattern.exec(url);
+    if (!match) continue;
+    const lat = Number(match[1]);
+    const lon = Number(match[2]);
+    if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
+  }
+  return null;
 }
 
 /** "HH:MM" for a countdown's "until" field. */

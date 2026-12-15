@@ -308,15 +308,19 @@ function ChurchLocation() {
   const today = parsed ? sunset(new Date(), parsed.lat, parsed.lon) : null;
 
   return (
-    <Field label={t('sunset.location')} hint={bad ? t('sunset.locationBad') : t('sunset.locationHint')}>
+    <Field
+      label={t('sunset.location')}
+      hint={bad ? (/goo\.gl\//i.test(draft) ? t('sunset.locationShort') : t('sunset.locationBad')) : t('sunset.locationHint')}
+    >
       <div className="flex items-center gap-3">
         <Input
           value={draft}
-          placeholder="18.4861, -69.9312"
+          placeholder="https://www.google.com/maps/…"
           data-church-location
           onChange={(event) => {
-            setDraft(event.target.value);
             const next = parseCoordinates(event.target.value);
+            // A pasted link becomes its numbers, so the field shows what was kept.
+            setDraft(next && /^\s*https?:/i.test(event.target.value) ? `${next.lat}, ${next.lon}` : event.target.value);
             if (next || event.target.value.trim() === '') update({ churchLocation: next });
           }}
           className={clsx('w-56', bad && 'border-stage-edge')}
@@ -1074,8 +1078,11 @@ function SlidePreview() {
     ...live,
     black: false,
     freeze: false,
-    backdrop: null,
-    backdropKind: null,
+    // The letter on the church's own background, the way the room will see
+    // it. A video stays out: a second copy playing here would only cost the
+    // projector frames.
+    backdrop: live.backdropKind === 'image' ? live.backdrop : null,
+    backdropKind: live.backdropKind === 'image' ? 'image' : null,
     slide: {
       kind: 'hymn',
       data: {

@@ -79,7 +79,7 @@ await control.locator('textarea').first().fill('Bienvenidos a la iglesia');
 await tryc('button:has-text("Al programa")');
 await shot('5-toast');
 await wait(5200);
-await tryc('button:has-text("Comenzar")');
+await tryc('button:has-text("Empezar")');
 await wait(1200);
 await control.keyboard.press('ArrowDown');
 await wait(900);
