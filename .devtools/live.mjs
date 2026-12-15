@@ -51,7 +51,7 @@ await control.click('button:has-text("5")').catch(() => {});
 await shot('13-countdown');
 
 // Run the migrated service.
-await control.click('button:has-text("Comenzar"), button:has-text("Start")');
+await control.click('button:has-text("Empezar"), button:has-text("Start")');
 await shot('14-service');
 
 console.log('ERRORS:', errors.length ? JSON.stringify(errors.slice(0, 6), null, 1) : 'none');

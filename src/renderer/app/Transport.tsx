@@ -612,7 +612,7 @@ function Scrubber({
  * name of what is on screen keeps the room it needs: it is the caption that
  * truncates, never the count or the clock.
  */
-export function LiveStatus({ projectorOpen }: { projectorOpen: boolean }) {
+export function LiveStatus({ projectorOpen, picking = false }: { projectorOpen: boolean; picking?: boolean }) {
   const { current, slideIndex, deck, cueIndex, live, startedAt } = usePlayback();
   const black = useOutput((s) => s.live.black);
   const screenSlide = useOutput((s) => s.live.slide.kind !== 'blank');
@@ -630,7 +630,9 @@ export function LiveStatus({ projectorOpen }: { projectorOpen: boolean }) {
   // After Terminar the picture behind the words stays up. "Nada en pantalla"
   // over a projector showing a cross was the one caption that lied. With the
   // projector closed nobody sees it yet, so it says when they will.
-  const backdropOnly = !hasDeck && !screenSlide && backdrop && !black;
+  // While a pick is previewed, the caption names the pick; the backdrop note
+  // would only crowd it off the line.
+  const backdropOnly = !hasDeck && !screenSlide && backdrop && !black && !picking;
   const status = !hasDeck && !screenSlide
     ? backdropOnly
       ? projectorOpen
@@ -655,7 +657,14 @@ export function LiveStatus({ projectorOpen }: { projectorOpen: boolean }) {
   const clock = live && !!startedAt;
   if (!status && !clock && !backdropOnly) return null;
   return (
-    <div data-live-status className="flex min-w-0 max-w-[62%] shrink-0 items-center gap-2 text-small text-bone-dim">
+    <div
+      data-live-status
+      className={clsx(
+        'flex min-w-0 shrink-0 items-center gap-2 text-small text-bone-dim',
+        // With only the backdrop up the caption has nothing else to say.
+        backdropOnly ? 'max-w-full' : 'max-w-[62%]',
+      )}
+    >
       {status && <span className="min-w-0 truncate tabular-nums">{status}</span>}
       {clock && <Elapsed since={startedAt} />}
       {backdropOnly && (

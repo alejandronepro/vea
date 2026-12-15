@@ -120,7 +120,7 @@ export function Monitors() {
         base={live}
         label={pick ? pick.label : liveLabel}
         armed={roomSees && !pick}
-        aside={<LiveStatus projectorOpen={outputWindow.open} />}
+        aside={<LiveStatus projectorOpen={outputWindow.open} picking={!!pick} />}
         frozen={frozen}
         flashKey={takeSignal}
         onThaw={() => setFreeze(false)}

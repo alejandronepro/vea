@@ -73,7 +73,7 @@ export function HymnalBrowser() {
   return (
     <div className="flex h-full min-h-0">
       {/* List */}
-      <div className="rule-r flex w-[clamp(calc(220px*var(--ui-scale)),24vw,calc(400px*var(--ui-scale)))] shrink-0 flex-col">
+      <div className="rule-r flex w-[clamp(calc(220px*var(--ui-scale)),20vw,calc(400px*var(--ui-scale)))] shrink-0 flex-col">
         <div className="rule-b shrink-0 p-2">
           <div className="searchbar">
             <Search size={14} className="shrink-0 text-bone-faint" />
@@ -456,8 +456,8 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
         </span>
 
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-head font-semibold leading-tight text-bone">{hymn.title}</h1>
-          <p className="mt-1 flex items-center gap-2 text-small text-bone-dim">
+          <h1 data-hymn-title className="text-head font-semibold leading-tight text-bone">{hymn.title}</h1>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-small text-bone-dim">
             <span className="truncate">{hymn.category}</span>
             {hymn.bibleReference && (
               <>
@@ -473,16 +473,16 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
             part of sending a hymn, so it lives with the hymn's name rather
             than beside Enviar. */}
         {!!hymn.timing?.length && !editing && (
-          <Button
-            tone="quiet"
-            size="sm"
-            icon={<Timer size={12} />}
-            title={current ? t('timing.openBusy') : undefined}
+          // An icon with its words on hover: on a laptop the words took the
+          // width the hymn's own name needed.
+          <IconButton
+            label={current ? t('timing.openBusy') : t('timing.open')}
             disabled={!!current}
             onClick={() => setEditing(true)}
+            data-timing-open
           >
-            {t('timing.open')}
-          </Button>
+            <Timer size={14} />
+          </IconButton>
         )}
       </header>
 

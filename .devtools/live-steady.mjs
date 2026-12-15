@@ -69,7 +69,7 @@ const pastIt = async (what) => {
 };
 
 await click('button:has-text("Culto de sábado")');
-await click('button:has-text("Comenzar")');
+await click('button:has-text("Empezar")');
 await wait(1500);
 
 const samples = [];

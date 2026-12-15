@@ -238,14 +238,16 @@ export function Toggle({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={clsx(
-          'mt-0.5 h-[15px] w-[26px] shrink-0 rounded-full border transition-colors duration-150',
-          checked ? 'border-signal bg-signal' : 'border-ink-500 bg-ink-750',
+          'mt-0.5 h-[17px] w-[30px] shrink-0 rounded-full border transition-colors duration-150',
+          checked ? 'border-signal bg-signal' : 'border-ink-500 bg-ink-700',
         )}
       >
+        {/* Off, the knob is grey on grey rather than floor-coloured: in the
+            light theme the floor colour vanished into the track. */}
         <span
           className={clsx(
-            'block h-[11px] w-[11px] rounded-full bg-ink-900 transition-transform duration-150 ease-out',
-            checked ? 'translate-x-[12px]' : 'translate-x-[1px]',
+            'block h-[13px] w-[13px] rounded-full transition-transform duration-150 ease-out',
+            checked ? 'translate-x-[14px] bg-ink-900' : 'translate-x-[1px] bg-bone-dim',
           )}
         />
       </button>

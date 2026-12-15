@@ -84,7 +84,7 @@ export function HomePage() {
                   {today ? t('home.today') : t('home.open')}
                   {when && ` · ${when}`}
                 </span>
-                <span className="truncate text-[calc(21px*var(--ui-scale))] font-semibold leading-snug">
+                <span data-start-title className="line-clamp-2 text-[calc(21px*var(--ui-scale))] font-semibold leading-snug">
                   {running ? t('home.backToLive') : `${t('home.start')}: ${service.name}`}
                 </span>
                 <span className="truncate text-base opacity-80">
@@ -97,7 +97,7 @@ export function HomePage() {
             <button
               type="button"
               onClick={() => go('hymnal')}
-              className="flex flex-col justify-center gap-0.5 rounded-panel border border-ink-600 px-4 py-3 text-left transition-colors hover:border-ink-500 hover:bg-ink-850"
+              className="flex flex-col justify-center gap-0.5 rounded-panel border border-ink-600 bg-ink-850 px-4 py-3 text-left transition-colors hover:border-ink-500 hover:bg-ink-800"
             >
               <span className="text-mid font-semibold text-bone">{t('home.keepPreparing')}</span>
               <span className="text-small leading-snug text-bone-dim">{t('home.keepPreparingHint')}</span>
@@ -107,6 +107,7 @@ export function HomePage() {
           <button
             type="button"
             data-start-program
+            data-new-program
             onClick={() => setCreating(true)}
             className="flex items-center gap-4 rounded-panel border border-dashed border-signal-edge px-5 py-5 text-left transition-colors hover:bg-signal-soft"
           >
@@ -121,7 +122,8 @@ export function HomePage() {
         {/* Whether Vea is ready, as cards: green done, amber to do. */}
         <section data-ready-check className="grid grid-cols-2 gap-2.5">
           {rows
-            .filter((row) => row.key !== 'program' || !row.ok)
+            // The big card above already says whether there is a program.
+            .filter((row) => row.key !== 'program')
             .map((row) => (
               <div
                 key={row.key}
@@ -138,7 +140,7 @@ export function HomePage() {
                   {row.ok ? <Check size={14} strokeWidth={3} /> : <AlertCircle size={15} />}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-base font-semibold text-bone">{row.title}</span>
+                  <span className="line-clamp-2 text-base font-semibold leading-snug text-bone">{row.title}</span>
                   {row.hint && <span className="line-clamp-2 text-small leading-snug text-bone-dim">{row.hint}</span>}
                 </span>
                 {row.action}
@@ -146,7 +148,9 @@ export function HomePage() {
             ))}
         </section>
 
-        {/* Every other program: Wednesday's, the youth's, next week's. */}
+        {/* Every other program: Wednesday's, the youth's, next week's. With no
+            program at all, the big card is the one way to make one. */}
+        {service && (
         <section>
           <h2 className="label mb-2">{t('home.programs')}</h2>
           <div data-home-programs className="grid grid-cols-3 gap-2.5">
@@ -156,9 +160,9 @@ export function HomePage() {
                 type="button"
                 data-home-program
                 onClick={() => setActiveService(other.id)}
-                className="flex min-w-0 flex-col gap-0.5 rounded-panel border border-ink-600 px-3.5 py-3 text-left transition-colors hover:border-ink-500 hover:bg-ink-850"
+                className="flex min-w-0 flex-col gap-0.5 rounded-panel border border-ink-600 bg-ink-850 px-3.5 py-3 text-left transition-colors hover:border-ink-500 hover:bg-ink-800"
               >
-                <span className="truncate text-base font-semibold text-bone">{other.name}</span>
+                <span className="line-clamp-2 text-base font-semibold leading-snug text-bone">{other.name}</span>
                 <span className="flex items-center gap-1 truncate text-small text-bone-dim">
                   {other.repeatDays?.length ? <Repeat size={11} className="shrink-0" /> : null}
                   {[whenLabel(other, now), partsLabel(other)].filter(Boolean).join(' · ')}
@@ -176,6 +180,7 @@ export function HomePage() {
             </button>
           </div>
         </section>
+        )}
 
         <button
           type="button"
@@ -323,7 +328,9 @@ function NewProgramDialog({ open, onClose }: { open: boolean; onClose(): void })
   const choose = (next: Kind) => {
     setKind(next);
     const day = nextDay(next.day, new Date());
-    setName(next.name ? `${next.name} · ${day.toLocaleDateString(t('home.locale'), { day: 'numeric', month: 'long' })}` : '');
+    // "Culto divino · 19 dic": short enough to stay whole beside the
+    // program's buttons; the full date is the program's own field.
+    setName(next.name ? `${next.name} · ${day.toLocaleDateString(t('home.locale'), { day: 'numeric', month: 'short' }).replace('.', '')}` : '');
     setDate(isoDay(day));
     setTime(next.time);
     setWeekly(false);

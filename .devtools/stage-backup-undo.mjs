@@ -64,7 +64,7 @@ check((await cueCount()) === 3, 'the Deshacer button brings it back');
 await control.screenshot({ path: `${out}/after-undone.png` });
 
 // ── Stage screen ────────────────────────────────────────────────────────────
-await press('button:has-text("Comenzar")');
+await press('button:has-text("Empezar")');
 await wait(1500);
 await control.evaluate(() => window.vea.setRemoteEnabled(true));
 await wait(800);
