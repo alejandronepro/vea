@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { UpdatesSection } from './UpdatesSection';
 import {
+  ArrowLeft,
   Database,
   Download,
   FolderOpen,
@@ -30,7 +31,7 @@ import { toast } from '../../state/uiStore';
 import { useLibrary } from '../../state/libraryStore';
 import { flushAll } from '../../state/persist';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, OutputCanvas } from '../../output/OutputCanvas';
-import { Button, Field, IconButton, Input, Segmented, Select, Toggle } from '../../ui';
+import { Button, Field, IconButton, Input, Segmented, Select, Thumb, Toggle } from '../../ui';
 import { parseCoordinates, sunset } from '../../domain/sunset';
 import { t } from '../../lib/i18n';
 import { MOD_KEY } from '../../lib/util';
@@ -116,6 +117,7 @@ export function SettingsPanel() {
     return asked ?? 'general';
   });
   const refreshTheme = useOutput((s) => s.refreshTheme);
+  const goBack = useUi((s) => s.goBack);
   const settings = useSettings((s) => s.settings);
   // Asked for a section while Settings is already open (the OBS row's button).
   const asked = sectionFor(useUi((s) => s.settingsSection));
@@ -137,7 +139,19 @@ export function SettingsPanel() {
 
   return (
     <div className="flex h-full min-h-0">
-      <nav className="rule-r flex w-[calc(210px*var(--ui-scale))] shrink-0 flex-col gap-0.5 overflow-y-auto p-2">
+      <nav className="rule-r relative flex w-[calc(210px*var(--ui-scale))] shrink-0 flex-col gap-0.5 overflow-y-auto p-2">
+        {/* The way out: back to the page that was open before. */}
+        <button
+          type="button"
+          data-settings-back
+          onClick={goBack}
+          className="press mb-2 flex h-row shrink-0 items-center gap-2 rounded-control px-2.5 text-left text-base font-medium text-bone-soft hover:bg-ink-750 hover:text-bone"
+        >
+          <ArrowLeft size={15} className="shrink-0" />
+          {t('common.back')}
+        </button>
+        <h1 className="mb-1.5 px-2.5 text-lead font-bold tracking-[-0.02em] text-bone">{t('nav.settings')}</h1>
+        <Thumb dep={section} className="!rounded-control" />
         {SECTIONS.filter(({ id }) => id !== 'stream' || !streamUnset).map(({ id, icon: Icon, label }) => {
           const active = section === id;
           return (
@@ -146,14 +160,15 @@ export function SettingsPanel() {
               type="button"
               onClick={() => setSection(id)}
               aria-current={active ? 'page' : undefined}
+              data-active={active}
               className={clsx(
-                'flex h-row shrink-0 items-center gap-2.5 rounded-control px-2.5 text-left text-base transition-colors',
+                'relative flex h-[calc(36px*var(--ui-scale))] shrink-0 items-center gap-2.5 rounded-control px-2.5 text-left text-base transition-colors duration-200',
                 active
-                  ? 'bg-signal-soft font-medium text-signal'
-                  : 'text-bone-dim hover:bg-ink-800 hover:text-bone',
+                  ? 'font-semibold text-signal'
+                  : 'text-bone-dim hover:bg-ink-750 hover:text-bone',
               )}
             >
-              <Icon size={14} className="shrink-0" />
+              <Icon size={15} className="shrink-0" />
               <span className="truncate">{label()}</span>
             </button>
           );
@@ -163,13 +178,13 @@ export function SettingsPanel() {
       {/* The pane. `min-h-0` is the whole reason this scrolls at all: without
           it a flex child grows to its content and the overflow never engages. */}
       <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[700px] px-6 py-5">
+        <div key={section} className="view-in mx-auto w-full max-w-[700px] px-6 py-5">
           {section === 'general' && <GeneralSection />}
           {section === 'screen' && (
             <div className="flex flex-col gap-4">
               {/* One slide for the whole page, held at the top while the
                   sizes and colours under it are changed. */}
-              <div className="sticky top-0 z-10 -mx-6 -mt-5 bg-ink-900 px-6 pb-3 pt-5">
+              <div className="sticky top-0 z-10 -mx-6 -mt-5 bg-pane px-6 pb-3 pt-5">
                 <SlidePreview />
               </div>
               <LookPresets />
@@ -214,7 +229,7 @@ function Section({
   return (
     // A card per section, centred in the pane: a column of loose rows hugging
     // the left edge left most of a laptop screen as an empty field.
-    <section className="flex flex-col gap-3.5 rounded-panel border border-ink-600 bg-ink-850 px-5 py-4" data-settings-card>
+    <section className="flex flex-col gap-3.5 card px-5 py-4" data-settings-card>
       <header className="flex items-baseline gap-2.5">
         <h2 className="min-w-0 flex-1 text-lead font-semibold text-bone">{title}</h2>
         {actions}

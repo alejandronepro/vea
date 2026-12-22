@@ -114,8 +114,18 @@ Every file is `{ version, data }`. When a stored shape changes, bump
   the operator's selection. Greys are chrome. Tokens are in
   `src/renderer/styles/tokens.css`; the Tailwind palette is *replaced*, not
   extended, so stray defaults like `indigo-500` cannot appear.
-- One row height (30px) and one control radius (4px). Radius encodes elevation —
-  a monitor has square corners because a screen does.
+- The window is a dark floor (`.app-floor`) with three floating panes (`.pane`)
+  on it; inside a pane, parts are split by hairlines (`rule-*`) and things to
+  read or press are cards (`.card`). The floor's light turns warm red while the
+  room is seeing something. The panel's typeface is Figtree; the projector
+  keeps the theme's own (IBM Plex Sans by default).
+- One row height (32px). Radius encodes elevation: 8px controls, 12px cards,
+  16px panes and dialogs, 10px for a monitor's glass.
+- Motion says where something came from and is defined once in `base.css`:
+  `.view-in` (a page), `.stagger` (its cards), `.pop` + `.scrim` (dialogs),
+  `.toast-in`, `.row-in`, `.press` (every button), and `Thumb` in `ui/` (the
+  pill that slides to the chosen option). Only the live lamps loop. All of it
+  stands down under `prefers-reduced-motion`.
 - Copy is sentence case, active voice, and uses the same word for the same action
   throughout. Empty states say what to do next; errors say what to fix.
 - `t()` reads module state. `useLanguage()` is called once at the App root, which

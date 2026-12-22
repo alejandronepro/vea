@@ -73,7 +73,7 @@ export function HymnalBrowser() {
   return (
     <div className="flex h-full min-h-0">
       {/* List */}
-      <div className="rule-r flex w-[clamp(calc(220px*var(--ui-scale)),20vw,calc(400px*var(--ui-scale)))] shrink-0 flex-col">
+      <div className="rule-r flex w-[clamp(calc(208px*var(--ui-scale)),19vw,calc(400px*var(--ui-scale)))] shrink-0 flex-col">
         <div className="rule-b shrink-0 p-2">
           <div className="searchbar">
             <Search size={14} className="shrink-0 text-bone-faint" />
@@ -123,7 +123,7 @@ export function HymnalBrowser() {
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto py-1.5">
           {results.length === 0 ? (
             <Empty icon={<ListMusic size={22} />}>{t('hymnal.noResults')}</Empty>
           ) : (
@@ -238,7 +238,7 @@ function HymnalStart({
                 <div
                   key={item.number}
                   {...dragHymn(item)}
-                  className="group flex items-center gap-3 rounded-panel border border-ink-600 bg-ink-850 px-3 py-2.5 transition-colors hover:border-signal-edge"
+                  className="group flex items-center gap-3 card px-3 py-2.5 transition-colors hover:border-signal-edge"
                 >
                   <button
                     type="button"
@@ -286,7 +286,7 @@ function HymnalStart({
                 key={section.name}
                 type="button"
                 onClick={() => onJump(section.first)}
-                className="flex items-baseline justify-between gap-3 rounded-panel border border-ink-600 bg-ink-850 px-3 py-2.5 text-left transition-colors hover:border-signal-edge"
+                className="flex items-baseline justify-between gap-3 card px-3 py-2.5 text-left transition-colors hover:border-signal-edge"
               >
                 <span className="min-w-0 truncate text-base text-bone">{section.name}</span>
                 <span className="num shrink-0 text-small text-bone-faint">
@@ -356,13 +356,13 @@ function HymnRow({
         }}
         onDoubleClick={onSend}
         className={clsx(
-          'group flex cursor-pointer items-center gap-2.5 px-2.5 py-1.5 transition-colors',
-          active ? 'bg-signal-soft' : 'hover:bg-ink-800',
+          'group mx-1.5 flex cursor-pointer items-center gap-2.5 rounded-control px-2 py-[7px] transition-colors duration-150',
+          active ? 'bg-signal-soft shadow-[inset_0_0_0_1px_var(--signal-edge)]' : 'hover:bg-ink-750',
         )}
       >
         <span
           className={clsx(
-            'num w-[38px] shrink-0 text-right text-mid tabular-nums',
+            'num w-[36px] shrink-0 text-right text-mid font-semibold tabular-nums',
             active ? 'font-semibold text-signal' : 'text-bone-dim',
           )}
         >
@@ -451,7 +451,7 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
        * tall and the lyrics keep the pane.
        */}
       <header {...dragHymn(hymn)} className="rule-b flex shrink-0 cursor-grab items-center gap-4 px-5 py-3.5">
-        <span className="num shrink-0 text-[52px] font-medium leading-[0.85] tracking-tight text-signal">
+        <span className="hymn-number num shrink-0 text-[56px] font-bold leading-[0.85] tracking-[-0.04em]">
           {hymn.number}
         </span>
 
@@ -497,7 +497,7 @@ function HymnDetail({ hymn }: { hymn: Hymn }) {
            * to read, one thing to click.
            */}
           <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto">
-            <div className="mx-auto flex max-w-[760px] flex-col gap-3.5 px-5 py-4">
+            <div className="mx-auto flex max-w-[760px] flex-col gap-3.5 px-4 py-4">
               {sections.map((section, sectionIndex) => (
                 <SectionBlock
                   key={`${section.variant}-${section.marker}-${sectionIndex}`}
@@ -678,10 +678,10 @@ function SlideLines({
       title={t('hymnal.sendSlide')}
       onClick={onSend}
       className={clsx(
-        'w-full border-l-2 py-[2px] pl-3 pr-2 text-left text-mid leading-[1.3] transition-colors',
+        'w-full rounded-r-[6px] border-l-2 py-[3px] pl-3 pr-2 text-left text-mid leading-[1.3] transition-[color,background-color,border-color] duration-200',
         live
           ? 'border-onair font-semibold text-onair'
-          : 'border-transparent text-bone-soft hover:border-signal-edge hover:bg-ink-800 hover:text-bone',
+          : 'border-transparent text-bone-soft hover:border-signal-edge hover:bg-ink-750 hover:text-bone',
       )}
     >
       <span className="whitespace-pre-line">{text}</span>

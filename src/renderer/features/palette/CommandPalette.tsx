@@ -182,7 +182,7 @@ export function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 pt-[12vh]"
+      className="scrim fixed inset-0 z-50 flex items-start justify-center pt-[10vh]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close();
       }}
@@ -191,10 +191,10 @@ export function CommandPalette() {
         role="dialog"
         aria-modal="true"
         aria-label={t('nav.search')}
-        className="rise w-[560px] max-w-[92vw] overflow-hidden rounded-float border border-ink-600 bg-ink-800 shadow-lift"
+        className="pop w-[620px] max-w-[92vw] overflow-hidden rounded-float border border-ink-500 bg-ink-800 shadow-lift"
       >
-        <div className="rule-b flex h-11 items-center gap-2.5 px-3.5">
-          <Search size={15} className="shrink-0 text-bone-faint" />
+        <div className="rule-b flex h-14 items-center gap-3 px-4">
+          <Search size={18} className="shrink-0 text-signal" />
           <input
             ref={inputRef}
             value={query}
@@ -215,7 +215,7 @@ export function CommandPalette() {
               }
             }}
             placeholder={t('palette.placeholder')}
-            className="h-full flex-1 bg-transparent text-mid text-bone placeholder:text-bone-faint focus:outline-none"
+            className="h-full flex-1 bg-transparent text-lead text-bone placeholder:text-bone-faint focus:outline-none"
           />
           <Kbd>esc</Kbd>
         </div>
@@ -223,7 +223,7 @@ export function CommandPalette() {
         {entries.length === 0 ? (
           <p className="px-4 py-8 text-center text-base text-bone-faint">{t('palette.noResults')}</p>
         ) : (
-          <ul ref={listRef} className="max-h-[52vh] overflow-y-auto py-1.5">
+          <ul ref={listRef} className="max-h-[56vh] overflow-y-auto p-1.5">
             {entries.map((entry, index) => {
               const Icon = entry.icon;
               const newGroup = entry.group !== lastGroup;
@@ -232,7 +232,7 @@ export function CommandPalette() {
               return (
                 <li key={entry.id}>
                   {newGroup && (
-                    <p className="px-3.5 pb-1 pt-2.5 text-micro font-semibold text-bone-faint">
+                    <p className="px-3 pb-1 pt-2.5 text-micro font-bold uppercase tracking-[0.06em] text-bone-faint">
                       {entry.group}
                     </p>
                   )}
@@ -242,12 +242,12 @@ export function CommandPalette() {
                     onMouseEnter={() => setCursor(index)}
                     onClick={() => choose(entry)}
                     className={clsx(
-                      'flex w-full items-center gap-2.5 px-3.5 py-[7px] text-left transition-colors',
-                      index === cursor ? 'bg-signal-soft' : 'hover:bg-ink-700',
+                      'flex w-full items-center gap-3 rounded-control px-3 py-2 text-left transition-colors duration-100',
+                      index === cursor ? 'bg-signal-soft shadow-[inset_0_0_0_1px_var(--signal-edge)]' : 'hover:bg-ink-700',
                     )}
                   >
                     <Icon
-                      size={13}
+                      size={15}
                       className={clsx(
                         'shrink-0',
                         index === cursor ? 'text-signal' : 'text-bone-faint',

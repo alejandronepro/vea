@@ -258,10 +258,10 @@ export function Transport() {
           onMouseDown={refusePointerFocus}
           onClick={() => setFondoOpen(!fondoOpen)}
           className={clsx(
-            'flex h-9 items-center gap-1.5 rounded-control border px-2.5 text-small transition-colors duration-100',
+            'press flex h-9 items-center gap-1.5 rounded-control border px-3 text-small',
             fondoOpen
               ? 'border-signal-edge bg-signal-soft font-semibold text-signal'
-              : 'border-ink-600 text-bone-dim hover:border-ink-500 hover:text-bone',
+              : 'border-ink-600 bg-ink-800 text-bone-soft hover:border-ink-500 hover:bg-ink-750 hover:text-bone',
           )}
         >
           <ImageIcon size={14} />
@@ -271,7 +271,7 @@ export function Transport() {
               <Sparkles size={12} />
             </span>
           )}
-          <ChevronUp size={12} className={clsx('transition-transform', !fondoOpen && 'rotate-180')} />
+          <ChevronUp size={12} className={clsx('transition-transform duration-300 ease-[var(--spring)]', !fondoOpen && 'rotate-180')} />
         </button>
         {(ticker.show || tickerLines(ticker.text).length > 0) && (
           <Hold
@@ -309,7 +309,7 @@ export function Transport() {
           title={t('transport.stopHint')}
           onMouseDown={refusePointerFocus}
           onClick={playback.stop}
-          className="ml-auto flex h-9 items-center gap-1.5 rounded-control border border-onair-edge bg-onair-soft px-2.5 text-small font-semibold text-onair transition-colors duration-100 hover:bg-onair hover:text-white disabled:pointer-events-none disabled:border-ink-600 disabled:bg-transparent disabled:text-bone-faint"
+          className="press ml-auto flex h-9 items-center gap-1.5 rounded-control border border-onair-edge bg-onair-soft px-3 text-small font-semibold text-onair hover:bg-onair hover:text-white hover:shadow-[var(--glow-onair)] disabled:pointer-events-none disabled:border-ink-600 disabled:bg-transparent disabled:text-bone-faint"
         >
           <Square size={13} fill="currentColor" />
           {t('transport.stop')}
@@ -367,10 +367,10 @@ export function SlideNav() {
           title={t('transport.goLive')}
           onMouseDown={refusePointerFocus}
           onClick={() => void startService(service.id)}
-          className="flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-control border border-signal-edge bg-signal-soft px-3 text-signal transition-colors duration-100 hover:bg-signal hover:text-ink-900"
+          className="btn-solid press flex h-12 min-w-0 items-center justify-center gap-2 rounded-panel px-4"
         >
-          <Play size={14} className="shrink-0" />
-          <span className="shrink-0 text-base font-semibold">{t('service.start')}:</span>
+          <Play size={15} fill="currentColor" className="shrink-0" />
+          <span className="shrink-0 text-base font-bold">{t('service.start')}:</span>
           <span className="min-w-0 truncate text-base">{cueTitle(first)}</span>
         </button>
       );
@@ -382,10 +382,10 @@ export function SlideNav() {
           data-send-pick
           onMouseDown={refusePointerFocus}
           onClick={() => void sendCue(pick.cue, pick.slideIndex ?? 0)}
-          className="flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-control border border-signal-edge bg-signal-soft px-3 text-signal transition-colors duration-100 hover:bg-signal hover:text-ink-900"
+          className="btn-solid press flex h-12 min-w-0 items-center justify-center gap-2 rounded-panel px-4"
         >
-          <Play size={14} className="shrink-0" />
-          <span className="shrink-0 text-base font-semibold">{t('common.send')}:</span>
+          <Play size={15} fill="currentColor" className="shrink-0" />
+          <span className="shrink-0 text-base font-bold">{t('common.send')}:</span>
           <span className="min-w-0 truncate text-base">{cueTitle(pick.cue)}</span>
         </button>
       );
@@ -397,7 +397,7 @@ export function SlideNav() {
         data-idle-hint
         aria-disabled
         title={t('transport.idleHint')}
-        className="flex h-11 items-center justify-center gap-1.5 rounded-control border border-ink-600 px-3 text-bone-faint"
+        className="flex h-12 items-center justify-center gap-2 rounded-panel border border-dashed border-ink-600 px-3 text-bone-faint"
       >
         <Play size={14} className="shrink-0" />
         <span className="text-base font-semibold">{t('common.send')}</span>
@@ -408,7 +408,7 @@ export function SlideNav() {
   return (
     // In Culto the whole column is the screen and this button: it grows to
     // a target that is hit without looking.
-    <div className="flex h-11 items-stretch overflow-hidden rounded-control border border-ink-600 [.mode-live_&]:h-[calc(64px*var(--ui-scale))]">
+    <div className="flex h-12 items-stretch overflow-hidden card shadow-[var(--card-shadow)] [.mode-live_&]:h-[calc(68px*var(--ui-scale))] [.mode-live_&]:rounded-float">
       <NavButton
         label={t('transport.previous')}
         disabled={!hasDeck || atStart}
@@ -484,9 +484,9 @@ function NavButton({
       onMouseDown={refusePointerFocus}
       onClick={onClick}
       className={clsx(
-        'flex shrink-0 items-center justify-center transition-colors duration-100 disabled:pointer-events-none disabled:opacity-30',
+        'flex shrink-0 items-center justify-center transition-[background-color,color,filter] duration-150 active:brightness-90 disabled:pointer-events-none disabled:opacity-30',
         wide
-          ? 'min-w-0 flex-1 gap-1.5 bg-signal-soft px-3 text-signal hover:bg-signal hover:text-ink-900 [.mode-live_&]:bg-signal [.mode-live_&]:text-ink-900 [.mode-live_&]:hover:brightness-110'
+          ? 'nav-next min-w-0 flex-1 gap-1.5 bg-signal-soft px-3 text-signal hover:bg-signal hover:text-ink-900'
           : 'w-11 text-bone-soft hover:bg-ink-700 hover:text-bone [.mode-live_&]:w-16',
       )}
     >
@@ -522,12 +522,12 @@ function Hold({
       onMouseDown={refusePointerFocus}
       onClick={onClick}
       className={clsx(
-        'flex h-9 items-center gap-1.5 rounded-control border px-2.5 text-small transition-colors duration-100 disabled:pointer-events-none disabled:opacity-35',
+        'press flex h-9 items-center gap-1.5 rounded-control border px-3 text-small disabled:pointer-events-none disabled:opacity-35',
         on
           ? tone === 'onair'
-            ? 'border-onair-edge bg-onair-soft font-semibold text-onair'
-            : 'border-stage-edge bg-stage-soft font-semibold text-stage'
-          : 'border-ink-600 text-bone-dim hover:border-ink-500 hover:text-bone',
+            ? 'border-onair-edge bg-onair-soft font-semibold text-onair shadow-[var(--glow-onair)]'
+            : 'border-stage-edge bg-stage-soft font-semibold text-stage shadow-[var(--glow-stage)]'
+          : 'border-ink-600 bg-ink-800 text-bone-soft hover:border-ink-500 hover:bg-ink-750 hover:text-bone',
       )}
     >
       {icon}
@@ -590,7 +590,7 @@ function Scrubber({
       }}
       className="group flex h-4 min-w-0 flex-1 cursor-pointer items-center"
     >
-      <div className="relative h-[3px] w-full rounded-full bg-ink-600">
+      <div className="relative h-1 w-full rounded-full bg-ink-600">
         <div
           className="absolute inset-y-0 left-0 rounded-full bg-signal"
           style={{ width: `${fraction * 100}%` }}

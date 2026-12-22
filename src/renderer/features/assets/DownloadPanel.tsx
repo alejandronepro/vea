@@ -622,7 +622,7 @@ function SearchSkeleton() {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(220px*var(--ui-scale)),1fr))] gap-3" aria-hidden>
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="overflow-hidden rounded-panel border border-ink-600 bg-ink-850">
+        <div key={i} className="overflow-hidden card">
           <div className="shimmer aspect-video" />
           <div className="flex flex-col gap-2 p-2.5">
             <div className="shimmer h-3 rounded-control" />
@@ -725,7 +725,7 @@ function SearchResults({
                 disabled={busy}
                 onClick={() => onPick(result)}
                 style={{ animationDelay: `${Math.min(i, 11) * 55}ms` }}
-                className="dl-card group flex h-full w-full flex-col overflow-hidden rounded-panel border border-ink-600 bg-ink-850 text-left hover:border-signal-edge disabled:opacity-50"
+                className="dl-card group flex h-full w-full flex-col overflow-hidden card text-left hover:border-signal-edge disabled:opacity-50"
               >
                 <span className="relative block aspect-video w-full overflow-hidden bg-black">
                   {result.thumbnail ? (

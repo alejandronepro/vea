@@ -116,7 +116,7 @@ export function AnnouncementLoop() {
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-        <section className="flex flex-col gap-3 rounded-panel border border-ink-600 bg-ink-850 px-4 py-3.5">
+        <section className="flex flex-col gap-3 card px-4 py-3.5">
           <div className="flex flex-col gap-1.5">
             <span className="label">{t('loop.each')}</span>
             <div className="flex flex-wrap gap-1.5">
