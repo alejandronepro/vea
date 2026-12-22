@@ -110,7 +110,7 @@ export function LowerThirds() {
 
   return (
     <section
-      className="flex h-full min-h-0 flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5"
+      className="flex h-full min-h-0 flex-col gap-2 card p-2.5"
       data-lower-thirds
     >
       <header className="flex h-6 shrink-0 items-center gap-2">
@@ -617,7 +617,7 @@ function OutputBox({
   );
 
   return (
-    <section className="flex flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+    <section className="flex flex-col gap-2 card p-2.5">
       <header className="flex h-5 items-center gap-2">
         <h2 className="label truncate">{t('stream.output')}</h2>
         {info?.enabled && (

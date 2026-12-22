@@ -117,7 +117,7 @@ function Choice({ icon, title, hint, onClick }: { icon: ReactNode; title: string
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-3.5 rounded-panel border border-ink-600 bg-ink-850 px-3.5 py-3 text-left transition-colors hover:border-ink-500 hover:bg-ink-750"
+      className="flex items-center gap-3.5 card px-3.5 py-3 text-left transition-colors hover:border-ink-500 hover:bg-ink-750"
     >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-ink-700 text-bone-soft">
         {icon}
@@ -255,7 +255,7 @@ export function PairPanel({ stage = false }: { stage?: boolean }) {
     : '';
 
   return (
-    <div className="flex flex-col gap-4 rounded-panel border border-ink-600 bg-ink-800 p-4">
+    <div className="flex flex-col gap-4 card p-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <h3 className="text-base font-semibold text-bone">{t('settings.remoteAdd')}</h3>
         <div className="flex-1" />
@@ -426,7 +426,7 @@ function ShareBody({ onClose }: { onClose(): void }) {
 
           {/* A laptop has no camera: the same code as an address to type and four numbers. */}
           {pairing?.pin && typed && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-panel border border-ink-600 bg-ink-850 px-3 py-2.5">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 card px-3 py-2.5">
               <Laptop size={16} className="shrink-0 text-bone-dim" />
               <span className="min-w-0 flex-1 text-small leading-snug text-bone-soft">
                 {t('share.laptop')}{' '}
@@ -443,7 +443,7 @@ function ShareBody({ onClose }: { onClose(): void }) {
         </>
       )}
 
-      <label className="flex cursor-pointer items-center gap-3 rounded-panel border border-ink-600 bg-ink-850 p-3">
+      <label className="flex cursor-pointer items-center gap-3 card p-3">
         <input
           type="checkbox"
           checked={canPage}

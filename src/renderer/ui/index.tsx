@@ -1,10 +1,11 @@
 /**
  * Interface primitives.
  *
- * Everything snaps to one 30px row height and one 4px control radius, so a
- * dense screen still reads as a grid. Colour is reserved for state: chrome is
- * grey, the operator's selection is teal, staged is amber, live is red, and
- * nothing else is tinted.
+ * Everything snaps to one row height and one control radius, so a dense screen
+ * still reads as a grid. Colour is reserved for state: chrome is grey, the
+ * operator's selection is teal, staged is amber, live is red, and nothing else
+ * is tinted. Every control answers a press (`.press`), and whatever marks the
+ * chosen option slides to it (`Thumb`).
  */
 
 import { clsx } from 'clsx';
@@ -14,7 +15,9 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type MouseEvent,
@@ -44,10 +47,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const TONE: Record<ButtonTone, string> = {
   quiet: 'text-bone-soft hover:bg-ink-700 hover:text-bone',
-  solid: 'bg-signal text-ink-900 font-semibold hover:bg-signal-lift',
-  outline: 'border border-ink-600 text-bone-soft hover:border-ink-500 hover:text-bone',
-  live: 'bg-onair text-white font-semibold hover:brightness-110',
-  stage: 'bg-stage text-ink-900 font-semibold hover:brightness-110',
+  solid: 'btn-solid font-semibold',
+  outline:
+    'border border-ink-600 bg-ink-800 text-bone-soft hover:border-ink-500 hover:bg-ink-750 hover:text-bone',
+  live: 'btn-live font-semibold',
+  stage: 'btn-stage font-semibold',
   danger: 'text-bone-dim hover:bg-onair-soft hover:text-onair',
   // A tile's controls sit on the thumbnail itself, so they are lit rather than
   // tinted: the quiet tone's hover colour is chrome-grey, which on a photo —
@@ -94,9 +98,9 @@ export function Button({
       onMouseDown={onMouseDown ?? refusePointerFocus}
       {...rest}
       className={clsx(
-        'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-control transition-colors duration-100',
+        'press inline-flex shrink-0 items-center justify-center gap-1.5 rounded-control',
         'disabled:pointer-events-none disabled:opacity-35',
-        size === 'sm' ? 'h-6 px-2 text-small' : 'h-row px-2.5 text-base',
+        size === 'sm' ? 'h-6 rounded-[6px] px-2 text-small' : 'h-row px-3 text-base',
         block && 'w-full',
         TONE[tone],
         className,
@@ -136,9 +140,9 @@ export function IconButton({
       onMouseDown={onMouseDown ?? refusePointerFocus}
       {...rest}
       className={clsx(
-        'inline-flex shrink-0 items-center justify-center rounded-control transition-colors duration-100',
+        'press inline-flex shrink-0 items-center justify-center rounded-control',
         'disabled:pointer-events-none disabled:opacity-30',
-        size === 'sm' ? 'h-6 w-6' : 'h-row w-row',
+        size === 'sm' ? 'h-6 w-6 rounded-[6px]' : 'h-row w-row',
         active ? 'bg-signal-soft text-signal' : TONE[tone],
         className,
       )}
@@ -158,8 +162,9 @@ export function useFieldId(): string | undefined {
 }
 
 const FIELD =
-  'h-row w-full rounded-control border border-ink-600 bg-ink-850 px-2.5 text-base text-bone ' +
-  'placeholder:text-bone-faint focus:border-signal focus:outline-none';
+  'h-row w-full rounded-control border border-ink-600 bg-ink-900 px-3 text-base text-bone ' +
+  'transition-[border-color,box-shadow] duration-150 placeholder:text-bone-faint hover:border-ink-500 ' +
+  'focus:border-signal focus:shadow-[var(--ring)] focus:outline-none';
 
 export function Input({ className, id, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   const fieldId = useFieldId();
@@ -238,16 +243,16 @@ export function Toggle({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={clsx(
-          'mt-0.5 h-[17px] w-[30px] shrink-0 rounded-full border transition-colors duration-150',
-          checked ? 'border-signal bg-signal' : 'border-ink-500 bg-ink-700',
+          'mt-px h-[20px] w-[36px] shrink-0 rounded-full border transition-[background-color,border-color,box-shadow] duration-200',
+          checked ? 'border-signal bg-signal shadow-[var(--glow-signal)]' : 'border-ink-500 bg-ink-700',
         )}
       >
         {/* Off, the knob is grey on grey rather than floor-coloured: in the
             light theme the floor colour vanished into the track. */}
         <span
           className={clsx(
-            'block h-[13px] w-[13px] rounded-full transition-transform duration-150 ease-out',
-            checked ? 'translate-x-[14px] bg-ink-900' : 'translate-x-[1px] bg-bone-dim',
+            'block h-[14px] w-[14px] rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.4)] transition-transform duration-300 ease-[var(--spring)]',
+            checked ? 'translate-x-[18px] bg-white' : 'translate-x-[2px] bg-bone-dim',
           )}
         />
       </button>
@@ -279,10 +284,11 @@ export function Segmented<T extends string>({
     <div
       role="tablist"
       className={clsx(
-        'inline-flex shrink-0 gap-0.5 rounded-control border border-ink-600 bg-ink-850 p-0.5',
+        'relative inline-flex shrink-0 gap-0.5 rounded-control border border-ink-600 bg-ink-900 p-[3px]',
         className,
       )}
     >
+      <Thumb dep={value} className="rounded-[6px]" />
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -291,12 +297,13 @@ export function Segmented<T extends string>({
             type="button"
             role="tab"
             aria-selected={active}
+            data-active={active}
             title={option.title ?? option.label}
             onClick={() => onChange(option.value)}
             className={clsx(
-              'rounded-[3px] px-2 transition-colors duration-100',
-              size === 'sm' ? 'h-5 text-small' : 'h-[22px] text-base',
-              active ? 'bg-signal-soft font-medium text-signal' : 'text-bone-dim hover:text-bone',
+              'relative rounded-[6px] px-2.5 transition-colors duration-150',
+              size === 'sm' ? 'h-5 text-small' : 'h-[24px] text-base',
+              active ? 'font-medium text-signal' : 'text-bone-dim hover:text-bone',
             )}
           >
             {option.label}
@@ -304,6 +311,57 @@ export function Segmented<T extends string>({
         );
       })}
     </div>
+  );
+}
+
+/**
+ * The pill under the chosen option. Put it first inside a `relative` container
+ * whose chosen child carries `data-active="true"` (and is itself `relative`, so
+ * its words stay above the pill); it measures that child and slides to it.
+ */
+export function Thumb({ dep, className }: { dep: unknown; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useLayoutEffect(() => {
+    const host = ref.current?.parentElement;
+    if (!host) return;
+    const measure = () => {
+      const el = host.querySelector<HTMLElement>(':scope > [data-active="true"]');
+      setBox((old) => {
+        if (!el) return null;
+        const next = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+        return old && old.x === next.x && old.y === next.y && old.w === next.w && old.h === next.h
+          ? old
+          : next;
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(host);
+    for (const child of Array.from(host.children)) observer.observe(child);
+    return () => observer.disconnect();
+  }, [dep]);
+
+  // No slide on the first paint: the pill starts where it belongs.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  return (
+    <span
+      ref={ref}
+      aria-hidden
+      data-ready={ready}
+      className={clsx('thumb', className)}
+      style={
+        box
+          ? { width: box.w, height: box.h, transform: `translate(${box.x}px, ${box.y}px)` }
+          : { opacity: 0 }
+      }
+    />
   );
 }
 
@@ -326,7 +384,7 @@ export function Panel({
   return (
     <section className={clsx('flex min-h-0 min-w-0 flex-col', className)}>
       {(title || actions) && (
-        <header className="rule-b flex h-9 shrink-0 items-center gap-2 px-3">
+        <header className="rule-b flex h-10 shrink-0 items-center gap-2 px-3.5">
           {typeof title === 'string' ? <h2 className="label">{title}</h2> : title}
           {actions && <div className="ml-auto flex shrink-0 items-center gap-1">{actions}</div>}
         </header>
@@ -357,7 +415,7 @@ export function PanelBar({
   return (
     <div
       className={clsx(
-        'rule-t flex h-panelbar shrink-0 items-center gap-2 bg-ink-850 px-3',
+        'rule-t flex h-panelbar shrink-0 items-center gap-2 bg-ink-850 px-3.5',
         className,
       )}
     >
@@ -389,7 +447,7 @@ export function Empty({
   const body = (
     <>
       {icon && (
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-ink-800 text-bone-dim">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full border border-ink-600 bg-ink-800 text-bone-dim shadow-[var(--card-shadow)]">
           {icon}
         </div>
       )}
@@ -398,7 +456,7 @@ export function Empty({
     </>
   );
   return (
-    <div className="flex h-full flex-col items-center justify-center px-6 py-6 text-center">
+    <div className="view-in flex h-full flex-col items-center justify-center px-6 py-6 text-center">
       {dropZone ? (
         <div className="flex w-full max-w-[520px] flex-col items-center gap-3 rounded-float border border-dashed border-ink-500 px-8 py-10">
           {body}
@@ -413,7 +471,7 @@ export function Empty({
 /** A keyboard key, for shortcut hints. */
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="num rounded-[3px] border border-ink-600 bg-ink-850 px-1 py-px text-micro leading-[1.5] text-bone-dim">
+    <kbd className="num rounded-[5px] border border-ink-600 border-b-2 bg-ink-800 px-1.5 py-px text-micro font-medium leading-[1.5] text-bone-dim">
       {children}
     </kbd>
   );
@@ -449,7 +507,7 @@ export function Chip({
   return (
     <span
       className={clsx(
-        'inline-flex h-[17px] shrink-0 items-center rounded-full border px-1.5 text-micro font-medium',
+        'inline-flex h-[18px] shrink-0 items-center rounded-full border px-[7px] text-micro font-medium',
         tones[tone],
         className,
       )}
@@ -530,7 +588,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-8"
+      className="scrim fixed inset-0 z-50 flex items-center justify-center p-8"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -541,15 +599,15 @@ export function Dialog({
         aria-modal="true"
         aria-label={title}
         style={{ width }}
-        className="rise max-h-full overflow-hidden rounded-float border border-ink-600 bg-ink-800 shadow-lift"
+        className="pop max-h-full overflow-hidden rounded-float border border-ink-600 bg-ink-800 shadow-lift"
       >
-        <header className="rule-b flex h-10 items-center px-3.5">
-          <h2 className="text-mid font-semibold text-bone">{title}</h2>
+        <header className="rule-b flex h-12 items-center px-4">
+          <h2 className="text-lead font-semibold text-bone">{title}</h2>
           <IconButton label="Cerrar" size="sm" className="ml-auto" onClick={onClose}>
             <X size={14} />
           </IconButton>
         </header>
-        <div className="max-h-[70vh] overflow-y-auto p-3.5">{children}</div>
+        <div className="max-h-[70vh] overflow-y-auto p-4">{children}</div>
       </div>
     </div>
   );

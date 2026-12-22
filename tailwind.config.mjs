@@ -9,6 +9,7 @@ export default {
       current: 'currentColor',
       black: '#000',
       white: '#fff',
+      pane: 'var(--pane)',
       ink: {
         900: 'var(--ink-900)',
         850: 'var(--ink-850)',

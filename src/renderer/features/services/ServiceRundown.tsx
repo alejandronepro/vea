@@ -200,7 +200,7 @@ function ServicePicker({ service, onAdd }: { service: Service | null; onAdd(kind
     : null;
 
   return (
-    <header className="rule-b relative flex h-9 shrink-0 items-center gap-1 px-2.5" ref={menuRef}>
+    <header className="rule-b relative flex h-12 shrink-0 items-center gap-1 px-2.5" ref={menuRef}>
       {renaming && service ? (
         <input
           autoFocus
@@ -220,7 +220,7 @@ function ServicePicker({ service, onAdd }: { service: Service | null; onAdd(kind
           type="button"
           title={t('service.browse')}
           onClick={() => setOpen(!open)}
-          className="flex min-w-0 flex-1 items-center gap-1.5 rounded-control px-1 py-0.5 text-left transition-colors hover:bg-ink-700"
+          className="flex min-w-0 flex-1 items-center gap-1.5 rounded-control px-1.5 py-1 text-left transition-colors hover:bg-ink-700"
         >
           {where && (
             <span className="flex shrink-0 items-center gap-1 text-small text-bone-faint">
@@ -229,7 +229,7 @@ function ServicePicker({ service, onAdd }: { service: Service | null; onAdd(kind
               <span>/</span>
             </span>
           )}
-          <span data-rundown-name className="truncate text-base font-medium text-bone">
+          <span data-rundown-name className="truncate text-mid font-semibold text-bone">
             {service?.name ?? t('nav.services')}
           </span>
           <ChevronDown size={12} className="shrink-0 text-bone-faint" />
@@ -430,7 +430,7 @@ function ServiceBrowser({ open, onClose }: { open: Service | null; onClose(): vo
     folders.length > 0 || services.filter((service) => !service.archived).length >= FOLDERS_FROM;
 
   return (
-    <div className="rise absolute left-2 right-2 top-8 z-30 overflow-hidden rounded-panel border border-ink-600 bg-ink-800 shadow-lift">
+    <div className="rise absolute left-2 right-2 top-8 z-30 overflow-hidden card shadow-lift">
       {/* The trail. Every level is a click back, and the arrow at the left is
           the one control that always means "up one". */}
       {showFolders && <div className="rule-b flex h-8 items-center gap-0.5 px-1.5">
@@ -795,7 +795,7 @@ function CueList({ service }: { service: Service }) {
           </Empty>
         </div>
       ) : (
-      <ol className="min-h-0 flex-1 overflow-y-auto py-1">
+      <ol className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-1.5">
         {service.cues.map((cue, index) => {
           const span = spans[index];
           const isLive =
@@ -856,9 +856,9 @@ function CueList({ service }: { service: Service }) {
                 endCueDrag();
               }}
               className={clsx(
-                'group relative flex items-center gap-2 px-2 py-[5px] transition-colors',
-                isLive && 'bg-onair-soft',
-                !isLive && 'hover:bg-ink-800',
+                'row-in group relative flex shrink-0 items-center gap-2 rounded-control px-1.5 py-[6px] transition-colors duration-150',
+                isLive && 'live-row bg-onair-soft',
+                !isLive && 'hover:bg-ink-750',
                 dragIndex === index && 'opacity-35',
                 line === index &&
                   'before:absolute before:inset-x-2 before:top-0 before:h-[2px] before:bg-signal',
@@ -876,7 +876,7 @@ function CueList({ service }: { service: Service }) {
                   and the number is replaced by state once the service runs. */}
               <span className="flex w-4 shrink-0 justify-center">
                 {isLive ? (
-                  <span className="lamp h-1.5 w-1.5 rounded-full bg-onair" />
+                  <span className="ping h-2 w-2 rounded-full bg-onair text-onair" />
                 ) : isDone ? (
                   <Check size={11} className="text-bone-faint" />
                 ) : (
@@ -903,7 +903,7 @@ function CueList({ service }: { service: Service }) {
                     'flex items-center gap-1.5 truncate text-base',
                     // Done items step back, so the eye lands on what is
                     // live and what is still to come.
-                    isLive ? 'font-medium text-bone' : isDone ? 'text-bone-faint' : 'text-bone-soft',
+                    isLive ? 'font-semibold text-bone' : isDone ? 'text-bone-faint' : 'text-bone-soft',
                     cue.skipped && 'line-through',
                   )}
                 >
@@ -929,7 +929,7 @@ function CueList({ service }: { service: Service }) {
               <div
                 // Over the end of the row, not beside it: hidden buttons
                 // that kept their room cut every title short.
-                className="pointer-events-none absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-control bg-ink-800 pl-1 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100"
+                className="pointer-events-none absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-control bg-ink-750 pl-1 opacity-0 shadow-[-10px_0_10px_var(--ink-750)] transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100"
               >
                 <IconButton label={t('service.rename')} size="sm" onClick={() => setEditing(cue)}>
                   <Pencil size={11} />
@@ -1070,7 +1070,7 @@ const KIND_ICONS: Partial<Record<CueKind, LucideIcon>> = {
 function KindIcon({ kind, live }: { kind: CueKind; live: boolean }) {
   const Icon = KIND_ICONS[kind];
   if (!Icon) return null;
-  return <Icon size={12} aria-hidden className={clsx('shrink-0', live ? 'text-onair' : 'text-bone-faint')} />;
+  return <Icon size={14} aria-hidden className={clsx('shrink-0', live ? 'text-onair' : 'text-bone-dim')} />;
 }
 
 /**
@@ -1112,7 +1112,7 @@ function RundownOnlyRow({
       onDragEnd={onDragEnd}
       onDoubleClick={onEdit}
       className={clsx(
-        'group relative flex items-center gap-2 px-2 hover:bg-ink-800',
+        'group relative flex shrink-0 items-center gap-2 rounded-control px-1.5 hover:bg-ink-750',
         header ? (first ? 'pb-1 pt-1' : 'pb-1 pt-3') : 'py-[5px]',
         dragging && 'opacity-35',
         lineAbove && 'before:absolute before:inset-x-2 before:top-0 before:h-[2px] before:bg-signal',
@@ -1139,7 +1139,7 @@ function RundownOnlyRow({
       <div
                 // Over the end of the row, not beside it: hidden buttons
                 // that kept their room cut every title short.
-                className="pointer-events-none absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-control bg-ink-800 pl-1 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100"
+                className="pointer-events-none absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-control bg-ink-750 pl-1 opacity-0 shadow-[-10px_0_10px_var(--ink-750)] transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100"
               >
         <IconButton label={t('service.edit')} size="sm" onClick={onEdit}>
           <Pencil size={11} />

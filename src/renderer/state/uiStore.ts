@@ -52,6 +52,10 @@ interface UiState {
    * Culto where it is.
    */
   go(tab: LibraryTab): void;
+  /** The library page that was open before Configuración or Transmisión. */
+  backTab: LibraryTab;
+  /** Leave Configuración or Transmisión for the page that was open before. */
+  goBack(): void;
   paletteOpen: boolean;
   /** Text the palette opens with, for a search example the operator clicked. */
   paletteSeed: string;
@@ -143,6 +147,10 @@ export const useUi = create<UiState>((set, get) => ({
     get().setTab(tab);
     set({ mode: 'prep' });
   },
+  backTab: 'home',
+  goBack() {
+    get().go(get().backTab);
+  },
   paletteOpen: false,
   paletteSeed: '',
   shortcutsOpen: false,
@@ -171,6 +179,8 @@ export const useUi = create<UiState>((set, get) => ({
   },
 
   setTab: (tab) => {
+    const from = get().tab;
+    if (from !== 'settings' && from !== 'stream' && from !== 'services') set({ backTab: from });
     set({ tab });
     // Settings is chrome rather than a library panel, but reopening onto it is
     // still where the operator was, so it is remembered like the rest.

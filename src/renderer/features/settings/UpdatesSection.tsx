@@ -53,7 +53,7 @@ export function UpdatesSection() {
 
   return (
     <section
-      className="flex flex-col overflow-hidden rounded-panel border border-ink-600 bg-ink-850"
+      className="flex flex-col overflow-hidden card"
       data-settings-card
       data-update-state={state}
     >

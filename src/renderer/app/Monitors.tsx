@@ -80,18 +80,18 @@ export function Monitors() {
 
   return (
     <div className="rule-b flex shrink-0 flex-col">
-      <header className="flex h-9 shrink-0 items-center gap-1.5 px-3 pt-1">
+      <header className="flex h-11 shrink-0 items-center gap-2 px-3.5 pt-1">
         {/* Red means the room can see it. With the projector closed the
             monitor showed a red frame and "En pantalla" over a room that saw
             nothing; now it says the projector is closed, in grey. */}
         <span
           data-monitor-state={!outputWindow.open ? 'closed' : roomSees ? 'on' : 'idle'}
           className={clsx(
-            'h-1.5 w-1.5 shrink-0 rounded-full',
-            roomSees ? 'lamp bg-onair' : 'bg-ink-500',
+            'h-2 w-2 shrink-0 rounded-full',
+            roomSees ? 'ping bg-onair text-onair' : 'bg-ink-500',
           )}
         />
-        <span className={clsx('text-small font-semibold', roomSees ? 'text-onair' : outputWindow.open ? 'text-bone' : 'text-bone-dim')}>
+        <span className={clsx('text-base font-semibold', roomSees ? 'text-onair' : outputWindow.open ? 'text-bone' : 'text-bone-dim')}>
           {outputWindow.open ? t('monitor.program') : t('monitor.closed')}
         </span>
 
@@ -176,7 +176,7 @@ export function Monitors() {
                   type="button"
                   onClick={() => void takeToAir()}
                   title={t('monitor.takeHint')}
-                  className="flex h-[26px] flex-1 items-center justify-center gap-1.5 rounded-control bg-stage text-small font-semibold text-ink-900 transition-[filter] hover:brightness-110"
+                  className="btn-stage press flex h-[28px] flex-1 items-center justify-center gap-1.5 rounded-control text-small font-semibold"
                 >
                   <CornerUpRight size={12} />
                   {t('monitor.take')}
@@ -224,7 +224,7 @@ function ObsBar() {
 
   return (
     <div className="flex shrink-0 flex-col gap-1.5 px-2 pb-1.5 pt-0.5">
-      <div className="flex h-9 items-center gap-2 rounded-control border border-ink-600 bg-ink-850 pl-2 pr-1">
+      <div className="flex h-10 items-center gap-2 card pl-3 pr-1.5">
         <span className="text-micro font-bold uppercase tracking-[0.06em] text-bone-faint">OBS</span>
         <StreamState status={status} />
         {connected && auto && (
@@ -278,7 +278,7 @@ function ObsGlance({ status, onOpen }: { status: ObsStatus; onOpen(): void }) {
         title={t('obs.preview')}
         aria-label={t('obs.preview')}
         className={clsx(
-          'relative aspect-video w-[calc(128px*var(--ui-scale))] shrink-0 overflow-hidden border bg-black',
+          'relative aspect-video w-[calc(128px*var(--ui-scale))] shrink-0 overflow-hidden rounded-[6px] border bg-black',
           live ? 'border-onair-edge' : 'border-ink-600 hover:border-ink-500',
         )}
       >
@@ -347,7 +347,7 @@ function LiveButton({
       onMouseDown={refusePointerFocus}
       onClick={onToggle}
       className={clsx(
-        'no-drag flex h-[calc(32px*var(--ui-scale))] items-center gap-1.5 rounded-control border px-3 text-small font-semibold transition-colors duration-100',
+        'press no-drag flex h-[calc(34px*var(--ui-scale))] items-center gap-1.5 rounded-full border px-3.5 text-small font-semibold',
         open && !fullscreen
           // Open, but as a window on this screen: no projector is plugged
           // in. Amber, because the room is not seeing it yet.
@@ -356,7 +356,7 @@ function LiveButton({
           // Open is not on air: the window can be open over a black screen.
           // Red is kept for content the room is actually watching.
           ? 'border-ink-500 bg-ink-700 text-bone hover:bg-ink-600'
-          : 'border-ink-500 text-bone-soft hover:border-onair-edge hover:text-onair',
+          : 'border-ink-600 bg-ink-850 text-bone-soft hover:border-onair-edge hover:bg-onair-soft hover:text-onair',
       )}
     >
       <MonitorIcon size={13} />
@@ -434,18 +434,21 @@ function Monitor({
     ? 'shadow-[inset_0_0_0_3px_var(--stage)]'
     : kind === 'program'
       ? armed
-        ? 'shadow-[inset_0_0_0_3px_var(--onair)]'
+        ? 'tally-glow'
         : 'shadow-[inset_0_0_0_1px_var(--ink-600)]'
       : armed
         ? 'shadow-[inset_0_0_0_2px_var(--stage-edge)]'
         : 'shadow-[inset_0_0_0_1px_var(--ink-600)]';
 
   return (
-    <div className={clsx('flex min-w-0 flex-col', !compact && 'px-2.5 pb-2.5')}>
+    <div className={clsx('flex min-w-0 flex-col', !compact && 'px-3 pb-3')}>
       <div
         ref={ref}
+        data-screen
         className={clsx(
-          'relative mx-auto w-full overflow-hidden rounded-none bg-black',
+          'monitor-glass relative mx-auto w-full bg-black',
+          compact ? 'rounded-[6px]' : 'rounded-[var(--r-screen)]',
+          kind === 'program' && armed && !frozen && 'monitor-live',
           flash && 'take-flash',
         )}
         // A monitor is a picture of a screen, so it keeps 16:9 — but it is
@@ -492,7 +495,7 @@ function Monitor({
           </div>
         )}
 
-        <div data-tally={kind === 'program' && armed ? 'on' : undefined} className={clsx('pointer-events-none absolute inset-0 z-10', edge)} />
+        <div data-tally={kind === 'program' && armed ? 'on' : undefined} className={clsx('pointer-events-none absolute inset-0 z-10 rounded-[inherit]', edge)} />
 
         {blacked && (
           <button
@@ -501,7 +504,7 @@ function Monitor({
             title={t('monitor.blackHint')}
             className="absolute inset-0 flex items-center justify-center"
           >
-            <span className="flex items-center gap-1.5 rounded-control border border-ink-500 bg-ink-900 px-2 py-1 text-micro font-bold tracking-[0.08em] text-bone">
+            <span className="pop flex items-center gap-1.5 rounded-full border border-ink-500 bg-ink-900/90 px-3 py-1.5 text-micro font-bold tracking-[0.08em] text-bone backdrop-blur">
               <CircleSlash size={11} />
               {t('monitor.black')}
             </span>
@@ -511,7 +514,7 @@ function Monitor({
         {ghost && (
           <span
             data-ghost
-            className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-control border border-signal-edge bg-ink-900/90 px-1.5 py-0.5 text-micro font-bold tracking-[0.06em] text-signal"
+            className="fade-in absolute left-2 top-2 flex items-center gap-1 rounded-full border border-signal-edge bg-ink-900/85 px-2 py-0.5 text-micro font-bold tracking-[0.06em] text-signal backdrop-blur"
           >
             <Eye size={10} />
             {t('monitor.ghost')}
@@ -525,7 +528,7 @@ function Monitor({
             type="button"
             onClick={onThaw}
             title={t('monitor.frozenHint')}
-            className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-control bg-stage px-1.5 py-0.5 text-micro font-bold tracking-[0.06em] text-ink-900"
+            className="pop absolute left-2 top-2 flex items-center gap-1 rounded-full bg-stage px-2 py-0.5 text-micro font-bold tracking-[0.06em] text-ink-900"
           >
             <Snowflake size={10} />
             {t('monitor.frozen')}
@@ -534,7 +537,7 @@ function Monitor({
       </div>
 
       {!compact && (
-        <div data-monitor-caption className="mt-1.5 flex h-[18px] items-center gap-3">
+        <div data-monitor-caption className="mt-2 flex h-[18px] items-center gap-3">
           <p className={clsx('min-w-0 flex-1 truncate text-small', ghost ? 'text-bone-faint' : 'text-bone-soft')} title={label}>
             {ghost ? `${t('monitor.ghostLabel')}: ${label}` : label}
           </p>
