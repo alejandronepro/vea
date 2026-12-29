@@ -763,7 +763,7 @@ function FileBrowser() {
                 <figure
                   key={file.path}
                   {...cueDragProps(() => cuesForFiles([file]), file.name)}
-                  className="group overflow-hidden rounded-panel border border-ink-600 bg-ink-850"
+                  className="group overflow-hidden card"
                 >
                   <div className="relative aspect-video bg-black">
                     <Thumbnail path={file.path} kind={kindOf(file.path)} />

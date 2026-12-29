@@ -226,7 +226,7 @@ export function TimerPanel() {
                 setUntil(time);
               }}
             />
-            <section className="rounded-panel border border-ink-600 bg-ink-850 px-4 py-3">
+            <section className="card px-4 py-3">
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <Segmented
                   size="sm"
@@ -855,7 +855,7 @@ function SunsetRow({ onPick }: { onPick(time: string): void }) {
     { day: saturdayDay, at: saturday },
   ].filter((row): row is { day: Date; at: Date } => !!row.at);
   return (
-    <section data-sunset="set" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-panel border border-ink-600 bg-ink-850 px-4 py-2.5">
+    <section data-sunset="set" className="flex flex-wrap items-center gap-x-4 gap-y-2 card px-4 py-2.5">
       <span className="flex items-center gap-2 text-small font-semibold text-bone">
         <Sunset size={14} className="text-stage" />
         {t('sunset.title')}

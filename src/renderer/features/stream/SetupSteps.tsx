@@ -62,7 +62,7 @@ export function SetupSteps({ more: withMore = true }: { more?: boolean }) {
               {more && (
                 <>
                   <LowerThirdsOutput here={here} />
-                  <section className="flex flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+                  <section className="flex flex-col gap-2 card p-2.5">
                     <h3 className="label">{t('obs.manual')}</h3>
                     <ObsGuide here={here} />
                   </section>

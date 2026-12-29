@@ -147,7 +147,7 @@ function Presenter({ onClose }: { onClose(): void }) {
           {!hasNotes && program && (
             <div className="flex min-h-0 flex-1 flex-col gap-2">
               <h2 className="label shrink-0">{t('presenter.program')}</h2>
-              <ol data-presenter-program className="min-h-0 flex-1 overflow-y-auto rounded-panel border border-ink-600 bg-ink-850 py-1">
+              <ol data-presenter-program className="min-h-0 flex-1 overflow-y-auto card py-1">
                 {program.map((cue, index) =>
                   cue.skipped ? null : (
 
@@ -182,7 +182,7 @@ function Presenter({ onClose }: { onClose(): void }) {
               <h2 className="label shrink-0">{t('presenter.stanzas')}</h2>
               {/* Each stanza with its first line, so the one to jump to is
                   found by its words, not by counting. */}
-              <ol data-presenter-stanzas className="min-h-0 flex-1 overflow-y-auto rounded-panel border border-ink-600 bg-ink-850 py-1">
+              <ol data-presenter-stanzas className="min-h-0 flex-1 overflow-y-auto card py-1">
                 {sections.map((section, index) => {
                   const after = sections[index + 1];
                   const active = slideIndex >= section.slideIndex && (!after || slideIndex < after.slideIndex);
@@ -231,7 +231,7 @@ function Presenter({ onClose }: { onClose(): void }) {
             </div>
             <div
               data-testid="presenter-notes"
-              className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap rounded-panel border border-ink-600 bg-ink-850 p-4 leading-snug text-bone"
+              className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap card p-4 leading-snug text-bone"
               style={{ fontSize: notesSize }}
             >
               {notes}
@@ -550,7 +550,7 @@ function WallClock() {
 
 function TimeTile({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex h-full flex-col justify-center gap-2 rounded-panel border border-ink-600 bg-ink-850 px-5 py-3">
+    <div className="flex h-full flex-col justify-center gap-2 card px-5 py-3">
       <span className="label">{label}</span>
       <div className="flex items-end gap-3">{children}</div>
     </div>

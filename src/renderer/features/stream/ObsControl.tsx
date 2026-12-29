@@ -86,7 +86,7 @@ export function ObsScenes() {
   );
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5" data-scenes>
+    <section className="flex min-h-0 flex-1 flex-col gap-2 card p-2.5" data-scenes>
       {status.scenes.length > 0 ? (
         <SceneBoard status={status} pinned={obs.pinned} onPin={(pinned) => setObs({ pinned })} actions={autoSwitch} />
       ) : (
@@ -214,7 +214,7 @@ export function ObsHere() {
   };
 
   return (
-    <section className="flex flex-col gap-2.5 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+    <section className="flex flex-col gap-2.5 card p-2.5">
       <header className="flex h-5 items-center gap-2">
         <h2 className="label truncate">{t('obs.hereTitle')}</h2>
         <ConnectionChip status={status} className="ml-auto" />
@@ -331,7 +331,7 @@ function ConnectionBox({
   };
 
   return (
-    <section className="flex flex-col gap-2.5 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+    <section className="flex flex-col gap-2.5 card p-2.5">
       <header className="flex h-5 items-center gap-2">
         <h2 className="label truncate">{t('obs.connection')}</h2>
         <ConnectionChip status={status} className="ml-auto" />
@@ -906,7 +906,7 @@ export function SoundBar() {
 
   return (
     <section
-      className="flex shrink-0 items-stretch gap-3 rounded-panel border border-ink-600 bg-ink-800 px-2.5 py-2"
+      className="flex shrink-0 items-stretch gap-3 card px-2.5 py-2"
       data-obs-audio
       aria-label={t('obs.audio')}
     >
@@ -1058,7 +1058,7 @@ export function StreamSoundSettings() {
   const [obs, setObs] = useObsSettings();
   const picks = Object.keys(obs.listenPick ?? {}).length;
   return (
-    <section className="flex flex-col gap-1 rounded-panel border border-ink-600 bg-ink-800 p-2.5" data-sound-settings>
+    <section className="flex flex-col gap-1 card p-2.5" data-sound-settings>
       <h3 className="label">{t('obs.soundSettings')}</h3>
       <Toggle
         checked={obs.listen !== false}

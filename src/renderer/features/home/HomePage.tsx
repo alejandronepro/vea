@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
-import { AlertCircle, CalendarDays, Check, Play, Plus, Repeat, Search } from 'lucide-react';
+import { AlertCircle, ArrowRight, BookOpenText, CalendarDays, Check, Church, HandHeart, ListPlus, Play, Plus, Repeat, Sparkles, Users } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { Service } from '../../../shared/types';
 import { cueTitle, isRundownOnly } from '../../domain/deck';
 import { startService } from '../../state/actions';
@@ -53,19 +54,21 @@ export function HomePage() {
 
   return (
     <div data-home className="h-full overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-5 px-7 py-6">
+      <div className="stagger mx-auto flex w-full max-w-[780px] flex-col gap-5 px-7 py-7">
         <header>
-          <p className="text-base text-bone-dim">
-            {capital(now.toLocaleDateString(t('home.locale'), { weekday: 'long', day: 'numeric', month: 'long' }))}
+          <p className="text-base font-medium text-bone-dim">
+            {t(now.getHours() < 12 ? 'home.morning' : now.getHours() < 19 ? 'home.afternoon' : 'home.evening')}
+            {' · '}
+            {now.toLocaleDateString(t('home.locale'), { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
-          <h1 data-home-title className="mt-0.5 text-[calc(26px*var(--ui-scale))] font-semibold leading-tight tracking-tight text-bone">
+          <h1 data-home-title className="mt-1 text-[calc(30px*var(--ui-scale))] font-bold leading-[1.15] tracking-[-0.025em] text-bone">
             {left === 0 ? t('home.allSet') : left === 1 ? t('home.oneLeft') : t('home.left').replace('{n}', String(left))}
           </h1>
         </header>
 
         {/* The program, and its Empezar. */}
         {service ? (
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,220px)] gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,200px)] gap-3">
             <button
               type="button"
               data-start-program
@@ -74,17 +77,17 @@ export function HomePage() {
                 if (running) return setMode('live');
                 void startService(service.id);
               }}
-              className="flex min-h-[calc(96px*var(--ui-scale))] items-center gap-4 rounded-panel bg-signal px-5 py-4 text-left text-ink-900 transition-[filter] hover:brightness-110 disabled:cursor-default disabled:bg-ink-800 disabled:text-bone-dim disabled:hover:brightness-100"
+              className="home-hero press group flex min-h-[calc(112px*var(--ui-scale))] items-center gap-4 rounded-float px-5 py-4 text-left disabled:cursor-default"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-900 text-signal">
-                <Play size={20} className="translate-x-px" />
+              <span className="home-hero-play flex h-14 w-14 shrink-0 items-center justify-center rounded-full">
+                <Play size={22} fill="currentColor" className="translate-x-0.5" />
               </span>
               <span className="flex min-w-0 flex-col">
                 <span className="text-micro font-bold uppercase tracking-[0.06em] opacity-70">
                   {today ? t('home.today') : t('home.open')}
                   {when && ` · ${when}`}
                 </span>
-                <span data-start-title className="line-clamp-2 text-[calc(21px*var(--ui-scale))] font-semibold leading-snug">
+                <span data-start-title className="line-clamp-2 text-[calc(22px*var(--ui-scale))] font-bold leading-snug tracking-[-0.02em]">
                   {running ? t('home.backToLive') : `${t('home.start')}: ${service.name}`}
                 </span>
                 <span className="truncate text-base opacity-80">
@@ -97,9 +100,15 @@ export function HomePage() {
             <button
               type="button"
               onClick={() => go('hymnal')}
-              className="flex flex-col justify-center gap-0.5 rounded-panel border border-ink-600 bg-ink-850 px-4 py-3 text-left transition-colors hover:border-ink-500 hover:bg-ink-800"
+              className="card card-press group flex flex-col justify-center gap-1 px-4 py-3 text-left"
             >
-              <span className="text-mid font-semibold text-bone">{t('home.keepPreparing')}</span>
+              <span className="mb-1 flex h-8 w-8 items-center justify-center rounded-full bg-signal-soft text-signal">
+                <ListPlus size={16} />
+              </span>
+              <span className="flex items-center gap-1.5 text-mid font-semibold text-bone">
+                {t('home.keepPreparing')}
+                <ArrowRight size={14} className="text-bone-faint transition-transform duration-200 group-hover:translate-x-1 group-hover:text-signal" />
+              </span>
               <span className="text-small leading-snug text-bone-dim">{t('home.keepPreparingHint')}</span>
             </button>
           </div>
@@ -109,12 +118,14 @@ export function HomePage() {
             data-start-program
             data-new-program
             onClick={() => setCreating(true)}
-            className="flex items-center gap-4 rounded-panel border border-dashed border-signal-edge px-5 py-5 text-left transition-colors hover:bg-signal-soft"
+            className="home-hero press group flex min-h-[calc(112px*var(--ui-scale))] items-center gap-4 rounded-float px-5 py-5 text-left"
           >
-            <Plus size={22} className="shrink-0 text-signal" />
+            <span className="home-hero-play flex h-14 w-14 shrink-0 items-center justify-center rounded-full">
+              <Plus size={24} strokeWidth={2.4} />
+            </span>
             <span className="flex flex-col">
-              <span className="text-lead font-semibold text-signal">{t('service.new')}</span>
-              <span className="text-base text-bone-dim">{t('ready.noProgramHint')}</span>
+              <span className="text-[calc(22px*var(--ui-scale))] font-bold leading-snug tracking-[-0.02em]">{t('service.new')}</span>
+              <span className="text-base opacity-80">{t('ready.noProgramHint')}</span>
             </span>
           </button>
         )}
@@ -129,15 +140,18 @@ export function HomePage() {
                 key={row.key}
                 data-ready={row.key}
                 data-ok={row.ok}
-                className="flex min-h-[calc(64px*var(--ui-scale))] items-center gap-3 rounded-panel border border-ink-600 bg-ink-850 px-3.5 py-2.5"
+                className={clsx(
+                  'card flex min-h-[calc(68px*var(--ui-scale))] items-center gap-3 px-3.5 py-3',
+                  !row.ok && '!border-stage-edge',
+                )}
               >
                 <span
                   className={clsx(
-                    'flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
+                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
                     row.ok ? 'bg-signal-soft text-signal' : 'bg-stage-soft text-stage',
                   )}
                 >
-                  {row.ok ? <Check size={14} strokeWidth={3} /> : <AlertCircle size={15} />}
+                  {row.ok ? <Check size={16} strokeWidth={3} className="check-draw" /> : <AlertCircle size={17} />}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="line-clamp-2 text-base font-semibold leading-snug text-bone">{row.title}</span>
@@ -160,7 +174,7 @@ export function HomePage() {
                 type="button"
                 data-home-program
                 onClick={() => setActiveService(other.id)}
-                className="flex min-w-0 flex-col gap-0.5 rounded-panel border border-ink-600 bg-ink-850 px-3.5 py-3 text-left transition-colors hover:border-ink-500 hover:bg-ink-800"
+                className="card card-press flex min-w-0 flex-col gap-0.5 px-3.5 py-3 text-left"
               >
                 <span className="line-clamp-2 text-base font-semibold leading-snug text-bone">{other.name}</span>
                 <span className="flex items-center gap-1 truncate text-small text-bone-dim">
@@ -173,7 +187,7 @@ export function HomePage() {
               type="button"
               data-new-program
               onClick={() => setCreating(true)}
-              className="flex min-h-[calc(58px*var(--ui-scale))] items-center gap-2 rounded-panel border border-dashed border-ink-500 px-3.5 py-3 text-base text-bone-dim transition-colors hover:border-signal-edge hover:text-signal"
+              className="press flex min-h-[calc(58px*var(--ui-scale))] items-center gap-2 rounded-panel border border-dashed border-ink-500 px-3.5 py-3 text-base text-bone-dim hover:border-signal-edge hover:bg-signal-soft hover:text-signal"
             >
               <Plus size={15} />
               {t('service.new')}
@@ -185,9 +199,9 @@ export function HomePage() {
         <button
           type="button"
           onClick={() => openPalette()}
-          className="flex items-center gap-2.5 rounded-panel border border-ink-600 bg-ink-850 px-4 py-3 text-left text-base text-bone-dim transition-colors hover:border-ink-500"
+          className="press flex items-center gap-3 rounded-panel border border-dashed border-ink-600 px-4 py-3 text-left text-base text-bone-dim hover:border-signal-edge hover:bg-signal-soft"
         >
-          <Search size={15} className="shrink-0 text-bone-faint" />
+          <Sparkles size={16} className="shrink-0 text-signal" />
           <span>
             {t('home.tip')} <span className="num text-signal">246</span>, <span className="text-signal">sal 23</span>{' '}
             {t('home.or')} <span className="text-signal">{t('home.tipWord')}</span>.
@@ -303,6 +317,19 @@ function kinds(): Kind[] {
   ];
 }
 
+const KIND_ICONS: Record<string, LucideIcon> = {
+  divine: Church,
+  school: BookOpenText,
+  prayer: HandHeart,
+  youth: Users,
+  other: Plus,
+};
+
+function KindIcon({ id }: { id: string }) {
+  const Icon = KIND_ICONS[id] ?? CalendarDays;
+  return <Icon size={18} />;
+}
+
 function nextDay(weekday: number | null, from: Date): Date {
   const day = new Date(from);
   if (weekday === null) return day;
@@ -356,7 +383,7 @@ function NewProgramDialog({ open, onClose }: { open: boolean; onClose(): void })
   return (
     <Dialog open={open} onClose={close} title={kind ? t('kind.when') : t('kind.title')} width={560}>
       {!kind ? (
-        <div data-program-kinds className="grid grid-cols-2 gap-2.5">
+        <div data-program-kinds className="stagger grid grid-cols-2 gap-2.5">
           {list.map((entry) => (
             <button
               key={entry.id}
@@ -364,17 +391,19 @@ function NewProgramDialog({ open, onClose }: { open: boolean; onClose(): void })
               data-kind={entry.id}
               onClick={() => choose(entry)}
               className={clsx(
-                'flex min-h-[calc(72px*var(--ui-scale))] flex-col justify-center gap-0.5 rounded-panel border px-4 py-3 text-left transition-colors',
+                'press group flex min-h-[calc(76px*var(--ui-scale))] items-center gap-3 rounded-panel border px-3.5 py-3 text-left',
                 entry.id === 'other'
-                  ? 'border-dashed border-ink-500 hover:border-signal-edge'
-                  : 'border-ink-600 hover:border-signal-edge hover:bg-signal-soft',
+                  ? 'border-dashed border-ink-500 hover:border-signal-edge hover:bg-signal-soft'
+                  : 'border-ink-600 bg-ink-750 hover:border-signal-edge hover:bg-signal-soft',
               )}
             >
-              <span className="flex items-center gap-2 text-mid font-semibold text-bone">
-                {entry.id === 'other' ? <Plus size={15} className="text-signal" /> : <CalendarDays size={15} className="text-signal" />}
-                {entry.name || t('kind.other')}
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-signal-soft text-signal transition-transform duration-300 ease-[var(--spring)] group-hover:scale-110">
+                <KindIcon id={entry.id} />
               </span>
-              <span className="text-small leading-snug text-bone-dim">{entry.hint}</span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-mid font-semibold text-bone">{entry.name || t('kind.other')}</span>
+                <span className="text-small leading-snug text-bone-dim">{entry.hint}</span>
+              </span>
             </button>
           ))}
         </div>

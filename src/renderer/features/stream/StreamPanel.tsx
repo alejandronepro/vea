@@ -54,7 +54,7 @@ function StreamSetup() {
 
   return (
     <div className="flex h-full min-h-0 justify-center overflow-y-auto p-6" data-stream-setup>
-      <section className="flex h-fit w-full max-w-[calc(620px*var(--ui-scale))] flex-col gap-5 rounded-panel border border-ink-600 bg-ink-800 p-5">
+      <section className="flex h-fit w-full max-w-[calc(620px*var(--ui-scale))] flex-col gap-5 card p-5">
         <div className="flex items-start gap-3">
           <Radio size={20} className="mt-0.5 shrink-0 text-bone-dim" />
           <div className="flex flex-col gap-1">

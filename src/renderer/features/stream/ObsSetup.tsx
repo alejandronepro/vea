@@ -88,7 +88,7 @@ export function ObsStreamKeys() {
   const sameKey = service?.platform === 'youtube' && youtube.length >= 4 && service.keyTail === youtube.slice(-4);
 
   return (
-    <section className="flex flex-col gap-2.5 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+    <section className="flex flex-col gap-2.5 card p-2.5">
       <header className="flex h-5 items-center gap-2">
         <h2 className="label truncate">{t('obs.keys')}</h2>
       </header>
@@ -185,7 +185,7 @@ export function ObsWhere({ bare = false }: { bare?: boolean }) {
   };
 
   return (
-    <section className="flex flex-col gap-2.5 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+    <section className="flex flex-col gap-2.5 card p-2.5">
       {!bare && (
         <header className="flex h-5 items-center gap-2">
           <h2 className="label truncate">{t('obs.where')}</h2>
@@ -225,7 +225,7 @@ export function ObsSetupHere() {
   };
 
   return (
-    <section className="flex flex-col gap-2.5 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+    <section className="flex flex-col gap-2.5 card p-2.5">
       <header className="flex h-5 items-center gap-2">
         <h2 className="label truncate">{t('obs.prepare')}</h2>
       </header>
@@ -263,7 +263,7 @@ export function ObsSetupTool() {
   };
 
   return (
-    <section className="flex flex-col gap-2.5 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+    <section className="flex flex-col gap-2.5 card p-2.5">
       <header className="flex h-5 items-center gap-2">
         <h2 className="label truncate">{t('obs.pc')}</h2>
       </header>
@@ -367,7 +367,7 @@ export function ObsOverlayScenes() {
     carrying !== null && carrying.length === picked.length && carrying.every((scene) => picked.includes(scene));
 
   return (
-    <section className="flex flex-col gap-2 rounded-panel border border-ink-600 bg-ink-800 p-2.5">
+    <section className="flex flex-col gap-2 card p-2.5">
       <header className="flex h-5 items-center gap-2">
         <h2 className="label truncate">{t('obs.overlay')}</h2>
       </header>

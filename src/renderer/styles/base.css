@@ -1,3 +1,4 @@
+@import '@fontsource-variable/figtree/wght.css';
 @import '@fontsource/ibm-plex-sans/400.css';
 @import '@fontsource/ibm-plex-sans/500.css';
 @import '@fontsource/ibm-plex-sans/600.css';
@@ -79,8 +80,12 @@
 
   :focus-visible {
     outline: 2px solid var(--signal);
-    outline-offset: 1px;
+    outline-offset: 2px;
     border-radius: var(--r-control);
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.017em;
   }
 
   /* Pointer users get no focus ring; keyboard users always do. */
@@ -94,15 +99,15 @@
   }
 
   ::-webkit-scrollbar {
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
     background: var(--ink-600);
-    border: 2px solid transparent;
+    border: 3px solid transparent;
     background-clip: content-box;
     border-radius: 99px;
   }
@@ -116,8 +121,111 @@
 }
 
 @layer components {
-  /* Hairline separation instead of cards: panels are told apart by value and a
-     1px rule, so the UI stays flat and dense and nothing floats without reason. */
+  /*
+   * The floor. Two soft lights sit on it, far apart: teal while the operator
+   * prepares, and a warm red one that comes up when something is on air, so the
+   * whole window says "live" before any label is read.
+   */
+  .app-floor {
+    position: relative;
+    isolation: isolate;
+    background: var(--ink-900);
+  }
+  .app-floor::before,
+  .app-floor::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    transition: opacity 900ms var(--ease);
+  }
+  .app-floor::before {
+    background:
+      radial-gradient(60% 50% at 12% -8%, var(--ambient-a), transparent 70%),
+      radial-gradient(50% 45% at 100% 105%, var(--ambient-b), transparent 70%);
+  }
+  .app-floor::after {
+    opacity: 0;
+    background:
+      radial-gradient(70% 55% at 88% -10%, var(--ambient-live), transparent 70%),
+      radial-gradient(45% 40% at 0% 100%, var(--ambient-live), transparent 75%);
+  }
+  .app-floor[data-onair='true']::before { opacity: 0.35; }
+  .app-floor[data-onair='true']::after { opacity: 1; }
+
+  /* A work area: a rounded pane floating on the floor. Inside a pane, parts
+     are told apart by a hairline; panes are told apart by the floor. */
+  .pane {
+    overflow: hidden;
+    border: 1px solid var(--pane-border);
+    border-radius: var(--r-float);
+    background: var(--pane);
+    box-shadow: var(--pane-shadow);
+  }
+
+  /* A card: something to read or press that sits on a pane. */
+  .card {
+    border: 1px solid var(--ink-600);
+    border-radius: var(--r-panel);
+    background: var(--ink-800);
+    box-shadow: var(--card-shadow);
+  }
+  .card-press {
+    transition: transform 180ms var(--ease-out), border-color 180ms var(--ease), box-shadow 180ms var(--ease), background-color 180ms var(--ease);
+  }
+  .card-press:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--ink-500);
+    box-shadow: var(--lift);
+  }
+  .card-press:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+
+  /* Every button gives a little under the finger. */
+  .press {
+    transition:
+      background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease),
+      box-shadow 180ms var(--ease), transform 140ms var(--ease-out), filter 140ms var(--ease);
+  }
+  .press:active:not(:disabled) { transform: scale(0.965); }
+
+  /* The filled buttons: lit from above, with a glow of their own colour. */
+  .btn-solid {
+    background: linear-gradient(180deg, var(--signal-lift), var(--signal));
+    color: #04211e;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, var(--glow-signal);
+  }
+  .btn-solid:hover { filter: brightness(1.07); }
+  .btn-live {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--onair) 86%, white), var(--onair));
+    color: #fff;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.28) inset, var(--glow-onair);
+  }
+  .btn-live:hover { filter: brightness(1.08); }
+  .btn-stage {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--stage) 82%, white), var(--stage));
+    color: #2a1a00;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, var(--glow-stage);
+  }
+  .btn-stage:hover { filter: brightness(1.06); }
+  :root[data-appearance='light'] .btn-solid { color: #fff; background: linear-gradient(180deg, var(--signal), var(--signal-lift)); }
+  :root[data-appearance='light'] .btn-stage { color: #fff; }
+
+  /* The pill that slides under the chosen option of a switch or a row of tabs. */
+  .thumb {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--signal-soft);
+    box-shadow: 0 0 0 1px var(--signal-edge) inset;
+  }
+  .thumb[data-ready='true'] {
+    transition: transform 320ms var(--ease-out), width 320ms var(--ease-out), height 320ms var(--ease-out), opacity 200ms var(--ease);
+  }
+
+  /* Panels are told apart by value and a 1px rule inside a pane. */
   .rule-t { border-top: 1px solid var(--ink-600); }
   .rule-b { border-bottom: 1px solid var(--ink-600); }
   .rule-l { border-left: 1px solid var(--ink-600); }
@@ -136,7 +244,6 @@
   .num {
     font-family: var(--font-num);
     font-variant-numeric: tabular-nums;
-    font-feature-settings: 'zero' 1;
   }
 
   /*
@@ -169,15 +276,15 @@
     padding: 0 0.625rem;
     border: 1px solid var(--ink-600);
     border-radius: var(--r-control);
-    background: var(--ink-850);
-    transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease);
+    background: var(--ink-900);
+    transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
   }
   /* Sits beside the reference bar, so it matches its height rather than the
      row height every other field uses. */
   .searchbar.tall { height: var(--bar); }
   .searchbar:focus-within {
     border-color: var(--signal);
-    box-shadow: 0 0 0 2px var(--signal-soft);
+    box-shadow: var(--ring);
   }
   .searchbar > input {
     flex: 1;
@@ -204,12 +311,12 @@
     overflow: hidden;
     border: 1px solid var(--ink-600);
     border-radius: var(--r-control);
-    background: var(--ink-850);
-    transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease);
+    background: var(--ink-900);
+    transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
   }
   .refbar:focus-within {
     border-color: var(--signal);
-    box-shadow: 0 0 0 2px var(--signal-soft);
+    box-shadow: var(--ring);
   }
   .refbar-cell {
     display: flex;
@@ -255,13 +362,95 @@
     animation: vea-caret 1.1s step-end infinite;
   }
 
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
   .drag-region { -webkit-app-region: drag; }
   .no-drag { -webkit-app-region: no-drag; }
 }
 
 /* ── Motion ──────────────────────────────────────────────────────────────────
-   One orchestrated moment only: the take, when staged content becomes live.
-   Everything else moves solely in response to a click. */
+   Motion says where something came from: a page rises into place, a dialog
+   grows from the middle, a message slides in from its edge, a list arrives one
+   row after another. Nothing loops except the two lamps that mean "live".
+   All of it stands down under prefers-reduced-motion. */
+
+/* A page of the library, or a whole layout, arriving. */
+@keyframes vea-view {
+  from { opacity: 0; transform: translateY(10px) scale(0.995); }
+  to   { opacity: 1; transform: none; }
+}
+.view-in { animation: vea-view 320ms var(--ease-out); }
+
+/* Children arriving one after another (cards on a page, rows of a list). */
+.stagger > * { animation: vea-view 380ms var(--ease-out) backwards; }
+.stagger > *:nth-child(1) { animation-delay: 20ms; }
+.stagger > *:nth-child(2) { animation-delay: 60ms; }
+.stagger > *:nth-child(3) { animation-delay: 100ms; }
+.stagger > *:nth-child(4) { animation-delay: 140ms; }
+.stagger > *:nth-child(5) { animation-delay: 180ms; }
+.stagger > *:nth-child(6) { animation-delay: 220ms; }
+.stagger > *:nth-child(n + 7) { animation-delay: 260ms; }
+
+/* A dialog: the room dims and blurs, the sheet grows from the middle. */
+@keyframes vea-scrim {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes vea-pop {
+  from { opacity: 0; transform: translateY(14px) scale(0.955); }
+  to   { opacity: 1; transform: none; }
+}
+.scrim {
+  background: var(--scrim);
+  backdrop-filter: blur(10px) saturate(1.1);
+  animation: vea-scrim 220ms var(--ease);
+}
+.pop { animation: vea-pop 340ms var(--spring); }
+
+/* A toast slides in from the left edge it lives on. */
+@keyframes vea-toast {
+  from { opacity: 0; transform: translateX(-18px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+.toast-in { animation: vea-toast 380ms var(--spring); }
+
+/* A row that has just been added to the program. */
+@keyframes vea-row-in {
+  from { opacity: 0; transform: translateX(-10px); background-color: var(--signal-soft); }
+  to   { opacity: 1; transform: none; }
+}
+.row-in { animation: vea-row-in 420ms var(--ease-out); }
+
+/* The live lamp: a dot with a ring that breathes out of it. */
+@keyframes vea-ping {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent); }
+  70%  { box-shadow: 0 0 0 7px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.ping { animation: vea-ping 1.8s var(--ease) infinite; }
+
+/* The frame of the monitor while the room is seeing it. */
+@keyframes vea-tally {
+  0%, 100% { box-shadow: 0 0 0 2px var(--onair) inset, 0 0 26px -4px var(--onair-edge); }
+  50%      { box-shadow: 0 0 0 2px var(--onair) inset, 0 0 40px 0 var(--onair-edge); }
+}
+.tally-glow { animation: vea-tally 2.6s ease-in-out infinite; }
+
+/* A slow light that crosses a big button once in a while. */
+@keyframes vea-sheen {
+  0%, 62% { transform: translateX(-130%) skewX(-18deg); }
+  100%    { transform: translateX(330%) skewX(-18deg); }
+}
+.sheen { position: relative; overflow: hidden; }
+.sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  animation: vea-sheen 5.5s var(--ease) infinite;
+}
 
 @keyframes vea-take {
   0%   { box-shadow: inset 0 0 0 2px var(--stage); }
@@ -277,10 +466,10 @@
 .lamp { animation: vea-lamp 1.6s ease-in-out infinite; }
 
 @keyframes vea-rise {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
   to   { opacity: 1; transform: none; }
 }
-.rise { animation: vea-rise 140ms var(--ease); }
+.rise { animation: vea-rise 240ms var(--ease-out); }
 
 @keyframes vea-caret {
   0%, 100% { opacity: 1; }
@@ -335,6 +524,7 @@
     transition-duration: 0.001ms !important;
   }
   .lamp { animation: none; opacity: 1; }
+  .ping, .tally-glow, .sheen::after { animation: none; }
   .shimmer { animation: none; }
   /* A ticker that cannot move cannot be read, and the projector is not the
      operator's own screen. */
@@ -655,8 +845,120 @@
 /* How tall the big monitor may grow. In Preparar it shares the right column;
    in Culto it is the column, with only the live controls under it. */
 :root { --monitor-max: 38vh; }
-.mode-live { --monitor-max: calc(100vh - 300px * var(--ui-scale)); }
+.mode-live { --monitor-max: calc(100vh - 328px * var(--ui-scale)); }
 /* Tall windows also show the next slide under the controls. */
 @media (min-height: 901px) {
-  .mode-live { --monitor-max: calc(100vh - 500px * var(--ui-scale)); }
+  .mode-live { --monitor-max: calc(100vh - 528px * var(--ui-scale)); }
+}
+
+/* ── Hoy ─────────────────────────────────────────────────────────────────────
+   The one big button of the start page: the program, and its Empezar. Teal,
+   lit from the corner, with a slow light crossing it and a play button that
+   breathes, so it is the first thing the eye lands on. */
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #04211e;
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--signal-lift) 0%, transparent 55%),
+    linear-gradient(135deg, var(--signal) 0%, color-mix(in srgb, var(--signal) 72%, #1b6cff) 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 18px 40px -16px color-mix(in srgb, var(--signal) 70%, transparent);
+  transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease), filter 220ms var(--ease);
+}
+.home-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(40% 90% at 100% 0%, rgba(255, 255, 255, 0.28), transparent 70%),
+    radial-gradient(30% 60% at 78% 120%, rgba(255, 255, 255, 0.16), transparent 70%);
+}
+.home-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: vea-sheen 6s var(--ease) infinite;
+}
+.home-hero:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 26px 50px -16px color-mix(in srgb, var(--signal) 80%, transparent);
+}
+.home-hero:disabled {
+  color: var(--bone-dim);
+  background: var(--ink-800);
+  box-shadow: 0 0 0 1px var(--ink-600) inset;
+}
+.home-hero:disabled::before,
+.home-hero:disabled::after { display: none; }
+.home-hero-play {
+  color: var(--signal-lift);
+  background: #06120f;
+  box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.5);
+  animation: vea-hero-ring 2.8s var(--ease) infinite;
+  transition: transform 300ms var(--spring);
+}
+.home-hero:hover:not(:disabled) .home-hero-play { transform: scale(1.08); }
+.home-hero:disabled .home-hero-play { animation: none; background: var(--ink-700); color: var(--bone-dim); box-shadow: none; }
+@keyframes vea-hero-ring {
+  0%   { box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(6, 18, 15, 0.35); }
+  70%  { box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.5), 0 0 0 12px rgba(6, 18, 15, 0); }
+  100% { box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(6, 18, 15, 0); }
+}
+:root[data-appearance='light'] .home-hero { color: #fff; }
+
+/* A check that draws itself when its card arrives. */
+.check-draw path, .check-draw polyline {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: vea-dl-draw 500ms 350ms var(--ease-out) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-hero::after, .home-hero-play { animation: none; }
+  .check-draw path, .check-draw polyline { animation: none; stroke-dashoffset: 0; }
+}
+
+/* ── The monitor ─────────────────────────────────────────────────────────────
+   A display's glass: clipped corners, a soft drop under it, and while the
+   room is seeing it, a red light that spills onto the pane around it. */
+.monitor-glass {
+  overflow: hidden;
+  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.75);
+  transition: box-shadow 500ms var(--ease);
+}
+.monitor-live {
+  box-shadow: 0 0 0 1px var(--onair-edge), 0 16px 50px -10px color-mix(in srgb, var(--onair) 45%, transparent);
+}
+/* The take: the frame snaps from amber to red, and the glass gives a little. */
+@keyframes vea-take-pulse {
+  0%   { transform: scale(0.988); }
+  100% { transform: none; }
+}
+.take-flash { animation: vea-take 420ms var(--ease), vea-take-pulse 420ms var(--ease-out); }
+
+/* Siguiente in Presentar: the one button pressed without looking. */
+.mode-live .nav-next {
+  background: linear-gradient(180deg, var(--signal-lift), var(--signal));
+  color: #04211e;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+}
+.mode-live .nav-next:hover { filter: brightness(1.07); }
+.mode-live .nav-next svg { transition: transform 200ms var(--ease-out); }
+.mode-live .nav-next:hover svg:last-of-type { transform: translateX(3px); }
+:root[data-appearance='light'] .mode-live .nav-next { color: #fff; }
+
+/* The part of the program that is on the screen: a red bar down its edge. */
+.live-row { box-shadow: 3px 0 0 var(--onair) inset; }
+
+/* The hymn's number: the biggest thing on its page, in the selection's colour. */
+.hymn-number {
+  background: linear-gradient(160deg, var(--signal-lift), var(--signal) 55%, color-mix(in srgb, var(--signal) 60%, #2b7bff));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
